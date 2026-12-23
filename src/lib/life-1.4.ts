@@ -343,17 +343,6 @@ register('1.4', {
   },
 
   actions: writes({
-    /* The Sanction Order. v2 4650: its items are the Order's contents, in order, as the Letters desk fills them in
-       (each box trimmed, as is the note on the file). */
-    issue: (c, base) => {
-      const r = base(c);
-      const k = c.L0.letters.length, l = h(c.old).letters(c.old)[k], x = c.L1.letters[k];
-      const want = ((l && l.contents) || []).filter((t: string) => !/number and date|letter number/i.test(t));
-      if (x.items.length !== want.length || x.items.some((it: any, i: number) => !keysAre(it, ['label', 'value']) || !sameText(c.old, it.label, want[i])
-        || typeof it.value !== 'string' || it.value !== it.value.trim()) || x.note !== x.note.trim()) no(M.notStep);
-      return r;
-    },
-
     /* The Tripartite Agreement (18.4): the applicant uploads it signed (agrsign), the Letters desk records its
        execution (agrexec). Which button was pressed shows in what the save writes. v3's checks come first (3959;
        3960, the date before anything the screen asks), then v2's screen (4662; 4663). */

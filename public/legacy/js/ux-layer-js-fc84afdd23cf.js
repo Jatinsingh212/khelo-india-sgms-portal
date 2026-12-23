@@ -1389,7 +1389,7 @@
     <g transform="translate(20 40)"><rect width="128" height="86" rx="10" fill="#fff"/><rect x="16" y="52" width="14" height="20" rx="2" fill="${C.sky}"/><rect x="38" y="42" width="14" height="30" rx="2" fill="${C.mid}"/><rect x="60" y="30" width="14" height="42" rx="2" fill="${C.blue}"/><rect x="82" y="18" width="14" height="54" rx="2" fill="${C.green}"/><path d="M16 40l26-12 20 4 40-22" stroke="${C.saffron}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 8h10v10" stroke="${C.saffron}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
     ${medal(500, 70, 1.1)}
     ${check(240, 150, 15)}
-    <path d="M40 404c160-26 320-26 480 0" stroke="${C.saffron}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 412c160-26 320-26 480 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 420c160-26 320-26 480 0" stroke="${C.green}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
+    `);
 
   /* ---------- a picture for each Sub-component (320 x 130) ---------- */
   const SC = {
@@ -1984,7 +1984,7 @@
   /* ---------- Operational Guidelines: a cover for each document ---------- */
   function cover(code, title) {
     const inc = code[0] === '1';
-    return `<span class="pr-cover${inc ? '' : ' is-int'}" aria-hidden="true"><span class="pr-cover__band"></span><img src="assets/state-emblem.svg" alt=""><span class="pr-cover__gov">Government of India<br>Department of Sports</span>
+    return `<span class="pr-cover${inc ? '' : ' is-int'}" aria-hidden="true"><img src="assets/state-emblem.svg" alt=""><span class="pr-cover__gov">Government of India<br>Department of Sports</span>
       <span class="pr-cover__code">${code}</span><span class="pr-cover__t">${title}</span><span class="pr-cover__l"></span><span class="pr-cover__l"></span><span class="pr-cover__l s"></span><span class="pr-cover__pdf">PDF</span></span>`;
   }
   function guidelines() {

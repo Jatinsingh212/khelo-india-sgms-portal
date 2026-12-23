@@ -783,10 +783,7 @@ html body .myapps__card::after {
 html:not(.v2-work) body .home-top,
 html:not(.v2-work) body .page-head {
   background: linear-gradient(180deg, #0c234f 0%, #13336b 100%) !important;
-  border-style: solid !important;
-  border-width: 0 0 3px 0 !important;
-  border-color: transparent !important;
-  border-image: linear-gradient(90deg, #e87a1c 0 33.333%, #ffffff 33.333% 66.666%, #138808 66.666% 100%) 1 !important;
+  border: 0 !important;
   padding-bottom: 30px !important;
 }
 html:not(.v2-work) body .home-top {
@@ -1076,10 +1073,7 @@ html body .v2-skyline {
   padding: 0 !important;
   margin: 0 !important;
   background: #cfd6df url("/assets/sgms-manufacturing-uhd.jpg") center center / cover no-repeat !important;
-  border-style: solid !important;
-  border-width: 0 0 3px 0 !important;
-  border-color: transparent !important;
-  border-image: linear-gradient(90deg, #e87a1c 0 33.333%, #ffffff 33.333% 66.666%, #138808 66.666% 100%) 1 !important;
+  border: 0 !important;
   box-shadow: inset 0 1px 0 rgba(10, 31, 68, .12) !important;
   box-sizing: border-box !important;
 }
@@ -1164,7 +1158,7 @@ html body #schemeMain > * {
   box-shadow: none !important;
 }
 
-/* 10. Home hero: replace right-hand graphic with institutional Scheme at a Glance summary panel */
+/* 10. Home banner: the Scheme's name and one line under it over the full width, nothing beside them (the owner, 23 December 2026) */
 html body #view-home .home-top .spin-hero {
   display: none !important;
 }
@@ -1173,93 +1167,22 @@ html body #view-home .home-top.spin-on {
   padding-bottom: 66px !important;
 }
 html body #view-home .home-top .home-hero {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1.4fr) minmax(300px, .85fr) !important;
-  gap: 36px !important;
-  align-items: center !important;
+  display: block !important;
 }
 html body #view-home .home-top.spin-on .hero-card,
-html body #view-home .home-top .hero-card {
+html body #view-home .home-top .hero-card,
+html body #view-home .home-top .hero-card h1,
+html body #view-home .home-top .hero-card .hero-card__sub {
   max-width: none !important;
 }
-html body .v3-hero-glance {
-  background: rgba(255, 255, 255, .07);
-  border: 1px solid rgba(255, 255, 255, .24);
-  border-top: 3px solid #e87a1c;
-  border-radius: 3px;
-  padding: 18px 20px;
-  color: #ffffff;
-}
-html body .v3-hero-glance__h {
-  margin: 0 0 12px !important;
-  padding-bottom: 8px !important;
-  border-bottom: 1px solid rgba(255, 255, 255, .2) !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  letter-spacing: .06em !important;
-  text-transform: uppercase !important;
-  color: #ffffff !important;
-}
-html[lang="hi"] body .v3-hero-glance__h {
-  text-transform: none !important;
-  letter-spacing: 0 !important;
-  font-size: 15px !important;
-}
-html body .v3-hero-glance dl {
-  margin: 0;
-  display: grid;
-  gap: 9px;
-}
-html body .v3-hero-glance dl div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13.5px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, .14);
-}
-html body .v3-hero-glance dl div:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-html body .v3-hero-glance dt {
-  color: #d2e0f5;
-}
-html body .v3-hero-glance dd {
-  margin: 0;
-  color: #ffffff;
-  font-weight: 700;
-  text-align: right;
-}
-html body .v3-hero-glance__foot {
-  margin: 12px 0 0 !important;
-  padding-top: 10px !important;
-  border-top: 1px solid rgba(255, 255, 255, .2) !important;
-  font-size: 13.5px !important;
-}
-html body .v3-hero-glance__foot a {
-  color: #ffffff !important;
-  font-weight: 600 !important;
-  text-decoration: underline !important;
-  text-underline-offset: 2px !important;
-}
-html body .v3-hero-glance__foot a:hover,
-html body .v3-hero-glance__foot a:focus-visible {
-  color: #ffd59e !important;
+html body #view-home .home-top .hero-card h1,
+html body #view-home .home-top .hero-card .hero-card__sub {
+  text-wrap: balance;
 }
 @media (max-width: 960px) {
-  html body #view-home .home-top .home-hero {
-    grid-template-columns: 1fr !important;
-    gap: 24px !important;
-  }
   html body #view-home .home-top.spin-on {
     padding-top: 32px !important;
     padding-bottom: 52px !important;
-  }
-}
-@media print {
-  html body .v3-hero-glance {
-    display: none !important;
   }
 }
 
@@ -4021,12 +3944,11 @@ html body #view-info[data-v3sub="1"] .v3-side {
 
 /* ===== Batch 7 updates: remove footer banner, clean dashboards, Docs table, DoS-only activity hide ===== */
 
-/* Image 2: Remove footer manufacturing banner image and keep crisp tricolour footer top edge */
+/* Image 2: Remove footer manufacturing banner image; the footer starts without a coloured band (the owner, 23 December 2026) */
 html body .v2-skyline { display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important; }
 html body footer.footer {
   margin-top: 0 !important;
-  border-top: 4px solid transparent !important;
-  border-image: linear-gradient(90deg, #e87a1c 0 33.333%, #ffffff 33.333% 66.666%, #138808 66.666% 100%) 1 !important;
+  border-top: 0 !important;
 }
 
 /* Image 3: Never display lifecycle jump chips */

@@ -212,6 +212,9 @@ const closureDocs = (app: any) => {
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const alRefs = (al: any) => {
   const t = Date.parse(String((al || {}).at || '')), out = new Set<string>();
+  /* an uploaded letter: the date written on it */
+  const on = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((al || {}).date || ''));
+  if (on) { for (const mon of +on[2] === 9 ? ['Sep', 'Sept'] : [MON[+on[2] - 1]]) out.add(`${al.no}, ${+on[3]} ${mon} ${on[1]}`); return out; }
   if (!isFinite(t)) return out;
   for (let off = -12; off <= 14; off++) {
     const d = new Date(t + off * 3600_000), m = d.getUTCMonth();
@@ -359,18 +362,6 @@ register('1.2', {
   },
 
   actions: {
-    /* A letter. v2-layer 4425 and 4650: its items are its contents, in order, as the Department fills them in (the
-       Approval Letter's prefilled from the application and the recommendation, v3-layer 5355-5384). */
-    issue: (c, base) => {
-      const r = base(c);
-      const k = c.L0.letters.length, l = h(c.old).letters(c.old)[k], x = c.L1.letters[k];
-      const want = ((l && l.contents) || []).filter((t: string) => !/number and date|letter number/i.test(t));
-      if (x.items.length !== want.length || x.items.some((it: any, i: number) => !keysAre(it, ['label', 'value']) || !sameText(c.old, it.label, want[i])
-        || typeof it.value !== 'string' || it.value !== it.value.trim())) no(M.notStep);
-      boxed(x.note, BOX.remarks);
-      return r;
-    },
-
     /* The Tier-1 contract: the applicant uploads it signed once (v3-layer 3959); the Department records it executed,
        its date checked before v2's step asks for the reference (3960, then v2-layer 4663). "Today" is the
        day on the officer's computer (3896-3897): the engine accepts what is right in some time zone. */

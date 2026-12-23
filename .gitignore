@@ -1,11 +1,25 @@
+# packages and built files
 node_modules/
 .next/
-.data/
-storage/
-.env*
-.dev.vars*
-*.log
-next-env.d.ts
-*.tsbuildinfo
 .open-next/
 .wrangler/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# settings and keys stay on the PC; only the sample goes into the repository
+.env*
+!.env.example
+.dev.vars*
+.npmrc
+*.pem
+*.key
+
+# databases, uploaded files, logs
+.data/
+storage/
+uploads/
+*.db
+*.sqlite*
+*.dump
+*.log

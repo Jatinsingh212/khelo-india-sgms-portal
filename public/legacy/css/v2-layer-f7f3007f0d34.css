@@ -257,8 +257,8 @@ html body .v2-lit.v2-tilting { transition: transform .08s linear; }
 html body .v2-lit.v2-tilting .v2-light { background: radial-gradient(70% 60% at var(--lx, 20%) var(--ly, 0%), rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 60%), radial-gradient(140% 120% at 50% 45%, rgba(19, 42, 99, 0) 62%, rgba(19, 42, 99, .14) 100%); }
 html body .rv-card-art.v2-lit { border-radius: inherit; }
 
-/* 38. tricolour underlines */
-html body #view-home .section-head h2.v2-ul::after { left: 50% !important; width: 96px !important; height: 4px !important; background: linear-gradient(90deg, #ff9933 0 33%, #ffffff 33% 66%, #138808 66%) !important; box-shadow: 0 0 0 1px rgba(19, 42, 99, .14); transform: translateX(-50%) scaleX(0); transform-origin: center; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+/* 38. underlines (plain blue since 23 December 2026: the owner wants no tricolour bands) */
+html body #view-home .section-head h2.v2-ul::after { left: 50% !important; width: 96px !important; height: 4px !important; background: #1d3f8f !important; transform: translateX(-50%) scaleX(0); transform-origin: center; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
 html body #view-home .section-head h2.v2-ul.v2-drawn::after { transform: translateX(-50%); }
 
 /* 39. glossy step beads */
@@ -267,7 +267,7 @@ html body .stepper .step--active .step__circle { box-shadow: inset 0 -3px 6px rg
 html body .stepper .step--completed .step__circle { box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .25), inset 0 2px 0 rgba(255, 255, 255, .3), 0 4px 10px rgba(30, 122, 52, .3); background-image: none !important; }
 
 /* 40. loading bar */
-html body .v2-load { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 960; pointer-events: none; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, #ff9933, #f2b632 40%, #1d3f8f 70%, #138808); opacity: 0; }
+html body .v2-load { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 960; pointer-events: none; transform: scaleX(0); transform-origin: left; background: #1d3f8f; opacity: 0; }
 html body .v2-load.go { animation: v2load .7s cubic-bezier(.2, .8, .2, 1) 1; }
 @keyframes v2load { 0% { transform: scaleX(0); opacity: 1; } 80% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
 
@@ -355,7 +355,7 @@ html body ::selection { background: #ffd9a8; color: #132a63; }
 
 /* 52. dialog badges */
 html body .modal__box.v2-mbox { border-top: 0 !important; position: relative; overflow-x: hidden; overflow-y: auto; }   /* must keep scrolling */
-html body .modal__box.v2-mbox::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, #ff9933 33.3%, #fff 33.3% 66.6%, #138808 66.6%); box-shadow: 0 1px 0 rgba(19, 42, 99, .1); }
+html body .modal__box.v2-mbox::before { content: none; }
 html body .v2-mbadge { display: grid; place-items: center; width: 54px; height: 54px; margin: 4px 0 10px; border-radius: 16px; color: #fff; background: radial-gradient(circle at 32% 26%, #3a5fb4, #132a63 70%); box-shadow: 0 10px 22px rgba(19, 42, 99, .28), inset 0 2px 0 rgba(255, 255, 255, .25); }
 html body #grievanceModal .v2-mbadge { background: radial-gradient(circle at 32% 26%, #c8701f, #8a4300 70%); box-shadow: 0 10px 22px rgba(138, 67, 0, .28), inset 0 2px 0 rgba(255, 255, 255, .25); }
 html body #registerModal .v2-mbadge { background: radial-gradient(circle at 32% 26%, #3fa25a, #1f6b33 70%); box-shadow: 0 10px 22px rgba(31, 107, 51, .28), inset 0 2px 0 rgba(255, 255, 255, .25); }
@@ -449,19 +449,15 @@ html body .spin-hx.v2-wait.v2-seen .spin-hx__svg .s { clip-path: inset(0 0 0 0);
 html body .v2-wipe.v2-wait { clip-path: inset(0 0 100% 0 round 12px); }
 html body .v2-wipe.v2-wait.v2-seen { clip-path: inset(0 0 0 0 round 0); transition: clip-path .9s cubic-bezier(.2, .8, .2, 1); }
 
-/* 68. glowing border on hover */
+/* 68. (the coloured border on hover was taken out, 23 December 2026) */
 html body .v2-sim, html body .guidelines__card, html body .icard, html body .myapps__card, html body .faq-item { position: relative; }
-html body .v2-sim::after, html body .guidelines__card::after, html body .icard::after, html body .myapps__card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: linear-gradient(120deg, #1d3f8f, #f08a24 45%, #2f8f46 80%, #1d3f8f); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-html body .v2-sim:hover::after, html body .guidelines__card:hover::after, html body .icard:hover::after, html body .myapps__card:hover::after { opacity: 1; }
 
-/* 69. sparkles and ribbon on the call to action */
+/* 69. sparkles on the call to action */
 html body .home-cta__box { position: relative; overflow: hidden; }
 html body .home-cta__box > .v2-sparks { position: absolute !important; inset: 0; pointer-events: none; z-index: 0; }
 html body .v2-spark { position: absolute; height: auto; opacity: .85; animation: v2twinkle 1.5s ease-in-out 3; }
 @keyframes v2twinkle { 0%, 100% { transform: scale(.6) rotate(0); opacity: .4; } 50% { transform: scale(1.15) rotate(25deg); opacity: 1; } }
-html body .home-cta__box > .v2-ribbon-c { position: absolute !important; left: 0; top: 0; width: 76px; height: 76px; overflow: hidden; pointer-events: none; z-index: 0; }
-html body .v2-ribbon-c i { position: absolute; left: -38px; top: 14px; width: 130px; height: 15px; transform: rotate(-45deg); background: linear-gradient(#ff9933 0 33.3%, #fff 33.3% 66.6%, #138808 66.6%); box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
+html body .home-cta__box > .v2-ribbon-c { display: none !important; }
 
 /* 70. emblem watermark */
 html body footer.footer > img.v2-emblem { position: absolute !important; z-index: 0 !important; right: max(16px, calc(50% - 640px)); top: 50%; transform: translateY(-50%); height: 78%; max-height: 300px; width: auto; opacity: .05; filter: brightness(0) invert(1); pointer-events: none; }
@@ -729,7 +725,6 @@ html body .bell__item:hover { background: #f3f7ff !important; }
 
 /* 106. search palette */
 html body .palette { background: rgba(255, 255, 255, .95) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 20px !important; box-shadow: 0 30px 80px rgba(19, 42, 99, .35), 0 0 0 1px rgba(201, 215, 242, .8) !important; overflow: hidden; }
-html body .palette::before { content: ''; display: block; height: 4px; background: linear-gradient(90deg, #ff9933 33.3%, #fff 33.3% 66.6%, #138808 66.6%); }
 html body #paletteInput::placeholder { color: #5d6878; opacity: 1; }
 html body .palette__item[aria-selected="true"] { background: linear-gradient(90deg, #eaf1fd, #f7f9fe 70%) !important; box-shadow: inset 4px 0 0 #f08a24 !important; }
 
@@ -761,12 +756,10 @@ html body a.skip:focus { padding: 10px 18px !important; border-radius: 999px !im
 
 /* fix: on phones the open notifications panel ran past the right edge of the screen (also in new.html) */
 @media (max-width: 640px) { html body .bell__panel { position: fixed !important; left: 12px !important; right: 12px !important; top: 64px !important; width: auto !important; max-width: none !important; max-height: 70vh; overflow-y: auto; z-index: 400 !important; } }
-@media print { html body .palette::before { display: none !important; } }
 
 /* Version 2 upgrades, round 17 (v2-r17.js): dialogs and the last plain pages. Light theme; decorative only. */
 /* 113. language chooser */
 html body .v2-gate { position: relative; overflow-x: hidden; overflow-y: auto; text-align: center; padding-top: 34px !important; }
-html body .v2-gate::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: linear-gradient(90deg, #ff9933 33.3%, #fff 33.3% 66.6%, #138808 66.6%); box-shadow: 0 1px 0 rgba(19, 42, 99, .1); }
 html body .v2-gate__emblem { display: block; height: 58px; width: auto; margin: 0 auto 8px; }
 html body .v2-gate .btn { display: inline-flex !important; align-items: center; justify-content: center; gap: 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 8px 18px rgba(19, 42, 99, .25) !important; }
 html body .v2-gate__b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .18); border: 2px solid rgba(255, 255, 255, .7); font-weight: 900; font-size: 17px; }
@@ -820,7 +813,7 @@ html body #view-accessibility .doc > ul > li::before { content: '' !important; p
    122. dashboard "Recent activity": a timeline line joins the items, whose icons become glossy badges;
    123. AMC agenda: glossy number badges and the recommended amounts in gold;
    124. "Waiting on applicants": rounded deadline bars graded from saffron to red;
-   125. footer column headings get a short tricolour underline;
+   125. footer column headings: no line under them (the owner, 23 December 2026);
    126. Sub-component pages, "Documents you will need": glossy ring and custom tick boxes;
    127. Track: the ID search box gets a route drawing and a glow;
    128. dashboard tables: soft zebra rows. */
@@ -845,8 +838,7 @@ html body .wait__bar i { border-radius: 4px !important; background: linear-gradi
 html body .wait__bar i.late { background: linear-gradient(90deg, #f08a24, #c8402f 60%, #b42318) !important; box-shadow: 0 0 6px rgba(180, 35, 24, .35); }
 
 /* 125. footer headings */
-html body footer.footer h2 { position: relative; padding-bottom: 8px; }
-html body footer.footer h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 34px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #ff9933 33.3%, #fff 33.3% 66.6%, #138808 66.6%); }
+html body footer.footer h2 { position: relative; padding-bottom: 0; }
 
 /* 126. documents checklist */
 html body #docReady .ring { box-shadow: 0 6px 14px rgba(19, 42, 99, .14), inset 0 0 0 1px rgba(19, 42, 99, .06); }
@@ -965,7 +957,7 @@ html.v2-calm body .v2-jumped { animation: none; }
 html body .v2-printhead { display: none; }
 @media print {
   html body .v2-printhead { display: block !important; margin: 0 0 14px; }
-  html body .v2-printhead__rule { display: block; height: 5px; background: linear-gradient(90deg, #ff9933 33.3%, #fff 33.3% 66.6%, #138808 66.6%); border-bottom: 1px solid #ccc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html body .v2-printhead__rule { display: none; }
   html body .v2-printhead__in { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #999; }
   html body .v2-printhead__in img { height: 46px; width: auto; }
   html body .v2-printhead__in b { display: block; font-size: 14pt; color: #000; }

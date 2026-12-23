@@ -537,7 +537,7 @@
       const about = (a, t) => `<span>${esc(a.title)}</span>: <span>${t}</span>`;
       count = needs.length;
       items = needs.map(a => line(a, '<b>Action needed</b>', about(a, a.deficiency ? say('respond to the deficiency') : steps(a).map(say).join('; '))))
-        .concat(done.map(a => line(a, '<b class="ok">Approved</b>', about(a, say((window.v3Stand && window.v3Stand(a)) || `${a.code === '1.2' ? 'Approval Letter' : 'Sanction Order'} to be issued`)))));
+        .concat(done.map(a => line(a, '<b class="ok">Approved</b>', about(a, say((window.v3Stand && window.v3Stand(a)) || `${a.code === '1.2' ? 'Approval Letter' : 'Sanction Order'} to be uploaded`)))));
     }
     const badge = document.getElementById('bellBadge');
     badge.hidden = !count;

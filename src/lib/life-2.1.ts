@@ -80,7 +80,7 @@ function written(c: Ctx, r: Result): Result {
   switch (r.name) {
     case 'issue': {                                                                                                   /* 4650 */
       const x = L1.letters[L0.letters.length];
-      bad(!typed(x.note) || x.items.some((it: any) => it.value !== it.value.trim()));
+      bad(!typed(x.note));
       named(x.by);
       break;
     }
@@ -164,9 +164,6 @@ register('2.1', {
          below */
       const r = base({ ...c, L1: { ...L1, claims: L0.claims } });
       const l = H.letters(old)[k], x = L1.letters[k];
-      /* v2 4425, 4650: one box for each item of the Order, in the order the data lists them, labelled with the item */
-      const items = (l.contents || []).filter((t: string) => !/number and date|letter number/i.test(t));
-      if (x.items.length !== items.length || x.items.some((it: any, i: number) => !keysAre(it, ['label', 'value']) || !sameText(old, it.label, items[i]) || typeof it.value !== 'string')) no(M.notStep);
       /* v2 4655-4657: the first letter of a reimbursement makes its one claim, approved for the sanctioned amount, at
          the desks that verify claims (the Department alone, v3 5989), with no papers of its own (they came with the
          application). The same officer writes the letter and the claim's first entry (v2 4651, 4645). */

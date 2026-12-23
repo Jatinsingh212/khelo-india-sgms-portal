@@ -20,11 +20,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/legacy/css/page-56a62e556c97.css">
-<link rel="stylesheet" href="/legacy/css/ux-layer-d2ae1c8e01fb.css" id="ux-layer"><!--/ux-layer-->
+<link rel="stylesheet" href="/legacy/css/page-39740c6cea24.css">
+<link rel="stylesheet" href="/legacy/css/ux-layer-9312c6bd9314.css" id="ux-layer"><!--/ux-layer-->
 <meta name="cips-version" content="3.0">
-<link rel="stylesheet" href="/legacy/css/v2-layer-f86f99a26911.css" id="v2-layer"><!--/v2-layer-->
-<link rel="stylesheet" href="/legacy/css/v3-layer-0ca04283037d.css" id="v3-layer"><!--/v3-layer-->
+<link rel="stylesheet" href="/legacy/css/v2-layer-f7f3007f0d34.css" id="v2-layer"><!--/v2-layer-->
+<link rel="stylesheet" href="/legacy/css/v3-layer-76fd91a3b825.css" id="v3-layer"><!--/v3-layer-->
+<link rel="stylesheet" href="/legacy/css/desk-948af99608e6.css" id="desk-layer"><!--/desk-layer-->
 </head>
 <body>
 <a class="skip" href="#main" onclick="focusMain(event)" data-i18n="skipToMain">Skip to main content</a>
@@ -760,9 +761,9 @@
 
 </main>
 
-<!-- APPLICATION DETAIL / ACTION MODAL -->
-<div class="modal" id="appDetailModal" onclick="if (event.target === this) closeAppDetail()">
-  <div class="modal__box modal__box--wide" role="dialog" aria-modal="true" aria-labelledby="appDetailTitle">
+<!-- AN APPLICATION, OPENED: a page of its own; #main is hidden while it is open -->
+<section class="ks-case" id="appDetailModal" role="main" aria-labelledby="ksCaseH">
+  <div class="modal__box modal__box--wide">
     <h3 id="appDetailTitle"></h3>
     <p class="app-detail__meta" id="appDetailMeta"></p>
     <div id="appDetailProgress"></div>
@@ -776,12 +777,10 @@
       <div class="app-detail__timeline" id="appDetailTimeline"></div>
     </div>
     <div class="app-detail__action" id="appDetailAction"></div>
-    <div class="actions"><span></span><button type="button" class="btn btn--outline" onclick="closeAppDetail()">Close</button></div>
   </div>
-</div>
+</section>
 
 <footer class="footer">
-  <div class="footer__stripe" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="container">
     <div class="footer__grid">
       <div>
@@ -937,63 +936,20 @@
   </div>
 </div>
 
-<!-- OFFICIAL SANCTION ORDER PREVIEW MODAL -->
-<div class="modal" id="sanctionOrderModal" onclick="if (event.target === this) closeSanctionOrder()">
-  <div class="modal__box sanction-doc" role="dialog" aria-modal="true" aria-labelledby="sanctionDocTitle" id="sanctionOrderBody">
-    <div class="sanction-doc__header">
-      <img src="assets/state-emblem.svg" alt="State Emblem of India" class="sanction-doc__emblem">
-      <div class="sanction-doc__gov">Government of India</div>
-      <h1>Ministry of Youth Affairs &amp; Sports</h1>
-      <p class="sanction-doc__dept">Department of Sports</p>
-      <p class="sanction-doc__scheme">Khelo India Sports Goods Manufacturing Scheme</p>
-    </div>
-    <div class="sanction-doc__order-no">
-      <span id="sanctionDocRef">F. No. KISGMS/2026/SO-0001</span>
-      <span id="sanctionDocDate">Dated: 21 December 2026</span>
-    </div>
-    <h2 id="sanctionDocTitle" class="sanction-doc__title">Approval Letter</h2>
-    <div class="sanction-doc__text" id="sanctionDocContent"></div>
-    <div class="sanction-doc__foot">
-      <div class="sanction-doc__copy" id="sanctionDocCopy">
-        <strong>Copy to:</strong>
-        <ol>
-          <li>The Applicant / Authorised Signatory concerned.</li>
-          <li>Project Management Agency (PMA), KISGMS.</li>
-          <li>Guard File.</li>
-        </ol>
-      </div>
-      <div class="sanction-doc__seal">
-        <div>
-          <p class="sanction-doc__faith">Yours faithfully,</p>
-          <div class="sanction-doc__sigspace" aria-hidden="true"></div>
-          <strong class="sanction-doc__signame" id="sanctionDocSig">(Authorised Signatory)</strong><br>
-          <span>For and on behalf of the President of India</span><br>
-          <span>Department of Sports</span><br>
-          <span>Ministry of Youth Affairs &amp; Sports</span><br>
-          <span>Government of India</span>
-        </div>
-      </div>
-    </div>
-    <div class="sanction-doc__actions no-print">
-      <button type="button" class="btn btn--solid btn--sm" id="sanctionPrintBtn" onclick="(window.cipsPrintLetter ? window.cipsPrintLetter() : window.print())">Print Approval Letter</button>
-      <button type="button" class="btn btn--outline btn--sm" onclick="closeSanctionOrder()">Close</button>
-    </div>
-  </div>
-</div>
-
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
 <script src="/legacy/js/page-71fff4f244b6.js"></script>
-<script src="/legacy/js/page-4e624e30d619.js"></script>
-<script src="/legacy/js/page-dd0c5b984b52.js"></script>
-<script src="/legacy/js/page-9e5ad431c7e2.js"></script>
-<script src="/legacy/js/page-1ac9b2d071b0.js"></script>
-<script src="/legacy/js/page-c3dbed2e099a.js"></script>
-<script src="/legacy/js/page-d296f029a14b.js"></script>
+<script src="/legacy/js/page-71eef840c091.js"></script>
+<script src="/legacy/js/page-7a4fefc495dc.js"></script>
+<script src="/legacy/js/page-0ce8bfc5f345.js"></script>
+<script src="/legacy/js/page-18512b7f7e79.js"></script>
+<script src="/legacy/js/page-50868d83505b.js"></script>
+<script src="/legacy/js/page-e114f950ea9c.js"></script>
 <script src="/legacy/js/page-be785848331c.js"></script>
-<script src="/legacy/js/page-c997e671b336.js"></script>
-<script src="/legacy/js/ux-layer-js-bbfe056e8c6d.js" id="ux-layer-js"></script><!--/ux-layer-js-->
-<script src="/legacy/js/v2-layer-js-2df7371ddb90.js" id="v2-layer-js"></script><!--/v2-layer-js-->
-<script src="/legacy/js/v3-layer-js-60d39a8ddd9b.js" id="v3-layer-js"></script><!--/v3-layer-js-->
+<script src="/legacy/js/page-14d108cb63a8.js"></script>
+<script src="/legacy/js/ux-layer-js-fc84afdd23cf.js" id="ux-layer-js"></script><!--/ux-layer-js-->
+<script src="/legacy/js/v2-layer-js-8caa6421e26b.js" id="v2-layer-js"></script><!--/v2-layer-js-->
+<script src="/legacy/js/v3-layer-js-c48cf9ba91b8.js" id="v3-layer-js"></script><!--/v3-layer-js-->
+<script src="/legacy/js/desk-js-b5a7b85c8def.js" id="desk-layer-js"></script><!--/desk-layer-js-->
 </body>
 </html>

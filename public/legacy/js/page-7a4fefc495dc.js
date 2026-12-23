@@ -87,7 +87,8 @@
   /* ---------- Accessibility controls ---------- */
   window.focusMain = function (evt) {
     if (evt) evt.preventDefault();
-    const main = document.getElementById('main');
+    const one = document.querySelector('#appDetailModal.open'), main = one || document.getElementById('main');
+    if (one) one.setAttribute('tabindex', '-1');
     main.focus();
     main.scrollIntoView();
   };
@@ -609,7 +610,7 @@
         : `<div class="banner banner--action"><strong>Waiting on the applicant.</strong> The reviewing authority has asked for changes. The applicant can respond after logging in.</div>`;
     } else if (app.stage === 'sanctioned') {
       cls = 'is-ok';
-      banner = `<div class="banner banner--ok" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><strong>Approved.</strong> Assistance sanctioned: <strong>${app.assist != null ? window.cipsFmtAmt(app.assist, app.assistUnit || 'Cr') : 'As per Guidelines'}</strong>.</div><button type="button" class="btn btn--solid btn--sm" onclick="openSanctionOrder('${esc(app.id)}')">View ${app.code === '1.2' ? 'Approval Letter' : 'Sanction Order'}</button></div>`;
+      banner = `<div class="banner banner--ok" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><strong>Approved.</strong> Assistance sanctioned: <strong>${app.assist != null ? window.cipsFmtAmt(app.assist, app.assistUnit || 'Cr') : 'As per Guidelines'}</strong>.</div>${full && window.cipsLetterLink ? window.cipsLetterLink(app) : ''}</div>`;
     } else if (app.stage === 'rejected') {
       cls = 'is-action';
       banner = `<div class="banner banner--action"><strong>Not approved.</strong> This application was not approved.</div>`;
@@ -1110,38 +1111,6 @@
     startApplication(currentOgCode);
   };
 
-  window.openSanctionOrder = function(id) {
-    const app = loadApps().find(a => a.id === id);
-    if (!app || app.stage !== 'sanctioned') return;
-    
-    const c = COMPONENTS[app.code];
-    const assistStr = app.assist != null ? (app.assist >= 1 ? app.assist.toFixed(2) + ' Crore' : (app.assist * 100).toFixed(2) + ' Lakh') : 'As per Approved Guidelines';
-    
-    document.getElementById('sanctionDocRef').textContent = `Sanction Order No: MYAS/KISGMS/2026/SO-${escHtml(app.id.replace(/^(?:KISM|CIPS)-/, ''))}`;
-    document.getElementById('sanctionDocDate').textContent = `Date: ${fmtDate(app.history.at(-1)?.at || new Date().toISOString())}`;
-    
-    document.getElementById('sanctionDocContent').innerHTML = `
-      <p>Sanction of the Competent Authority in the Ministry of Youth Affairs and Sports, Government of India, is hereby conveyed for financial assistance under the <strong>Khelo India Sports Goods Manufacturing Scheme</strong> to the beneficiary entity detailed below:</p>
-      
-      <table class="og-table" style="margin:16px 0;">
-        <tr><th style="width:35%">Application Reference</th><td><strong>${escHtml(app.id)}</strong></td></tr>
-        <tr><th>Beneficiary Enterprise</th><td><strong>${escHtml(app.entityName)}</strong></td></tr>
-        <tr><th>Scheme Sub-Component</th><td>${escHtml(c ? c.title : app.title)}</td></tr>
-        <tr><th>Approved Project Scope</th><td>${escHtml(app.values?.project || 'As approved by the AMC')}</td></tr>
-        <tr><th>Approved Sanction Amount</th><td><strong style="color:var(--green);font-size:16px">₹ ${assistStr}</strong></td></tr>
-      </table>
-
-      <p>The grant is subject to compliance with the terms and conditions prescribed in the <strong>${escHtml(c ? c.title : '')} Operational Guidelines</strong>, including submission of Utilisation Certificates (GFR 12-C) verified by the statutory auditor, where the Sub-component requires them.</p>
-      
-      <p>Assistance shall be released as the Operational Guidelines of the Sub-component provide, on verification of the claims or progress they require.</p>
-    `;
-
-    document.getElementById('sanctionOrderModal').classList.add('open');
-  };
-
-  window.closeSanctionOrder = function() {
-    document.getElementById('sanctionOrderModal').classList.remove('open');
-  };
 
   window.goTrack = function (raw) {
     const id = String(raw || '').trim();

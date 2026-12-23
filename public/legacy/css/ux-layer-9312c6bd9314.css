@@ -326,7 +326,7 @@ html body .icard[class*="resub"], html body .icard--resub, html body .icard--bac
 html body { --pat: rgba(255, 255, 255, .32); }
 html body .hbar__track, html body .vbar__stack { border-radius: 2px !important; }
 
-/* ---------- Footer: light, with the tricolour rule ---------- */
+/* ---------- Footer: light ---------- */
 html body .footer { box-shadow: none !important; }
 
 /* ---------- Corners: 4px at most on boxes, square page bands ---------- */
@@ -444,7 +444,6 @@ html body .btn--outline:hover, html body .btn--ghost-light:hover, html body .btn
 
 /* ---------- Footer: navy band ---------- */
 html body .footer { background: var(--r-navy) !important; color: var(--r-on-navy) !important; border-top: 0 !important; --focus: #ffffff; }
-html body .footer__stripe { height: 3px !important; }
 html body .footer h2, html body .footer h3, html body .footer .logo__name, html body .footer strong, html body .footer b { color: #fff !important; }
 html body .footer p, html body .footer li, html body .footer span, html body .footer div { color: var(--r-on-navy) !important; }
 html body .footer a { color: #fff !important; text-decoration: underline !important; text-decoration-color: rgba(255, 255, 255, .55) !important; text-underline-offset: 3px; }
@@ -544,9 +543,8 @@ html body #view-home .section { padding-top: 56px !important; padding-bottom: 56
 html body #view-home .section--tint { background: linear-gradient(180deg, var(--x-page), #fff) !important; border: 0 !important; }
 html body #view-home .section-head { border-bottom: 0 !important; padding-bottom: 0 !important; margin-bottom: 22px !important; }
 html body #view-home .section-head h2 { font-size: clamp(24px, 2.4vw, 30px) !important; position: relative; padding-bottom: 12px; }
-html body #view-home .section-head h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--x-navy-2) 60%, #ff9933 60%); }
+html body #view-home .section-head h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 3px; border-radius: 3px; background: var(--x-navy-2); }
 html body #view-home .section-head[style*="center"] h2::after { left: 50%; transform: translateX(-50%); }
-html body #group-interventions .section-head h2::after { background: linear-gradient(90deg, var(--x-warm) 60%, var(--x-navy-2) 60%); }
 
 /* scheme map: a soft surface instead of a ruled box */
 html body .flow-card { border: 0 !important; border-radius: var(--x-radius-lg) !important; box-shadow: var(--x-shadow) !important; background: #fff !important; overflow: hidden; }
@@ -1257,7 +1255,7 @@ html body .pr-gcard > .pr-cover { grid-column: 1; grid-row: 1 / span 6; }
 html body .pr-gcard[hidden], html body #view-guidelines .guidelines__group[hidden] { display: none !important; }
 html body .pr-cover { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 112px; aspect-ratio: 1 / 1.414; padding: 12px 9px 8px; border-radius: 4px 10px 10px 4px; background: linear-gradient(90deg, #e9edf5 0, #fff 7%, #fff 100%); box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 10px 22px rgba(19, 42, 99, .16), 6px 6px 0 -2px #eef1f6, 6px 6px 0 -1px #d9dfea; overflow: hidden; transition: transform .3s cubic-bezier(.2, .8, .2, 1); transform-origin: left center; }
 html body .pr-gcard:hover .pr-cover { transform: perspective(600px) rotateY(-12deg); }
-html body .pr-cover__band { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, #ff9933 33%, #fff 33% 66%, #138808 66%); }
+html body .pr-cover__band { display: none; }
 html body .pr-cover img { width: 20px; height: auto; margin-top: 2px; opacity: .85; }
 html body .pr-cover__gov { font-size: 6.5px; line-height: 1.25; text-align: center; color: #3d4655; font-weight: 700; }
 html body .pr-cover__code { margin-top: 4px; font-size: 15px; font-weight: 900; color: #132a63; }

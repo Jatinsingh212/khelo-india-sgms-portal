@@ -927,6 +927,8 @@
   }
 
   function navigateTo(viewName) {
+    /* a page chosen in the menu takes the place of an open application */
+    if (document.getElementById('appDetailModal').classList.contains('open')) { window.__caseLeft = true; try { window.closeAppDetail(); } finally { window.__caseLeft = false; } }
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
     document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.id === 'nav-' + viewName));
     document.getElementById('topbar').classList.remove('menu-open');
@@ -1402,16 +1404,26 @@
       }
       actionEl.innerHTML = html;
     } else if (!session.role && app.applicantEmail === session.email && app.stage === 'sanctioned') {
-      actionEl.innerHTML = `<div class="approved-box"><p>Your application has been approved.</p><div style="margin-top:10px"><button type="button" class="btn btn--solid btn--sm" onclick="openSanctionOrder('${app.id}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;vertical-align:middle" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>View Official Sanction Order</button></div></div>`;
+      actionEl.innerHTML = `<div class="approved-box"><p>Your application has been approved.</p></div>`;
     } else {
       actionEl.innerHTML = '';
     }
-    document.getElementById('appDetailModal').classList.add('open');
+    /* the application is a page: the list behind it is hidden, and the page starts at its top; an application drawn
+       again (a document marked, a step saved) stays where it was */
+    const page = document.getElementById('appDetailModal'), was = page.classList.contains('open');
+    if (!was) listAt = window.scrollY;
+    const other = !was || page.dataset.app !== id;
+    page.dataset.app = id;
+    page.classList.add('open');
+    if (other) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  let listAt = 0;
   function closeAppDetail() {
-    document.getElementById('appDetailModal').classList.remove('open');
+    const page = document.getElementById('appDetailModal'), was = page.classList.contains('open');
+    page.classList.remove('open');
     activeAppId = null;
+    if (was) window.scrollTo({ top: listAt, behavior: 'instant' });
   }
 
   function deptAct(id, action) {

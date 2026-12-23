@@ -1,8 +1,8 @@
 /* What the page is given when it opens: only what the person signed in may see.
    - not signed in: the Calls for Proposals (and their own registration once their OTP is checked);
-   - an applicant: their own applications and registration, the calls, and the files they uploaded;
+   - an applicant: their own applications and registration, the calls, the files they uploaded and the letters given to them;
    - an official: every application and registration, the calls and their log, and the files of those records. */
-import { asc, eq, isNotNull, or, sql } from 'drizzle-orm';
+import { asc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import { db, schema } from './db';
 import { env } from './env';
 import { legacySession, type Who } from './auth';
@@ -27,7 +27,7 @@ export async function bootFor(who: Who) {
   } else if (who.kind === 'applicant') {
     apps = await db.select().from(T.applications).where(eq(T.applications.applicantAccount, acct!.id)).orderBy(asc(T.applications.submittedAt), asc(T.applications.id));
     regs = await db.select().from(T.registrations).where(or(acct!.registrationId ? eq(T.registrations.id, acct!.registrationId) : sql`false`, acct!.mobile ? eq(T.registrations.mobile, acct!.mobile) : sql`false`)).orderBy(asc(T.registrations.submittedAt));
-    files = await db.select().from(T.files).where(or(eq(T.files.uploadedByAccount, acct!.id), sid ? eq(T.files.uploadedBySession, sid) : sql`false`, acct!.registrationId ? eq(T.files.registrationId, acct!.registrationId) : sql`false`));
+    files = await db.select().from(T.files).where(or(eq(T.files.uploadedByAccount, acct!.id), sid ? eq(T.files.uploadedBySession, sid) : sql`false`, acct!.registrationId ? eq(T.files.registrationId, acct!.registrationId) : sql`false`, apps.length ? inArray(T.files.applicationId, apps.map(a => a.id)) : sql`false`));
     data.cipsIncubators = (await db.select().from(T.incubatorDecisions)).map(r => r.record);
   } else if (who.session) {
     if (who.session.pendingMobile) regs = await db.select().from(T.registrations).where(eq(T.registrations.mobile, who.session.pendingMobile)).orderBy(asc(T.registrations.submittedAt));
@@ -36,7 +36,7 @@ export async function bootFor(who: Who) {
   data.cipsApplications = apps.map(a => { versions.apps[a.id] = a.version; return a.record; });
   data.cipsV3Regs = regs.map(r => { versions.regs[r.id] = r.version; return r.record; });
   data.kv3FileIndex = files.sort((a, b) => +new Date(a.createdAt) - +new Date(b.createdAt))
-    .map(f => ({ k: f.key, n: f.name, s: f.size, m: f.lastModified ? Number(f.lastModified) || f.lastModified : undefined, t: f.type, at: new Date(f.createdAt).toISOString() }));
+    .map(f => ({ k: f.key, n: f.name, s: f.size, m: f.lastModified ? Number(f.lastModified) || f.lastModified : undefined, t: f.type, at: new Date(f.createdAt).toISOString(), a: f.applicationId || undefined }));
   /* the demonstration's "Clear all applications" box says how many there are */
   const appCount = env.demo ? Number((await db.select({ n: sql<number>`count(*)` }).from(T.applications))[0]?.n || 0) : undefined;
   return { demo: env.demo, session: legacySession(who), data, versions, appCount };

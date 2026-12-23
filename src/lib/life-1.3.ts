@@ -228,16 +228,6 @@ register('1.3', {
   },
 
   actions: {
-    /* The Approval Letter: the shared checks (v3 3934-3946, v2 4649-4653), then its contents. v2 4425, 4650: one box
-       for each of its 12 items, in the order of the data, labelled with the item. */
-    issue: (c, base) => {
-      const r = base(c);
-      const { old, L0, L1 } = c, k = L0.letters.length, l = h(old).letters(old)[k], x = L1.letters[k];
-      const items = (l.contents || []).filter((t: string) => !/number and date|letter number/i.test(t));
-      if (x.items.length !== items.length || x.items.some((it: any, i: number) => !keysAre(it, ['label', 'value']) || !sameText(old, it.label, items[i]) || typeof it.value !== 'string')) no(M.notStep);
-      return r;
-    },
-
     /* An annual claim (v3 3963-3980 and 8586-8593, then v2 4670-4685). */
     fileClaim: (c, base) => {
       const { old, L0, L1 } = c, H = h(old);

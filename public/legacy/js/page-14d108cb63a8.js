@@ -71,7 +71,7 @@
   /* ---------- 5. Dialogs: focus moves in, stays in, Escape closes, focus returns ---------- */
   const CLOSERS = {
     loginModal: () => closeLoginModal(), registerModal: () => closeRegisterModal(), grievanceModal: () => closeGrievanceModal(), appDetailModal: () => closeAppDetail(),
-    receiptModal: () => closeReceipt(), paletteModal: () => closePalette(), agendaModal: () => document.getElementById('agendaModal').classList.remove('open'), langGate: () => chooseLang('en'), ogReaderModal: () => closeOgReader(), sanctionOrderModal: () => closeSanctionOrder()
+    receiptModal: () => closeReceipt(), paletteModal: () => closePalette(), agendaModal: () => document.getElementById('agendaModal').classList.remove('open'), langGate: () => chooseLang('en'), ogReaderModal: () => closeOgReader()
   };
   const openers = new Map();
   const isOpen = m => m.classList.contains('open');

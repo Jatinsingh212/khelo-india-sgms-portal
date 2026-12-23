@@ -203,7 +203,7 @@ function written(c: Ctx, r: Result): Result {
   switch (r.name) {
     case 'issue': {                                                                                                   /* 4650 */
       const x = L1.letters[L0.letters.length];
-      bad(!typed(x.note) || x.items.some((it: any) => it.value !== it.value.trim()));
+      bad(!typed(x.note));
       named(x.by); break;
     }
     case 'accept': {                                                                                                  /* 4660; v3-layer 9730-9733 */
@@ -286,16 +286,6 @@ register('2.3', {
   },
 
   actions: writes({
-    /* The Sanction Order. v2-layer 4425 and 4650: its items are the Order's contents, in order, each with what the
-       Department writes in its box (v3-layer 5784-5801 fills the boxes from the appraisal record; they stay editable). */
-    issue: (c, base) => {
-      const r = base(c);
-      const k = c.L0.letters.length, l = h(c.old).letters(c.old)[k], x = c.L1.letters[k];
-      const want: string[] = ((l && l.contents) || []).filter((t: string) => !/number and date|letter number/i.test(t));
-      if (x.items.length !== want.length || x.items.some((it: any, i: number) => !keysAre(it, ['label', 'value']) || !sameText(c.old, it.label, want[i]) || typeof it.value !== 'string')) no(M.notStep);
-      return r;
-    },
-
     /* The Incubator accepts within 60 days (23.2), with the Project Lead's letter of acceptance (8.2).
        v3-layer 9717-9723: the letter is asked for before Version 3's checks of the step (its box is on the screen only
        while the acceptance is open to the applicant, so the step must be open for it to be asked for); 9730-9733: once

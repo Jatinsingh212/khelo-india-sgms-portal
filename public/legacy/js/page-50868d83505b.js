@@ -212,7 +212,7 @@
 
   /* ---------- The review dialog: each role's own step ---------- */
   const fields = document.getElementById('appDetailFields');
-  const brief = document.createElement('div');
+  const brief = document.createElement('div'); brief.id = 'appDetailBrief';
   fields.before(brief);
   const amountInput = (id, label, amount, unit, hint) => `
     <div class="amount-field">
@@ -258,7 +258,7 @@
           ? `<div class="brief brief--warn"><h4>No more responses allowed</h4><p>You have used both of your 2 responses. The reviewing authority will decide how to proceed${app.deficiencyRemarks ? `. Latest remark: ${esc(app.deficiencyRemarks)}` : ''}.</p></div>`
           : `<div class="brief brief--warn"><h4>Action needed from you</h4><p>${app.deficiencyRemarks ? esc(app.deficiencyRemarks) : `Replace ${plural(docs.length, 'document')} marked by the reviewer.`} You have used ${used} of 2 responses.</p></div>`;
       }
-      if (app.stage === 'sanctioned') brief.innerHTML = `<div class="brief"><h4>Sanctioned assistance</h4><div class="brief__row"><div class="brief__fig"><span>Amount approved by the Department of Sports</span><b>${app.assist != null ? fmtAmt(app.assist, app.assistUnit) : 'Approved'}</b></div></div><p>Released as set out in the Operational Guidelines for ${esc(app.title)}.</p><div style="margin-top:10px"><button type="button" class="btn btn--solid btn--sm" onclick="openSanctionOrder('${esc(app.id)}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;vertical-align:middle" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>View Official Sanction Order</button></div></div>`;
+      if (app.stage === 'sanctioned') brief.innerHTML = `<div class="brief"><h4>Sanctioned assistance</h4><div class="brief__row"><div class="brief__fig"><span>Amount approved by the Department of Sports</span><b>${app.assist != null ? fmtAmt(app.assist, app.assistUnit) : 'Approved'}</b></div></div><p>Released as set out in the Operational Guidelines for ${esc(app.title)}.</p>${window.cipsLetterLink ? window.cipsLetterLink(app) : ''}</div>`;
       return;
     }
 
@@ -301,15 +301,13 @@
         <div class="brief__fig"><span>Recommended by</span><b style="font-size:15px">PMA: Recommendation desk</b></div></div>
         ${rec ? `<p><b>${fmtDate(rec.at)}, ${esc(rec.actor)}:</b> ${esc(rec.remarks || 'No remarks')}</p>` : ''}</div>`;
       const remarks = document.getElementById('actionRemarks');
-      if (remarks) remarks.previousElementSibling.insertAdjacentHTML('beforebegin', amountInput('sancAmount', 'Assistance to sanction', app.assist != null ? app.assist : ind ? ind.amount : null, app.assistUnit || (ind && ind.unit), 'Used when you choose Approve. It is written into the Sanction Order record and shown to the applicant.'));
+      if (remarks) remarks.previousElementSibling.insertAdjacentHTML('beforebegin', amountInput('sancAmount', 'Assistance to sanction', app.assist != null ? app.assist : ind ? ind.amount : null, app.assistUnit || (ind && ind.unit), 'Used when you choose Approve. It is shown to the applicant.'));
       return;
     }
 
     // Officials looking at an application that is not at their step: a read-only summary.
     if (app.assist != null || ind) {
-      const sancBtn = app.stage === 'sanctioned'
-        ? `<div style="margin-top:10px"><button type="button" class="btn btn--solid btn--sm" onclick="openSanctionOrder('${esc(app.id)}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;vertical-align:middle" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>View Official Sanction Order</button></div>`
-        : '';
+      const sancBtn = app.stage === 'sanctioned' && window.cipsLetterLink ? window.cipsLetterLink(app) : '';
       brief.innerHTML = `<div class="brief"><h4>Assistance</h4><div class="brief__row">
         ${app.assist != null ? `<div class="brief__fig"><span>${app.stage === 'sanctioned' ? 'Sanctioned' : 'Recommended'}</span><b>${fmtAmt(app.assist, app.assistUnit)}</b></div>` : ''}${indicativeHtml(ind, app.code)}</div>
         <p>${mine ? '' : 'View only. Only the authority currently holding this application can act on it.'}</p>${sancBtn}</div>`;
@@ -383,9 +381,6 @@
         if (p && a.assist != null && !p.dataset.amt) {
           p.dataset.amt = '1';
           p.insertAdjacentHTML('beforeend', ` <b>Sanctioned assistance: ${fmtAmt(a.assist, a.assistUnit)}.</b>`);
-        }
-        if (!box.querySelector('.btn-sanc-order')) {
-          box.insertAdjacentHTML('beforeend', `<div style="margin-top:10px"><button type="button" class="btn btn--solid btn--sm btn-sanc-order" onclick="openSanctionOrder('${a.id}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px;vertical-align:middle" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>View Official Sanction Order</button></div>`);
         }
       }
     });

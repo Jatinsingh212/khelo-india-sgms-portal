@@ -3,7 +3,7 @@
 Version 3 of the portal, with a server and a PostgreSQL database. Built in stages (see "Next.js Version Plan.docx").
 This is stage 1: the Version 3 screens, unchanged in look, now keep everything on the server.
 
-Nothing here is deployed or published.
+Changes here reach the website only with `npm run cf:deploy` (see "On Cloudflare").
 
 ## Run it on this PC
 
@@ -44,7 +44,7 @@ npm run official:add -- --email officer@example.gov.in --name "Officer Name" --o
 
 | Command | What it does |
 |---|---|
-| `npm run import:v3` | Brings the Version 3 page in again from `../html version of portal` (after a change to Version 3). It reads that folder and never changes it. |
+| `npm run import:v3` | Brings the Version 3 page in again from `../html version of portal` (after a change to Version 3). It reads that folder and never changes it. **Do not run it any more:** it would overwrite every change made to the screens since 18 Dec 2026. |
 | `npm run db:migrate` | Brings the database up to date (also done by `npm run dev`). |
 | `npm run db:generate` | Makes a new migration after a change to `src/lib/db/schema.ts`. |
 | `npm run check` | Checks that no file has a long dash, and checks the code's types. |
@@ -79,6 +79,10 @@ CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://sgms:sgms@12
 - `legacy/page.html` and `public/legacy/`: the Version 3 page, its styles and scripts, made by `npm run import:v3`.
   The import changes the page only where it must talk to the server; each change is listed in
   `scripts/import-v3.mjs`, and the import stops if Version 3 has changed in one of those places.
+- `public/legacy/css/desk-….css` and `public/legacy/js/desk-js-….js`: the dashboards with the side menu and the page of an
+  opened application (23 Dec 2026). The files in `public/legacy` are kept by browsers for a year, so each carries the first
+  12 characters of the sha256 of its content in its name; after a change, give it the new name and write that into
+  `legacy/page.html`.
 - `legacy/rules.json`: Version 3's own rule data (each Sub-component's rules, evaluation matrix and limits, and who
   may apply), taken from the page by the import, for the server's checks.
 - `public/sgms/bridge.js`: runs first in the page. The screens still read and write their records as before; the
@@ -167,7 +171,9 @@ and Hindi; where a box is left empty, the step's own words ("Add the reasons.", 
 The steps below are those of 1.1; the other Sub-components follow the same pattern with their own letters,
 agreements, conditions, claim documents, chains and limits.
 
-- Letters (the Department's Letters and releases desk): in order, each only when due. The Approval Letter may name the
+- Letters: the portal writes none. The Letters desk (Department of Sports) or the Decision desk (AMC) enters the number and
+  the date and uploads the signed PDF, in order, each only when due; the applicant opens that same file. A letter without
+  a file or with a date in the future is refused, and a saved letter is not replaced. The Approval Letter may name the
   zone; no other zone on the register may have that name. The Sanction Order only after Clause 25 assistance is
   sanctioned, and, where the decision altered the scope or cost, only after the revised statements (14.1).
 - Clause 25 assistance (a request): not for an additional zone (12.3); one at a time and once only; the Detailed

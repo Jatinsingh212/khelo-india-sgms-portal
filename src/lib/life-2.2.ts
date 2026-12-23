@@ -405,15 +405,8 @@ register('2.2', {
   },
 
   actions: checked({
-    /* The Sanction Order. v2-layer 4650: its items are the Order's contents, in order, as the Department fills them in
-       (the 2.2 page prefills them from the appraisal and the approval, 6597-6602). */
-    issue: (c, base) => {
-      const r = base(c);
-      const k = c.L0.letters.length, l = h(c.old).letters(c.old)[k], x = c.L1.letters[k];
-      const want = ((l && l.contents) || []).filter((t: string) => !/number and date|letter number/i.test(t));
-      if (x.items.length !== want.length || x.items.some((it: any, i: number) => !keysAre(it, ['label', 'value']) || !sameText(c.old, it.label, want[i]) || typeof it.value !== 'string')) no(M.notStep);
-      return r;
-    },
+    /* The Sanction Order: the shared check is enough; checked() adds what every step of 2.2 writes. */
+    issue: (c, base) => base(c),
 
     /* The agreement (coe, res, lab). The applicant's upload (agrsign) is the only step that writes the signed file:
        v3's check (3959) takes the applicant first and then refuses a second upload over the first as not due. v3's

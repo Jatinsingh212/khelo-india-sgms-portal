@@ -71,6 +71,9 @@ export const M = {
   details: ['Add the details.', 'विवरण जोड़ें।'],
   closeRemarks: ['Add the verification remarks.', 'सत्यापन टिप्पणी जोड़ें।'],
   fileMissing: ['A file has not reached the portal. Choose it again and repeat the step.', 'कोई फ़ाइल पोर्टल तक नहीं पहुंची। उसे फिर से चुनें और चरण दोहराएं।'],
+  letterFile: ['Upload the signed letter.', 'हस्ताक्षरित पत्र अपलोड करें।'],
+  letterNo: ['Enter the number of the letter.', 'पत्र की संख्या दर्ज करें।'],
+  letterDesk: ["Only the Department's Decision desk or Letters and releases desk can upload a letter.", 'पत्र केवल विभाग का निर्णय डेस्क या पत्र और राशि जारी करने वाला डेस्क अपलोड कर सकता है।'],
   clock: ['The time of this step is not right. Reload the page and try again.', 'इस चरण का समय सही नहीं है। पृष्ठ फिर से लोड करें और फिर से प्रयास करें।']
 } as const;
 export const DESK_NAME: Record<string, Pair> = {
@@ -392,6 +395,7 @@ export function checkLife(who: Who, desk: string | null, old: any, rec: any, lin
   return r;
 }
 function pickStep(c: Ctx, changed: string[]): Result {
+  if (changed.length === 1 && changed[0] === 'letters' && Array.isArray(c.L0.letters) && Array.isArray(c.L1.letters) && c.L0.letters.length === c.L1.letters.length) return letterFile(c);
   const own = R(c.old).route;
   if (own) { const r = own(c, changed); if (r) return r; }
   const has = (k: string) => changed.includes(k);
@@ -412,7 +416,7 @@ function pickStep(c: Ctx, changed: string[]): Result {
 /* The typed boxes of the after-approval screens, the same for every Sub-component (v2-layer 4412 remarksBox, 2000
    characters; 4459 agreement reference 80; 4522 PFMS reference 40; 4539 report period 60; 4589 refund UTR 30). The
    screens save them trimmed (v2 val()). A new or changed text that is longer, or has spaces around it, is not from the
-   screens. Letter items have no limit (v2-layer 4425). */
+   screens. */
 const BOX = { remarks: 2000, ref: 80, pfms: 40, period: 60, utr: 30 };
 const boxed = (v: any, max: number) => { if (typeof v === 'string' && (v !== v.trim() || v.length > max)) no(M.notStep); };
 const changedOnly = (a: any, b: any) => canon(a) !== canon(b);
@@ -476,6 +480,8 @@ export function file(c: Ctx, f: any) {
 export const isApplicant = (c: Ctx) => c.who.kind === 'applicant' || no(M.applicant);
 export const atDesk = (c: Ctx, d: string) => (c.who.kind === 'official' && c.desk === d);
 export const lettersDesk = (c: Ctx) => atDesk(c, 'letters') || only('letters');
+/* a letter is uploaded by the AMC (the Decision desk) or by the Department's Letters and releases desk (the owner, 23 December 2026) */
+export const letterDesk = (c: Ctx) => atDesk(c, 'letters') || atDesk(c, 'decision') || no(M.letterDesk);
 export const SERVER_DESK: Record<string, string> = { letters: 'letters', verify: 'verify', committee: 'appraisal', amc: 'decision' };
 export const deskOf = (role: string) => (role === 'department' ? 'letters' : role === 'pma' ? 'verify' : /^sec_/.test(role || '') ? 'committee' : role === 'amc' ? 'amc' : null);
 /* the person holds the desk a claim or request is at (v3 IS, by desk) */
@@ -490,26 +496,45 @@ export const changedIndex = (a: any[], b: any[]) => {
 };
 export const changedKey = (a: any, b: any) => { const ks = [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].filter(k => canon((a || {})[k]) !== canon((b || {})[k])); if (ks.length !== 1) no(M.notStep); return ks[0]; };
 
-/* ---------------- letters ---------------- */
+/* ---------------- letters ----------------
+   The portal writes no letters. The signed letter is uploaded as a file, with its number and its date as they stand on it. */
+const ISSUED = (kind: string) => `${kind} issued by the Department, for and on behalf of the President of India`;
+function signed(c: Ctx, x: any, kind: string) {
+  if (!x || typeof x !== 'object' || !x.file) no(M.letterFile);
+  if (!keysAre(x, ['kind', 'no', 'date', 'at', 'by', 'file', 'note']) || !sameText(c.old, x.kind, kind) || x.note !== '' || x.by !== myName(c)) no(M.notStep);
+  if (!txt(x.no)) no(M.letterNo);
+  boxed(x.no, BOX.ref);
+  if (!isDay(x.date) || x.date > latestToday()) no(M.date);
+  if (!keysAre(x.file, ['name', 'size', 'at', 'k']) || typeof x.file.name !== 'string' || typeof x.file.size !== 'number') no(M.fileMissing);
+  fresh(x.file.at); file(c, x.file);
+}
+/* an entry of before 23 December 2026 has no file: the signed letter is added to it once, and its time of issue stays */
+function letterFile(c: Ctx): Result {
+  const { old, L0, L1 } = c;
+  letterDesk(c);
+  const k = changedIndex(L0.letters, L1.letters), was = L0.letters[k], x = L1.letters[k], l = h(old).letters(old)[k];
+  if (!l || !was || was.file) no(M.state);
+  signed(c, x, l.kind);
+  if (x.at !== was.at) no(M.notStep);
+  const E = clone(L0); E.letters[k] = x;
+  expect(c, E);
+  lineIs(c, [ISSUED(l.kind)], x.no);
+  return { name: 'letter file', top: [] };
+}
 function issue(c: Ctx): Result {
   const { old, L0, L1 } = c, H = h(old);
-  lettersDesk(c);
+  letterDesk(c);
   const k = L0.letters.length, l = H.letters(old)[k], ph = H.phase(old);
   if (!Array.isArray(L1.letters) || L1.letters.length !== k + 1 || !l || !ph || ph.key !== 'issue' || ph.letter !== k) no(M.state);
   if ((/Sanction/i.test(l.kind) || (old.code === '1.2' && /Approval Letter/i.test(l.kind)))) sumPositive(c);
   if (old.code === '1.1' && needAlter(old) && /Sanction Order/i.test(l.kind)) no(M.alterFirst);
   const x = L1.letters[k];
-  const abbr = /Approval Letter/i.test(l.kind) ? 'AL' : /Sanction Letter/i.test(l.kind) ? 'SL' : /Sanction Order/i.test(l.kind) ? 'SO' : 'L';
-  /* the year the letter is issued in, on the officer's computer (v2-layer 4651): the year of its time in some zone */
-  const numOf = (year: number) => `No. KISGMS/${old.code}/${abbr}/${String(old.id).split('-').pop()}/${year}`;
-  if (!keysAre(x, ['kind', 'no', 'at', 'by', 'items', 'note']) || !sameText(old, x.kind, l.kind) || !Array.isArray(x.items) || typeof x.note !== 'string') no(M.notStep);
+  signed(c, x, l.kind);
   fresh(x.at);
-  if (!someZone(o => x.no === numOf(+dayAt(x.at, o).slice(0, 4)))) no(M.notStep);
-  const num = x.no;
   const E = clone(L0); E.letters[k] = x;
   if (k === 0) { fresh(L1.started); E.started = L1.started; }
   expect(c, E);
-  lineIs(c, [`${l.kind} issued by the Department, for and on behalf of the President of India`], num);
+  lineIs(c, [ISSUED(l.kind)], x.no);
   /* 1.1: the name of the designated zone, optional, and unique on the register (13.1) */
   const top: string[] = [];
   if (old.code === '1.1' && k === 0 && canon(old.zoneName) !== canon(c.rec.zoneName)) {
@@ -991,7 +1016,7 @@ function alter(c: Ctx): Result {
   if (!Array.isArray(files) || files.length !== 3) no(M.alterAll);
   files.forEach((f: any) => { file(c, f); fresh(f.at); });
   expect(c, { ...clone(L0), alter14: { ...L0.alter14, files } });
-  lineIs(c, [ALTER_DONE]);
+  lineIs(c, [ALTER_DONE, ALTER_DONE + ' (para 14.1)']);   /* the screen writes the clause number; both are the same step */
   return { name: 'revised statements', top: [] };
 }
 
