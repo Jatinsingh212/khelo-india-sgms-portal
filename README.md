@@ -69,6 +69,11 @@ Once: put the Neon connection string (the direct one, not the pooled one) in `.e
     npm run cf:migrate       the tables in the cloud database (also after a release that adds a migration)
     npm run cf:hyperdrive    the Hyperdrive link; its id goes into wrangler.jsonc (already made)
 
+The Worker is connected with the GitHub repository (Cloudflare, Worker `india-sgms-next`, Settings, Builds): every push
+to `main` is built there with `npm run cf:build`. The deploy command is `npx opennextjs-cloudflare upload`, which stores the
+finished build and leaves the website as it is. With `npx opennextjs-cloudflare deploy` in its place a push to `main` goes
+live by itself. Other branches are not built, and stored versions have no address of their own.
+
 Each release: `npm run cf:deploy`. To try the Worker on this PC first: `npm run db:start` in one window, then
 `npm run cf:build` and, in another, set CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false and
 CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://sgms:sgms@127.0.0.1:54329/sgms and run

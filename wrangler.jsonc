@@ -9,6 +9,9 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
+  /* the website has its own address; stored versions that are not published yet have none */
+  "workers_dev": true,
+  "preview_urls": false,
   "vars": {
     "SGMS_RUNTIME": "cloudflare",
     "DEMO_MODE": "true",
