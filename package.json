@@ -3,6 +3,7 @@
   "version": "3.0.0",
   "private": true,
   "description": "Khelo India Sports Goods Manufacturing Scheme portal (Version 3) with a server and a PostgreSQL database",
+  "packageManager": "npm@11.6.1",
   "engines": {
     "node": ">=20.9"
   },
