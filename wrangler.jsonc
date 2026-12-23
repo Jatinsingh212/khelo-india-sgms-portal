@@ -1,0 +1,27 @@
+/* The Cloudflare Worker that runs this Next.js version (a test address, separate from the live Version 3 site).
+   Build and send: npm run cf:deploy. Settings that are not secret are here; nothing secret is kept in this file:
+   the database address lives in the Hyperdrive link, made once with wrangler hyperdrive create. */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "india-sgms-next",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "vars": {
+    "SGMS_RUNTIME": "cloudflare",
+    "DEMO_MODE": "true",
+    "OTP_SENDER": "demo",
+    "SESSION_IDLE_MINUTES": "30",
+    "FILE_STORE": "db",
+    "S3_PREFIX": "uploads/",
+    "MAX_UPLOAD_MB": "10"
+  },
+  /* the database (PostgreSQL on Neon), reached through Hyperdrive; its id is set once the link is made. Run on this PC
+     (wrangler dev), the Worker uses the local database instead */
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "b65e06ab4ce54c41b00c5f736c046ca8", "localConnectionString": "postgres://sgms:sgms@127.0.0.1:54329/sgms" }]
+  /* uploaded files are kept in the database (FILE_STORE=db). To keep them in R2 instead: turn R2 on, make the bucket
+     (npx wrangler r2 bucket create india-sgms-next-files), set FILE_STORE to r2 and add
+     "r2_buckets": [{ "binding": "FILES", "bucket_name": "india-sgms-next-files" }] */
+}

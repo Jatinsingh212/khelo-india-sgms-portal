@@ -1,0 +1,46 @@
+{
+  "name": "kisgms-portal",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Khelo India Sports Goods Manufacturing Scheme portal (Version 3) with a server and a PostgreSQL database",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "db:start": "node scripts/db.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/migrate.mjs",
+    "build": "node scripts/embed-page.mjs && next build",
+    "start": "next start",
+    "import:v3": "node scripts/import-v3.mjs",
+    "official:add": "tsx scripts/add-official.ts",
+    "check": "node scripts/check-text.mjs && tsc --noEmit",
+    "cf:build": "node scripts/embed-page.mjs && opennextjs-cloudflare build",
+    "cf:deploy": "node scripts/embed-page.mjs && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:migrate": "node scripts/migrate-cloud.mjs",
+    "cf:hyperdrive": "node scripts/cf-hyperdrive.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-pinpoint-sms-voice-v2": "^3.1192.0",
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "@aws-sdk/client-sesv2": "^3.1192.0",
+    "drizzle-orm": "^0.45.4",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.1",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "embedded-postgres": "^17.12.0-beta.19",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "wrangler": "^4.176.0"
+  }
+}
