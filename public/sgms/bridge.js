@@ -49,7 +49,9 @@
   }
 
   /* ---------- talking to the server ---------- */
+  var calls = 0;
   function call(method, url, body) {
+    calls++;
     var x = new XMLHttpRequest();
     try {
       x.open(method, url, false);
@@ -179,6 +181,19 @@
       if (!r.ok) { refused(r); return false; }
       if (r.changed || !matches(email, role)) refresh();
       return true;
+    },
+    /* the records as they stand on the server now, fetched while a list is read; the page does not wait. The answer is not
+       used when something was saved or somebody signed in or out in the meantime, or when free() says no.
+       changed() runs only when something is new */
+    again: function (free, changed) {
+      if (queued || outTimer || !current || typeof fetch !== 'function') return;
+      var n = calls, who = current, apps = cache.cipsApplications, regs = cache.cipsV3Regs;
+      fetch('/api/boot', { headers: { 'X-SGMS': '1' }, credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (r) {
+        var s = r && r.ok && r.session;
+        if (!s || n !== calls || queued || outTimer || current !== who || s.kind !== who.kind || s.role !== who.role || !same(s.email, who.email) || !free()) return;
+        seed(r);
+        if (cache.cipsApplications !== apps || cache.cipsV3Regs !== regs) changed();
+      }).catch(function () {});
     },
     /* the screens signed out; a desk change signs in again at once, and then nothing is sent */
     loggedOut: function () {

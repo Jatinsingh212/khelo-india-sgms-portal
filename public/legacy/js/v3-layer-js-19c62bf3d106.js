@@ -1,4 +1,8 @@
 
+/* the texts of a part of the page, for the programs below that change the portal's own wording. What somebody typed
+   ([data-v3-typed]) is passed over, so that it is read as it was written. */
+window.v3Walk = function (root) { return document.createTreeWalker(root, 4 /* SHOW_TEXT */, { acceptNode: function (n) { var p = n.parentElement; return p && p.closest('[data-v3-typed]') ? 2 : 1; } }); };
+
 window.KV3_SIZES = {"OG/Khelo India Sports Goods Manufacturing Scheme Operational Guidelines.pdf": 1540125, "OG/revised/AIS OG revised.pdf": 589139, "OG/revised/Branding Outreach Support OG revised.pdf": 123938, "OG/revised/SGMZ OG revised.pdf": 256400, "OG/revised/TLI OG revised.pdf": 535578, "OG/revised/Testing and Certification OG revised.pdf": 181100, "OG/revised/annex/AIS-Annexure-1.pdf": 132523, "OG/revised/annex/AIS-Annexure-10.1.pdf": 143611, "OG/revised/annex/AIS-Annexure-10.2.pdf": 106905, "OG/revised/annex/AIS-Annexure-10.3.pdf": 94182, "OG/revised/annex/AIS-Annexure-10.4.pdf": 93911, "OG/revised/annex/AIS-Annexure-10.5.pdf": 124276, "OG/revised/annex/AIS-Annexure-10.6.pdf": 126849, "OG/revised/annex/AIS-Annexure-10.7.pdf": 105993, "OG/revised/annex/AIS-Annexure-10.8.pdf": 98683, "OG/revised/annex/AIS-Annexure-10.pdf": 92891, "OG/revised/annex/AIS-Annexure-11.pdf": 131479, "OG/revised/annex/AIS-Annexure-12.pdf": 98505, "OG/revised/annex/AIS-Annexure-2.pdf": 132741, "OG/revised/annex/AIS-Annexure-3A.pdf": 94246, "OG/revised/annex/AIS-Annexure-3B.pdf": 95629, "OG/revised/annex/AIS-Annexure-3C.pdf": 94808, "OG/revised/annex/AIS-Annexure-4.pdf": 123477, "OG/revised/annex/AIS-Annexure-5.pdf": 96590, "OG/revised/annex/AIS-Annexure-6.pdf": 128134, "OG/revised/annex/AIS-Annexure-7.pdf": 126142, "OG/revised/annex/AIS-Annexure-8.pdf": 128072, "OG/revised/annex/AIS-Annexure-9.pdf": 122185, "OG/revised/annex/SGMZ-Annexure-I.pdf": 101680, "OG/revised/annex/SGMZ-Annexure-II.pdf": 149459, "OG/revised/annex/SGMZ-Annexure-III.pdf": 90625, "OG/revised/annex/SGMZ-Annexure-IV.pdf": 94930, "OG/revised/annex/TLI-Annexure-1.pdf": 122614, "OG/revised/annex/TLI-Annexure-10.pdf": 104082, "OG/revised/annex/TLI-Annexure-11.pdf": 125874, "OG/revised/annex/TLI-Annexure-12.pdf": 99935, "OG/revised/annex/TLI-Annexure-2A.pdf": 93365, "OG/revised/annex/TLI-Annexure-2B.pdf": 94750, "OG/revised/annex/TLI-Annexure-2C.pdf": 93774, "OG/revised/annex/TLI-Annexure-3.pdf": 116114, "OG/revised/annex/TLI-Annexure-4.pdf": 94176, "OG/revised/annex/TLI-Annexure-5.pdf": 120509, "OG/revised/annex/TLI-Annexure-6.pdf": 118705, "OG/revised/annex/TLI-Annexure-7.pdf": 121134, "OG/revised/annex/TLI-Annexure-8.1.pdf": 134639, "OG/revised/annex/TLI-Annexure-8.2.pdf": 102820, "OG/revised/annex/TLI-Annexure-8.3.pdf": 93064, "OG/revised/annex/TLI-Annexure-8.4.pdf": 93088, "OG/revised/annex/TLI-Annexure-8.5.pdf": 116808, "OG/revised/annex/TLI-Annexure-8.6.pdf": 119351, "OG/revised/annex/TLI-Annexure-8.7.pdf": 104603, "OG/revised/annex/TLI-Annexure-8.pdf": 92458, "OG/revised/annex/TLI-Annexure-9.pdf": 104317, "OG/revised/annex/Testing-and-Certification-Annexure-I.pdf": 101633, "OG/revised/annex/Testing-and-Certification-Annexure-II.pdf": 108880, "OG/revised/annex/Testing-and-Certification-Annexure-III.pdf": 104175, "OG/latest/Anchor-Investment-Support.pdf": 625395, "OG/latest/Branding-and-Outreach-Support.pdf": 241405, "OG/latest/Research-and-Skill-Development.pdf": 316497, "OG/latest/Start-up-Support.pdf": 269938, "OG/latest/Support-for-Existing-Clusters.pdf": 431296, "OG/latest/Support-for-Setting-up-SGMZ.pdf": 428593, "OG/latest/Testing-and-Certification-Support.pdf": 281377, "OG/latest/Turnover-Linked-Support.pdf": 556269, "OG/latest/annex/Anchor-Investment-Support-Annexure-1.pdf": 284290, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.1.pdf": 250180, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.2.pdf": 215355, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.3.pdf": 204751, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.4.pdf": 204401, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.5.pdf": 276566, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.6.pdf": 277553, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.7.pdf": 214578, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.8.pdf": 208498, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.pdf": 203347, "OG/latest/annex/Anchor-Investment-Support-Annexure-11.pdf": 283881, "OG/latest/annex/Anchor-Investment-Support-Annexure-2.pdf": 282394, "OG/latest/annex/Anchor-Investment-Support-Annexure-3A.pdf": 204734, "OG/latest/annex/Anchor-Investment-Support-Annexure-3B.pdf": 205958, "OG/latest/annex/Anchor-Investment-Support-Annexure-3C.pdf": 205007, "OG/latest/annex/Anchor-Investment-Support-Annexure-4.pdf": 275893, "OG/latest/annex/Anchor-Investment-Support-Annexure-5.pdf": 206083, "OG/latest/annex/Anchor-Investment-Support-Annexure-6.pdf": 281027, "OG/latest/annex/Anchor-Investment-Support-Annexure-7.pdf": 278548, "OG/latest/annex/Anchor-Investment-Support-Annexure-8.pdf": 236107, "OG/latest/annex/Anchor-Investment-Support-Annexure-9.pdf": 231711, "OG/latest/annex/Branding-and-Outreach-Support-Annexure-I.pdf": 200136, "OG/latest/annex/Branding-and-Outreach-Support-Annexure-II.pdf": 196418, "OG/latest/annex/Research-and-Skill-Development-Annexure-I.pdf": 200585, "OG/latest/annex/Research-and-Skill-Development-Annexure-II.pdf": 200099, "OG/latest/annex/Research-and-Skill-Development-Annexure-III.pdf": 199522, "OG/latest/annex/Research-and-Skill-Development-Annexure-IV.pdf": 199706, "OG/latest/annex/Start-up-Support-Annexure-I.pdf": 197971, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-I.pdf": 200837, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-II.pdf": 295681, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-III.pdf": 200280, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-IV.pdf": 207778, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-IX.pdf": 202290, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-V.pdf": 208278, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VI.pdf": 202958, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VII.pdf": 202748, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VIII.pdf": 217155, "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-I.pdf": 212894, "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-II.pdf": 340015, "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-III.pdf": 200640, "OG/latest/annex/Testing-and-Certification-Support-Annexure-I.pdf": 223730, "OG/latest/annex/Testing-and-Certification-Support-Annexure-II.pdf": 229766, "OG/latest/annex/Testing-and-Certification-Support-Annexure-III.pdf": 225596, "OG/latest/annex/Turnover-Linked-Support-Annexure-1.pdf": 275261, "OG/latest/annex/Turnover-Linked-Support-Annexure-10.pdf": 278343, "OG/latest/annex/Turnover-Linked-Support-Annexure-2A.pdf": 204190, "OG/latest/annex/Turnover-Linked-Support-Annexure-2B.pdf": 205408, "OG/latest/annex/Turnover-Linked-Support-Annexure-2C.pdf": 204531, "OG/latest/annex/Turnover-Linked-Support-Annexure-3.pdf": 267782, "OG/latest/annex/Turnover-Linked-Support-Annexure-4.pdf": 205132, "OG/latest/annex/Turnover-Linked-Support-Annexure-5.pdf": 273016, "OG/latest/annex/Turnover-Linked-Support-Annexure-6.pdf": 270743, "OG/latest/annex/Turnover-Linked-Support-Annexure-7.pdf": 231832, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.1.pdf": 246110, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.2.pdf": 212318, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.3.pdf": 203975, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.4.pdf": 203898, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.5.pdf": 268503, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.6.pdf": 269988, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.7.pdf": 214706, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.pdf": 203339, "OG/latest/annex/Turnover-Linked-Support-Annexure-9.pdf": 208552};
 window.V3_LATEST = {
  "1.1": {
@@ -716,7 +720,7 @@ try {
       hi: 'ब्रांडिंग और आउटरीच सहायता के अंतर्गत वैश्विक खेल सामान एक्सपो', go: 'scheme:2.4' },
     { en: 'Applicants download the Annexures, fill them in and upload them with the application',
       hi: 'आवेदक अनुलग्नक डाउनलोड करते हैं, उन्हें भरते हैं और आवेदन के साथ अपलोड करते हैं', go: 'info:process' },
-    { en: 'Scheme period: FY 2026-27 to FY 2033-34', hi: 'स्कीम अवधि: वित्त वर्ष 2026-27 से वित्त वर्ष 2033-34', go: 'about' },
+    { en: 'Scheme period: FY 2026-27 to FY 2033-34', hi: 'स्कीम अवधि: वित्त वर्ष 2026-27 से वित्त वर्ष 2033-34', go: 'faqs:period' },
     { en: 'Track an application with its reference number, for example KISGMS/AIS/2026-27/0001',
       hi: 'संदर्भ संख्या से आवेदन ट्रैक करें, उदाहरण के लिए KISGMS/AIS/2026-27/0001', go: 'track' }
   ];
@@ -730,6 +734,10 @@ try {
     if (k === 'apply' && typeof startApplication === 'function') return v ? startApplication(v) : navigateTo('apply');
     if (k === 'home') return typeof goHome === 'function' ? goHome() : navigateTo('home');
     if (typeof navigateTo === 'function') navigateTo(k);
+    if (k === 'faqs' && v) setTimeout(() => {      /* one question of the FAQs, opened: see FAQ_AT */
+      const q = window.v3FaqAt && window.v3FaqAt(v); if (!q) return;
+      q.open = true; q.scrollIntoView({ block: 'center' }); const h = q.querySelector('summary'); if (h) h.focus({ preventScroll: true });
+    }, 90);
   };
   /* an error-summary link: focus the field it names (for a group of choices, its chosen or first choice), keep the address */
   const errLink = e => {
@@ -741,7 +749,7 @@ try {
     return true;
   };
   /* the address a route has, so links can be opened in a new tab and read by crawlers */
-  const href = to => { const [k, v] = String(to || '').split(':'); return k === 'home' ? '#/' : v ? `#/${k}/${slugOf(v)}` : `#/${k}`; };
+  const href = to => { const [k, v] = String(to || '').split(':'); return k === 'home' ? '#/' : v && k !== 'faqs' ? `#/${k}/${slugOf(v)}` : `#/${k}`; };
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('[data-v3go]'); if (!a) return;
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -1224,7 +1232,7 @@ try {
   /* every upload box on the page, and files dropped on a drop area: the listener runs before the page's own.
      The box also carries the key and size of its file, for screens that record only the name (a replaced document). */
   document.addEventListener('change', e => {
-    const t = e.target; if (!(t && t.type === 'file' && t.files && t.files.length)) return;
+    const t = e.target; if (!(t && t.type === 'file' && t.files && t.files.length) || /^r36lf\d+$/.test(t.id)) return;   /* a signed letter is sent when its button is pressed */
     const f = t.files[0]; t.dataset.v3size = f.size;
     keepAll(t.files).then(keys => { if (t.files && t.files[0] === f) t.dataset.v3key = keys[0] || ''; });
   }, true);
@@ -1593,7 +1601,7 @@ try {
       ],
       elig: [
         ['The proposal is submitted by a State Government Corporation, Agency or Authority. It may also take proposals from private developers, industry associations, cluster management entities, Section 8 companies, cooperative societies or other entities for a Design Studio-cum-Incubation Centre, testing infrastructure, a tool room or technology centre, or a Common Facility Centre, and forward them to the Department. Where such a proposal is approved, the facility is added to the Detailed Project Report or reflected when the relevant instalment is released (7.1, 7.2).',
-          'प्रस्ताव राज्य सरकार का निगम, एजेंसी या प्राधिकरण जमा करता है। वह डिज़ाइन स्टूडियो-सह-इनक्यूबेशन केंद्र, परीक्षण अवसंरचना, टूल रूम या प्रौद्योगिकी केंद्र, या साझा सुविधा केंद्र के लिए निजी डेवलपरों, उद्योग संघों, क्लस्टर प्रबंधन संस्थाओं, धारा 8 कंपनियों, सहकारी समितियों या अन्य संस्थाओं से प्रस्ताव लेकर विभाग को भेज भी सकता है। ऐसा प्रस्ताव अनुमोदित होने पर वह सुविधा विस्तृत परियोजना रिपोर्ट में जोड़ी जाती है या संबंधित किस्त जारी होते समय दर्ज होती है (7.1, 7.2)।'],
+          'प्रस्ताव राज्य सरकार का निगम, एजेंसी या प्राधिकरण जमा करता है। वह डिज़ाइन स्टूडियो-सह-इन्क्यूबेशन केंद्र, परीक्षण अवसंरचना, टूल रूम या प्रौद्योगिकी केंद्र, या साझा सुविधा केंद्र के लिए निजी डेवलपरों, उद्योग संघों, क्लस्टर प्रबंधन संस्थाओं, धारा 8 कंपनियों, सहकारी समितियों या अन्य संस्थाओं से प्रस्ताव लेकर विभाग को भेज भी सकता है। ऐसा प्रस्ताव अनुमोदित होने पर वह सुविधा विस्तृत परियोजना रिपोर्ट में जोड़ी जाती है या संबंधित किस्त जारी होते समय दर्ज होती है (7.1, 7.2)।'],
         ['The cluster has at least 10 operational sports goods manufacturing enterprises in the defined cluster area (8.1(i)).',
           'परिभाषित क्लस्टर क्षेत्र में कम से कम 10 चालू खेल सामग्री विनिर्माण उद्यम हों (8.1(i))।'],
         ['The cluster has at least 10 years of sustained manufacturing activity before the date of application (8.1(ii)).',
@@ -1620,7 +1628,7 @@ try {
       outlaySupport: ['Cost-shared capital support as per Operational Guidelines', 'परिचालन दिशानिर्देशों के अनुसार लागत-साझा पूंजी सहायता'],
       facts: [
         ['Modernisation of existing common infrastructure: replacing or upgrading plant, machinery, utilities, digital systems, safety and environmental infrastructure, and buildings of existing common facilities (9.2).', 'मौजूदा साझा अवसंरचना का आधुनिकीकरण: मौजूदा साझा सुविधाओं के संयंत्र, मशीनरी, उपयोगिताओं, डिजिटल प्रणालियों, सुरक्षा और पर्यावरण अवसंरचना, और भवनों को बदलना या उन्नत करना (9.2)।'],
-        ['Design Studio-cum-Incubation Centre: design studios, prototyping and sample development, material innovation laboratories and incubation space (9.3).', 'डिज़ाइन स्टूडियो-सह-इनक्यूबेशन केंद्र: डिज़ाइन स्टूडियो, प्रोटोटाइप और नमूना विकास, सामग्री नवाचार प्रयोगशालाएं और इनक्यूबेशन स्थान (9.3)।'],
+        ['Design Studio-cum-Incubation Centre: design studios, prototyping and sample development, material innovation laboratories and incubation space (9.3).', 'डिज़ाइन स्टूडियो-सह-इन्क्यूबेशन केंद्र: डिज़ाइन स्टूडियो, प्रोटोटाइप और नमूना विकास, सामग्री नवाचार प्रयोगशालाएं और इन्क्यूबेशन स्थान (9.3)।'],
         ['Testing infrastructure: laboratories and testing, calibration, inspection and measurement equipment, and quality assurance and conformity assessment facilities (9.4).', 'परीक्षण अवसंरचना: प्रयोगशालाएं और परीक्षण, अंशांकन, निरीक्षण और मापन उपकरण, तथा गुणवत्ता आश्वासन और अनुरूपता मूल्यांकन सुविधाएं (9.4)।'],
         ['Industry-operated tool rooms and technology centres: precision machinery, mould and die making, prototyping and technology demonstration (9.5).', 'उद्योग द्वारा संचालित टूल रूम और प्रौद्योगिकी केंद्र: सटीक मशीनरी, साँचा और डाई निर्माण, प्रोटोटाइप और प्रौद्योगिकी प्रदर्शन (9.5)।'],
         ['Extension training centres: classrooms, laboratories, workshops, learning content and entrepreneurship development (9.6).', 'विस्तार प्रशिक्षण केंद्र: कक्षाएं, प्रयोगशालाएं, कार्यशालाएं, शिक्षण सामग्री और उद्यमिता विकास (9.6)।'],
@@ -1651,7 +1659,7 @@ try {
         when: ['As set in the Sanction Order, against the State\'s matching share and verified progress.',
           'स्वीकृति आदेश के अनुसार, राज्य के बराबर हिस्से और सत्यापित प्रगति के आधार पर।'],
         form: ['Pre-Receipt and Undertaking (Annexure VI) with every instalment; with the first, the Tripartite Agreement (Annexure VIII) where it applies; Utilisation Certificate (Annexure VII); at the end, the Completion Report (Annexure V) and Joint Verification Report (Annexure IX).',
-          'हर किस्त के साथ पूर्व-रसीद और वचनबंध (अनुलग्नक VI); पहली किस्त के साथ, जहां लागू हो, त्रिपक्षीय करार (अनुलग्नक VIII); उपयोग प्रमाणपत्र (अनुलग्नक VII); अंत में समापन रिपोर्ट (अनुलग्नक V) और संयुक्त सत्यापन रिपोर्ट (अनुलग्नक IX)।'],
+          'हर किस्त के साथ पूर्व-रसीद और वचनबंध (अनुलग्नक VI); पहली किस्त के साथ, जहां लागू हो, त्रिपक्षीय समझौता (अनुलग्नक VIII); उपयोग प्रमाणपत्र (अनुलग्नक VII); अंत में समापन रिपोर्ट (अनुलग्नक V) और संयुक्त सत्यापन रिपोर्ट (अनुलग्नक IX)।'],
         para: '27'
       }
     },
@@ -1917,7 +1925,7 @@ try {
     firm: ['Registered partnership firm', 'पंजीकृत भागीदारी फर्म'],
     msme: ['MSME with Udyam Registration', 'उद्यम पंजीकरण वाला एमएसएमई'],
     startup: ['Start-up recognised by DPIIT', 'डीपीआईआईटी से मान्यता प्राप्त स्टार्ट-अप'],
-    incubator: ['Incubator', 'इनक्यूबेटर'],
+    incubator: ['Incubator', 'इन्क्यूबेटर'],
     edu: ['Educational or research institution', 'शैक्षणिक या अनुसंधान संस्थान'],
     training: ['Training provider', 'प्रशिक्षण प्रदाता'],
     assoc: ['Industry association', 'उद्योग संघ'],
@@ -3320,7 +3328,7 @@ try {
         <td><b>${esc(r.entity)}</b><br><small>${esc(r.type)}; PAN ${esc(r.pan)}${r.cin ? '; ' + esc(r.cin) : ''}; ${esc(r.state)}</small></td>
         <td>${esc(r.nodal)}, ${esc(r.desig)}<br><small>${esc(r.email)}; +91 ${esc(String(r.mobile).replace(/^(\d{2})\d{6}(\d{2})$/, '$1XXXXXX$2'))}</small></td>
         <td><ul class="v3-ul v3-ul--tight v3-reg-docs">${(r.docs || []).map(d => `<li>${esc(d.name)}: ${window.v3Files ? window.v3Files.linkFor(d.file, d.size) : esc(d.file)}</li>`).join('')}</ul></td>
-        <td><span class="v3-state v3-state--${r.status}">${T((ST[r.status] || ST.pending)[0], (ST[r.status] || ST.pending)[1])}</span>${r.remarks ? `<br><small>${esc(r.remarks)}</small>` : ''}</td>
+        <td><span class="v3-state v3-state--${r.status}">${T((ST[r.status] || ST.pending)[0], (ST[r.status] || ST.pending)[1])}</span>${r.remarks ? `<br><small data-v3-typed="1">${esc(r.remarks)}</small>` : ''}</td>
         <td class="v3-actions">${r.status === 'pending' ? `<button type="button" class="btn btn--solid btn--sm" data-v3reg="verify" data-id="${esc(r.id)}">${T('Verify', 'सत्यापित करें')}<span class="v3-sr"> ${esc(r.id)}</span></button><button type="button" class="btn btn--outline btn--sm" data-v3reg="return" data-id="${esc(r.id)}">${T('Return', 'लौटाएं')}<span class="v3-sr"> ${esc(r.id)}</span></button>` : '-'}</td>
       </tr>`).join('')}</tbody></table></div>`;
   };
@@ -3504,7 +3512,7 @@ try {
     /* the scrutiny step's name in the application dialog and My Applications */
     const renameScrutiny = root => {
       if (!root || !(sess() && sess().role)) return;
-      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const w = window.v3Walk(root);
       const hits = []; while (w.nextNode()) if (/Department scrutiny/.test(w.currentNode.nodeValue)) hits.push(w.currentNode);
       hits.forEach(n => { n.nodeValue = n.nodeValue.replace(/Department scrutiny/g, 'PMA scrutiny'); });
     };
@@ -4598,7 +4606,7 @@ try {
   /* ---------- the actions before approval ---------- */
   /* nothing of the last person's screens stays for the next one */
   const forget = () => {
-    ['trackResult', 'receiptBody', 'myappsList', 'appDetailFields', 'appDetailTimeline', 'appDetailDocs', 'appDetailAction', 'appDetailProgress', 'bellPanel', 'v3ApBody'].forEach(i => { const e = document.getElementById(i); if (e) e.innerHTML = ''; });
+    ['trackResult', 'receiptBody', 'myappsList', 'appDetailTitle', 'appDetailMeta', 'appDetailFields', 'appDetailTimeline', 'appDetailDocs', 'appDetailAction', 'appDetailProgress', 'bellPanel', 'v3ApBody'].forEach(i => { const e = document.getElementById(i); if (e) e.innerHTML = ''; });
     ['trackInput'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
     $$('#appDetailModal.open, #receiptModal.open').forEach(m => m.classList.remove('open'));
     $$('#appDetailModal .brief').forEach(e => { e.innerHTML = ''; });
@@ -4886,6 +4894,7 @@ try {
       ['The rights over the land are not shown to be clear and valid (8.3).', 'भूमि पर स्पष्ट और वैध अधिकार नहीं दिखाए गए हैं (8.3)।']
     ]
   };
+  (window.v3Reasons = window.v3Reasons || []).push(CHIPS);   /* sentences of the portal, also where a remark holds them */
   const lastText = (el, s) => { const n = [...el.childNodes].reverse().find(x => x.nodeType === 3); if (n) n.textContent = ' ' + s; };
   const figures = (m, re) => $$('.brief__fig', m).filter(f => { const s = $('span', f); return s && re.test(s.textContent.trim()); });
   /* the Guidelines name no committee for this step */
@@ -4899,7 +4908,7 @@ try {
   ];
   const reword = root => {
     if (!root) return;
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const w = window.v3Walk(root);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       let t = n.textContent; WORDS.forEach(([re, to]) => { t = t.replace(re, to); });
       if (t !== n.textContent) n.textContent = t;
@@ -4946,7 +4955,8 @@ try {
     /* the applicant, once the zone is approved */
     if (!s.role && a.stage === 'sanctioned' && !moneyAsked(a) && a.assist == null) {
       const h = $$('.brief h4', m).find(x => /^(Sanctioned assistance|Approved assistance)$|स्वीकृत सहायता|अनुमोदित सहायता/i.test(x.textContent.trim()));
-      if (h) h.closest('.brief').innerHTML = `<h4>${T('Zone approved', 'क्षेत्र अनुमोदित')}</h4><p>${T('The designation of the zone is approved. The Department issues the Approval Letter (13.1).', 'क्षेत्र की अधिसूचना अनुमोदित हो गई है। विभाग अनुमोदन पत्र जारी करता है (13.1)।')}</p>${add ? '' : `<p>${T('Financial assistance for common facilities is asked for separately, from this application, once the Approval Letter is issued (13.3).', 'सामान्य सुविधाओं के लिए वित्तीय सहायता अनुमोदन पत्र जारी होने के बाद इसी आवेदन से अलग से मांगी जाती है (13.3)।')}</p>`}`;
+      const up = window.cipsLetterLink ? window.cipsLetterLink(a) : '';
+      if (h) h.closest('.brief').innerHTML = `<h4>${T('Zone approved', 'क्षेत्र अनुमोदित')}</h4><p>${up ? T('The designation of the zone is approved.', 'क्षेत्र की अधिसूचना अनुमोदित हो गई है।') : T('The designation of the zone is approved. The Department issues the Approval Letter (13.1).', 'क्षेत्र की अधिसूचना अनुमोदित हो गई है। विभाग अनुमोदन पत्र जारी करता है (13.1)।')}</p>${up}${add ? '' : `<p>${T('Financial assistance for common facilities is asked for separately, from this application, once the Approval Letter is issued (13.3).', 'सामान्य सुविधाओं के लिए वित्तीय सहायता अनुमोदन पत्र जारी होने के बाद इसी आवेदन से अलग से मांगी जाती है (13.3)।')}</p>`}`;
     }
 
     /* the steps at the top */
@@ -4979,7 +4989,7 @@ try {
         const chips = $('.remark-chips', act);
         if (chips) {
           const list = CHIPS[add ? 'additional' : 'zone'];
-          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + list.map(c => `<button type="button" data-sgmz="${esc(T(c[0], c[1]))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
+          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + list.map(c => `<button type="button" data-sgmz="${esc(window.v3StripRefs(T(c[0], c[1])))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
           $$('button[data-sgmz]', chips).forEach(b => b.addEventListener('click', () => { const t = $('#actionRemarks'); if (!t) return; t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + b.dataset.sgmz; t.focus(); }));
         }
       }
@@ -5006,7 +5016,7 @@ try {
   /* ---------- 1.1 screens after the audit of 12 December 2026 ---------- */
   const hiOn = () => document.documentElement.lang === 'hi';
   const rootOf = () => $('#appDetailModal');
-  const swapText = (root, fn) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const t = fn(n.textContent); if (t !== n.textContent) n.textContent = t; } };
+  const swapText = (root, fn) => { const w = window.v3Walk(root); for (let n = w.nextNode(); n; n = w.nextNode()) { const t = fn(n.textContent); if (t !== n.textContent) n.textContent = t; } };
   const soIssued = a => ((a.life || {}).letters || []).some(x => x && /Sanction Order/i.test(x.kind));
   const needAlter = a => !!(a.life && a.life.alter14 && !a.life.alter14.files && !soIssued(a));
   const ALTER = [['Revised implementation schedule', 'संशोधित कार्यान्वयन कार्यक्रम'], ['Revised cost statement', 'संशोधित लागत विवरण'], ['Revised facility-wise scope', 'सुविधा-वार संशोधित कार्यक्षेत्र']];
@@ -5661,8 +5671,9 @@ try {
   const partOf = a => ((a.v3Appraisal || {}).part != null ? +a.v3Appraisal.part : +((a.form || {}).eci_tier1 || 0));
   const rate = cutting => (cutting ? { pc: 25, max: 150 } : { pc: 20, max: 100 });
   const threshold = a => ((a.values || {}).hs9506 === 'Yes' || (+(a.values || {}).invest > 0 && +(a.values || {}).invest < 100) || !(a.values || {}).invest ? 50 : 100);
-  const TIMES = () => T('Investment to start within 12 months and Commercial Production within 18 months of the Approval Letter; Eligible Capital Investment complete within four years of the Approval Letter; Production Obligation within up to four years from the start of investment (8.6).',
-    'अनुमोदन पत्र से 12 माह में निवेश और 18 माह में वाणिज्यिक उत्पादन शुरू; अनुमोदन पत्र से चार वर्ष में पात्र पूंजी निवेश पूरा; निवेश शुरू होने से अधिकतम चार वर्ष में उत्पादन दायित्व (8.6)।');
+  const TIMES = () => T('Investment to start within 12 months and Commercial Production within 18 months of the Approval Letter; Eligible Capital Investment complete within four years of the Approval Letter; Production Obligation within up to four years from the start of investment.',
+    'अनुमोदन पत्र से 12 माह में निवेश और 18 माह में वाणिज्यिक उत्पादन शुरू; अनुमोदन पत्र से चार वर्ष में पात्र पूंजी निवेश पूरा; निवेश शुरू होने से अधिकतम चार वर्ष में उत्पादन दायित्व।');
+  (window.v3Reasons = window.v3Reasons || []).push(['Investment to start within 12 months and Commercial Production within 18 months of the Approval Letter; Eligible Capital Investment complete within four years of the Approval Letter; Production Obligation within up to four years from the start of investment (8.6).', 'अनुमोदन पत्र से 12 माह में निवेश और 18 माह में वाणिज्यिक उत्पादन शुरू; अनुमोदन पत्र से चार वर्ष में पात्र पूंजी निवेश पूरा; निवेश शुरू होने से अधिकतम चार वर्ष में उत्पादन दायित्व (8.6)।']);   /* as it was filled in before 24 December 2026 */
 
   /* 29.3: approved assistance x cumulative eligible production / Production Obligation, at most all of it, less what is released */
   const periodEP = c => +(c.v3ep != null ? c.v3ep : (c.fields || {}).ep_period) || 0;
@@ -5742,11 +5753,12 @@ try {
     ['The Integrity Compliance Part A (Annexure 6) is not signed by the Director, CEO or Managing Director.', 'सत्यनिष्ठा अनुपालन भाग A (अनुलग्नक 6) पर निदेशक, सीईओ या प्रबंध निदेशक के हस्ताक्षर नहीं हैं।'],
     ['A declaration (Annexure 8) or agreement of an Ancillary Unit, Vendor or Supplier whose investment is counted is missing.', 'जिस सहायक इकाई, विक्रेता या आपूर्तिकर्ता का निवेश गिना गया है उसकी घोषणा (अनुलग्नक 8) या समझौता नहीं है।']
   ];
+  (window.v3Reasons = window.v3Reasons || []).push(CHIPS);   /* sentences of the portal, also where a remark holds them */
   const lastText = (el, s) => { const n = [...el.childNodes].reverse().find(x => x.nodeType === 3); if (n) n.textContent = ' ' + s; };
   /* paragraphs of the overall Scheme Guidelines, named as such (chosen by the language on screen, so that either wording is caught) */
   const rewrite = root => {
     const label = T('Scheme Guidelines para', 'स्कीम दिशानिर्देश पैरा');
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const w = window.v3Walk(root);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       let t = n.textContent.replace(/Approval Letter or Approval Letter/g, 'Approval Letter');
       if (!/(Scheme Guidelines|स्कीम दिशानिर्देश) (para|पैरा|अनुच्छेद) 9\./.test(t)) t = t.replace(/(?:\bpara|पैरा|अनुच्छेद) (9\.\d+\.\d+)/g, label + ' $1');
@@ -5757,7 +5769,7 @@ try {
   /* ---------- wording on the application screen (audit of 12 December 2026) ---------- */
   const norm = s => String(s).replace(/\s+/g, ' ').trim();
   const textNodes = root => {
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), out = [];
+    const w = window.v3Walk(root), out = [];
     /* lang="en" on the page itself is only the language on screen; a part marked lang="en" inside it is left alone */
     const kept = el => { if (!el || el.closest('script, style, textarea')) return false; const en = el.closest('[lang="en"]'); return !en || en === document.documentElement; };
     for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && kept(n.parentElement)) out.push(n);
@@ -5849,7 +5861,7 @@ try {
         if (l[2]) lastText(l[2], T('The documents show that the conditions under Rules to check are met', 'दस्तावेज़ दिखाते हैं कि जांचने योग्य नियमों की शर्तें पूरी हैं'));
         const chips = $('.remark-chips', act);
         if (chips) {
-          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS.map(c => `<button type="button" data-ais="${esc(T(c[0], c[1]))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
+          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS.map(c => `<button type="button" data-ais="${esc(window.v3StripRefs(T(c[0], c[1])))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
           $$('button[data-ais]', chips).forEach(b => b.addEventListener('click', () => { const t = $('#actionRemarks'); if (!t) return; t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + b.dataset.ais; t.focus(); }));
           const note = chips.nextElementSibling; if (note && note.classList.contains('scrut__note') && /30/.test(note.textContent)) note.remove();
         }
@@ -6213,14 +6225,15 @@ try {
     ['The undertaking on eligibility or on no other funding is missing.', 'पात्रता या अन्य निधि न लेने का वचन-पत्र नहीं है।'],
     ['The proposal does not show proof of concept (8.1(iv)).', 'प्रस्ताव में प्रूफ ऑफ कॉन्सेप्ट नहीं दिखाया गया है (8.1(iv))।']
   ];
+  (window.v3Reasons = window.v3Reasons || []).push(CHIPS);   /* sentences of the portal, also where a remark holds them */
   const lastText = (el, s) => { const n = [...el.childNodes].reverse().find(x => x.nodeType === 3); if (n) n.textContent = ' ' + s; };
   const num = (id, label, val, extra) => `<div class="field"><label for="${id}">${label}</label><input type="number" id="${id}" min="0" step="0.001" inputmode="decimal" value="${val}" ${extra || ''}></div>`;
   const area = (id, label, val, rows) => `<div class="field field--full"><label for="${id}">${label}</label><textarea id="${id}" rows="${rows || 2}" maxlength="2000">${esc(val)}</textarea></div>`;
-  const texts = (root, fn) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const t = fn(n.textContent); if (t !== n.textContent) n.textContent = t; } };
+  const texts = (root, fn) => { const w = window.v3Walk(root); for (let n = w.nextNode(); n; n = w.nextNode()) { const t = fn(n.textContent); if (t !== n.textContent) n.textContent = t; } };
   const reword = el => { if (window.v3Reword) window.v3Reword(el); };
   const rewrite = root => {
     const label = T('Scheme Guidelines para', 'स्कीम दिशानिर्देश पैरा');
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const w = window.v3Walk(root);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       let t = n.textContent;
       if (!/(Scheme Guidelines|स्कीम दिशानिर्देश) (para|पैरा|अनुच्छेद) 9\./.test(t)) t = t.replace(/(?:\bpara|पैरा|अनुच्छेद) (9\.\d+(?:\.\d+)?(?=[,\s.;)]|$))/g, (m, p) => (/^9\.[4-9]\.|^9\.\d+\.\d+$/.test(p) ? label + ' ' + p : m));
@@ -6250,7 +6263,7 @@ try {
         if (l[2]) lastText(l[2], T('The documents show that the conditions under Rules to check are met', 'दस्तावेज़ दिखाते हैं कि जांचने योग्य नियमों की शर्तें पूरी हैं'));
         const chips = $('.remark-chips', act);
         if (chips) {
-          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS.map(c => `<button type="button" data-su="${esc(T(c[0], c[1]))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
+          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS.map(c => `<button type="button" data-su="${esc(window.v3StripRefs(T(c[0], c[1])))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
           $$('button[data-su]', chips).forEach(b => b.addEventListener('click', () => { const t = $('#actionRemarks'); if (!t) return; t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + b.dataset.su; t.focus(); }));
           const note = chips.nextElementSibling; if (note && note.classList.contains('scrut__note') && /30/.test(note.textContent)) note.remove();
         }
@@ -6494,8 +6507,9 @@ try {
     ['The certificate of incorporation or registration (or Udyam or DPIIT certificate), GST certificate or PAN is missing (16.2(i)).', 'निगमन या पंजीकरण प्रमाणपत्र (या उद्यम या डीपीआईआईटी प्रमाणपत्र), जीएसटी प्रमाणपत्र या पैन नहीं है (16.2(i))।'],
     ['This is a renewal, but the copy of the existing certificate is missing (16.2(ii)).', 'यह नवीनीकरण है, पर मौजूदा प्रमाणपत्र की प्रति नहीं है (16.2(ii))।']
   ];
+  (window.v3Reasons = window.v3Reasons || []).push(CHIPS);   /* sentences of the portal, also where a remark holds them */
   const lastText = (el, s) => { const n = [...el.childNodes].reverse().find(x => x.nodeType === 3); if (n) n.textContent = ' ' + s; };
-  const texts = (root, fn) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const t = fn(n.textContent); if (t !== n.textContent) n.textContent = t; } };
+  const texts = (root, fn) => { const w = window.v3Walk(root); for (let n = w.nextNode(); n; n = w.nextNode()) { const t = fn(n.textContent); if (t !== n.textContent) n.textContent = t; } };
 
   const dress = id => {
     const a = find(id), s = sess(), m = $('#appDetailModal'), act = $('#appDetailAction'); if (!is21(a) || !s || !m || !act) return;
@@ -6509,7 +6523,7 @@ try {
         if (l[2]) lastText(l[2], T('The documents show that the conditions under Rules to check are met', 'दस्तावेज़ दिखाते हैं कि जांचने योग्य नियमों की शर्तें पूरी होती हैं'));
         const chips = $('.remark-chips', act);
         if (chips) {
-          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS.map(c => `<button type="button" data-tc="${esc(T(c[0], c[1]))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
+          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS.map(c => `<button type="button" data-tc="${esc(window.v3StripRefs(T(c[0], c[1])))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
           $$('button[data-tc]', chips).forEach(b => b.addEventListener('click', () => { const t = $('#actionRemarks'); if (!t) return; t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + b.dataset.tc; t.focus(); }));
           const note = chips.nextElementSibling; if (note && note.classList.contains('scrut__note') && /30/.test(note.textContent)) note.remove();
         }
@@ -6691,7 +6705,7 @@ try {
   const other = () => D('Other information asked for by the Department, if any', 'विभाग द्वारा मांगी गई अन्य जानकारी, यदि कोई हो');
   const I = (label, hl, share, para, cond, hc, documents, extra) => Object.assign({ label: H(label, hl), share, para, condition: H(cond, hc), documents }, extra);
   const first = ['First instalment', 'पहली किस्त'], second = ['Second instalment', 'दूसरी किस्त'], third = ['Third instalment', 'तीसरी किस्त'], last = ['Final instalment', 'अंतिम किस्त'];
-  const START = ['Sanction Order issued, necessary agreements executed and the implementation plan submitted', 'स्वीकृति आदेश जारी, आवश्यक करार निष्पादित और कार्यान्वयन योजना जमा'];
+  const START = ['Sanction Order issued, necessary agreements executed and the implementation plan submitted', 'स्वीकृति आदेश जारी, आवश्यक समझौते निष्पादित और कार्यान्वयन योजना जमा'];
   const INSTALMENTS = {
     coe: () => {
       const mid = () => [...later(), D('Annual action plan for the next period, where applicable', 'अगली अवधि की वार्षिक कार्य योजना, जहां लागू हो'), D('Asset register', 'परिसंपत्ति रजिस्टर'), other()];
@@ -6785,7 +6799,7 @@ try {
       rules: [...common(), ...RULES[k](), ...release()],
       matrix: MATRIX[k] ? MATRIX[k]() : null,
       letters: [{ kind: 'Sanction Order', issuer: 'Department of Sports', when: H('following approval by the AMC', 'एएमसी के अनुमोदन के बाद'), para: '51.1, 51.2', annex: '', contents: soKeys(k).map(x => H(...SO_ITEMS[x])) }],
-      agreements: k === 'skill' ? [] : [{ name: H('Agreements required by the Sanction Order', 'स्वीकृति आदेश में अपेक्षित करार'), parties: ['Department', 'Beneficiary'], when: H('before the first instalment', 'पहली किस्त से पहले'), para: releasePara, annex: '' }],
+      agreements: k === 'skill' ? [] : [{ name: H('Agreements required by the Sanction Order', 'स्वीकृति आदेश में अपेक्षित समझौते'), parties: ['Department', 'Beneficiary'], when: H('before the first instalment', 'पहली किस्त से पहले'), para: releasePara, annex: '' }],
       conditionsPrecedent: [],
       claims: { kind: 'instalment', para: releasePara, form: '', window: H('Claim each instalment when its milestone is reached.', 'हर किस्त का दावा उसका लक्ष्य पूरा होने पर करें।'), computation: H(...WORKED[k]),
         verification: ['PMA', 'Department'], limits: '', release: H('Through PFMS to the bank account of the beneficiary.', 'पीएफएमएस से लाभार्थी के बैंक खाते में।'), instalments: INSTALMENTS[k](a), fields: [] },
@@ -6894,44 +6908,7 @@ try {
     lab: [['The accreditation plan or the project cost and financing plan is missing.', 'प्रत्यायन योजना या परियोजना लागत और वित्तपोषण योजना नहीं है।'], ['Statutory approvals or clearances are missing, where they apply.', 'जहां लागू हों, वैधानिक अनुमोदन या मंज़ूरी नहीं हैं।'], DEF.dpr, DEF.acc, DEF.res],
     skill: [['The institutional profile or the details of training facilities are missing.', 'संस्थान का विवरण या प्रशिक्षण सुविधाओं की जानकारी नहीं है।'], DEF.dpr, DEF.acc, DEF.res, DEF.dec]
   };
-
-  /* ---------- what the Sanction Order says (51.2), from the appraisal record ---------- */
-  const orderText = a => {
-    const k = strand(a), r = a.v3Rsd || {}, v = a.values || {}, amt = window.v3Life.sanctioned(a), heads = r.heads || {};
-    const hk = R.headsOf(a).filter(h => heads[h]);
-    const byHead = f => hk.map(h => `${headName(h)}: ${cr(f(heads[h]))}`).join('; ');
-    const approval = (a.history || []).slice().reverse().find(h => h.role === 'amc' && /approved/i.test(h.action));
-    const remark = approval ? String(approval.remarks || '').replace(/\s*(Sanctioned|Approved) assistance:.*$/, '').trim() : '';
-    const duty = [
-      T('Keep an asset register (54.1)', 'परिसंपत्ति रजिस्टर रखें (54.1)'),
-      k === 'coe' || k === 'lab' ? T('keep the facility running, maintained and accessible (54.2)', 'सुविधा को चालू, अनुरक्षित और सुलभ रखें (54.2)') : '',
-      k === 'lab' ? T('maintain its accreditation (54.2)', 'उसका प्रत्यायन बनाए रखें (54.2)') : '',
-      k === 'res' ? T('send progress reports to both the Department and ANRF (28.2)', 'प्रगति रिपोर्ट विभाग और एएनआरएफ दोनों को भेजें (28.2)') : '',
-      T('keep separate accounts and submit Utilisation Certificates, Statements of Expenditure and audited accounts (56.2)', 'अलग लेखे रखें और उपयोग प्रमाणपत्र, व्यय विवरण व लेखापरीक्षित लेखे दें (56.2)'),
-      T('follow Government procurement rules (56.1)', 'सरकारी खरीद नियमों का पालन करें (56.1)'),
-      T('the Government holds no intellectual property rights (54.3)', 'सरकार का कोई बौद्धिक संपदा अधिकार नहीं (54.3)')
-    ].filter(Boolean).join('; ') + '.';
-    const pay = {
-      coe: T('25% on this Order, the agreements and the implementation plan; 30% on infrastructure and procurement milestones; 30% when major facilities work and activities start; 15% on the completion report, audited accounts and verified outcomes (19.1).', 'इस आदेश, करारों और कार्यान्वयन योजना पर 25%; अवसंरचना और खरीद लक्ष्यों पर 30%; प्रमुख सुविधाएं चालू और गतिविधियां शुरू होने पर 30%; पूर्णता रिपोर्ट, लेखापरीक्षित लेखे और सत्यापित परिणाम पर 15% (19.1)।'),
-      res: T('Department share: 30% on this Order, the agreements and the implementation plan; 40% on intermediate research milestones; 30% on completion and verified outcomes (28.1). ANRF releases its share under its programme.', 'विभाग का हिस्सा: इस आदेश, करारों और कार्यान्वयन योजना पर 30%; मध्यवर्ती अनुसंधान लक्ष्यों पर 40%; पूर्णता और सत्यापित परिणाम पर 30% (28.1)। एएनआरएफ अपना हिस्सा अपने कार्यक्रम के अनुसार देता है।'),
-      lab: T('30% on this Order, the agreements and the implementation plan; 40% on procurement and installation of major equipment; 30% on accreditation milestones, completion report and verified outcomes (36.1). Each follows your proportionate contribution (33.4).', 'इस आदेश, करारों और कार्यान्वयन योजना पर 30%; प्रमुख उपकरणों की खरीद और स्थापना पर 40%; प्रत्यायन लक्ष्य, पूर्णता रिपोर्ट और सत्यापित परिणाम पर 30% (36.1)। हर किस्त आपके आनुपातिक योगदान के बाद (33.4)।'),
-      skill: T('Each activity head separately, 30%, 40% and 30% on the milestones of 45.1.', 'हर गतिविधि मद अलग, 45.1 के लक्ष्यों पर 30%, 40% और 30%।')
-    }[k];
-    const money = k === 'res' ? T(`Department share: ${cr(amt || 0)}; ANRF share: ${cr(+r.anrf || 0)} (25.2)`, `विभाग का हिस्सा: ${cr(amt || 0)}; एएनआरएफ का हिस्सा: ${cr(+r.anrf || 0)} (25.2)`)
-      : k === 'skill' && hk.length ? byHead(h => +h.amt) : amt != null ? cr(amt) : '';
-    const own = r.epc && amt != null ? cr(Math.max(0, r.epc - amt - (k === 'res' ? +r.anrf || 0 : 0))) : '';
-    const share = !own ? '' : k === 'skill' ? T(`Institution: ${own}. `, `संस्थान: ${own}। `) + (r.fee ? T('It may recover this, wholly or partly, through a nominal trainee fee (41.3).', 'वह इसे पूरा या आंशिक रूप से नाममात्र प्रशिक्षु शुल्क से वसूल सकता है (41.3)।') : T('No trainee fee is approved.', 'कोई प्रशिक्षु शुल्क अनुमोदित नहीं।'))
-      : k === 'res' ? T(`Beneficiary: ${own}; ANRF co-funding: ${cr(+r.anrf || 0)}`, `लाभार्थी: ${own}; एएनआरएफ सह-वित्तपोषण: ${cr(+r.anrf || 0)}`) : T(`Beneficiary: ${own}`, `लाभार्थी: ${own}`);
-    const text = {
-      who: a.entityName || '', programme: r.programme || v.programme || '', what: r.activities || '',
-      cost: k === 'skill' && hk.length ? byHead(h => +h.epc) : r.epc ? cr(r.epc) : '', money, share,
-      time: r.months ? T(`${r.months} months. Any extension is asked for before it ends (53.1).`, `${r.months} माह। विस्तार का अनुरोध अवधि समाप्त होने से पहले किया जाता है (53.1)।`) : '', pay,
-      train: T('Certified trainers and placement-linked training; Aadhaar-enabled biometric attendance, at least 80% to be assessed; CCTV recording of training and assessment; independent assessment agency; placement tracking (39.4).', 'प्रमाणित प्रशिक्षक और प्लेसमेंट से जुड़ा प्रशिक्षण; आधार-सक्षम बायोमेट्रिक उपस्थिति, आकलन के लिए कम से कम 80%; प्रशिक्षण और आकलन की सीसीटीवी रिकॉर्डिंग; स्वतंत्र आकलन एजेंसी; प्लेसमेंट ट्रैकिंग (39.4)।'),
-      duty, cond: [r.conditions, remark].filter(Boolean).join(' ') || T('As in the Guidelines', 'दिशानिर्देशों के अनुसार'),
-      read: k === 'res' ? T('Read with the Guidelines, the approved DPR and the coordination framework between the Department and ANRF (22.5, 51.1).', 'दिशानिर्देशों, अनुमोदित डीपीआर और विभाग-एएनआरएफ समन्वय ढांचे के साथ पढ़ा जाए (22.5, 51.1)।') : T('Read with the Guidelines and the approved DPR (51.1).', 'दिशानिर्देशों और अनुमोदित डीपीआर के साथ पढ़ा जाए (51.1)।')
-    };
-    return R.soKeys(k).map(x => text[x] || '');
-  };
+  (window.v3Reasons = window.v3Reasons || []).push(CHIPS);   /* sentences of the portal, also where a remark holds them */
 
   /* ---------- the appraisal record: the form (PMA) and the view (AMC) ---------- */
   const form = a => {
@@ -6993,7 +6970,7 @@ try {
   const firstText = (el, s) => { if (el && el.firstChild && el.firstChild.nodeType === 3) el.firstChild.textContent = s; };
   const rewrite = root => {
     const label = T('Scheme Guidelines para', 'स्कीम दिशानिर्देश पैरा');
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const w = window.v3Walk(root);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       let t = n.textContent;
       if (!/(Scheme Guidelines|स्कीम दिशानिर्देश) (para|पैरा|अनुच्छेद) 9\./.test(t)) t = t.replace(/(?:\bpara|पैरा|अनुच्छेद) (9\.\d+(?:\.\d+)?(?=[,\s.;)]|$))/g, (m, p) => (/^9\.[4-9]\.|^9\.\d+\.\d+$/.test(p) ? label + ' ' + p : m));
@@ -7043,7 +7020,7 @@ try {
         if (l[2]) lastText(l[2], T('The documents show that the conditions under Rules to check are met', 'दस्तावेज़ दिखाते हैं कि जांचने योग्य नियमों की शर्तें पूरी हैं'));
         const chips = $('.remark-chips', act);
         if (chips) {
-          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS[k].map(c => `<button type="button" data-rsd="${esc(T(c[0], c[1]))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
+          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS[k].map(c => `<button type="button" data-rsd="${esc(window.v3StripRefs(T(c[0], c[1])))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
           $$('button[data-rsd]', chips).forEach(b => b.addEventListener('click', () => { const t = $('#actionRemarks'); if (!t) return; t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + b.dataset.rsd; t.focus(); }));
         }
       }
@@ -7177,7 +7154,7 @@ try {
     [/Released (₹ ?[\d.,]+ ?(?:करोड़|लाख|crore|lakh|Cr)) through PFMS/g, (m, a) => `पीएफएमएस से ${unit(a)} जारी`],
     [/Sanctioned assistance: (₹ ?[\d.,]+ ?(?:करोड़|लाख|crore|lakh|Cr)\.?)/g, (m, a) => `स्वीकृत सहायता: ${unit(a)}।`],
     [/^((?:[A-Z][^:]*: )?(?:[Ff]irst|[Ss]econd|[Tt]hird|[Ff]inal) instalment) filed: (.+)$/, (m, w, a) => `${word(w)} दाखिल: ${unit(a)}`],
-    [/^Signed agreement uploaded: (.+)$/, (m, w) => `हस्ताक्षरित करार अपलोड: ${word(w)}`],
+    [/^Signed agreement uploaded: (.+)$/, (m, w) => `हस्ताक्षरित समझौता अपलोड हुआ: ${word(w)}`],
     [/^Sign and upload: (.+)$/, (m, w) => `हस्ताक्षर करके अपलोड करें: ${word(w)}`], [/^Record execution: (.+)$/, (m, w) => `निष्पादन दर्ज करें: ${word(w)}`],
     [/^Respond on (.+)$/, (m, w) => `${word(w)} पर उत्तर दें`], [/^Submit the completion documents$/, 'पूर्णता दस्तावेज़ जमा करें'], [/^Refund (₹.+)$/, (m, a) => `${unit(a)} लौटाएं`],
     [/^Application submitted$/, 'आवेदन जमा'], [/^Approved$/, 'अनुमोदित'], [/^Submitted (?=\d)/, 'जमा: '], [/· Submitted (?=\d)/g, '· जमा: '],
@@ -7186,7 +7163,7 @@ try {
     [/\b(\d{1,2}:\d{2}) ?([ap])\.?m\.?\b/gi, (m, t, ap) => `${ap.toLowerCase() === 'a' ? 'पूर्वाह्न' : 'अपराह्न'} ${t}`]
   ];
   const putHindi = root => {
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const w = window.v3Walk(root);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       if (!n.parentElement || n.parentElement.closest('textarea, input, .rv-en, [lang="en"], script, style')) continue;
       if (n.parentElement.tagName === 'OPTION' && !n.parentElement.hasAttribute('value')) continue;     /* its words are its value */
@@ -7201,7 +7178,7 @@ try {
   const words = (m, a, s) => {
     const box = $('.modal__box', m) || m;
     if (!s.role) {
-      const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+      const w = window.v3Walk(box);
       for (let n = w.nextNode(); n; n = w.nextNode()) {
         let t = n.textContent; if (!/AMC|एएमसी/.test(t)) continue;
         if (hindi()) t = known(t) || t;     /* the whole sentence into Hindi first, or it could no longer be looked up */
@@ -7233,7 +7210,7 @@ try {
   };
   window.v3Rsd22Words = words;
 
-  window.v3Rsd22Screens = { dress, orderText, CHECKS, cr, headName };
+  window.v3Rsd22Screens = { dress, CHECKS, cr, headName };
 })();
 
 /* 2.2: the checks when the appraisal is recorded and when the AMC approves, and the demonstration records of 2.2
@@ -7383,8 +7360,6 @@ try {
     saveApps(list); window.cipsLifeSeed();
     list = loadApps();
     list.filter(a => ids.includes(a.id) && a.life).forEach(a => {
-      const so = a.life.letters[0];
-      if (so && a.v3Rsd) { const labels = R.spec(a).letters[0].contents, vals = S.orderText(a); so.items = labels.map((c, i) => ({ label: c, value: vals[i] || '' })); }
       a.life.claims.forEach(c => {
         const spec = R.instalments(a)[c.n] || {};
         c.chain = window.v3ClaimChain(a, { spec }, c.chain); c.at = Math.min(c.at, c.chain.length - 1);
@@ -7789,7 +7764,7 @@ try {
   ];
   const fix = s => R.reduce((t, [a, b]) => t.replace(a, b), s);
   const clean = root => {
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const w = window.v3Walk(root);
     const list = []; while (w.nextNode()) { const n = w.currentNode; if (/60/.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest('script, style, input, textarea'))) list.push(n); }
     list.forEach(n => { const s = fix(n.nodeValue); if (s !== n.nodeValue) n.nodeValue = s; });
   };
@@ -7814,7 +7789,7 @@ try {
 
   /* ---------- 1. 1.2: the final claim ---------- */
   const FINAL = 'Is this the final claim? (the Production Obligation is achieved, or the period under Sub-clause 8.6 has ended, 14.2)';
-  hiAdd(FINAL, 'क्या यह अंतिम दावा है? (उत्पादन दायित्व प्राप्त हो गया है, या उप-खंड 8.6 की अवधि समाप्त हो गई है, 14.2)');
+  hiAdd(FINAL, 'क्या यह अंतिम दावा है? (उत्पादन दायित्व प्राप्त हो गया है, या दिशानिर्देशों में दी गई अवधि समाप्त हो गई है)');
   const sp12 = () => ((window.CIPS_SPEC || {})['1.2'] || {}).claims;
   const addField = () => {
     const c = sp12(); if (!c || !c.fields || c.fields.some(f => f.id === 'final_claim')) return;
@@ -7854,7 +7829,7 @@ try {
       if (tp[1] && tp[1].textContent !== hi) tp[1].textContent = hi;
       /* the badge and the amount line say approved, as the Approval Letter does */
       if (want && card) {
-        card.querySelectorAll('.stage-badge').forEach(bd => { const w = document.createTreeWalker(bd, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, t = n.nodeValue.replace(/\bSANCTIONED\b/g, 'APPROVED').replace(/\bSanctioned\b/g, 'Approved').replace(/स्वीकृत/g, 'अनुमोदित'); if (t !== n.nodeValue) n.nodeValue = t; } });
+        card.querySelectorAll('.stage-badge').forEach(bd => { const w = document.createTreeWalker(bd, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, t = n.nodeValue.replace(/\bSANCTIONED\b/g, 'APPROVED').replace(/\bSanctioned\b/g, 'Approved').replace(/स्वीकृत(?!ि)/g, 'अनुमोदित'); if (t !== n.nodeValue) n.nodeValue = t; } });
         const w = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
         while (w.nextNode()) { const n = w.currentNode, t = n.nodeValue.replace(/Assistance sanctioned:/g, 'Assistance approved:').replace(/स्वीकृत सहायता:/g, 'अनुमोदित सहायता:'); if (t !== n.nodeValue) n.nodeValue = t; }
       }
@@ -8003,6 +7978,9 @@ try {
       d.querySelector('.faq-item__body').innerHTML = T(f[2], f[3]);
     });
   };
+  /* the question a link of the news leads to */
+  const FAQ_AT = { period: 'How long will the Scheme run?' };
+  window.v3FaqAt = key => { faqs(); const i = FAQ.reduce((n, g) => n.concat(g.q), []).findIndex(f => f[0] === FAQ_AT[key]); return i < 0 ? null : document.querySelectorAll('#view-faqs .faq-list .faq-item')[i]; };
   const soon = () => { faqs(); setTimeout(faqs, 60); setTimeout(faqs, 400); };
 
   /* Help: the steps as the portal works now (the owner, 15 December 2026). The old text spoke of a "Who are you?" choice,
@@ -8230,7 +8208,7 @@ try {
       if (d.flagged && canAnswer) row.insertAdjacentHTML('beforeend', `<span class="v3-rs-mark">${T('To be corrected', 'सुधारना है')}</span>`);
       const vers = (d.versions || []).filter(v => v && v.fileName);
       if (vers.length && d.resubAt) {
-        row.insertAdjacentHTML('beforeend', `<div class="v3-rs-ver"><p><b>${T(`Replaced by the applicant on ${day(d.resubAt)}`, `आवेदक ने ${day(d.resubAt)} को बदला`)}</b>${d.resubAsked ? `. ${T('Asked', 'मांगा गया')}: ${esc(d.resubAsked)}` : ''}</p>
+        row.insertAdjacentHTML('beforeend', `<div class="v3-rs-ver"><p><b>${T(`Replaced by the applicant on ${day(d.resubAt)}`, `आवेदक ने ${day(d.resubAt)} को बदला`)}</b>${d.resubAsked ? `. ${T('Asked', 'मांगा गया')}: <span data-v3-typed="1">${esc(d.resubAsked)}</span>` : ''}</p>
           <p>${T('Earlier version', 'पिछला संस्करण')}: ${vers.map(v => esc(v.fileName)).join(', ')}</p></div>`);
       }
     });
@@ -8632,8 +8610,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     saveApps(list);
     redraw(appId, `[data-v3fl-unmark="${idx}"]`);
     const n = marked(a).length;
-    say(T(`Marked. ${n === 1 ? '1 document is' : n + ' documents are'} marked; they go to the applicant together when you click Return to applicant.`,
-      `चिह्नित। ${n} दस्तावेज़ चिह्नित हैं; "आवेदक को लौटाएं" पर क्लिक करने पर वे एक साथ आवेदक को जाते हैं।`));
+    say(n === 1 ? T('Marked. It goes to the applicant when you click Return to applicant.', 'चिह्नित। "आवेदक को लौटाएं" पर क्लिक करने पर वह आवेदक को जाता है।')
+      : T(`Marked. ${n} documents are marked; they go to the applicant together when you click Return to applicant.`, `चिह्नित। ${n} दस्तावेज़ चिह्नित हैं; "आवेदक को लौटाएं" पर क्लिक करने पर वे एक साथ आवेदक को जाते हैं।`));
   };
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-v3fl-unmark]'); if (!b) return;
@@ -8667,6 +8645,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         saveApps(list);
         if (!remarks && box) box.value = 'Resubmit the marked documents.';
       }
+      setTimeout(() => { if ((loadApps().find(x => x.id === id) || {}).deficiency) say(T('Returned to the applicant.', 'आवेदक को लौटाया गया।')); }, 0);
     }
     return f.apply(this, rest);
   };
@@ -8749,7 +8728,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       if (old) old.remove();
       if (n && act) {
         const first = $$('button', act).find(b => /^(deptAct|secAct)\(/.test(b.getAttribute('onclick') || ''));
-        const html = `<p class="v3-fl-count" role="status" tabindex="-1">${esc(T(`${n === 1 ? '1 document is' : n + ' documents are'} marked for resubmission. They go to the applicant together when you click Return to applicant.`, `${n} दस्तावेज़ दोबारा जमा करने के लिए चिह्नित हैं। "आवेदक को लौटाएं" पर क्लिक करने पर वे एक साथ आवेदक को जाते हैं।`))}</p>`;
+        const html = `<p class="v3-fl-count" role="status" tabindex="-1">${esc(n === 1 ? T('1 document is marked for resubmission. It goes to the applicant when you click Return to applicant.', '1 दस्तावेज़ दोबारा जमा करने के लिए चिह्नित है। "आवेदक को लौटाएं" पर क्लिक करने पर वह आवेदक को जाता है।') : T(`${n} documents are marked for resubmission. They go to the applicant together when you click Return to applicant.`, `${n} दस्तावेज़ दोबारा जमा करने के लिए चिह्नित हैं। "आवेदक को लौटाएं" पर क्लिक करने पर वे एक साथ आवेदक को जाते हैं।`))}</p>`;
         if (first) first.insertAdjacentHTML('beforebegin', html); else act.insertAdjacentHTML('afterbegin', html);
       }
     }
@@ -8760,7 +8739,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     /* the Department's comment is for the PMA only: the applicant sees just Under review (the owner, 17 December 2026) */
     if (a.stage === 'sec_appraisal' && act && a.sentBack && (sess() || {}).role && !$('.v3-fl-back', act)) {
       const h = (a.history || []).slice(-1)[0] || {};
-      if (h.role === 'amc') act.insertAdjacentHTML('afterbegin', `<div class="v3-fl-back" role="note"><b>${esc(T('Sent back by the Department of Sports', 'खेल विभाग ने वापस भेजा'))}</b> <span class="r36-sub">(${esc(a.sentBack.by)}, ${esc(day(a.sentBack.at))})</span><p>${esc(a.sentBack.comment)}</p></div>`);
+      if (h.role === 'amc') act.insertAdjacentHTML('afterbegin', `<div class="v3-fl-back" role="note"><b>${esc(T('Sent back by the Department of Sports', 'खेल विभाग ने वापस भेजा'))}</b> <span class="r36-sub">(${esc(a.sentBack.by)}, ${esc(day(a.sentBack.at))})</span><p data-v3-typed="1">${esc(a.sentBack.comment)}</p></div>`);
     }
     const rk = $('#recKind option[value="defer"]'); if (rk) rk.remove();
     const rb = $('#actionRemarks');
@@ -9259,7 +9238,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   /* ---------- the screens ---------- */
   const lastText = (el, s) => { const n = [...el.childNodes].reverse().find(x => x.nodeType === 3); if (n) n.textContent = ' ' + s; };
   const firstText = (el, s) => { const n = [...el.childNodes].find(x => x.nodeType === 3); if (n) n.textContent = s + ' '; };
-  const texts = (root, fn) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const t = fn(n.textContent); if (t !== n.textContent) n.textContent = t; } };
+  const texts = (root, fn) => { const w = window.v3Walk(root); for (let n = w.nextNode(); n; n = w.nextNode()) { const t = fn(n.textContent); if (t !== n.textContent) n.textContent = t; } };
   const letterWords = t => t.replace(/Sanction Order/g, 'Approval Letter').replace(/स्वीकृति आदेश/g, 'अनुमोदन पत्र');
 
   const CHIPS = [
@@ -9271,6 +9250,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     ['A document is illegible. Please upload a clear scan.', 'एक दस्तावेज़ अपठनीय है। कृपया स्पष्ट स्कैन अपलोड करें।'],
     ['The registration certificate does not match the applicant name.', 'पंजीकरण प्रमाणपत्र आवेदक के नाम से मेल नहीं खाता।']
   ];
+  (window.v3Reasons = window.v3Reasons || []).push(CHIPS);   /* sentences of the portal, also where a remark holds them */
 
   /* the applicant's forms of two monitoring lines: the deciding committee is not named */
   hiAdd('Physical, financial and outcome monitoring through progress reviews, inspections, digital monitoring and verification; the Department and authorised agencies may access project records, facilities and sites', 'प्रगति समीक्षा, निरीक्षण, डिजिटल निगरानी और सत्यापन से भौतिक, वित्तीय और परिणाम निगरानी; विभाग और अधिकृत एजेंसियां परियोजना के अभिलेख, सुविधाएं और स्थल देख सकती हैं');
@@ -9398,7 +9378,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         if (l[2]) lastText(l[2], T('The documents show that the conditions under Rules to check are met', 'दस्तावेज़ दिखाते हैं कि जांचने योग्य नियमों की शर्तें पूरी होती हैं'));
         const chips = $('.remark-chips', act);
         if (chips) {
-          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS.map(c => `<button type="button" data-tli="${esc(T(c[0], c[1]))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
+          chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS.map(c => `<button type="button" data-tli="${esc(window.v3StripRefs(T(c[0], c[1])))}">${esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
           $$('button[data-tli]', chips).forEach(b => b.addEventListener('click', () => { const t = $('#actionRemarks'); if (!t) return; t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + b.dataset.tli; t.focus(); }));
         }
       }
@@ -9445,7 +9425,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       if (cl) {
         const L = a.life, c = sp.closure || {};
         let html = `<p class="r36-sub">${esc(T(c.rule || '', (window.CIPS_HI || {})[c.rule] || ''))} ${esc(T('Para', 'पैरा'))} ${esc(c.para || '')}.</p>`;
-        if (L.closure && L.closure.closedAt) html += `<p class="r36-ok">${esc(T(`Closed on ${fmtDay(L.closure.closedAt)}.`, `${fmtDay(L.closure.closedAt)} को बंद।`))} ${esc(L.closure.remarks || '')}</p>`;
+        if (L.closure && L.closure.closedAt) html += `<p class="r36-ok">${esc(T(`Closed on ${fmtDay(L.closure.closedAt)}.`, `${fmtDay(L.closure.closedAt)} को बंद।`))} <span data-v3-typed="1">${esc(L.closure.remarks || '')}</span></p>`;
         else if (s.role === 'department' && L.claims.some(x => x.status === 'released')) html += `<div class="r36-act" data-act-for="closure13"><div class="field field--full"><label for="r36clr">${esc(T('Completion verification remarks', 'पूर्णता सत्यापन टिप्पणी'))} <span class="r36-req">${esc(T('(required)', '(आवश्यक)'))}</span></label><textarea id="r36clr" rows="2" maxlength="2000"></textarea></div><div class="actions"><button type="button" class="btn btn--solid btn--sm" data-l36="close">${esc(T('Verified · close the project', 'सत्यापित · परियोजना बंद करें'))}</button></div></div>`;
         cl.innerHTML = html;
         if (box) { const badge = $('summary .r36-sub', box); if (badge && /Submitted|जमा/.test(badge.textContent) && !(L.closure && L.closure.closedAt)) badge.remove(); }
@@ -9846,8 +9826,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     ['Statutory compliances are missing (20.1(iv)).', 'वैधानिक अनुपालन नहीं हैं (20.1(iv))।'],
     ['The State Government certificate on the financial rules and vigilance guidelines (Annexure III) is missing (20.1(v)).', 'वित्तीय नियमों और सतर्कता दिशानिर्देशों पर राज्य सरकार का प्रमाणपत्र (अनुलग्नक III) नहीं है (20.1(v))।']
   ];
+  (window.v3Reasons = window.v3Reasons || []).push(CHIPS);   /* sentences of the portal, also where a remark holds them */
   const lastText = (el, s) => { const n = [...el.childNodes].reverse().find(x => x.nodeType === 3 && x.textContent.trim()); if (n && n.textContent.trim() !== s) n.textContent = ' ' + s; };
-  const texts = (root, fn, keep) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const was = n.textContent, t = fn(was); if (t !== was) { n.textContent = t; if (keep) keep.set(n, [was, t]); } } };
+  const texts = (root, fn, keep) => { const w = window.v3Walk(root); for (let n = w.nextNode(); n; n = w.nextNode()) { const was = n.textContent, t = fn(was); if (t !== was) { n.textContent = t; if (keep) keep.set(n, [was, t]); } } };
 
   /* Hindi for what the shared screens leave in English here: lines put together from names, dates, amounts and file
      names, which the whole-portal table cannot look up. Typed remarks and names are left as they are. */
@@ -9865,13 +9846,11 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     'Appraisal complete · recommended to AMC: approval': 'अनुशंसा पूर्ण · एएमसी को अनुमोदन की सिफारिश',
     'AMC approved · the Department to issue the Sanction Order': 'एएमसी ने अनुमोदित किया · विभाग स्वीकृति आदेश जारी करेगा',
     'Appraisal remarks:': 'अनुशंसा की टिप्पणियां:', 'Recommendation remarks:': 'अनुशंसा की टिप्पणियां:',
-    'Fill in the contents of the Sanction Order. Leave an item blank to show it as approved by the AMC.': 'स्वीकृति आदेश की विषय-वस्तु भरें। किसी मद को एएमसी के अनुमोदन के अनुसार दिखाने के लिए खाली छोड़ें।',
-    'Note on the file (not printed)': 'फ़ाइल पर टिप्पणी (मुद्रित नहीं होती)',
     'Issued after the proposal is approved, para 23.1, 23.2': 'प्रस्ताव के अनुमोदन के बाद जारी, पैरा 23.1, 23.2',
     'Released as set out in the Operational Guidelines for Support for Existing Clusters.': 'मौजूदा क्लस्टरों के लिए सहायता के परिचालन दिशानिर्देशों के अनुसार जारी।',
     'State contribution released to date (Rs lakh)': 'अब तक जारी राज्य अंशदान (₹ लाख)', 'State contribution released to date': 'अब तक जारी राज्य अंशदान',
     'Condition precedent verified': 'पूर्ववर्ती शर्त सत्यापित', 'Evidence uploaded for a condition precedent': 'पूर्ववर्ती शर्त का साक्ष्य अपलोड',
-    'Agreement executed: Tripartite Agreement': 'करार निष्पादित: त्रिपक्षीय समझौता', 'Signed agreement uploaded: Tripartite Agreement': 'हस्ताक्षरित करार अपलोड: त्रिपक्षीय समझौता',
+    'Agreement executed: Tripartite Agreement': 'समझौता निष्पादित: त्रिपक्षीय समझौता', 'Signed agreement uploaded: Tripartite Agreement': 'हस्ताक्षरित समझौता अपलोड हुआ: त्रिपक्षीय समझौता',
     'Sanction Order issued by the Department, for and on behalf of the President of India': 'विभाग ने स्वीकृति आदेश जारी किया',
     'Verified; forwarded to the Department': 'सत्यापित; विभाग को अग्रेषित', 'Completion documents submitted': 'पूर्णता दस्तावेज़ जमा', 'Completion verified; project closed': 'पूर्णता सत्यापित; परियोजना बंद'
   };
@@ -9972,7 +9951,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (s.role === 'department') {
       const scrut = $('fieldset.scrut', act), chips = scrut && $('.remark-chips', act);
       if (chips) {
-        chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS.map(c => `<button type="button" data-ecs="${K.esc(T(c[0], c[1]))}">${K.esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
+        chips.innerHTML = `<span>${T('Common deficiencies:', 'सामान्य कमियां:')}</span>` + CHIPS.map(c => `<button type="button" data-ecs="${K.esc(window.v3StripRefs(T(c[0], c[1])))}">${K.esc(T(c[0], c[1]).replace(/[.।]$/, ''))}</button>`).join('');
         $$('button[data-ecs]', chips).forEach(b => b.addEventListener('click', () => { const t = $('#actionRemarks'); if (!t) return; t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + b.dataset.ecs; t.focus(); }));
       }
     }
@@ -9994,7 +9973,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (cl && a.life) {
       const L = a.life, c = ((window.CIPS_SPEC || {})[CODE] || {}).closure || {};
       let html = `<p class="r36-sub">${esc(T(c.rule || '', (window.CIPS_HI || {})[c.rule] || ''))} ${esc(T('Para', 'पैरा'))} ${esc(c.para || '')}.</p>`;
-      if (L.closure && L.closure.closedAt) html += `<p class="r36-ok">${esc(T(`Closed on ${fmtDay(L.closure.closedAt)}.`, `${fmtDay(L.closure.closedAt)} को बंद।`))} ${esc(L.closure.remarks || '')}</p>`;
+      if (L.closure && L.closure.closedAt) html += `<p class="r36-ok">${esc(T(`Closed on ${fmtDay(L.closure.closedAt)}.`, `${fmtDay(L.closure.closedAt)} को बंद।`))} <span data-v3-typed="1">${esc(L.closure.remarks || '')}</span></p>`;
       else if (s.role === 'department' && finalOut(a)) html += `<div class="r36-act" data-act-for="closure14"><div class="field field--full"><label for="r36clr">${esc(T('Completion verification remarks', 'पूर्णता सत्यापन टिप्पणी'))} <span class="r36-req">${esc(T('(required)', '(आवश्यक)'))}</span></label><textarea id="r36clr" rows="2" maxlength="2000"></textarea></div><div class="actions"><button type="button" class="btn btn--solid btn--sm" data-l36="close">${esc(T('Verified · close the project', 'सत्यापित · परियोजना बंद करें'))}</button></div></div>`;
       cl.innerHTML = html;
     }
@@ -10065,7 +10044,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   const H = (en, h) => { try { if (window.CIPS_HI && !window.CIPS_HI[en]) window.CIPS_HI[en] = h; } catch (e) {} return en; };
   const texts = (root, fn) => {
     if (!root) return;
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const w = window.v3Walk(root);
     for (let n = w.nextNode(); n; n = w.nextNode()) { const t = fn(n.textContent, n); if (t !== n.textContent) n.textContent = t; }
   };
   const swap = (root, pairs) => texts(root, t => pairs.reduce((s, p) => (p[0] instanceof RegExp ? s.replace(p[0], p[1]) : s.split(p[0]).join(p[1])), t));
@@ -10391,7 +10370,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   const official = () => !!(sess() && sess().role);
   const texts = (root, pairs) => {
     if (!root) return;
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const w = window.v3Walk(root);
     for (let n = w.nextNode(); n; n = w.nextNode()) { const t = pairs.reduce((s, p) => s.replace(p[0], p[1]), n.textContent); if (t !== n.textContent) n.textContent = t; }
   };
   const APPLICANT = [
@@ -12039,13 +12018,18 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     Object.keys(window.CIPS_ENFIX || {}).forEach(function (k) { var to = String(window.CIPS_ENFIX[k]); if (QUICK.test(k)) FIXED.push(k); if (QUICK.test(to)) FIXED.push(to); });
   } catch (e) {}
   var squeeze = function (s) { return String(s).replace(/[\s\u00A0]+/g, ' ').trim(); };
+  /* could the plain words, or the cleaning of clause numbers in the next part of this file, change this text? */
+  var quick = function (s) { return QUICK.test(s) || !!(window.v3RefTest && window.v3RefTest(s)); };
   /* would the change alter this text? Asked for the text alone and for the text after other words, because the words of
      the President are taken out together with the comma before them */
-  var altered = function (s) { var hi = isHi(s), x = ', ' + s; return core(s, hi) !== typedText(s, hi) || core(x, hi) !== typedText(x, hi); };
+  var altered = function (s) {
+    var hi = isHi(s), x = ', ' + s;
+    return core(s, hi) !== typedText(s, hi) || core(x, hi) !== typedText(x, hi) || !!(window.v3StripRefs && window.v3StripRefs(s, false) !== s) || !!(window.v3BareText && window.v3BareText(s) !== s);
+  };
   var collect = function (v, key, up, box, inOwn, typed, own, depth) {
     var i, k;
     if (typeof v === 'string') {
-      if (v.length < 3 || v.length > 20000 || !QUICK.test(v)) return;
+      if (v.length < 3 || v.length > 20000 || !quick(v)) return;
       if (inOwn || OWN[key] || (key === 'what' && up === 'trail') || (key === 'name' && (up === 'reports' || (box && ('fileName' in box || 'versions' in box))))) own.push(v);
       else typed.push(v);
       return;
@@ -12064,7 +12048,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   };
   /* the other programs that rewrite what is shown: they may reach a typed text before this one does */
   var OTHERS = [
-    function (s) { return window.v3StripRefs ? window.v3StripRefs(s, false) : s; }, function (s) { return window.cipsEnFix ? window.cipsEnFix(s) : s; },
+    function (s) { return window.v3StripRefs ? window.v3StripRefs(s, false) : s; }, function (s) { return window.v3TypedRefs ? window.v3TypedRefs(s) : s; }, function (s) { return window.cipsEnFix ? window.cipsEnFix(s) : s; },
     function (s) { return window.cipsRefText ? window.cipsRefText(s) : s; }, function (s) { return typedText(s, false); }, function (s) { return typedText(s, true); },
     /* the Hindi lines of a case (hiLine, above) write the unit of every amount in Hindi */
     function (s) { return s.replace(/(₹[\d.,]+) (?:crore\b|Cr\b\.?)/g, '$1 करोड़').replace(/ (?:crore\b|Cr\b\.?)/g, ' करोड़'); }
@@ -12083,7 +12067,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     }
     for (i = 0; i < cand.length; i++) {
       t = cand[i];
-      if (t.length < 8 || !QUICK.test(t) || judge(t) !== 2) continue;
+      if (t.length < 8 || !quick(t) || judge(t) !== 2) continue;
       /* also as it reads once those programs have been over it, in any order */
       forms = [t];
       for (j = 0; j < forms.length && forms.length < 16; j++) OTHERS.forEach(also);
@@ -12091,7 +12075,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     }
   };
   var build = function () {
-    var typed = [], own = [], s = window.SGMS && window.SGMS.session, v = FIXED.slice();
+    var typed = [], own = [], s = window.SGMS && window.SGMS.session, v = FIXED.concat(window.v3OwnRefs ? window.v3OwnRefs() : []);
     STORES.forEach(function (k) { var x = raw[k]; if (!x || x.length < 3) return; try { collect(JSON.parse(x), k, '', null, false, typed, own, 0); } catch (e) {} });
     if (s && s.name) typed.push(String(s.name));
     fromRecords = [];
@@ -12124,7 +12108,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     else if (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(?:text|search|)$/.test(el.getAttribute('type') || ''))) list.push(el.value);
     else if (el.isContentEditable) list.push(el.textContent);
     n = fromPage.length;
-    list.forEach(function (x) { if (x && QUICK.test(x)) { upToDate(); admit(fromPage, x); } });
+    list.forEach(function (x) { if (x && quick(x)) { upToDate(); admit(fromPage, x); } });
     if (fromPage.length > 400) fromPage.splice(0, fromPage.length - 400);
     if (fromPage.length !== n) keys = fromRecords.concat(fromPage.filter(function (x) { return fromRecords.indexOf(x) < 0; })).sort(function (a, b) { return b.length - a.length; });
   };
@@ -12273,7 +12257,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   if (window.__v3RefScrubber) return;
   window.__v3RefScrubber = true;
 
-  var FAST = /(?:annex|ann\.?\s*(?:[ivxlcdm]+|\d)|para|clause|sub-?clause|अनुलग्नक|पैरा|उप-?खंड|\(\s*(?:[3-9]|\d{2})\.\d|,\s*(?:[3-9]|\d{2})\.\d|, meeting \d|\(अनुच्छेद\s*\d)/i;
+  var FAST = /(?:annex|ann\.?\s*(?:[ivxlcdm]+|\d)|para|clause|sub-?clause|अनुलग्नक|पैरा|उप-?खंड|(?:^|[\s(])खंड\s*\d|\(\s*(?:[3-9]|\d{2})\.\d|,\s*(?:[3-9]|\d{2})\.\d|, meeting \d|\(अनुच्छेद\s*\d)/i;
   var REF_ITEM = '(?:[IVXLCDM]+\\b(?:\\s*(?:to|-|–|से)\\s*[IVXLCDM]+\\b)?|\\d+(?:\\.\\d+)*(?:-[A-Za-z0-9]+|[A-Za-z])?(?:\\s*\\([ivxlcdmIVXLCDM0-9]+\\))*|\\([ivxlcdmIVXLCDM]+\\))';
   var TAIL = '(?:\\s*(?:to|-|–|and|or|,|;|से|और|या)\\s*(?:(?:para(?:graph)?s?|sub-?clause|clause|annex(?:ure)?s?|ann\\.?|पैरा|उप-?खंड|अनुलग्नक)\\s*)?' + REF_ITEM + ')*';
   var HEAD = '(?:\\bsub-?clause|\\bclause|\\bpara(?:graph)?s?|\\bannex(?:ure)?s?|\\bann\\.|\\bann\\b|पैरा|उप-?खंड|अनुलग्नक)';
@@ -12283,7 +12267,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 
   function stripGuidelineRefs(input, preserveEdges) {
     if (!input || typeof input !== 'string' || !FAST.test(input)) return input;
-    input = input.replace(/, meeting \d+(?:\.\d+)+(?![\d.]*\d)/g, '').replace(/, \d+(?:\.\d+)+ के अनुरूप/g, '').replace(/\s*\(अनुच्छेद\s*[\d.]+[^()]*\)/g, '');
+    input = input.replace(/\b(completed), meeting \d+(?:\.\d+)+(?![\d.]*\d)/g, '$1').replace(/, \d+(?:\.\d+)+ के अनुरूप/g, '').replace(/\s*\(अनुच्छेद\s*[\d.]+[^()]*\)/g, '');
+    /* the zones without financial assistance: "Clause 12 zones" */
+    input = input.replace(/\s*\((?:Clause 12 zones|खंड 12 के क्षेत्र)\)/g, '').replace(/^(\s*)Clause 12 zones\b/, '$1Additional zones').replace(/\bClause 12 zones\b/g, 'additional zones')
+      .replace(/(^|[\s(])खंड 12 (?:के )?क्षेत्र/g, '$1अतिरिक्त क्षेत्र').replace(/\s*\(खंड\s*\d+(?:\.\d+)*(?:\s*\([ivx\d]+\))*\)/g, '');
     var lead = preserveEdges && /^\s/.test(input) ? ' ' : '';
     var trail = preserveEdges && /\s$/.test(input) ? ' ' : '';
     var s = input;
@@ -12307,6 +12294,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     s = s.replace(/\s*\(\s*(?:(?:[3-9]|\d{2})\.\d+(?:\.\d+)*(?:\s*\([ivxlcdm0-9]+\))*(?:\s*(?:,|;|and|or|to|-|–|से|और)\s*(?:\d+(?:\.\d+)*(?:\s*\([ivxlcdm0-9]+\))*|\([ivxlcdm0-9]+\)))*)\s*\)/gi, '');
     s = s.replace(/\s*,\s*(?:[3-9]|\d{2})\.\d+(?:\.\d+)*(?:\s*\([ivxlcdm0-9]+\))?(?=\s*\))/gi, '');
 
+    s = s.replace(/,?\s*(?:\binstr\.|निर्देश)\s*\((?:i|ii|iii|iv|v|vi)\)(?:,\s*\((?:i|ii|iii|iv|v|vi)\))*/g, '');      /* "Ann 1 instr. (i), (ii)" */
     s = s.replace(INLINE_RE, '');
     s = s.replace(ANNEX_EN_RE, '');
     s = s.replace(ANNEX_HI_RE, '');
@@ -12340,6 +12328,36 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 
   window.v3StripRefs = stripGuidelineRefs;
 
+  /* What somebody typed is read as it was written, numbers and all. Only a sentence of the portal itself that stands in a
+     typed place (a common reason chosen for a remark, an answer chosen from a list, the list of replaced documents) loses
+     its clause numbers there. Those sentences come from the portal's own tables. */
+  var HI_KEYS = Object.keys(window.CIPS_HI || {});   /* as the table stands when this file is read: what a screen adds later may hold typed words */
+  var ownMap = null, ownWhole = false, ownParts = [];
+  function ownTexts() {
+    if (ownMap && (ownWhole || document.readyState !== 'complete')) return ownMap;      /* made at most twice: before and after the page is complete */
+    var m = new Map();
+    var add = function (s) {
+      s = String(s).trim(); if (s.length < 6 || s.length > 1500 || m.has(s) || !(FAST.test(s) || LONE.test(s))) return;
+      var c = stripGuidelineRefs(s, false); if (c !== s || bareText(s) !== s) m.set(s, c);
+    };
+    var deep = function (v, d) { if (typeof v === 'string') add(v); else if (v && typeof v === 'object' && d < 14) Object.keys(v).forEach(function (k) { deep(v[k], d + 1); }); };
+    HI_KEYS.forEach(function (k) { add(k); add(window.CIPS_HI[k] || ''); });
+    deep(window.CIPS_SPEC, 0); deep(window.CIPS_REV, 0); deep(window.v3Reasons, 0);
+    ownParts = Array.from(m.keys()).filter(function (k) { return k.length >= 24 && k.split(/\s+/).length >= 4; }).sort(function (a, b) { return b.length - a.length; });
+    ownWhole = document.readyState === 'complete'; ownMap = m; return m;
+  }
+  function typedRefs(x) {
+    if (!x || !FAST.test(x)) return x;
+    var m = ownTexts(), t = x.trim(), whole = m.get(t);
+    if (whole != null) return x.replace(t, function () { return whole; });
+    x = x.replace(/(Documents replaced: )([^]*?)(\. Responding to: |$)/, function (q, a, list, z) { return a + list.replace(/(^|, )Annexure (?:\d+[A-Z]?|[IVX]+): /g, '$1') + z; });
+    ownParts.forEach(function (p) { if (x.indexOf(p) >= 0) x = x.split(p).join(m.get(p)); });
+    return x;
+  }
+  window.v3TypedRefs = typedRefs;
+  window.v3RefTest = function (s) { return FAST.test(s) || LONE.test(s); };
+  window.v3OwnRefs = function () { return Array.from(ownTexts().keys()); };
+
   var SKIP_TAG = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, SVG: 1, PATH: 1, CODE: 1, PRE: 1, NOSCRIPT: 1 };
   var ATTRS = ['aria-label', 'title', 'placeholder'];
 
@@ -12352,8 +12370,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   var TYPED = '[data-v3-typed], .timeline-row__body > span, .update em, #appDetailFields dd, .v3-remarks, .deficiency-box p, .doc-flag-comment, .v3-fl-note, .v3-score1__got, .r36-trail > li > span';
   var words = new Map(), labels = new Map();
   var refsOut = function (x, edges) { return FAST.test(x) ? stripGuidelineRefs(x, edges) : x; };
-  /* a clause number that stands alone in a sentence, with no "para" before it, is put in words: "under 31.4" */
-  var N1 = '(?:[3-9]|\\d{2})\\.\\d{1,2}(?![\\d.]*\\s*(?:crore|lakh|%|per cent|करोड़|लाख))(?!\\d)', NS = N1 + '(?:(?:,| and| or| to|,? और| से)\\s+' + N1 + ')*';
+  /* a clause number that stands alone in a sentence, with no "para" before it, is put in words: "under 31.4".
+     A date (30.06.2026) and a number with a unit after it (12.5 acres) are no clause numbers. */
+  var UNIT = '(?:%|(?:crore|lakh|per cent|percent|million|billion|acres?|hectares?|ha|sq|square|metres?|meters?|m|km|cm|mm|kg|tonnes?|tons?|MT|kW|MW|kVA|litres?|years?|months?|weeks?|days?|hours?|minutes?|am|pm|rupees|points?|marks?|times)\\b|करोड़|लाख|एकड़|हेक्टेयर|वर्ग|मीटर|किमी|प्रतिशत|वर्ष|माह|दिन)';
+  var N1 = '(?:[3-9]|\\d{2})\\.\\d{1,2}(?![\\d.]*\\s*' + UNIT + ')(?!\\.?\\d)', NS = N1 + '(?:(?:,| and| or| to|,? और| से)\\s+' + N1 + ')*';
   var BARE = [
     ['only for facilities under ' + NS, 'only for the facilities the Guidelines name for it'], ['केवल ' + NS + ' की सुविधाओं के लिए', 'केवल दिशानिर्देशों में इसके लिए बताई गई सुविधाओं के लिए'],
     ['in the fields of ' + NS, 'in the fields the Guidelines cover'], [NS + ' के क्षेत्रों में', 'दिशानिर्देशों के क्षेत्रों में'],
@@ -12361,27 +12381,34 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     ['are those of ' + NS + ':', 'are among these:'], ['are those of ' + NS, 'are those the Guidelines list'], [NS + ' की हों:', 'इनमें से हों:'], [NS + ' की हों', 'दिशानिर्देशों में बताई गई हों'],
     ['on the milestones of ' + NS, 'on the milestones the Guidelines set'], [NS + ' के लक्ष्यों पर', 'दिशानिर्देशों के लक्ष्यों पर'],
     ['without the items in ' + NS, 'without the items the Guidelines exclude'], [NS + ' की मदें छोड़कर', 'दिशानिर्देशों में छोड़ी गई मदों के बिना'],
-    ['year by year from ' + NS, 'year by year'], ['listed in ' + NS, 'listed in the Guidelines'], [NS + ' में सूचीबद्ध', 'दिशानिर्देशों में सूचीबद्ध'],
+    ['year by year from ' + NS, 'year by year'], [NS + ' से वर्षवार', 'वर्षवार'], ['listed in ' + NS, 'listed in the Guidelines'], [NS + ' में सूचीबद्ध', 'दिशानिर्देशों में सूचीबद्ध'],
     ['\\bunder ' + NS, 'under the Guidelines'], [NS + ' के अंतर्गत', 'दिशानिर्देशों के अंतर्गत']
   ].map(function (x) { return [new RegExp(x[0], 'g'), x[1], /[\u0900-\u097F]/.test(x[1])]; });
   var LONE = /(?:^|[\s(])(?:[3-9]|\d{2})\.\d/;
-  function bareOut(x, el) {
-    if (!LONE.test(x) || (el && el.closest(TYPED)) || (window.v3TypedIn && window.v3TypedIn(x))) return x;   /* words somebody typed stay as typed */
+  function bareText(x) {
+    if (!LONE.test(x)) return x;
     var hi = document.documentElement.lang === 'hi';   /* on the Hindi page an English text is still to be looked up in the Hindi table, so it stays as it is */
     BARE.forEach(function (r) { if (r[2] || !hi) x = x.replace(r[0], r[1]); });
     return x;
   }
+  window.v3BareText = bareText;
   /* a text of the page as it is shown: [with the references taken out, with the plain words as well].
-     el: where it stands; isText: the text of an element (false for a label kept in an attribute). */
+     el: where it stands; isText: the text of an element (false for a label kept in an attribute).
+     Typed words are set aside first, as they stand in the records; then the portal's own words change. */
   function shown(v, el, isText) {
-    var was = refsOut(v, isText), c = bareOut(was, el), plain = !!window.v3Plain && (window.v3PlainTest(v) || window.v3PlainTest(c)) && !(el && el.closest(KEEP));
+    var placed = !!(isText && el && el.closest(TYPED)), hits = placed || !window.v3TypedIn ? null : window.v3TypedIn(v), was, c, t = null;
+    if (placed) was = c = typedRefs(v);
+    else if (hits) {
+      was = window.v3Apart(v, hits, function (rest) { return refsOut(rest, isText); }, typedRefs);
+      c = window.v3Apart(v, hits, function (rest) { return bareText(refsOut(rest, isText)); }, typedRefs);
+      if (was == null || c == null) was = c = typedRefs(v);
+    } else { was = refsOut(v, isText); c = bareText(was); }
+    var plain = !!window.v3Plain && (window.v3PlainTest(v) || window.v3PlainTest(c)) && !(el && el.closest(KEEP));
     /* on the Hindi page, a text the Hindi table knows is put into Hindi first */
     if (plain && document.documentElement.lang === 'hi' && !/[\u0900-\u097F]/.test(c) && window.cipsHiTr && window.cipsHiTr(c) !== c) plain = false;
     if (!plain) return [was, c];
-    if (isText && el && el.closest(TYPED)) return [was, window.v3Plain(c, 'amounts')];
-    /* typed words are set aside first, as they stand in the records; then the portal's own words change */
-    var hits = window.v3TypedIn ? window.v3TypedIn(v) : null, t = null;
-    if (hits) t = window.v3Apart(v, hits, function (rest) { return window.v3Plain(refsOut(rest, isText), '', true); }, function (part) { return window.v3Plain(refsOut(part, false), 'amounts'); });
+    if (placed) return [was, window.v3Plain(c, 'amounts')];
+    if (hits) t = window.v3Apart(v, hits, function (rest) { return window.v3Plain(bareText(refsOut(rest, isText)), '', true); }, function (part) { return window.v3Plain(typedRefs(part), 'amounts'); });
     return [was, t == null ? window.v3Plain(c, hits ? 'amounts' : '') : t];
   }
   window.v3Shown = function (text) { return shown(String(text == null ? '' : text), null, true)[1]; };

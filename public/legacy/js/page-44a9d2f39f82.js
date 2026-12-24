@@ -1423,6 +1423,7 @@
     const page = document.getElementById('appDetailModal'), was = page.classList.contains('open');
     page.classList.remove('open');
     activeAppId = null;
+    document.body.classList.remove('ks-open');                   /* the list is there again, at its full height, before the page goes back to its place */
     if (was) window.scrollTo({ top: listAt, behavior: 'instant' });
   }
 

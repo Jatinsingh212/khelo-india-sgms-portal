@@ -72,6 +72,7 @@ export const M = {
   closeRemarks: ['Add the verification remarks.', 'सत्यापन टिप्पणी जोड़ें।'],
   fileMissing: ['A file has not reached the portal. Choose it again and repeat the step.', 'कोई फ़ाइल पोर्टल तक नहीं पहुंची। उसे फिर से चुनें और चरण दोहराएं।'],
   letterFile: ['Upload the signed letter.', 'हस्ताक्षरित पत्र अपलोड करें।'],
+  letterDate: ['The date on the letter is before the day the application was submitted. Check the year.', 'पत्र की तिथि आवेदन जमा होने के दिन से पहले की है। वर्ष जांचें।'],
   letterNo: ['Enter the number of the letter.', 'पत्र की संख्या दर्ज करें।'],
   letterDesk: ["Only the Department's Decision desk or Letters and releases desk can upload a letter.", 'पत्र केवल विभाग का निर्णय डेस्क या पत्र और राशि जारी करने वाला डेस्क अपलोड कर सकता है।'],
   clock: ['The time of this step is not right. Reload the page and try again.', 'इस चरण का समय सही नहीं है। पृष्ठ फिर से लोड करें और फिर से प्रयास करें।']
@@ -91,7 +92,7 @@ export const balanceOf = (code: string) => (code === '1.2' ? ['approved assistan
 /* what a step needs from the rest of the database (sync.ts): files, the PFMS and refund references and the zone's name
    it adds (checked once more inside the save); and, looked up before the step is checked, the references the save adds
    that are already recorded elsewhere, so the step refuses them where Version 3 does (v3-layer 4002, 4048) */
-export type LifeNeed = { files: any[]; pfms?: string; utr?: string; zone?: string; takenPfms?: string[]; takenUtr?: string[] };
+export type LifeNeed = { files: any[]; pdf?: string[]; pfms?: string; utr?: string; zone?: string; takenPfms?: string[]; takenUtr?: string[] };
 export type Ctx = {
   who: Who; desk: string | null; old: any; rec: any;
   line: any; lines: any[];             /* the history lines the save adds (one, for almost every step) */
@@ -505,8 +506,11 @@ function signed(c: Ctx, x: any, kind: string) {
   if (!txt(x.no)) no(M.letterNo);
   boxed(x.no, BOX.ref);
   if (!isDay(x.date) || x.date > latestToday()) no(M.date);
+  const sent = Date.parse(c.old.submittedAt);                    /* the day of submission, in the time zone where it is earliest */
+  if (!isNaN(sent) && x.date < new Date(sent - 12 * 36e5).toISOString().slice(0, 10)) no(M.letterDate);
   if (!keysAre(x.file, ['name', 'size', 'at', 'k']) || typeof x.file.name !== 'string' || typeof x.file.size !== 'number') no(M.fileMissing);
   fresh(x.file.at); file(c, x.file);
+  (c.need.pdf = c.need.pdf || []).push(x.file.k);                /* its content is a PDF, whatever its name says (sync.ts) */
 }
 /* an entry of before 23 December 2026 has no file: the signed letter is added to it once, and its time of issue stays */
 function letterFile(c: Ctx): Result {

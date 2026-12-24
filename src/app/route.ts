@@ -30,7 +30,7 @@ async function page(req: NextRequest) {
   const boot = await bootFor(who);
   const lang = req.cookies.get('sgms_lang')?.value === 'hi' ? 'hi' : 'en';
   let html = await template();
-  html = html.replace('<!--SGMS_BOOT-->', `<script>window.__SGMS_BOOT=${safeJson(boot)};</script>`);
+  html = html.replace('<!--SGMS_BOOT-->', () => `<script>window.__SGMS_BOOT=${safeJson(boot)};</script>`);   /* a function: "$&" in a typed text is left alone */
   if (lang === 'hi') html = html.replace(/<html lang="en"/, '<html lang="hi"');
   return finish(new NextResponse(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }), who);
 }

@@ -24,6 +24,7 @@ import { normalRecord, type LifeNeed } from './life-all';
    server by the person taking the step, and the PFMS and refund references and the zone's name are not used elsewhere */
 const LIFE_MSG = {
   file: ['A file has not reached the portal. Choose it again and repeat the step.', 'कोई फ़ाइल पोर्टल तक नहीं पहुंची। उसे फिर से चुनें और चरण दोहराएं।'],
+  pdf: ['Choose the signed letter as a PDF file.', 'हस्ताक्षरित पत्र पीडीएफ फ़ाइल के रूप में चुनें।'],
   pfms: ['This PFMS reference is already recorded against another release.', 'यह पीएफएमएस संदर्भ पहले से किसी अन्य भुगतान पर दर्ज है।'],
   utr: ['This transaction reference is already recorded against another refund.', 'यह लेनदेन संदर्भ पहले से किसी अन्य वापसी पर दर्ज है।'],
   zone: ['Another zone on the register already has this name.', 'रजिस्टर के एक अन्य क्षेत्र का यही नाम है।']
@@ -53,8 +54,9 @@ async function lifeNeeds(tx: Tx, who: Who, id: string, need: LifeNeed) {
   for (const f of need.files) {
     /* the file as the server kept it: sent by this person, under the name and size the server gave back (bridge.js
        uploadNow), the name as records are kept (cleaned) */
-    const [row] = await tx.select({ by: T.files.uploadedByAccount, size: T.files.size, name: T.files.name }).from(T.files).where(eq(T.files.key, String(f.k)));
+    const [row] = await tx.select({ by: T.files.uploadedByAccount, size: T.files.size, name: T.files.name, type: T.files.type }).from(T.files).where(eq(T.files.key, String(f.k)));
     if (!row || row.by !== who.account!.id || f.size !== row.size || f.name !== cleanText(row.name)) no(LIFE_MSG.file);
+    if (need.pdf && need.pdf.includes(f.k) && row.type !== 'application/pdf') no(LIFE_MSG.pdf);
   }
   if (need.pfms && await pfmsUsed(tx, need.pfms)) no(LIFE_MSG.pfms);
   if (need.utr && await utrUsed(tx, need.utr)) no(LIFE_MSG.utr);

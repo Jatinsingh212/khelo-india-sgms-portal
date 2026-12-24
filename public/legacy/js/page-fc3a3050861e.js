@@ -255,8 +255,8 @@
         const used = app.resubmitCount || 0;
         const docs = app.docs.filter(x => x.flagged);
         brief.innerHTML = used >= 2
-          ? `<div class="brief brief--warn"><h4>No more responses allowed</h4><p>You have used both of your 2 responses. The reviewing authority will decide how to proceed${app.deficiencyRemarks ? `. Latest remark: ${esc(app.deficiencyRemarks)}` : ''}.</p></div>`
-          : `<div class="brief brief--warn"><h4>Action needed from you</h4><p>${app.deficiencyRemarks ? esc(app.deficiencyRemarks) : `Replace ${plural(docs.length, 'document')} marked by the reviewer.`} You have used ${used} of 2 responses.</p></div>`;
+          ? `<div class="brief brief--warn"><h4>No more responses allowed</h4><p>You have used both of your 2 responses. The reviewing authority will decide how to proceed${app.deficiencyRemarks ? `. Latest remark: <span data-v3-typed="1">${esc(app.deficiencyRemarks)}</span>` : ''}.</p></div>`
+          : `<div class="brief brief--warn"><h4>Action needed from you</h4><p>${app.deficiencyRemarks ? `<span data-v3-typed="1">${esc(app.deficiencyRemarks)}</span>` : `Replace ${plural(docs.length, 'document')} marked by the reviewer.`} You have used ${used} of 2 responses.</p></div>`;
       }
       if (app.stage === 'sanctioned') brief.innerHTML = `<div class="brief"><h4>Sanctioned assistance</h4><div class="brief__row"><div class="brief__fig"><span>Amount approved by the Department of Sports</span><b>${app.assist != null ? fmtAmt(app.assist, app.assistUnit) : 'Approved'}</b></div></div><p>Released as set out in the Operational Guidelines for ${esc(app.title)}.</p>${window.cipsLetterLink ? window.cipsLetterLink(app) : ''}</div>`;
       return;
@@ -268,7 +268,7 @@
         <div class="brief__fig"><span>Documents uploaded</span><b>${up} of ${app.docs.length}</b></div>
         <div class="brief__fig"><span>Applicant's eligibility self-check</span><b>${app.eligibility && app.eligibility.status === 'pass' ? 'Eligible' : 'Not eligible'}</b></div>
         <div class="brief__fig"><span>Forwards to</span><b style="font-size:15px">PMA: Recommendation desk</b></div></div>
-        ${app.resubmitCount ? `<p><b>Resubmitted (${app.resubmitCount} of 2).</b> Check the corrected documents against your earlier remarks in the history below.</p>` : ''}</div>`;
+        ${app.resubmitCount ? `<p><b>Resubmitted (${app.resubmitCount} of 2).</b> Check the corrected documents against your earlier remarks in the History.</p>` : ''}</div>`;
       const fwd = [...action.querySelectorAll('button')].find(b => /deptAct\([^)]*'forward'\)/.test(b.getAttribute('onclick') || ''));
       if (fwd) { fwd.id = 'btnForward'; fwd.setAttribute('aria-describedby', 'scrutNote'); }
       action.insertAdjacentHTML('afterbegin', `<fieldset class="scrut"><legend>Scrutiny checklist</legend>
@@ -310,7 +310,7 @@
       const sancBtn = app.stage === 'sanctioned' && window.cipsLetterLink ? window.cipsLetterLink(app) : '';
       brief.innerHTML = `<div class="brief"><h4>Assistance</h4><div class="brief__row">
         ${app.assist != null ? `<div class="brief__fig"><span>${app.stage === 'sanctioned' ? 'Sanctioned' : 'Recommended'}</span><b>${fmtAmt(app.assist, app.assistUnit)}</b></div>` : ''}${indicativeHtml(ind, app.code)}</div>
-        <p>${mine ? '' : 'View only. Only the authority currently holding this application can act on it.'}</p>${sancBtn}</div>`;
+        ${mine || ['sanctioned', 'rejected'].includes(app.stage) ? '' : '<p class="brief__view">View only. Only the authority currently holding this application can act on it.</p>'}${sancBtn}</div>`;
     }
   });
 
