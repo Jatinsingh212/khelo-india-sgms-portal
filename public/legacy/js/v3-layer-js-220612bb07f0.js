@@ -7754,6 +7754,7 @@ try {
     [/\(60 or more\)/g, '(at or above the minimum)'],
     [/\bproposals scoring at least 60\b/g, 'proposals with at least the minimum score'],
     [/\bMinimum score:\s*60 out of 100/g, 'Minimum score: as in the Guidelines'],
+    [/\(100 अंक; (?:सिफारिश|अनुशंसा|विचार) के लिए (?:सामान्यतः )?कम से कम 60\)/g, '(100 अंक)'],
     [/100 में से कम से कम 60 अंक/g, 'न्यूनतम अंक'],
     [/(सामान्यतः )?कम से कम 60 अंक/g, '$1न्यूनतम अंक'],
     [/(सामान्यतः )?कम से कम 60(?=\s*[(,।])/g, '$1न्यूनतम अंक'],
@@ -10614,6 +10615,15 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       b.setAttribute('aria-selected', String(on));
     });
     $$('.v3-cw-pane', box).forEach(p => { p.hidden = p.dataset.cwp !== tab; });
+    scoreOnTop(box, tab);
+  };
+  /* what the PMA scored stands right below the tabs at every opening: on Proposal while that tab is open, otherwise on Documents */
+  const scoreOnTop = (box, tab) => {
+    const pane = box.querySelector(`.v3-cw-pane[data-cwp="${tab === 'details' ? 'details' : 'docs'}"]`), score = pane && box.querySelector('.r36-pre > .r36-score');
+    if (!score) return;
+    const pre = score.parentElement, head = pane.querySelector(':scope > .ks-ph');
+    if (pre.parentElement === pane && pre.previousElementSibling === head) return;      /* it stands there already: moving it again would take the focus away */
+    if (head) head.after(pre); else pane.prepend(pre);
   };
   const cleanLifeVerbose = lifeEl => {
     if (!lifeEl) return;
@@ -12275,6 +12285,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     var trail = preserveEdges && /\s$/.test(input) ? ' ' : '';
     var s = input;
 
+    /* "in the format given in Annexure I: Format of Undertaking": without the number the format would be named twice */
+    s = s.replace(/\bin the format given in Annexure [IVXLCDM\d]+: Format of (?:Undertaking|Reimbursement Claim)\b/g, 'in the prescribed format');
+    s = s.replace(/(वचन-पत्र|प्रतिपूर्ति दावा), अनुलग्नक [IVXLCDM\d]+: (?:वचन-पत्र|प्रतिपूर्ति दावे) का प्रारूप में दिए गए प्रारूप में/g, 'निर्धारित प्रारूप में $1');
     s = s.replace(/\bAnnual claim with Annex(?:ure)?s?\s+\d+(?:\.\d+)?[A-Za-z]?\s+documents\b/gi, 'Annual claim with supporting documents');
     s = s.replace(/\band statutory Annexures\b/gi, 'and supporting declarations');
     s = s.replace(/\bunder\s+(?:Sub-?clause|Clause|para(?:graph)?)\s+[\d.]+(?:\s*\([ivxlcdm0-9]+\))*(?:\s*,\s*\([ivxlcdm0-9]+\))*/gi, 'under the Guidelines');
@@ -12300,7 +12313,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     s = s.replace(ANNEX_HI_RE, '');
     s = s.replace(/\s*,\s*(?:para|paras|paragraph|clause|sub-?clause|annexure|annex)\b(?!\s*[a-z])/gi, '');
     s = s.replace(/\bdetailed eligibility criteria and Annexures\b/gi, 'detailed eligibility criteria and documents');
-    s = s.replace(/\bdownload the Annexures\b/gi, 'download the required forms');
+    s = s.replace(/\b(d)ownload the Annexures\b/gi, '$1ownload the required forms');
     s = s.replace(/\bwith their Annexures\b/gi, 'with their supporting formats');
     s = s.replace(/\bApplication Forms? and Annexures\b/gi, 'Application Form and supporting formats');
     s = s.replace(/\bthe Annexures\b/gi, 'the required formats');

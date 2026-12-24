@@ -4148,9 +4148,10 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
           <label class="check r36-coi"><input type="checkbox" id="r36Coi"${(app.coi || {})[session.email] ? ' checked' : ''}> <span>${esc(coiText())}</span></label>
           ${scoreTable(app, mx, true)}<p class="r36-sub" id="r36EvalNote" aria-live="polite"></p></section>`);
         const upd = () => {
-          const marks = {}; $$('[data-mrow]', act).forEach(i => { if (i.value !== '') marks[i.dataset.mrow] = Math.min(+i.max, Math.max(0, +i.value)); });
-          const t = total(mx, marks); document.getElementById('r36Total').textContent = String(t);
-          document.getElementById('r36EvalNote').textContent = mx.min != null ? (t >= mx.min ? `${t} marks: meets the minimum of ${mx.min}.` : `${t} marks: below the minimum of ${mx.min}. Below the minimum, the proposal can only be recommended for rejection.`) : '';
+          const marks = {}, boxes = $$('[data-mrow]', act); boxes.forEach(i => { if (i.value !== '') marks[i.dataset.mrow] = Math.min(+i.max, Math.max(0, +i.value)); });
+          const t = total(mx, marks), all = boxes.length > 0 && boxes.every(i => i.value !== ''); document.getElementById('r36Total').textContent = String(t);
+          /* whether the minimum is met is said when every mark has been typed, not before */
+          document.getElementById('r36EvalNote').textContent = mx.min != null && all ? (t >= mx.min ? `${t} marks: meets the minimum of ${mx.min}.` : `${t} marks: below the minimum of ${mx.min}. Below the minimum, the proposal can only be recommended for rejection.`) : '';
         };
         act.addEventListener('input', e => { if (e.target.matches('[data-mrow]')) upd(); });
         upd();

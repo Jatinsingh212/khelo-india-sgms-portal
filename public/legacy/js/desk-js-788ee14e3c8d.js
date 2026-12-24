@@ -586,7 +586,7 @@
     /* what the PMA has put on record stands with the proposal, at the left; the box at the right is for the decision */
     const rec = $('.v3-recd', act);
     if (fields) { $$('.v3-recd', fields.parentElement).forEach(x => { if (rec || x.dataset.app !== id) x.remove(); }); if (rec) { rec.dataset.app = id; const h = $('h5', rec); if (h) h.textContent = T('Recommendation of the PMA', 'पीएमए की अनुशंसा'); fields.before(rec); } }
-    if (mode === 'dec' && pane('details')) $$('details.r36-block', pane('details')).forEach(x => { if (!x.__ksOpen) { x.__ksOpen = 1; x.open = true; } });   /* the assessment is read before the decision */
+    if (mode === 'dec') $$('.r36-pre > .r36-score', box).forEach(x => { if (!x.__ksOpen) { x.__ksOpen = 1; x.open = $$('tbody tr', x).length < 4; } });   /* the assessment is read before the decision; a long table of marks opens with the arrow, its total stands in the heading */
     if (mode === 'dec' && first && $('.v3-recd', fields.parentElement)) { const b = $('.v3-cw-tab[data-cwt="details"]', box); if (b) b.click(); }
     const other = el('r47OtherView'); if (other && pane('docs') && other.parentElement !== pane('docs')) pane('docs').append(other);
     /* the three checks of the scrutiny, in short words */

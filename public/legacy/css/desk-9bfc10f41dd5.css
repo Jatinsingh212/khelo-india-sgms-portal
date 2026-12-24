@@ -180,6 +180,13 @@
   body.ks-in #v3Ticker { display: none !important; }
   body.ks-in .to-top { right: 2px !important; width: 32px !important; height: 32px !important; }
   body.ks-in footer { margin-top: 0 !important; }
+  /* the bar between the two names of the Department: each name keeps room for a bar at its left, and what would stand left of the edge is not shown.
+     So the bar is seen when both names are on one line, and no bar stands alone at the end of a line. The empty text after the stroke keeps it silent for screen readers */
+  .topbar .brand .brand__dept { clip-path: inset(-20px -20px -20px 0) !important; }
+  .topbar .brand .v2-bi { column-gap: 0 !important; margin-left: -1.6em !important; }
+  .topbar .brand .v2-bi > [lang] { position: relative !important; padding-left: 1.6em !important; }
+  .topbar .brand .v2-bi > .v2-bi__sep { display: none !important; }
+  .topbar .brand .v2-bi > [lang="en"]::before { content: "|" !important; content: "|" / "" !important; position: absolute !important; left: .53em !important; top: 0 !important; font-weight: 400 !important; color: #5d6878 !important; }
   #bellBadge { font-family: "Noto Sans", Arial, sans-serif !important; line-height: 15px !important; }   /* on every page and in both languages: the number stood too low in the red mark and was cut off */
   body.ks-in #bellBadge { top: -10px !important; right: -9px !important; }
   body.ks-in .bell__panel { max-height: min(440px, calc(100vh - 140px)) !important; overflow-y: auto !important; }
@@ -397,10 +404,10 @@
   #appDetailModal details.r36-mini > summary { display: flex !important; align-items: center !important; gap: 8px !important; width: fit-content !important; min-height: 0 !important; margin: 0 !important; padding: 2px 0 !important; border: 0 !important; background: none !important; list-style: none !important; font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; color: #214aab !important; cursor: pointer !important; }
   #appDetailModal details.r36-mini > summary:hover { color: #1d3f8f !important; text-decoration: underline !important; }
   #appDetailModal details.r36-mini > ul { margin: 2px 0 0 !important; padding: 0 0 0 18px !important; font-size: 14px !important; line-height: 20px !important; }
-  #appDetailModal details.r36-mini > summary::-webkit-details-marker, #appDetailModal [data-cwp="details"] .r36-block > summary::-webkit-details-marker { display: none !important; }
-  #appDetailModal details.r36-mini > summary::before, #appDetailModal [data-cwp="details"] .r36-block > summary::before { content: none !important; }
-  #appDetailModal details.r36-mini > summary::after, #appDetailModal [data-cwp="details"] .r36-block > summary::after { content: "" !important; flex: none !important; width: 7px !important; height: 7px !important; margin: -4px 4px 0 !important; padding: 0 !important; border: solid #214aab !important; border-width: 0 1.75px 1.75px 0 !important; background: none !important; transform: rotate(45deg) !important; }
-  #appDetailModal details.r36-mini[open] > summary::after, #appDetailModal [data-cwp="details"] .r36-block[open] > summary::after { margin-top: 4px !important; transform: rotate(225deg) !important; }
+  #appDetailModal details.r36-mini > summary::-webkit-details-marker, #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) .r36-block > summary::-webkit-details-marker { display: none !important; }
+  #appDetailModal details.r36-mini > summary::before, #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) .r36-block > summary::before { content: none !important; }
+  #appDetailModal details.r36-mini > summary::after, #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) .r36-block > summary::after { content: "" !important; flex: none !important; width: 7px !important; height: 7px !important; margin: -4px 4px 0 !important; padding: 0 !important; border: solid #214aab !important; border-width: 0 1.75px 1.75px 0 !important; background: none !important; transform: rotate(45deg) !important; }
+  #appDetailModal details.r36-mini[open] > summary::after, #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) .r36-block[open] > summary::after { margin-top: 4px !important; transform: rotate(225deg) !important; }
   #appDetailModal .r36-err { display: block !important; margin: 4px 0 0 !important; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: #b3261e !important; }
   #appDetailModal .r36-err[hidden] { display: none !important; }
   #appDetailModal .check { display: grid !important; grid-template-columns: 16px minmax(0, 1fr) !important; gap: 10px !important; align-items: start !important; margin: 12px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; color: #1a1d21 !important; }
@@ -589,18 +596,25 @@
   #appDetailModal .r36-life__body .r36-dl { grid-template-columns: minmax(0, 40%) minmax(0, 1fr) !important; max-width: 948px !important; margin: 4px 0 10px !important; border-top: 1px solid #e3e8f0 !important; }
   #appDetailModal .r36-life__body .r36-dl :is(dt, dd) { padding: 5px 0 !important; border-bottom: 1px solid #e3e8f0 !important; }
   #appDetailModal .v3-recd { margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
-  #appDetailModal .v3-recd > h5, #appDetailModal [data-cwp="details"] .r36-block > summary { margin: 0 !important; padding: 9px 16px !important; border: 0 !important; font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #162f6a !important; }
+  #appDetailModal .v3-recd > h5, #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) .r36-block > summary { margin: 0 !important; padding: 9px 16px !important; border: 0 !important; font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #162f6a !important; }
   #appDetailModal .v3-recd > h5 { background: #f5f7fb !important; border: 1px solid #d9e0eb !important; border-width: 0 1px 1px !important; }
   #appDetailModal .v3-recd > .r36-dl { grid-template-columns: minmax(0, 40%) minmax(0, 1fr) !important; gap: 0 !important; margin: 0 0 16px !important; border: 1px solid #d9e0eb !important; border-top: 0 !important; border-radius: 0 0 4px 4px !important; }
   #appDetailModal .v3-recd > .r36-dl :is(dt, dd) { padding: 9px 16px !important; border-bottom: 1px solid #e3e8f0 !important; }
   #appDetailModal .v3-recd > .r36-dl dt { padding-right: 0 !important; }
   #appDetailModal .v3-recd > .r36-dl :is(dt, dd):nth-last-child(-n + 2) { border-bottom: 0 !important; }
   #appDetailModal[data-who]:not([data-ks="life"]) .v3-recd + #appDetailFields { border-top: 1px solid #d9e0eb !important; border-radius: 4px !important; }
-  #appDetailModal [data-cwp="details"] .r36-block { margin: 16px 0 0 !important; border: 1px solid #d9e0eb !important; border-radius: 4px !important; background: none !important; box-shadow: none !important; }
-  #appDetailModal [data-cwp="details"] .r36-block > summary { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; min-height: 0 !important; border-radius: 3px 3px 0 0 !important; background: #f5f7fb !important; list-style: none !important; cursor: pointer !important; }
-  #appDetailModal [data-cwp="details"] .r36-block > summary > span:first-child { flex: 1 1 auto !important; min-width: 0 !important; }
-  #appDetailModal [data-cwp="details"] .r36-block[open] > summary { border-bottom: 1px solid #d9e0eb !important; }
-  #appDetailModal [data-cwp="details"] .r36-block > :not(summary) { margin: 0 !important; padding: 9px 16px !important; font-size: 14px !important; line-height: 20px !important; }
+  /* what the PMA scored stands right below the tabs, on Documents and on Proposal; what follows it begins with a line of its own */
+  #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) .r36-block { margin: 0 !important; border: 1px solid #d9e0eb !important; border-radius: 4px !important; background: none !important; box-shadow: none !important; }
+  #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) .r36-block + .r36-block { margin-top: 16px !important; }
+  #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) > .r36-pre:has(> .r36-block) { margin: 0 0 16px !important; }
+  #appDetailModal[data-who="office"]:not([data-ks="life"]) :is([data-cwp="docs"], [data-cwp="details"]) > .r36-pre > .r36-block:first-child { border-top: 0 !important; border-radius: 0 0 4px 4px !important; }
+  #appDetailModal[data-who="office"]:not([data-ks="life"]) .r36-pre:has(> .r36-block) ~ #appDetailFields, #appDetailModal[data-who="office"]:not([data-ks="life"]) .r36-pre:has(> .r36-block) ~ .app-detail__block .v3-docstbl-wrap { border-top: 1px solid #d9e0eb !important; border-radius: 4px !important; }
+  #appDetailModal .r36-pre:has(> .r36-block) ~ .v3-recd > h5 { border-width: 1px !important; border-radius: 3px 3px 0 0 !important; }
+  #appDetailModal .r36-pre > .v3-rankbox { margin: 10px 17px 0 !important; padding: 0 !important; font-size: 14px !important; line-height: 20px !important; }
+  #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) .r36-block > summary { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; min-height: 0 !important; border-radius: 3px 3px 0 0 !important; background: #f5f7fb !important; list-style: none !important; cursor: pointer !important; }
+  #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) .r36-block > summary > span:first-child { flex: 1 1 auto !important; min-width: 0 !important; }
+  #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) .r36-block[open] > summary { border-bottom: 1px solid #d9e0eb !important; }
+  #appDetailModal :is([data-cwp="docs"], [data-cwp="details"]) .r36-block > :not(summary) { margin: 0 !important; padding: 9px 16px !important; font-size: 14px !important; line-height: 20px !important; }
   #appDetailModal .v3-decide { margin: 12px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; font-size: 14px !important; line-height: 20px !important; }
   #appDetailModal .v3-decide p { margin: 0 !important; font-size: 14px !important; line-height: 20px !important; }
   #appDetailModal .v3-decide b { font-weight: 600 !important; }
