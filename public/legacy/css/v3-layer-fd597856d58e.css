@@ -473,28 +473,17 @@ html body .v3-apply .v3-apsec .v3-f.has-err .v3-table--docs select:not([aria-inv
 
 /* About the Scheme (8 December 2026); scoped to that page */
 .v3-about { padding: 8px 0 28px; }
-/* one white sheet with three parts; the objectives and the Sub-components each stand on a panel that hangs from the line
-   under their heading, the names on a light column (the owner, 24 December 2026) */
-.v3-about__sheet { --ab-name: 300px; padding: 12px 40px 36px; background: #fff; border: 1px solid var(--v3-line); border-radius: 6px; color: var(--v3-ink); }
-.v3-about__part { padding-top: 28px; }
-.v3-about__part + .v3-about__part { margin-top: 12px; }
-html body .v3-about__h { margin: 0; padding: 0 0 10px; border-bottom: 2px solid var(--v3-navy); color: var(--v3-navy); font-size: 22px; font-weight: 700; line-height: 1.35; }
-.v3-about__lead { margin: 18px 0 0; font-size: 17px; line-height: 1.7; }
-.v3-about__objs, html body .v3-about .table-wrap { margin: 0 !important; padding: 0; overflow: hidden; border: 1px solid #cdd8e8 !important; border-top: 0 !important; border-radius: 0 0 6px 6px !important; background: #fff !important; box-shadow: none !important; list-style: none; }
-.v3-about__objs li { display: grid; grid-template-columns: var(--ab-name) minmax(0, 1fr); margin: 0; border-bottom: 1px solid #dbe3ee; }
-.v3-about__objs li:last-child { border-bottom: 0; }
-html body .v3-about__objs h3 { margin: 0; padding: 16px 20px; background: #f3f6fb; font-size: 15px; font-weight: 700; line-height: 1.65; color: var(--v3-navy); }
-.v3-about__objs p { margin: 0; padding: 16px 24px; font-size: 15px; line-height: 1.65; }
-html body .v3-about table.v3-about__subs { width: 100%; margin: 0; border: 0; table-layout: fixed; background: none; }
-html body .v3-about .v3-about__subs :is(th, td) { padding: 14px 24px; border: 0; border-bottom: 1px solid #dbe3ee; background: #fff !important; font-size: 15px; line-height: 1.65; text-align: left; vertical-align: top; }
-html body .v3-about .v3-about__subs th { padding-left: 20px; }
-html body .v3-about .v3-about__subs thead th { padding-top: 10px; padding-bottom: 10px; border-bottom: 1px solid #dbe3ee; color: var(--v3-muted) !important; font-size: 14px; font-weight: 600; }
-html body .v3-about .v3-about__subs thead th:first-child { width: var(--ab-name); }
-html body .v3-about .v3-about__subs thead th:last-child { padding-left: 24px; }
-html body .v3-about .v3-about__subs :is(thead th:first-child, tbody th) { background: #f3f6fb !important; }
-html body .v3-about .v3-about__subs tbody th { color: var(--v3-navy); font-weight: 700; }
-html body .v3-about .v3-about__subs tbody .v3-table__grp th[scope] { padding-top: 10px; padding-bottom: 10px; background: #dfe8f5 !important; color: var(--v3-navy); }
-html body .v3-about .v3-about__subs tbody tr:last-child > * { border-bottom: 0; }
+/* one white sheet with three parts; the objectives and the Sub-components stand in the rounded table of the Scheme Guidelines
+   page, with the names in one column down the page (the owner, 24 December 2026) */
+.v3-about__sheet { --ab-name: 300px; padding: 4px 32px 32px; background: #fff; border: 1px solid var(--v3-line); border-radius: 12px; color: var(--v3-ink); }
+.v3-about__part { padding-top: 26px; }
+html body .v3-about__h { margin: 0 0 12px; color: var(--v3-navy); font-size: 22px; font-weight: 700; line-height: 1.35; }
+.v3-about__lead { margin: 0; font-size: 17px; line-height: 1.7; }
+.v3-about .table-wrap { margin: 0; }
+.v3-about__tbl { table-layout: fixed; }
+html body .v3-about__tbl :is(th, td) { padding: 13px 18px; line-height: 1.6; }
+.v3-about__tbl thead th:first-child { width: var(--ab-name); }
+.v3-about__tbl tbody tr:last-child > * { border-bottom: 0; }
 /* the name of the page starts on the same line as the sheet under it, and keeps to one line where there is room */
 html body #view-about .page-head > .container { max-width: 1240px !important; }
 html body #view-about .page-head h1 { max-width: none !important; margin-top: 14px; }
@@ -506,18 +495,15 @@ html body #view-about .page-head h1 { max-width: none !important; margin-top: 14
 .v3-about__facts dd { margin: 0; line-height: 1.55; }
 .v3-about__src { margin: 0; font-size: 14px; color: var(--v3-muted); }
 .v3-about__src a { display: inline-block; margin-left: 6px; font-weight: 700; color: var(--v3-navy); text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 1000px) { .v3-about__sheet { --ab-name: 220px; padding: 4px 24px 24px; } }
-@media (max-width: 640px) {
-  .v3-about__sheet { padding: 0 16px 16px; }
+@media (max-width: 1000px) { .v3-about__sheet { --ab-name: 220px; padding: 0 22px 22px; } }
+@media (max-width: 640px) {   /* the text of each row goes under its name */
+  .v3-about__sheet { padding: 0 14px 14px; }
   html body .v3-about__h { font-size: 20px; }
-  .v3-about__objs li { grid-template-columns: minmax(0, 1fr); }
-  html body .v3-about__objs h3 { padding: 10px 14px; }
-  .v3-about__objs p { padding: 12px 14px 14px; }
-  html body .v3-about .v3-about__subs, html body .v3-about .v3-about__subs :is(tbody, tr, th, td) { display: block; width: auto; min-width: 0; }
-  html body .v3-about .v3-about__subs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  html body .v3-about .v3-about__subs tbody tr:not(.v3-table__grp) > th { padding: 10px 14px; border-bottom: 0; }
-  html body .v3-about .v3-about__subs .v3-table__grp th { padding-left: 14px; }
-  html body .v3-about .v3-about__subs tbody td { padding: 12px 14px 14px; }
+  .v3-about__tbl, .v3-about__tbl :is(tbody, tr, th, td) { display: block; }
+  .v3-about__tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html body .v3-about__tbl tbody tr:not(.v3-table__grp) > th { padding: 13px 14px 2px; border-bottom: 0; }
+  html body .v3-about__tbl tbody td { padding: 0 14px 13px; }
+  html body .v3-about__tbl .v3-table__grp th { padding: 10px 14px; background: var(--v3-head) !important; }
 }
 @media (max-width: 640px) { .v3-about__facts > div { grid-template-columns: 1fr; } }
 

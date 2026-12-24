@@ -4216,7 +4216,7 @@ try {
   const subTable = () => {
     const { CODES, title, ABBR, esc } = K, X = window.KV3_TEXT || {};
     const rows = g => CODES.filter(c => c[0] === g).map(c => { const a = (X[c] || {}).about || ['', '']; return `<tr><th scope="row">${esc(title(c))}${ABBR[c] ? ' (' + ABBR[c] + ')' : ''}</th><td>${esc(T(a[0], a[1]))}</td></tr>`; }).join('');
-    return `<div class="table-wrap"><table class="v3-table v3-about__subs"><caption class="v3-sr">${T('The eight Sub-components and what each is for', 'आठ उप-घटक और प्रत्येक का परिचय')}</caption>
+    return `<div class="table-wrap"><table class="v3-table v3-about__tbl"><caption class="v3-sr">${T('The eight Sub-components and what each is for', 'आठ उप-घटक और प्रत्येक का परिचय')}</caption>
       <thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('Overview', 'परिचय')}</th></tr></thead>
       <tbody><tr class="v3-table__grp"><th scope="rowgroup" colspan="2">${T('Incentives', 'प्रोत्साहन')}</th></tr>${rows('1')}<tr class="v3-table__grp"><th scope="rowgroup" colspan="2">${T('Interventions', 'हस्तक्षेप')}</th></tr>${rows('2')}</tbody></table></div>`;
   };
@@ -4226,7 +4226,9 @@ try {
   const html = () => {
     return `<div class="container"><div class="v3-about__sheet">
       ${part('v3AbVision', 'Vision', 'दृष्टिकोण', `<p class="v3-about__lead">${T('The scheme envisions the development of an integrated sports goods manufacturing ecosystem through cluster-based growth, anchored by leading industry players and supported by a dynamic MSME network. This approach is intended to foster economies of scale, enhance sectoral competitiveness, and position India as a globally competitive hub for sports goods manufacturing.', 'स्कीम का लक्ष्य अग्रणी उद्योगों द्वारा संचालित और एक गतिशील एमएसएमई नेटवर्क द्वारा समर्थित क्लस्टर-आधारित विकास के माध्यम से एकीकृत खेल सामग्री विनिर्माण तंत्र का विकास है। इस दृष्टिकोण का उद्देश्य बड़े पैमाने की किफ़ायत को बढ़ावा देना, क्षेत्र की प्रतिस्पर्धात्मकता बढ़ाना और भारत को खेल सामग्री विनिर्माण के विश्व स्तर पर प्रतिस्पर्धी केंद्र के रूप में स्थापित करना है।')}</p>`)}
-      ${part('v3AbObj', 'Objectives of the Scheme', 'स्कीम के उद्देश्य', `<ul class="v3-about__objs">${OBJ.map(o => `<li><h3>${T(o[0], o[1])}</h3><p>${T(o[2], o[3])}</p></li>`).join('')}</ul>`)}
+      ${part('v3AbObj', 'Objectives of the Scheme', 'स्कीम के उद्देश्य', `<div class="table-wrap"><table class="v3-table v3-about__tbl"><caption class="v3-sr">${T('Objectives of the Scheme', 'स्कीम के उद्देश्य')}</caption>
+        <thead><tr><th scope="col">${T('Objective', 'उद्देश्य')}</th><th scope="col">${T('Overview', 'परिचय')}</th></tr></thead>
+        <tbody>${OBJ.map(o => `<tr><th scope="row">${T(o[0], o[1])}</th><td>${T(o[2], o[3])}</td></tr>`).join('')}</tbody></table></div>`)}
       ${part('v3AbSubs', 'The Eight Sub-components', 'आठ उप-घटक', subTable())}
     </div></div>`;
   };
