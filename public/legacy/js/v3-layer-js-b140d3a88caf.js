@@ -8968,6 +8968,14 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     say(n === 1 ? T('Marked. It goes to the applicant when you click Return to applicant.', 'चिह्नित। "आवेदक को लौटाएं" पर क्लिक करने पर वह आवेदक को जाता है।')
       : T(`Marked. ${n} documents are marked; they go to the applicant together when you click Return to applicant.`, `चिह्नित। ${n} दस्तावेज़ चिह्नित हैं; "आवेदक को लौटाएं" पर क्लिक करने पर वे एक साथ आवेदक को जाते हैं।`));
   };
+  /* while a document is marked the application cannot go forward, whatever is ticked: the button is off and the line
+     above it says why (the owner, 24 December 2026) */
+  const holdSend = () => {
+    const a = loadApps().find(x => x.id === cur()), act = $('#appDetailAction'); if (!act || !pmaDesk(a)) return;
+    const n = marked(a).length, note = $('#scrutNote', act);
+    if (note) note.hidden = !!n;
+    if (n) $$('button', act).filter(b => /'(?:forward|recommend)'\)/.test(b.getAttribute('onclick') || '')).forEach(b => { b.disabled = true; b.setAttribute('aria-describedby', 'v3FlCount'); });
+  };
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-v3fl-unmark]'); if (!b) return;
     const id = cur(), list = loadApps(), a = list.find(x => x.id === id); if (!a || !pmaDesk(a)) return;
@@ -9030,6 +9038,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   ready(() => setTimeout(() => {
     wrap('deptAct', pmaAct);
     wrap('secAct', pmaAct);
+    wrap('updateScrutiny', function (f) { const r = f.apply(this, [...arguments].slice(1)); holdSend(); return r; });
     wrap('amcAct', function (f, id, action) {
       const rest = [...arguments].slice(1), a = loadApps().find(x => x.id === id);
       if (!a || !dosDesk(a)) return f.apply(this, rest);
@@ -9098,7 +9107,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       if (old) old.remove();
       if (n && act) {
         const first = $$('button', act).find(b => /^(deptAct|secAct)\(/.test(b.getAttribute('onclick') || ''));
-        const html = `<p class="v3-fl-count" role="status" tabindex="-1">${esc(n === 1 ? T('1 document is marked for resubmission. It goes to the applicant when you click Return to applicant.', '1 दस्तावेज़ दोबारा जमा करने के लिए चिह्नित है। "आवेदक को लौटाएं" पर क्लिक करने पर वह आवेदक को जाता है।') : T(`${n} documents are marked for resubmission. They go to the applicant together when you click Return to applicant.`, `${n} दस्तावेज़ दोबारा जमा करने के लिए चिह्नित हैं। "आवेदक को लौटाएं" पर क्लिक करने पर वे एक साथ आवेदक को जाते हैं।`))}</p>`;
+        const rec = a.stage === 'sec_appraisal';
+        const then = T(`To ${rec ? 'recommend' : 'forward'} the application, first remove the mark${n === 1 ? '' : 's'}.`, `आवेदन ${rec ? 'की अनुशंसा करने' : 'आगे भेजने'} के लिए पहले चिह्न हटाएं।`);
+        const html = `<p class="v3-fl-count" id="v3FlCount" role="status" tabindex="-1">${esc(n === 1 ? T('1 document is marked for resubmission. Click Return to applicant to send it back.', '1 दस्तावेज़ दोबारा जमा करने के लिए चिह्नित है। उसे वापस भेजने के लिए "आवेदक को लौटाएं" पर क्लिक करें।') : T(`${n} documents are marked for resubmission. Click Return to applicant to send them back together.`, `${n} दस्तावेज़ दोबारा जमा करने के लिए चिह्नित हैं। उन्हें एक साथ वापस भेजने के लिए "आवेदक को लौटाएं" पर क्लिक करें।`))} ${esc(then)}</p>`;
         if (first) first.insertAdjacentHTML('beforebegin', html); else act.insertAdjacentHTML('afterbegin', html);
       }
     }
@@ -9118,7 +9129,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   };
   ready(() => setTimeout(() => {
     const f = window.openAppDetail; if (typeof f !== 'function' || f.v3flow) return;
-    const w = function (id) { const r = f.apply(this, arguments); try { dress(id); relabel(); nextClaimNote(loadApps().find(x => x.id === id)); } catch (e) { console.error('v3 flow', e); } return r; };
+    const w = function (id) { const r = f.apply(this, arguments); try { dress(id); holdSend(); relabel(); nextClaimNote(loadApps().find(x => x.id === id)); } catch (e) { console.error('v3 flow', e); } return r; };
     w.v3flow = true; window.openAppDetail = w;
   }, 0));
 
