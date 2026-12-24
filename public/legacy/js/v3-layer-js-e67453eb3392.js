@@ -10625,8 +10625,12 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (pre.parentElement === pane && pre.previousElementSibling === head) return;      /* it stands there already: moving it again would take the focus away */
     if (head) head.after(pre); else pane.prepend(pre);
   };
-  /* on paper all parts are printed one after the other: the score then stands with the proposal, whichever tab is open */
-  [['beforeprint', 'details'], ['afterprint', '']].forEach(([n, tab]) => addEventListener(n, () => { const box = $('#appDetailModal.open .v3-cw'); if (box) scoreOnTop(box, tab || cwTab); }));
+  /* on paper all parts are printed one after the other: the score then stands with the proposal, whichever tab is open.
+     Moving it takes the keyboard away from its heading, so that is given back after the print */
+  let held = null;
+  const forPaper = tab => { const box = $('#appDetailModal.open .v3-cw'); if (box) scoreOnTop(box, tab); };
+  addEventListener('beforeprint', () => { const on = document.activeElement; if (on && on !== document.body) held = on.closest('.r36-pre') ? on : null; forPaper('details'); });
+  addEventListener('afterprint', () => { forPaper(cwTab); if (held && held.isConnected && document.activeElement === document.body) held.focus({ preventScroll: true }); held = null; });
   const cleanLifeVerbose = lifeEl => {
     if (!lifeEl) return;
     /* Remove redundant section intro walls of text and formula dropdowns across all sub-components */

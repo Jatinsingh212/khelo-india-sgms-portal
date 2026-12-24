@@ -767,6 +767,7 @@
     #appDetailModal.open[data-ks][data-who] .modal__box .v3-cw-pane:not(:empty), #appDetailModal.open[data-ks="life"][data-who] .modal__box .v3-cw-right { display: block !important; margin: 0 0 16px !important; padding: 0 !important; border: 0 !important; }
     #appDetailModal.open[data-ks][data-who] :is(.v3-docstbl-wrap, [data-cwp="rules"] .r36-block), #appDetailModal.open[data-who="office"]:not([data-ks="life"]) :is(#appDetailTimeline, #appDetailFields, .r36-pre > .r36-block:first-child) { border-top: 1px solid #d9e0eb !important; border-radius: 4px !important; }
     #appDetailModal.open[data-ks][data-who] .v3-recd > h5 { border-width: 1px !important; border-radius: 3px 3px 0 0 !important; }
+    #appDetailModal .r36-matrix tfoot { display: table-row-group !important; }
     #appDetailModal.open[data-ks][data-who] .ks-ph { display: block !important; margin: 0 0 8px !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 16px !important; }
   }
 }
