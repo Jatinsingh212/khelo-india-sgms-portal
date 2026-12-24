@@ -4423,15 +4423,20 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     return `<a class="btn ${cls || 'btn--outline'} btn--sm r36-open" href="${esc(SGMS.fileUrl(l.file.k))}" target="_blank" rel="noopener"><span>${esc(h ? window.cipsR36Tr(t) : t)}</span><span class="v3-sr"> ${h ? '(नए टैब में खुलता है)' : '(opens in a new tab)'}</span></a>`;
   };
   const dayHi = s => new Date(s + 'T00:00:00').toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-  /* the first day a letter can carry: the day the application was submitted */
+  /* the day the application was submitted. A letter may carry any date up to today; under an earlier one than this a line
+     asks to check the year, and the upload goes on (the owner, 24 December 2026) */
   const dayIn = app => { const d = new Date(app.submittedAt); return isNaN(d) ? '' : iso(d); };
+  ['input', 'change'].forEach(ev => document.addEventListener(ev, e => {
+    const d = e.target, n = d.dataset && d.dataset.r36sent && document.getElementById(d.id + 'n');
+    if (n) n.hidden = !(d.value && d.value < d.dataset.r36sent);
+  }));
   /* every letter that has its file, the Approval Letter or Sanction Order first, as buttons beside the figures of an application and on Track */
   window.cipsLetterLink = app => { const l = ((app && app.life || {}).letters || []).filter(hasFile); return l.length ? `<div class="r36-openrow">${l.map((q, i) => openLink(q, i ? '' : 'btn--solid')).join('')}</div>` : ''; };
   const letterForm = (app, l, i) => {
     const name = shortName(l.kind), w = /Order/.test(name) ? 'order' : 'letter', W = w === 'order' ? 'Order' : 'Letter', req = ' <span class="r36-req">(required)</span>';
     return `<div class="r36-act" data-act-for="issue" data-w="${w}"><p>Upload the signed ${esc(name)}. The applicant can open it here as soon as it is uploaded.</p>
       <div class="fields"><div class="field"><label for="r36lno${i}">${W} number${req}</label><input type="text" id="r36lno${i}" maxlength="80" autocomplete="off" spellcheck="false" aria-required="true"></div>
-      <div class="field"><label for="r36ldt${i}">Date on the ${w}${req}</label><input type="date" id="r36ldt${i}" min="${dayIn(app)}" max="${iso(new Date())}" aria-required="true"></div></div>
+      <div class="field"><label for="r36ldt${i}">Date on the ${w}${req}</label><input type="date" id="r36ldt${i}" max="${iso(new Date())}" data-r36sent="${dayIn(app)}" aria-describedby="r36ldt${i}n" aria-required="true"><div role="status"><p class="r36-sub" id="r36ldt${i}n" hidden>The date on the ${w} is before the day the application was submitted. Check the year.</p></div></div></div>
       ${fileRow('r36lf' + i, `Signed ${w} (PDF)`, true)}<div class="actions">${btn('issue', `Upload ${name}`, i, true)}</div></div>`;
   };
   const lettersSec = (app, r) => {
@@ -4659,7 +4664,6 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
       if (need('r36lno' + k, `Enter the ${w} number.`)) return false;
       const date = val('r36ldt' + k);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > iso(new Date())) { say(`Enter the date on the ${w}. It cannot be in the future.`); document.getElementById('r36ldt' + k).focus(); return false; }
-      if (date < dayIn(app)) { say(`The date on the ${w} is before the day the application was submitted. Check the year.`); document.getElementById('r36ldt' + k).focus(); return false; }
       const chosen = el && el.files && el.files[0];
       if (!chosen || !(/pdf$/i.test(chosen.type || '') || /\.pdf$/i.test(chosen.name))) { say(`Choose the signed ${w} as a PDF file.`); if (el) el.focus(); return false; }
       const f = fileOf(el); if (!f) return false;   /* the reason is already on the screen */
