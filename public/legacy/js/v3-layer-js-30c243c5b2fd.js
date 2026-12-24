@@ -11304,7 +11304,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     /* Step 1: Reference Summary & Claim Type */
     let s1 = null;
     if (refSources.length || step1Els.length) {
-      s1 = makeStep(stepNo++, T('Reference Summary & Claim Type', 'संदर्भ सारांश और दावा प्रकार'), 'type');
+      s1 = makeStep(stepNo++, T('Claim details', 'दावे का विवरण'), 'type');
       if (refStrip) s1.body.appendChild(refStrip);
       if (step1Els.length) {
         const g1 = document.createElement('div');
@@ -11330,10 +11330,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     const is12Form = !!claim.querySelector('#cl_net_sales_ep');
     const is13Form = !!claim.querySelector('#cl_cumEI, #cl_productSales');
     const s2Title = is12Form
-      ? T('Sales, Production & Claim Amount', 'बिक्री, उत्पादन और दावा राशि')
+      ? T('Sales, production and amount', 'बिक्री, उत्पादन और राशि')
       : is13Form
-        ? T('Turnover, Investment & Claim Amount', 'टर्नओवर, निवेश और दावा राशि')
-        : T('Figures & Claim Amount', 'आंकड़े और दावा राशि');
+        ? T('Turnover, investment and amount', 'टर्नओवर, निवेश और राशि')
+        : T('Amount', 'राशि');
     const s2 = makeStep(stepNo++, s2Title, 'figures');
     if (step2FigEls.length) {
       const g2 = document.createElement('div');
@@ -11426,7 +11426,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     /* Step 3: Supporting Certificates & PDFs */
     let s3 = null;
     if (step3DocEls.length) {
-      s3 = makeStep(stepNo++, T('Supporting Certificates & PDFs', 'सहायक प्रमाणपत्र और PDF'), 'docs');
+      s3 = makeStep(stepNo++, T('Documents', 'दस्तावेज़'), 'docs');
       const gd = document.createElement('div');
       gd.className = 'v3-cacc-grid v3-cacc-grid--docs';
       step3DocEls.forEach(el => gd.appendChild(el));
@@ -11435,7 +11435,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     }
 
     /* Step 4: Declaration & Submit */
-    const s4 = makeStep(stepNo++, T('Declaration & Submit', 'घोषणा और जमा करें'), 'submit');
+    const s4 = makeStep(stepNo++, T('Declaration and submit', 'घोषणा और जमा करें'), 'submit');
     if (declLabel) s4.body.appendChild(declLabel);
     if (actionsDiv) s4.body.appendChild(actionsDiv);
     steps.push(s4);
@@ -11446,7 +11446,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     }
 
     steps.forEach(s => stepsWrap.appendChild(s.det));
-    if (heading) heading.after(stepsWrap);
+    if (heading) (claim.querySelector(':scope > h5 + p') || heading).after(stepsWrap);      /* below the condition of the instalment */
     else claim.prepend(stepsWrap);
     if (refStrip) {
       /* Also place a compact summary strip above the accordion when Step 1 is expanded or collapsed? Keep inside Step 1 when pure readonly is collapsed; always show thin bar above Step 1 if Step 1 has editable items */

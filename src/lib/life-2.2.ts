@@ -28,7 +28,7 @@ import { clean } from './clean';
 import {
   register, firstFile, M, no, h, S, COMMON, clone, keysAre, sameText, txt, fresh, expect, lineIs, trailOk, isApplicant, atDesk, only,
   lettersDesk, changedKey, changedIndex, latestToday, isDay, approvedRequest, WITHDRAWN, sumPositive, sumOf, amountOk, seq,
-  claimDocsOk, fieldsOk, overYear, rsBoth, EPS, type Ctx, type Action, type ActionName, type CodeRules, type Result, type Pair
+  claimDocsOk, fieldsOk, overYear, rsBoth, EPS, type Ctx, type Action, type ActionName, type CodeRules, type Result, type Pair, firstInstalment
 } from './life';
 
 /* ---------------- what v2's screens say (v2-layer, ACT) ---------------- */
@@ -293,6 +293,7 @@ function fileClaim(c: Ctx): Result {
   if ((H.phase(old) || {}).key !== 'impl') no(M.claimsLater);
   const cl = L1.claims[L1.claims.length - 1];
   const nx = withPick(old, cl, () => H.nextClaim(old)); if (!nx) no(M.state);
+  firstInstalment(old, nx);
   const s = sumPositive(c), spec = H.claimsSpec(old);
   if (!keysAre(cl, ['id', 'n', 'label', 'fy', 'amount', 'utilised', 'fields', 'docs', 'on', 'chain', 'at', 'status', 'trail'])) no(M.notStep);
   if (cl.id !== seq(L0.claims, 'CL') || cl.n !== nx.n || !sameText(old, cl.label, nx.label) || cl.at !== 0 || cl.status !== 'review') no(M.notStep);

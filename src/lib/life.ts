@@ -39,6 +39,7 @@ export const M = {
   untilDate: ['Enter the date to which the acceptance period is extended: after the present last day for acceptance, and not before today.', 'वह तिथि दर्ज करें जिस तक स्वीकृति अवधि बढ़ाई गई है: स्वीकृति की वर्तमान अंतिम तिथि के बाद की, और आज से पहले की नहीं।'],
   lapseEarly: ['A lapse can be recorded only after the acceptance period has passed without acceptance.', 'स्वीकृति के बिना अवधि बीतने के बाद ही व्यपगत होना दर्ज हो सकता है।'],
   claimsLater: ['Claims can be filed only after the letters are issued and accepted.', 'पत्र जारी और स्वीकार होने के बाद ही दावे दाखिल हो सकते हैं।'],
+  firstLater: ['The first instalment can be requested after the agreements are executed and the conditions precedent are verified.', 'पहली किस्त का अनुरोध समझौते निष्पादित और पूर्ववर्ती शर्तें सत्यापित होने के बाद किया जा सकता है।'],
   futureFy: ['A claim cannot be made for a future financial year.', 'भविष्य के वित्त वर्ष के लिए दावा नहीं किया जा सकता।'],
   fyTaken: ['A claim for that financial year is already on the record.', 'उस वित्त वर्ष का दावा पहले से दर्ज है।'],
   admitZero: ['Enter an admitted amount greater than zero, or reject the claim.', 'शून्य से अधिक स्वीकार्य राशि दर्ज करें, या दावा अस्वीकार करें।'],
@@ -738,12 +739,19 @@ export function overYear(c: Ctx, v: number) {
   const cap = inv * 0.05;
   if (v > cap + EPS) no([`An annual amount cannot be more than 5% of the eligible investment, here ${fmt(cap)} (paras 11.6 and 13.1).`, `वार्षिक राशि पात्र निवेश के 5%, यहां ${fmt(cap)}, से अधिक नहीं हो सकती।`]);
 }
+/* the first instalment is asked for once the agreements are executed and the conditions precedent verified (1.4: 18.4, 27.4(i);
+   2.3: 30.1, 30.3(i); 1.1: 14.2). A request made before 24 December 2026 goes on; its release still waits for both */
+export function firstInstalment(old: any, nx: any) {
+  const H = h(old);
+  if (H.claimsSpec(old).kind === 'instalment' && !nx.n && !(H.agrDone(old) && H.cpsDone(old))) no(M.firstLater);
+}
 function fileClaim(c: Ctx): Result {
   const { old, L0, L1 } = c, H = h(old);
   isApplicant(c);
   if (approvedRequest(L0, WITHDRAWN)) no(M.withdrawn);
   if ((H.phase(old) || {}).key !== 'impl') no(M.claimsLater);
   const nx = H.nextClaim(old); if (!nx) no(M.state);
+  firstInstalment(old, nx);
   const s = sumPositive(c);
   const cl = L1.claims[L1.claims.length - 1], spec = H.claimsSpec(old);
   if (!keysAre(cl, ['id', 'n', 'label', 'fy', 'amount', 'utilised', 'fields', 'docs', 'on', 'chain', 'at', 'status', 'trail'])) no(M.notStep);

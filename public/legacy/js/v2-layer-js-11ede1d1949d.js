@@ -4353,7 +4353,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     L.claims.forEach(c => {
       if (c.status === 'returned') out.push({ role: 'applicant', sec: 'claims', text: `Respond on ${c.label}` });
       else if (c.status === 'review') out.push({ role: c.chain[c.at], sec: 'claims', text: `Verify ${c.label}` });
-      else if (c.status === 'approved') out.push({ role: 'department', sec: 'claims', text: `Record PFMS release: ${c.label}` });
+      else if (c.status === 'approved' && agrDone(app) && cpsDone(app)) out.push({ role: 'department', sec: 'claims', text: `Record PFMS release: ${c.label}` });
     });
     (L.requests || []).forEach(r => { if (r.status === 'review') out.push({ role: r.chain[r.at], sec: 'requests', text: `Decide: ${short(r.kind)}` }); });
     (L.recoveries || []).forEach(r => { if (r.status === 'raised') out.push({ role: 'applicant', sec: 'recovery', text: `Refund ${rs(r.amount)}` }); if (r.status === 'refunded') out.push({ role: 'department', sec: 'recovery', text: `Confirm refund of ${rs(r.amount)}` }); });
@@ -4383,6 +4383,9 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     if (c.kind === 'reimbursement') return L.claims.some(x => x.status === 'released' || x.status === 'review' || x.status === 'approved') ? null : { n: 0, label: 'Reimbursement claim', spec: {} };
     return { n: L.claims.filter(x => x.status !== 'rejected').length, label: 'Annual claim', spec: {}, annual: true };
   };
+  /* the first instalment is asked for once the agreements are executed and the conditions precedent verified (1.4: 18.4, 27.4(i);
+     2.3: 30.1, 30.3(i); 1.1: 14.2; the owner, 24 December 2026). Until then there is no form, and the server refuses the request */
+  const claimWaits = app => { const c = claimsSpec(app), nx = c && c.kind === 'instalment' && app.life ? nextClaim(app) : null; return !!nx && !nx.n && !(agrDone(app) && cpsDone(app)); };
   const closable = app => {
     const c = claimsSpec(app), L = app.life; if (!L || L.closure) return false;
     if (noMoney(app) || (c && c.closesOnRelease)) return false;
@@ -4502,8 +4505,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     const list = L.claims.slice().reverse().map(cl => claimCard(app, cl, r)).join('');
     let file = '';
     const nx = nextClaim(app);
-    if (nx && r === 'applicant' && phase(app).key === 'impl') file = claimForm(app, nx);
-    else if (nx && r === 'applicant' && phase(app).key !== 'impl') file = `<p class="r36-sub">Claims can be filed once the letters are issued${acceptance(app) ? ' and accepted' : ''}.</p>`;
+    if (nx && r === 'applicant' && phase(app).key === 'impl' && !claimWaits(app)) file = claimForm(app, nx);      /* what it waits for is said by desk-js */
     return sec('claims', c.kind === 'instalment' ? 'Release of instalments' : 'Claims and releases', `${L.claims.length} filed${rel ? ', ' + rs(rel) + ' released' : ''}`, ledger + rules + sched + file + list, tasks(app).some(t => t.sec === 'claims' && t.role === r));
   };
   const statusText = (cl, r) => cl.status === 'review' ? (r === 'applicant' ? 'Under verification' : `With the ${RL(cl.chain[cl.at])}`) : cl.status === 'returned' ? 'Returned to the claimant' : cl.status === 'approved' ? `Approved for ${rs(cl.approved)}, release pending` : cl.status === 'released' ? `Released ${rs(cl.release.amount)} on ${day(cl.release.date)}` : cl.status === 'rejected' ? 'Rejected' : 'Under review';
@@ -4554,8 +4556,10 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
       ${remarksBox('r36rs', 'Summary of progress', true)}${fileRow('r36rf', 'Report', true)}</div><div class="actions">${btn('report', 'Submit the report', null, true)}</div></div>`;
     const list = L.reports.slice().reverse().map(x => `<li class="${x.review ? 'is-done' : ''}"><strong>${esc(x.name)}, ${esc(x.period)}</strong> <span class="r36-sub">submitted ${esc(day(x.at))}</span><br>${byHand(x.summary)}${files([x.file])}
       ${x.review ? `<span class="r36-ok">Reviewed by ${esc(x.review.by)} (${esc(RL(x.review.role))}), ${esc(day(x.review.at))}${x.review.remarks ? ': ' + byHand(x.review.remarks) : ''}</span>` : r === reviewerOf(app) || r === 'department' ? `<div class="r36-act">${remarksBox('r36rr' + x.id, 'Review remarks')}<div class="actions">${btn('rrev', 'Mark as reviewed', x.id, true)}</div></div>` : '<span class="r36-sub">Awaiting review</span>'}</li>`).join('');
-    return sec('reports', 'Progress reports', pending.length ? `${pending.length} due` : `${L.reports.length} submitted`, `${specs.length ? `<ul class="r36-req-list">${specs.map(s => `<li>${esc(s.name)}: ${esc(s.frequency || 'as the Department prescribes')}</li>`).join('')}</ul>` : ''}${pending.length ? `<p class="r36-bad">Due: ${pending.slice(0, 6).map(p => esc(p.name + ', ' + p.period)).join('; ')}${pending.length > 6 ? ` and ${pending.length - 6} more` : ''}</p>` : ''}${form}<ol class="r36-list">${list}</ol>`, tasks(app).some(t => t.sec === 'reports' && t.role === r) || (r === 'applicant' && pending.length > 0));
+    return sec('reports', 'Progress reports', pending.length ? `${pending.length} due` : `${L.reports.length} submitted`, `${specs.length ? `<ul class="r36-req-list">${specs.map(s => `<li>${esc(s.name)}${s.frequency === 'once' || (!s.frequency && /specif|prescrib/i.test(s.name)) ? '' : `: ${esc(s.frequency || 'as the Department prescribes')}`}</li>`).join('')}</ul>` : ''}${pending.length ? `<p class="r36-bad">Due: ${pending.slice(0, 6).map(p => esc(p.name + ', ' + p.period)).join('; ')}${pending.length > 6 ? ` and ${pending.length - 6} more` : ''}</p>` : ''}${form}<ol class="r36-list">${list}</ol>`, tasks(app).some(t => t.sec === 'reports' && t.role === r) || (r === 'applicant' && pending.length > 0));
   };
+  /* the reports whose period is over and which have not been submitted */
+  const reportsDue = app => { const specs = reportsSpec(app); return app.life && app.life.started && specs.length && phase(app).key === 'impl' ? periodsDue(app, specs).filter(p => !(app.life.reports || []).some(x => x.name === p.name && x.period === p.period)) : []; };
   const periodsDue = (app, specs) => {
     const out = [], start = new Date(app.life.started), today = new Date();
     specs.forEach(s => {
@@ -4587,7 +4591,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
       <p class="r36-sub" id="r36qrule" aria-live="polite"></p><div class="fields" id="r36QFields"></div>${fileRow('r36qf', 'Supporting document', false)}<div class="actions">${btn('request', 'Submit the request', null, true)}</div></div>` : '';
     const list = (L.requests || []).slice().reverse().map(q => {
       let act = '';
-      if (q.status === 'review' && q.chain[q.at] === r) { const last = q.at === q.chain.length - 1; act = `<div class="r36-act">${last && isC25(q.kind) ? `<div class="field"><label for="r36q25${q.id}">Financial assistance approved (₹ crore) <span class="r36-req">(required)</span></label><input type="number" id="r36q25${q.id}" step="any" min="0" inputmode="decimal"></div>` : ''}${remarksBox('r36qr' + q.id, 'Remarks (required to decline)')}<div class="actions">${btn('qok', last ? 'Approve' : `Examined · forward to the ${RL(q.chain[q.at + 1])}`, q.id, true)}${btn('qno', last ? 'Decline' : 'Return to the applicant', q.id)}</div></div>`; }
+      if (q.status === 'review' && q.chain[q.at] === r) { const last = q.at === q.chain.length - 1; act = `<div class="r36-act">${last && isC25(q.kind) ? `<div class="field"><label for="r36q25${q.id}">Financial assistance approved (₹ crore) <span class="r36-req">(required)</span></label><input type="number" id="r36q25${q.id}" step="any" min="0" inputmode="decimal"></div>` : ''}${remarksBox('r36qr' + q.id, last ? 'Remarks (required to decline)' : 'Remarks (required to return)')}<div class="actions">${btn('qok', last ? 'Approve' : `Examined · forward to the ${RL(q.chain[q.at + 1])}`, q.id, true)}${btn('qno', last ? 'Decline' : 'Return to the applicant', q.id)}</div></div>`; }
       return `<li class="${q.status === 'approved' ? 'is-done' : ''}"><strong>${esc(q.kind)}</strong> <span class="r36-sub">${esc(q.id)}, ${esc(day(q.at0))}; ${esc(q.status === 'review' ? (r === 'applicant' ? 'under consideration' : 'with the ' + RL(q.chain[q.at])) : q.status)}</span>
         ${q.fields ? `<dl class="r36-dl">${(q.spec || []).map(f => `<dt>${esc(f.label)}</dt><dd>${showValue(f, q.fields[f.id])}</dd>`).join('')}</dl>` : ''}${files([q.file])}${trail(q.trail, r)}${act}</li>`;
     }).join('');
@@ -4835,7 +4839,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   if (window.loadDemoData) { const _ld = window.loadDemoData; window.loadDemoData = function () { const r = _ld.apply(this, arguments); seedAll(); return r; }; }
   seedAll();
   window.cipsLifeSeed = seedAll;
-  window.v3Life = { letters, phase, sanctioned, released, agreements, cps, cpsDone, agrDone, nextClaim, acceptance, due, isC25, closable };
+  window.v3Life = { letters, phase, sanctioned, released, agreements, cps, cpsDone, agrDone, nextClaim, acceptance, due, isC25, closable, claimsSpec, claimWaits, reportsDue, c25Pending };
 })();
 
 (() => {

@@ -45,6 +45,10 @@
   const inHi = s => { if (!hi()) return s; const c = window.cipsHiTr ? window.cipsHiTr(s) : s; return c !== s || !window.cipsR36Tr ? c : window.cipsR36Tr(s); };
   const amt = s => (hi() ? s.replace(/\b(?:crore|Cr)\b/g, 'करोड़').replace(/\blakh\b/g, 'लाख') : s);
   const bare = s => String(s || '').replace(/ \([^)]*\)$/, '');       /* "Approval Letter (designation of SGMZ)" */
+  /* the period of a report: "Apr 2026 to Jun 2026", "FY 2026-27" */
+  const per = s => (hi() ? String(s).replace(/^FY /, 'वित्त वर्ष ').replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)t? (\d{4})\b/g, (x, m, y) => new Date(`1 ${m} ${y}`).toLocaleDateString('hi-IN', { month: 'long', year: 'numeric' })).replace(/(\d{4}) to /, '$1 से ') : s);
+  /* a report by its name only: "Quarterly Review Report (self-certified): category, products ..." */
+  const shortRep = s => s.replace(/\s*[(:].*$/, '');
   /* a claim or an instalment by its full name: some Sub-components keep it as "First" only */
   const CLAIM = {
     'Annual claim': ['Annual claim', 'वार्षिक दावा'], Reimbursement: ['Reimbursement', 'प्रतिपूर्ति'], 'Single reimbursement': ['Reimbursement', 'प्रतिपूर्ति'],
@@ -79,7 +83,7 @@
     [/^Verify completion and close/, () => ['cls', T('Completion', 'समापन'), T('Documents received', 'दस्तावेज़ प्राप्त'), T('Close project', 'परियोजना बंद करें')]],
     [/^Record PFMS release: (.+)$/, m => ['rel', T('Release', 'राशि जारी करना'), claim(m[1]), T('Record release', 'जारी राशि दर्ज करें')]],
     [/^Confirm refund of (.+)$/, m => ['ref', T('Refund', 'राशि वापसी'), amt(m[1]), T('Confirm refund', 'वापसी की पुष्टि करें')]],
-    [/^Review: (.+), (.+)$/, m => ['rep', T('Report', 'रिपोर्ट'), `${inHi(m[1])}, ${inHi(m[2])}`, T('Review', 'समीक्षा करें')]],
+    [/^Review: (.+), (.+)$/, m => ['rep', T('Report', 'रिपोर्ट'), `${shortRep(inHi(m[1]))}, ${per(m[2])}`, T('Review', 'समीक्षा करें')]],
     [/^Decide: (.+)$/, (m, t) => ['req', T('Request', 'अनुरोध'), noRef(inHi(m[1])), t.role === 'amc' ? T('Decide', 'निर्णय लें') : T('Examine', 'जांचें')]],
     [/^Verify (.+)$/, (m, t) => ['clm', T('Claim', 'दावा'), claim(m[1]), t.role === 'amc' ? T('Decide', 'निर्णय लें') : T('Verify claim', 'दावा सत्यापित करें')]],
     [/^Accept the (.+?)(?: by .+)?$/, m => ['acc', T('Acceptance', 'पत्र स्वीकार करना'), inHi(bare(m[1])), /Order/.test(m[1]) ? T('Accept order', 'आदेश स्वीकार करें') : T('Accept letter', 'पत्र स्वीकार करें')]],
@@ -255,9 +259,10 @@
       return { need: true, typed: !!said, text: said || (marked.length ? T('Upload corrected file: ', 'संशोधित फ़ाइल अपलोड करें: ') + inHi(marked[0].name) : T('Correct the application and submit it again.', 'आवेदन सुधारें और दोबारा जमा करें।')),
         more: said ? 0 : marked.length - 1, unit: 'doc', btn: T('Respond', 'उत्तर दें') };
     }
-    const t = tasks(a).filter(x => x.role === 'applicant'); if (!t.length) return { need: false };
+    const t = tasks(a).filter(x => x.role === 'applicant'), rep = openings(a, '').find(x => x.must);      /* a report whose period is over */
+    if (!t.length) return rep ? { need: true, text: `${rep.btn}: ${rep.sub}`, btn: rep.btn } : { need: false };
     const s = stepOf(t[0]), l = ((a.life || {}).letters || [])[0] || {}, on = l.at ? fmtDay(l.at) : '', up = l.file && l.file.at && fmtDay(l.file.at) === on;   /* the period counts from the upload; the letter has a date of its own */
-    return { need: true, text: say(t[0].text), more: t.length - 1, unit: 'step', btn: s.btn, small: s.k !== 'acc' || !on ? '' : up ? T(`Uploaded on ${on}`, `${on} को अपलोड`) : T(`Issued on ${on}`, `${on} को जारी`) };
+    return { need: true, text: say(t[0].text), more: t.length - (rep ? 0 : 1), unit: 'step', btn: s.btn, small: s.k !== 'acc' || !on ? '' : up ? T(`Uploaded on ${on}`, `${on} को अपलोड`) : T(`Issued on ${on}`, `${on} को जारी`) };
   };
   /* the newest letter, as long as nothing has happened since it was uploaded */
   const newLetter = a => { const l = ((a.life || {}).letters || []).filter(x => x && x.file && x.file.k).pop(); return l && /issued by the Department/.test(lastIs(a).action || '') ? { n: bare(l.kind), on: fmtDay(l.file.at) } : null; };
@@ -272,8 +277,8 @@
     if (p.key === 'lapsed') return [s.n, T(`Lapsed on ${fmtDay(a.life.lapsed.at)}`, `${fmtDay(a.life.lapsed.at)} को व्यपगत`)];
     if (p.key === 'issue') return [p.letter ? T('Implementation', 'कार्यान्वयन') : s.n, p.letter ? T(`${due(a, p)} to be uploaded`, inWords(due(a, p), 'अपलोड होना है', 'अपलोड होनी है')) : T('The Department of Sports will upload it.', 'खेल विभाग इसे अपलोड करेगा।')];
     if (a.deficiency) return [s.n, T('Both resubmissions are used. Await the decision.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं। निर्णय की प्रतीक्षा करें।')];
-    const l = newLetter(a);
-    return [p.label === 'Designated' ? T('Zone designated', 'क्षेत्र नामित') : k === 'run' ? T('Implementation', 'कार्यान्वयन') : s.n, l ? T(`${l.n} uploaded on ${l.on}`, inWords(l.n, `${l.on} को अपलोड किया गया`, `${l.on} को अपलोड की गई`)) : T(`Since ${on}`, `${on} से`)];
+    const l = newLetter(a), may = openings(a, '').find(x => x.first);
+    return [p.label === 'Designated' ? T('Zone designated', 'क्षेत्र नामित') : k === 'run' ? T('Implementation', 'कार्यान्वयन') : s.n, l ? T(`${l.n} uploaded on ${l.on}`, inWords(l.n, `${l.on} को अपलोड किया गया`, `${l.on} को अपलोड की गई`)) : may ? T(`${may.n} can be requested now`, `${may.n} का अनुरोध अब किया जा सकता है`) : T(`Since ${on}`, `${on} से`)];
   };
   const appCell = a => `<th scope="row"><span class="ks-name">${nameOf(a.code)}</span><span class="ks-sm">${esc(refOf(a.id))}</span></th>`;
   const stagesBtn = a => { const o = my.rows.has(a.id); return `<button type="button" class="ks-more" id="ksS-${esc(a.id)}" data-ksrow="${esc(a.id)}" aria-expanded="${o}">${T('Stages', 'चरण')}<span class="v3-sr"> ${esc(refOf(a.id))}</span>${ARROW}</button>`; };
@@ -492,18 +497,20 @@
   /* ================= 4. an application, opened ================= */
   const CASE = () => el('appDetailModal'), openId = () => { const p = CASE(); return p && p.classList.contains('open') ? p.dataset.app : ''; };
   let want = '', back = '', seen = '', wayOpen = false;
-  const openApp = (id, desk, act, sec) => {
-    if (openId() === id && (!desk || desk === (window.v3Desk() || {}).id)) { if (act) toForm(id, sec); return; }      /* it is open already: what has been typed stays */
+  const openApp = (id, desk, act, sec, i) => {
+    if (openId() === id && (!desk || desk === (window.v3Desk() || {}).id)) { if (act) toForm(id, sec, i); return; }      /* it is open already: what has been typed stays */
     want = desk || ''; try { window.openAppDetail(id); } finally { want = ''; }
-    if (act) setTimeout(() => toForm(id, sec), 0);
+    if (act) setTimeout(() => toForm(id, sec, i), 0);
   };
-  /* the button named the step: after an approval the page opens at the form of that step, as the link under "What you need to do" does */
-  const toForm = (id, sec) => {
+  /* the button named the step: after an approval the page opens at the form of that step, as the button under "What you need to do" does */
+  const toForm = (id, sec, i) => {
     const a = K.apps().find(x => x.id === id), act = el('appDetailAction'); if (!a || !act || openId() !== id || CASE().dataset.ks !== 'life') return;
-    const o = who(), d = o && (window.v3Desk() || {}).id, k = sec || (tasks(a).find(x => x.sec && (o ? DESK[o](x.role) === d : x.role === 'applicant')) || {}).sec, s = k && $(`details[data-sec="${k}"]`, act); if (!s) return;
-    s.open = true; s.scrollIntoView({ block: 'start' });
-    const box = $('.r36-act', s), f = $('.r36-act :is(input:not([type="hidden"]), select, textarea, button)', s) || $('summary', s); if (f) f.focus({ preventScroll: true });
-    if (box && f && f.getBoundingClientRect().bottom > window.innerHeight - 60) box.scrollIntoView({ block: 'start' });      /* a long record stands above the form */
+    const o = who(), d = o && (window.v3Desk() || {}).id, k = sec || (tasks(a).find(x => x.sec && (o ? DESK[o](x.role) === d : x.role === 'applicant')) || (o ? '' : openings(a, '').find(x => x.must)) || {}).sec, s = k && partIn(act, k); if (!s) return;
+    s.open = true;
+    const box = formOf(s, i) || (i == null ? $('.r36-act', s) : null), f = (box && $$('input:not([type="hidden"]), select, textarea, button', box).find(x => x.getClientRects().length)) || $('summary', s);
+    /* a long record stands above the form: the page then starts at the entry itself, so what is to be checked is seen first */
+    const far = box && f.getBoundingClientRect().bottom - s.getBoundingClientRect().top > window.innerHeight - 60;
+    (far ? box.closest('.r36-claim, .r36-list > li') || box : s).scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true });
   };
   /* before an application opens: the desk that has work on it, and the page it goes back to */
   const HOME = { pma: 'verify', department: 'letters' };        /* the desk where an inspection is recorded, a letter uploaded and money recovered, at any time after an approval */
@@ -536,6 +543,149 @@
     box.innerHTML = list.reverse().map(h => `<div class="ks-h"><p class="ks-h__s"><span>${esc(dateTime(h.at))}</span><span>${o || h.role === 'applicant' ? officeOf(h) : T('Department of Sports', 'खेल विभाग')}</span></p><p class="ks-h__t">${esc(o ? did(h) : told(h))}</p>${h.remarks ? `<p class="ks-h__r">${remark(h.remarks)}</p>` : ''}${!o || h.role === 'applicant' ? '' : `<p class="ks-h__b">${typed(h.actor)}</p>`}</div>`).join('');
   };
   const title = (pane, text, n) => { let h = $(':scope > .ks-ph', pane); if (!h) { h = document.createElement('h2'); h.className = 'ks-ph'; pane.prepend(h); } else if (h !== pane.firstElementChild) pane.prepend(h); const t = `${text}${n ? ` <span>(${n})</span>` : ''}`; if (h.__t !== t) { h.__t = t; h.innerHTML = t; } };
+  /* ================= after an approval: every part is a panel of its own (the owner, 24 December 2026) =================
+     What to do stands on top. The steps follow in their order, with a number; what may come up at any time stands below them.
+     Each heading says what the part is for and with whom it is. The forms inside are those of the older screens */
+  const STEPS = ['letters', 'agreements', 'cps', 'claims', 'closure'], ANYTIME = ['reports', 'requests', 'monitoring', 'recovery'];
+  const ALWAYS = ['claim', 'report', 'insp', 'request', 'recovery'].map(k => `[data-act-for="${k}"]`).join();      /* forms that belong to no pending step */
+  const NEWEST = /^(claims|reports|requests|recovery)$/;          /* these lists show the newest entry first, the steps are counted from the oldest */
+  const partIn = (act, k) => $(`details[data-sec="${k}"]`, act);
+  /* the form of a pending step: the i-th of its part, or the one that is always there ("new") */
+  const formOf = (s, i) => { const l = $$('.r36-act', s), due = l.filter(x => !x.matches(ALWAYS)), n = +i || 0; return (i === 'new' ? l.find(x => x.matches(ALWAYS)) : due[NEWEST.test(s.dataset.sec) ? due.length - 1 - n : n] || due[0]) || null; };
+  /* what the applicant may ask for, or has to send, without anybody having begun it */
+  const openings = (a, o) => {
+    const V = window.v3Life || {}, L = a.life, out = []; if (!V.claimWaits || (phase(a) || {}).key !== 'impl') return out;
+    const gone = (L.requests || []).some(q => q.status === 'approved' && /^Withdrawal of approval/i.test(q.kind || '')), rep = V.reportsDue(a), nx = V.nextClaim(a);
+    if (rep.length) out.push({ sec: 'reports', must: true, n: T('Progress report', 'प्रगति रिपोर्ट'), sub: `${shortRep(inHi(rep[0].name))}, ${per(rep[0].period)}${rep.length > 1 ? T(` and ${rep.length - 1} more`, ` और ${rep.length - 1} अन्य`) : ''}`, btn: T('Submit report', 'रिपोर्ट जमा करें') });
+    if (nx && !gone && !L.closure && !V.claimWaits(a)) out.push(nx.annual
+      ? { sec: 'claims', n: T('Annual claim', 'वार्षिक दावा'), sub: o ? T('No claim is under process', 'कोई दावा प्रक्रिया में नहीं है') : T('One claim can be filed for each financial year', 'हर वित्त वर्ष के लिए एक दावा दाखिल किया जा सकता है'), btn: T('File claim', 'दावा दाखिल करें') }
+      : /^Reimbursement/.test(nx.label) ? { sec: 'claims', first: true, n: claim(nx.label), sub: o ? T('Not filed yet', 'अभी दाखिल नहीं हुआ') : T('Can be filed now', 'अब दाखिल किया जा सकता है'), btn: T('File claim', 'दावा दाखिल करें') }
+      : { sec: 'claims', first: !nx.n, n: claim(nx.label), sub: o ? T('Not requested yet', 'अभी अनुरोध नहीं किया गया') : nx.n ? T('Can be requested when its condition is met', 'इसकी शर्त पूरी होने पर अनुरोध किया जा सकता है') : T('Can be requested now', 'अब अनुरोध किया जा सकता है'), btn: T('Request instalment', 'किस्त का अनुरोध करें') });
+    if (V.c25Pending(a) && (L.letters || []).length && !(L.requests || []).some(q => q.status === 'review' && V.isC25(q.kind))) out.push({ sec: 'requests', n: T('Financial assistance', 'वित्तीय सहायता'), sub: o ? T('Not asked for yet', 'अभी नहीं मांगी गई') : T('Can be asked for, for the common facilities of the zone', 'क्षेत्र की सामान्य सुविधाओं के लिए मांगी जा सकती है'), btn: T('Make a request', 'अनुरोध करें') });
+    return out;
+  };
+  /* an approved claim whose money waits for the agreements or the conditions: nobody can record it yet */
+  const held = a => { const V = window.v3Life || {}; return !!V.claimWaits && (phase(a) || {}).key === 'impl' && !(V.agrDone(a) && V.cpsDone(a)); };
+  const stuck = a => (held(a) ? (a.life.claims || []).filter(c => c.status === 'approved') : []).map(c => { const s = stepOf({ role: 'department', sec: 'claims', text: `Record PFMS release: ${c.label}` }), w = after1(a, 'claims'); return Object.assign(s, { sub: `${s.sub}${T(`, after ${w}`, `, ${w} के बाद`)}`, sec: 'claims', i: 0, at: 'hold', desk: '', mine: false }); });
+  /* a letter recorded before the portal kept the signed file */
+  const noFile = (a, o) => (['closed', 'lapsed'].includes((phase(a) || {}).key) ? [] : a.life.letters.filter(x => x && !(x.file || {}).k)).map(x => ({ sec: 'letters', i: 0, at: 'dos', desk: o === 'department' ? HOME[o] : '', mine: o === 'department', n: inHi(bare(x.kind)), sub: T('Signed file to be uploaded', 'हस्ताक्षरित फ़ाइल अपलोड होनी है'), btn: T('Upload file', 'फ़ाइल अपलोड करें') }));
+  /* every step now open: its part, its form, with whom it is, and whether it is for the person signed in */
+  const openSteps = (a, o) => {
+    const n = {}, at = r => (r === 'applicant' ? 'app' : r === 'amc' ? 'amc' : r === 'department' ? 'dos' : 'pma'), rank = x => STEPS.concat(ANYTIME).indexOf(x.sec);
+    return tasks(a).filter(t => t.sec).map(t => { const k = t.sec + t.role, i = n[k] || 0; n[k] = i + 1; return Object.assign(stepOf(t), { sec: t.sec, i, at: at(t.role), desk: o ? DESK[o](t.role) : '', mine: o ? !!DESK[o](t.role) : t.role === 'applicant' }); })
+      .concat(noFile(a, o), stuck(a), openings(a, o).map(x => Object.assign(x, { i: 'new', at: 'app', desk: '', mine: !o, opt: !x.must }))).sort((x, y) => rank(x) - rank(y));
+  };
+  const withWhom = (o, at) => T(...WITH[o ? at : 'dos']);         /* an applicant is told of the Department only */
+  const WAITS = () => T('Waiting', 'प्रतीक्षा में');
+  const goTo = (x, solid) => `<button type="button" class="ks-btn${solid ? ' ks-btn--solid' : ''}" data-kstask="${x.sec}|${x.i}|${x.desk}">${esc(x.btn)}<span class="v3-sr">: ${esc(x.sub || x.n)}</span></button>`;
+  const doBox = (a, o, list) => {
+    const p = phase(a) || {}, L = a.life, must = list.filter(x => x.mine && !x.opt), may = list.filter(x => x.mine && x.opt), rest = list.filter(x => !x.mine), top = must.length ? must : may;      /* nothing has to be done: what can be done comes first */
+    const row = (x, end) => `<li><span class="ks-do__w"><b>${esc(x.n)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</span>${end}</li>`, h = t => `<h3>${t}</h3>`;
+    const on = p.key === 'closed' ? fmtDay((L.closure || {}).closedAt || lastAt(a)) : p.key === 'lapsed' ? fmtDay(L.lapsed.at) : '';
+    const none = p.key === 'closed' ? T(`Nothing. The project was completed on ${on}.`, `कुछ नहीं। परियोजना ${on} को पूरी हुई।`) : p.key === 'lapsed' ? T(`Nothing. The approval lapsed on ${on}.`, `कुछ नहीं। अनुमोदन ${on} को व्यपगत हो गया।`) : T('Nothing at present.', 'इस समय कुछ नहीं।');
+    return `<h2>${T('What you need to do', 'आपको क्या करना है')}</h2>${top.length ? `<ul>${top.map((x, i) => row(x, goTo(x, !i && (!x.opt || x.first)))).join('')}</ul>` : `<p>${none}</p>`}${must.length && may.length ? h(T('When you are ready', 'जब आप तैयार हों')) + `<ul>${may.map(x => row(x, goTo(x))).join('')}</ul>` : ''}${rest.length ? h(T('With others now', 'अभी दूसरों के पास')) + `<ul>${rest.map(x => row(x, x.at === 'hold' ? `<span class="ks-tag ks-tag--end">${WAITS()}</span>` : `<span class="ks-tag ks-tag--wait">${withWhom(o, x.at)}</span>`)).join('')}</ul>` : ''}`;
+  };
+  /* what a part is for */
+  const DOCS_LAST = ['1.2', '2.3'];                               /* the applicant submits completion documents; elsewhere the Department of Sports closes the project itself */
+  const about = (a, o, k) => {
+    const V = window.v3Life, spec = V.claimsSpec(a) || {}, ls = V.letters(a), order = ls.some(l => /Order/.test(l.kind)), first = a.code !== '1.3', acc = !o && (phase(a) || {}).key === 'accept';
+    switch (k) {
+      case 'letters': return acc ? T('Signed by the Department of Sports. Read it, then accept its terms here.', 'खेल विभाग द्वारा हस्ताक्षरित। इसे पढ़ें, फिर इसकी शर्तें यहां स्वीकार करें।')
+        : a.code === '1.1' ? (order ? T('The Approval Letter designates the zone. The Sanction Order sets the amount and the conditions.', 'अनुमोदन पत्र से क्षेत्र नामित होता है। स्वीकृति आदेश में राशि और शर्तें होती हैं।') : T('Signed by the Department of Sports. It designates the zone.', 'खेल विभाग द्वारा हस्ताक्षरित। इससे क्षेत्र नामित होता है।'))
+        : order ? T('Signed by the Department of Sports. It sets the amount and the conditions.', 'खेल विभाग द्वारा हस्ताक्षरित। इसमें राशि और शर्तें होती हैं।') : T('Signed by the Department of Sports. It sets out the approved project and its terms.', 'खेल विभाग द्वारा हस्ताक्षरित। इसमें अनुमोदित परियोजना और उसकी शर्तें होती हैं।');
+      case 'agreements': return o ? T('The applicant signs and uploads. The Department of Sports then records it.', 'आवेदक हस्ताक्षर करके अपलोड करता है। फिर खेल विभाग इसे दर्ज करता है।') : T('Sign and upload. The Department of Sports then records it.', 'हस्ताक्षर करके अपलोड करें। फिर खेल विभाग इसे दर्ज करता है।');
+      case 'cps': return (first ? T('Needed before the first instalment. ', 'पहली किस्त से पहले आवश्यक। ') : T('Needed before a claim is processed. ', 'दावे पर कार्रवाई से पहले आवश्यक। '))
+        + (o ? T('The applicant uploads the evidence and the Department of Sports verifies it.', 'आवेदक साक्ष्य अपलोड करता है और खेल विभाग उसे सत्यापित करता है।') : T('Upload the evidence, then the Department of Sports verifies it.', 'साक्ष्य अपलोड करें, फिर खेल विभाग उसे सत्यापित करता है।'));
+      case 'claims': return spec.kind === 'reimbursement' ? T('The amount is paid once. The claim came with the application.', 'राशि एक बार दी जाती है। दावा आवेदन के साथ आया था।')
+        : spec.kind === 'annual' ? (o ? T('The applicant files one claim for each financial year. It is checked, then the money is released.', 'आवेदक हर वित्त वर्ष के लिए एक दावा दाखिल करता है। जांच के बाद राशि जारी होती है।') : T('File one claim for each financial year. It is checked, then the money is released.', 'हर वित्त वर्ष के लिए एक दावा दाखिल करें। जांच के बाद राशि जारी होती है।'))
+        : o ? T('The applicant requests each instalment. It is checked, then the money is released.', 'आवेदक हर किस्त का अनुरोध करता है। जांच के बाद राशि जारी होती है।') : T('Request each instalment here. It is checked, then the money is released.', 'हर किस्त का अनुरोध यहां करें। जांच के बाद राशि जारी होती है।');
+      case 'closure': return spec.kind === 'reimbursement' ? T('The claim closes by itself when the money is released.', 'राशि जारी होने पर दावा अपने आप बंद हो जाता है।')
+        : !DOCS_LAST.includes(a.code) ? T('The Department of Sports verifies completion and closes the project.', 'खेल विभाग पूर्णता सत्यापित करके परियोजना बंद करता है।')
+        : o ? T('The applicant submits the completion documents and the Department of Sports closes the project.', 'आवेदक समापन दस्तावेज़ जमा करता है और खेल विभाग परियोजना बंद करता है।') : T('Submit the completion documents, then the Department of Sports closes the project.', 'समापन दस्तावेज़ जमा करें, फिर खेल विभाग परियोजना बंद करता है।');
+      case 'reports': return o ? T('What the applicant reports about the progress of the project.', 'परियोजना की प्रगति पर आवेदक की रिपोर्ट।') : T('Report the progress of the project here.', 'परियोजना की प्रगति की रिपोर्ट यहां जमा करें।');
+      case 'requests': return V.c25Pending(a) ? (o ? T('The applicant asks here for financial assistance, or for a change in the approved zone.', 'आवेदक यहां वित्तीय सहायता या अनुमोदित क्षेत्र में बदलाव मांगता है।') : T('Ask here for financial assistance, or before changing anything in the approved zone.', 'वित्तीय सहायता, या अनुमोदित क्षेत्र में किसी बदलाव से पहले अनुमोदन यहां मांगें।'))
+        : o ? T('The applicant asks here before changing anything in the approved project.', 'अनुमोदित परियोजना में किसी बदलाव से पहले आवेदक यहां अनुमोदन मांगता है।') : T('Ask here before changing anything in the approved project.', 'अनुमोदित परियोजना में किसी बदलाव से पहले यहां अनुमोदन मांगें।');
+      case 'monitoring': return o ? T('Visits to the project and what was found. One can be recorded at any time.', 'परियोजना के दौरे और उनके निष्कर्ष। इन्हें कभी भी दर्ज किया जा सकता है।') : T('Visits of the officials to the project and what they found.', 'परियोजना पर अधिकारियों के दौरे और उनके निष्कर्ष।');
+      default: return T('Money to be returned, the reason and the last date.', 'वापस की जाने वाली राशि, कारण और अंतिम तिथि।');
+    }
+  };
+  /* what has to come first, for a step that is not open yet */
+  const after1 = (a, k) => {
+    const V = window.v3Life, p = phase(a) || {}, l = p.key === 'issue' || p.key === 'accept' ? bare((V.letters(a)[p.letter || 0] || {}).kind || 'Sanction Order') : '';
+    if (l && k !== 'closure') return p.key === 'accept' ? T(`the ${l} is accepted`, `${inHi(l)} स्वीकार होने`) : T(`the ${l} is uploaded`, `${inHi(l)} अपलोड होने`);
+    if (k === 'claims' || k === 'letters') return [!V.agrDone(a) && T('the agreements are executed', 'समझौते निष्पादित होने'), !V.cpsDone(a) && T('the conditions precedent are verified', 'पूर्ववर्ती शर्तें सत्यापित होने')].filter(Boolean).join(T(' and ', ' और '));
+    return a.code === '1.1' ? T('the whole sanctioned amount is released', 'पूरी स्वीकृत राशि जारी होने') : (V.claimsSpec(a) || {}).kind === 'annual' ? T('the last claim is released', 'अंतिम दावे की राशि जारी होने') : T('the final instalment is released', 'अंतिम किस्त जारी होने');
+  };
+  /* how a part stands: the colour and the words of its tag, a count, whether the step is done, and what it waits for */
+  const partState = (a, o, k, list) => {
+    const V = window.v3Life, L = a.life, p = phase(a) || {}, l = list.filter(x => x.sec === k), num = f => (f || []).length;
+    const count = { letters: () => { const n = V.letters(a).length, x = V.letters(a).filter((y, i) => L.letters[i]).length; return n > 1 ? T(`${x} of ${n} uploaded`, `${n} में से ${x} अपलोड`) : ''; },
+      agreements: () => { const g = V.agreements(a), x = g.filter((y, i) => (L.agreements[i] || {}).executed).length; return T(`${x} of ${g.length} executed`, `${g.length} में से ${x} निष्पादित`); },
+      cps: () => { const g = V.cps(a), x = g.filter((y, i) => (L.cps[i] || {}).verified).length; return T(`${x} of ${g.length} verified`, `${g.length} में से ${x} सत्यापित`); } }[k];
+    const s = { n: count ? count() : '' }, set = (tag, w, more) => Object.assign(s, { tag, w }, more), DONE = () => set('yes', T('Done', 'पूरा'), { done: true }), later = () => set('end', T('Not due yet', 'अभी देय नहीं'), { later: true });
+    if (l.some(x => x.mine && !x.opt)) return set('back', T('Action needed', 'कार्रवाई अपेक्षित'), { now: true });
+    const other = l.find(x => !x.mine); if (other && other.at === 'hold') return set('end', WAITS(), { now: true }); if (other) return set('wait', withWhom(o, other.at), { now: true });
+    if (l.length) return set('wait', k === 'claims' ? ((V.claimsSpec(a) || {}).kind === 'instalment' ? T('Can be requested', 'अनुरोध किया जा सकता है') : T('Can be filed', 'दाखिल किया जा सकता है')) : T('Can be asked for', 'मांगा जा सकता है'), { now: true });
+    if (p.key === 'lapsed' && STEPS.includes(k)) return k === 'letters' ? set('no', T('Lapsed', 'व्यपगत')) : set('end', T('Not due', 'देय नहीं'));
+    switch (k) {
+      case 'letters': return V.letters(a).every((x, i) => L.letters[i]) ? DONE() : later();
+      case 'agreements': return V.agrDone(a) ? DONE() : later();
+      case 'cps': return V.cpsDone(a) ? DONE() : later();
+      case 'claims': return p.key === 'closed' || (p.key === 'impl' && (!V.nextClaim(a) || L.closure) && V.released(a) > 0) ? DONE() : later();
+      case 'closure': return p.key === 'closed' ? DONE() : later();
+      case 'reports': return num(L.reports) ? set('end', T(`${num(L.reports)} submitted`, `${num(L.reports)} जमा`)) : set('end', T('None due', 'कोई देय नहीं'));
+      case 'requests': return num(L.requests) ? set('end', T(`${num(L.requests)} made`, `${num(L.requests)} किए गए`)) : set('end', T('No request', 'कोई अनुरोध नहीं'));
+      case 'monitoring': return num(L.inspections) ? set('end', T(`${num(L.inspections)} recorded`, `${num(L.inspections)} दर्ज`)) : set('end', T('None recorded', 'कोई दर्ज नहीं'));
+      default: return num(L.recoveries) ? set('yes', T('Received', 'प्राप्त')) : set('end', T('None', 'कोई नहीं'));
+    }
+  };
+  /* one element of this page inside an older one: written again only when its words change */
+  const bit = (host, tag, cls, html, put1) => {
+    const key = cls.split(' ')[0]; let x = $(`:scope > .${key}`, host); if (html == null) { if (x) x.remove(); return null; }
+    if (!x) { x = document.createElement(tag); put1(x); } if (x.className !== cls) x.className = cls; if (x.__t !== html) { x.__t = html; x.innerHTML = html; } return x;
+  };
+  const lifePage = (a, o, act) => {
+    const root = $('.r36-life', act), V = window.v3Life; if (!root || !a.life || !V || !V.claimWaits) return;
+    const list = openSteps(a, o).filter(x => partIn(root, x.sec)), at = k => $(`:scope > details[data-sec="${k}"]`, root), one = STEPS.filter(at), two = ANYTIME.filter(at);
+    const box = bit(root, 'section', 'ks-do', doBox(a, o, list), x => root.append(x));
+    const h1 = bit(root, 'h2', 'ks-lh1 ks-lh', T('Steps, in order', 'चरण, क्रम से'), x => root.append(x));
+    const h2b = bit(root, 'h2', 'ks-lh2 ks-lh', two.length ? T('During the project, when needed', 'परियोजना के दौरान, आवश्यकता होने पर') : null, x => root.append(x));
+    const seq = [box, h1, ...one.map(at), h2b, ...two.map(at)].filter(Boolean), now = [...root.children].filter(x => seq.includes(x));
+    if (now.some((x, i) => x !== seq[i])) seq.forEach(x => root.append(x));
+    one.concat(two).forEach((k, i) => {
+      const s = at(k), sum = $(':scope > summary', s), body = $(':scope > .r36-life__body', s), st = partState(a, o, k, list), step = i < one.length, add = x => sum.append(x);
+      s.classList.toggle('ks-odd', i % 2 === 0);
+      const ls = V.letters(a), name = $(':scope > span', sum); if (k === 'letters' && ls.length === 1) { const w = inHi(bare(ls[0].kind)); if (name.textContent !== w) name.textContent = w; }
+      const wait = st.later ? after1(a, k) : '', opens = wait ? T(`Opens after ${wait}.`, `${wait} के बाद खुलेगा।`) : '';
+      const paid = k === 'claims' && V.released(a) > 0 ? $$('.r36-ledger dd', body).slice(0, 2).map(x => x.textContent.trim()) : null;
+      if (paid && paid.length === 2) st.n = /\d/.test(paid[0]) ? T(`${paid[1]} of ${paid[0]} released`, `${paid[0]} में से ${paid[1]} जारी`) : T(`${paid[1]} released`, `${paid[1]} जारी`);
+      bit(sum, 'span', 'ks-say', esc(about(a, o, k)) + (opens ? ` <span>${esc(opens)}</span>` : ''), add);
+      bit(sum, 'span', 'ks-st', `${st.n ? `<span class="ks-cnt">${esc(st.n)}</span>` : ''}<span class="ks-tag ks-tag--${st.tag}">${esc(st.w)}</span>`, add);
+      const dot = bit(sum, 'i', `ks-nod${st.done ? ' is-done' : st.now ? ' is-now' : ''}`, step ? (st.done ? DOT.done : String(i + 1)) : null, add); if (dot) dot.setAttribute('aria-hidden', 'true');
+      const head = k === 'claims' && !hi() && $('.r36-claimform > h5', body); if (head && /^Request the [A-Z]/.test(head.textContent)) head.textContent = head.textContent.replace(/^(Request the )(.)/, (x, w, c) => w + c.toLowerCase());
+      /* inside: a sentence where a part would open empty or its form is not there yet, and a heading over what is on record */
+      const recs = $(':scope > .r36-list', body), any = recs && recs.children.length, forms = $$('.r36-act', body);
+      let t = null;
+      if (k === 'claims') {
+        const busy = (a.life.claims || []).some(c => ['review', 'returned', 'approved'].includes(c.status)), go = !V.agrDone(a) ? 'agreements' : 'cps', w = held(a) && (busy || V.claimWaits(a)) ? after1(a, k) : '';
+        if (w) t = `${busy ? T(`The money can be released only after ${w}.`, `राशि ${w} के बाद ही जारी हो सकती है।`) : o ? T(`The applicant can request the first instalment after ${w}.`, `${w} के बाद आवेदक पहली किस्त का अनुरोध कर सकता है।`) : T(`You can request the first instalment after ${w}.`, `${w} के बाद आप पहली किस्त का अनुरोध कर सकते हैं।`)} <button type="button" class="ks-link" data-kstask="${go}|0|">${go === 'cps' ? T('Go to the conditions', 'शर्तों पर जाएं') : T('Go to the agreements', 'समझौतों पर जाएं')}</button>`;
+        else if (st.later && opens) t = `${T('No claim can be made yet.', 'अभी दावा नहीं किया जा सकता।')} ${opens}`;
+      } else if (!forms.length && !any) {
+        const text = $$(':scope > :not(.ks-tell)', body).some(x => x.textContent.trim());
+        if (!text) t = k === 'closure' ? (opens ? `${T('Nothing to do here yet.', 'यहां अभी कुछ नहीं करना है।')} ${opens}` : T('Nothing to do here at present.', 'यहां इस समय कुछ नहीं करना है।')) : { reports: () => T('No report has been submitted yet.', 'अभी कोई रिपोर्ट जमा नहीं हुई है।'), requests: () => T('No request has been made yet.', 'अभी कोई अनुरोध नहीं किया गया है।'), monitoring: () => T('No inspection has been recorded yet.', 'अभी कोई निरीक्षण दर्ज नहीं हुआ है।'), recovery: () => T('No recovery has been raised.', 'कोई वसूली दर्ज नहीं हुई है।') }[k]?.() || null;
+      }
+      bit(body, 'p', 'ks-tell', t, x => { const h = k === 'claims' && [$(':scope > .table-wrap', body), $(':scope > .r36-ledger', body)].find(Boolean); if (h) h.after(x); else body.prepend(x); });
+      const over = { reports: () => T('Submitted', 'जमा की गई रिपोर्ट'), requests: () => T('Requests made', 'किए गए अनुरोध'), monitoring: () => T('Recorded', 'दर्ज निरीक्षण'), recovery: () => T('Raised', 'दर्ज वसूली') }[k];
+      if (over) bit(body, 'h5', 'ks-past', any && forms.some(x => !recs.contains(x)) ? over() : null, x => recs.before(x));
+      if (k === 'reports') { const l = V.reportsDue(a); bit(body, 'div', 'ks-due', l.length ? `<h5>${o ? T('Due from the applicant', 'आवेदक से देय') : T('Due now', 'अभी देय')}</h5><ul>${l.map(x => `<li>${esc(shortRep(inHi(x.name)))}, ${esc(per(x.period))}</li>`).join('')}</ul>` : null, x => body.prepend(x)); }
+      if (k === 'reports') bit(body, 'h5', 'ks-ask', $(':scope > .r36-req-list li', body) ? T('Reports asked for', 'मांगी गई रिपोर्ट') : null, x => $(':scope > .r36-req-list', body).before(x));
+      if (k === 'reports') {      /* that list explains each report, so its name is enough in the form and in the reports submitted */
+        const past = a.life.reports || [], put = (x, w) => { if (x && w && x.textContent !== w) x.textContent = w; };
+        [...(recs ? recs.children : [])].forEach((x, j) => { const r = past[past.length - 1 - j]; if (r) put($(':scope > strong', x), `${shortRep(inHi(r.name))}, ${per(r.period)}`); });
+        $$('#r36rk option', body).forEach(x => put(x, shortRep(inHi(x.textContent))));
+      }
+    });
+  };
   window.ksCase = () => {
     const m = CASE(), id = openId(), box = m && $('.modal__box', m); if (!id || !box) return;
     const a = K.apps().find(x => x.id === id); if (!a) return;
@@ -588,7 +738,7 @@
     } else if (again) again.remove();
     /* the list of common reasons stands above the remarks it writes into */
     const why = $('.v3-cw-reasonwrap', act), lab = $('label[for="actionRemarks"]', act); if (why && lab && why.nextElementSibling !== lab) lab.before(why);
-    const todo = $('.r36-todo > strong', act), needs = T('What you need to do', 'आपको क्या करना है'); if (todo && todo.textContent !== needs) todo.textContent = needs;
+    if (mode === 'life') lifePage(a, o, act);
     if (pane('rules')) $$('details.r36-block', pane('rules')).forEach(x => { x.open = true; });
     $$('#appDetailFields dd', box).forEach(x => { const s = x.textContent.trim(); if (!x.children.length && /^\d{4}-\d\d-\d\d$/.test(s)) x.textContent = fmtDay(s + 'T12:00'); });
     /* what the PMA has put on record stands with the proposal, at the left; the box at the right is for the decision */
@@ -614,7 +764,9 @@
     const key = (f, i, l) => f.id || `${f.name || f.type}#${l.filter(x => !x.id && (x.name || x.type) === (f.name || f.type)).indexOf(f)}`;
     const read = () => { const l = $$('input, select, textarea', m).filter(f => !skip(f)); return new Map(l.map((f, i) => [key(f, i, l), f])); };
     const was = [...read()].map(([k, f]) => [k, f.type === 'file' ? { files: f.files } : /checkbox|radio/.test(f.type) ? { on: f.checked } : { v: f.value }, f.tagName]);
+    const parts = $$('#appDetailAction details[data-sec]', m).map(x => [x.dataset.sec, x.open]);
     window.openAppDetail(id); named(id);
+    parts.forEach(([k, on]) => { const x = partIn(el('appDetailAction'), k); if (x) x.open = on; });
     const fill = only => { const now = read(); was.forEach(([k, x, tg]) => { const f = now.get(k); if (!f || (only && tg !== only)) return; if (x.files) { if (x.files.length) { try { f.files = x.files; f.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} } } else if ('on' in x) { if (f.checked !== x.on) { f.checked = x.on; f.dispatchEvent(new Event('change', { bubbles: true })); } } else if (f.value !== x.v) { f.value = x.v; f.dispatchEvent(new Event(tg === 'SELECT' ? 'change' : 'input', { bubbles: true })); } }); };
     setTimeout(() => { if (openId() !== id) return; fill('SELECT'); fill(); const b = t && $(`.v3-cw-tab[data-cwt="${t}"]`, box); if (b && !b.classList.contains('is-on')) b.click(); window.scrollTo({ top: y, behavior: 'instant' }); }, 210);
   };
@@ -703,6 +855,7 @@
     const t = s => e.target.closest && e.target.closest(s); let b;
     const shut = () => { if (t('#bellPanel') && window.toggleBell) window.toggleBell(false); };
     if ((b = t('[data-ksopen]'))) { shut(); openApp(b.dataset.ksopen, b.dataset.ksdesk, b.hasAttribute('data-ksact'), b.dataset.kssec); }
+    else if ((b = t('[data-kstask]'))) { const [sec, i, desk] = b.dataset.kstask.split('|'), s = partIn(el('appDetailAction'), sec); if (desk && desk !== (window.v3Desk() || {}).id && !(s && formOf(s, i))) openApp(openId(), desk, true, sec, i); else toForm(openId(), sec, i); }
     else if ((b = t('[data-ksgo]'))) { shut(); if (openId()) window.closeAppDetail(); show(b.dataset.ksgo); }
     else if (t('[data-ksback]')) window.closeAppDetail();
     else if ((b = t('[data-ksguide]'))) { if (window.openOgReader) window.openOgReader(b.dataset.ksguide); }
