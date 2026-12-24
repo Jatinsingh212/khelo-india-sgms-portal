@@ -3141,14 +3141,17 @@ try {
   ready(() => {
     build();
     if (location.hash === '#/signin') setTimeout(() => navigateTo('signin'), 0);
-    after('navigateTo', v => { if (v === 'signin') { render(); try { if (location.hash !== '#/signin') history.replaceState(null, '', '#/signin'); } catch (e) {} const h = $('#v3SignH'); if (h) h.focus({ preventScroll: true }); } });
-    after('setLang', () => { if (($('.view.active') || {}).id === 'view-signin') render(); });
     const fresh = () => { st.tab = 'applicant'; st.step = 'mobile'; st.errors = {}; st.otp = ''; st.reg = null; st.form = {}; st.done = null; };
+    /* Sign In always opens at the mobile number, not at the step left behind on an earlier visit (the owner, 24 December
+       2026). Only "Register your entity" on another page asks for the form itself, and only for that one opening. */
+    let toForm = false;
+    after('navigateTo', v => { if (v === 'signin') { if (!toForm) fresh(); toForm = false; render(); try { if (location.hash !== '#/signin') history.replaceState(null, '', '#/signin'); } catch (e) {} const h = $('#v3SignH'); if (h) h.focus({ preventScroll: true }); } });
+    after('setLang', () => { if (($('.view.active') || {}).id === 'view-signin') render(); });
     after('logout', () => { window.__v3RegId = null; fresh(); });
     after('startSession', fresh);
     /* version 2's Log in, Register and demonstration-role dialogs open this page instead */
     window.openLoginModal = () => window.v3OpenSignIn();
-    window.openRegisterModal = () => { st.tab = 'applicant'; st.step = 'register'; st.form = {}; st.reg = null; st.errors = {}; window.v3OpenSignIn(); };
+    window.openRegisterModal = () => { st.tab = 'applicant'; st.step = 'register'; st.form = {}; st.reg = null; st.errors = {}; toForm = true; window.v3OpenSignIn(); };
     window.switchToRegister = window.openRegisterModal; window.switchToLogin = window.openLoginModal;
     window.openRoleSwitch = () => window.v3OpenSignIn('demo');
     const _tdp = window.toggleDemoPanel;
