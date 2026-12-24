@@ -1,6 +1,5 @@
-/* The Cloudflare Worker that runs this Next.js version (a test address, separate from the live Version 3 site).
-   Build and send: npm run cf:deploy. Settings that are not secret are here; nothing secret is kept in this file:
-   the database address lives in the Hyperdrive link, made once with wrangler hyperdrive create. */
+/* The Cloudflare Worker that runs the website. A push to main on GitHub builds and publishes it; by hand: npm run cf:deploy.
+   Settings that are not secret are here; nothing secret is kept in this file: the database address lives in the Hyperdrive link, made once with wrangler hyperdrive create. */
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "india-sgms-next",
