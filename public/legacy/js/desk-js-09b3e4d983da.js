@@ -183,11 +183,15 @@
           : a.deficiency ? T(`Returned on ${fmtDay(lastAt(a))}`, `${fmtDay(lastAt(a))} को लौटाया गया`)
           : s.k === 'let' ? (p.key === 'accept' ? T('To be accepted by the applicant', 'आवेदक द्वारा स्वीकार किया जाना है') : T('To be uploaded', 'अपलोड होना है'))
           : o ? OFF[s.of] + (mine ? T(', this office', ', यह कार्यालय') : '') : T(`Since ${fmtDay(lastAt(a))}`, `${fmtDay(lastAt(a))} से`);
+        s.tone = gone ? 'stop' : a.deficiency ? 'back' : '';
       } else s.d = o && s.of ? OFF[s.of] : '';
     });
     return gone ? list.slice(0, i + 1) : list;      /* nothing follows a refusal or a lapse */
   };
-  const stageList = (a, cls) => `<ol class="${cls}" aria-label="${T('Stages of this application', 'इस आवेदन के चरण')}">${stagesOf(a).map((s, i, l) => `<li class="${s.s ? 'is-' + s.s : ''}"${s.s === 'now' ? ' aria-current="step"' : ''}><b>${s.s === 'now' ? `<i class="ks-nth">${T(`Stage ${i + 1} of ${l.length}: `, `${l.length} में से चरण ${i + 1}: `)}</i>` : ''}${esc(s.n)}</b>${s.d ? ` <span>${esc(s.d)}</span>` : ''}</li>`).join('')}</ol>`;
+  /* one design for the stages wherever they are shown: a panel, a ticked green circle for what is done, the stage in hand in
+     a coloured box, the number of each stage still to come (the owner, 24 December 2026) */
+  const DOT = { done: '<svg viewBox="0 0 12 12"><path d="M2.5 6.3 5 8.8l4.5-5.3"/></svg>', stop: '<svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg>' };
+  const stageList = (a, cls) => `<ol class="ks-tl ${cls}" aria-label="${T('Stages of this application', 'इस आवेदन के चरण')}">${stagesOf(a).map((s, i, l) => `<li class="${s.s ? 'is-' + s.s : 'is-next'}${s.tone ? ' is-' + s.tone : ''}"${s.s === 'now' ? ' aria-current="step"' : ''}><i class="ks-dot" aria-hidden="true">${DOT[s.tone || s.s] || i + 1}</i><b>${s.s === 'now' ? `<i class="ks-nth">${T(`Stage ${i + 1} of ${l.length}: `, `${l.length} में से चरण ${i + 1}: `)}</i>` : ''}${esc(s.n)}${s.s === 'done' ? `<i class="v3-sr"> ${T('(done)', '(पूरा)')}</i>` : ''}</b>${s.d ? ` <span class="ks-when">${esc(s.d)}</span>` : ''}</li>`).join('')}</ol>`;
   const TAG = {
     back: () => T('Returned for correction', 'सुधार के लिए लौटाया गया'), wait: () => T('Under review', 'समीक्षाधीन'), yes: () => T('Approved', 'अनुमोदित'), no: () => T('Not approved', 'अनुमोदित नहीं'),
     end: () => T('Completed', 'पूर्ण'), lapse: () => T('Approval lapsed', 'अनुमोदन व्यपगत')
@@ -691,8 +695,8 @@
     m.classList.add('open');
   };
 
-  /* Track gives an application the same status as My Applications */
-  const tracked = () => { const box = el('trackResult'), c = box && $('.track-card__id', box), b = c && $('.track-card__head > .stage-badge, .track-card__head > .ks-tag', box), a = b && K.apps().find(x => x.id === idOf(c.textContent.trim())); if (a) b.outerHTML = tag(a); };
+  /* Track gives an application the same status and the same stages as My Applications */
+  const tracked = () => { const box = el('trackResult'), c = box && $('.track-card__id', box), b = c && $('.track-card__head > .stage-badge, .track-card__head > .ks-tag', box), a = b && K.apps().find(x => x.id === idOf(c.textContent.trim())); if (!a) return; b.outerHTML = tag(a); const p = $('.progress, .ks-tl', box); if (p) p.outerHTML = stageList(a, 'ks-tl--track'); };
 
   /* ================= clicks and fields ================= */
   document.addEventListener('click', e => {

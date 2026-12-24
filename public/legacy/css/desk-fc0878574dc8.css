@@ -104,16 +104,34 @@
   .ks-more[aria-expanded="true"] svg, .ks-fold[aria-expanded="true"] svg { transform: rotate(180deg) !important; }
   .ks-t tbody .ks-detail { border-top: 0 !important; }
   .ks-t tbody .ks-detail > td { padding: 0 16px 12px !important; }
-  .ks-stages { display: flex !important; flex-wrap: nowrap !important; justify-content: space-between !important; margin: 0 !important; padding: 10px 0 0 !important; border: 0 !important; border-top: 1px solid #e3e8f0 !important; list-style: none !important; }
-  .ks-stages li { position: relative !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 13px !important; line-height: 18px !important; color: #4d5661 !important; }
-  .ks-stages li::before { content: none !important; }
-  .ks-stages li:not(:last-child)::after { content: "" !important; position: absolute !important; right: -22px !important; top: 6px !important; width: 6px !important; height: 6px !important; border: solid #7d8796 !important; border-width: 1px 1px 0 0 !important; background: none !important; transform: rotate(45deg) !important; }
-  .ks-stages li:last-child::after { content: none !important; }
-  .ks-stages b, .ks-stages span { display: block !important; font-size: 13px !important; line-height: 18px !important; font-weight: 400 !important; color: #4d5661 !important; }
-  .ks-stages .is-done b { color: #1a1d21 !important; }
-  .ks-stages .is-now b { font-weight: 600 !important; color: #162f6a !important; }
-  .ks-stages li:only-child, .ks-stages:not(:has(li:nth-child(6))) { gap: 44px !important; }
-  .ks-stages:not(:has(li:nth-child(6))) { justify-content: flex-start !important; }
+  /* the stages of an application: in the list, in the opened application and on Track (24 December 2026).
+     Each stage draws its own half of the line at its left and at its right, so the columns may differ in width */
+  .ks-tl { display: flex !important; align-items: stretch !important; box-sizing: border-box !important; margin: 0 !important; padding: 8px !important; border: 1px solid #d9e0eb !important; border-radius: 4px !important; background: #f8fafd !important; box-shadow: none !important; list-style: none !important; counter-reset: none !important; }
+  .ks-tl li { position: relative !important; display: flex !important; flex: 1 1 auto !important; flex-direction: column !important; align-items: center !important; box-sizing: border-box !important; min-width: 0 !important; margin: 0 !important; padding: 10px 10px 12px !important; border: 0 !important; border-radius: 4px !important; background: none !important; box-shadow: none !important; list-style: none !important; text-align: center !important; font-size: 13px !important; line-height: 18px !important; color: #4d5661 !important; }
+  .ks-tl:not(:has(li:nth-child(6))) li { flex: 0 1 220px !important; }
+  .ks-tl li::before, .ks-tl li::after { content: "" !important; display: block !important; position: absolute !important; top: 23px !important; width: auto !important; height: 0 !important; margin: 0 !important; border: 0 !important; border-top: 2px solid #c9d3e2 !important; background: none !important; transform: none !important; }
+  .ks-tl li::before { left: 0 !important; right: calc(50% + 18px) !important; }
+  .ks-tl li::after { left: calc(50% + 18px) !important; right: 0 !important; }
+  .ks-tl li:first-child::before, .ks-tl li:last-child::after { content: none !important; }
+  .ks-tl li:is(.is-done, .is-now)::before, .ks-tl li.is-done::after { border-top-color: #1b6e2e !important; }
+  .ks-dot { display: grid !important; flex: none !important; place-items: center !important; box-sizing: border-box !important; width: 28px !important; height: 28px !important; margin: 0 0 6px !important; padding: 0 !important; border: 2px solid #aab6c8 !important; border-radius: 50% !important; background: #fff !important; font-size: 13px !important; line-height: 1 !important; font-style: normal !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; color: #4d5661 !important; }
+  .ks-dot svg { width: 14px !important; height: 14px !important; fill: none !important; stroke: currentColor !important; stroke-width: 2 !important; stroke-linecap: round !important; stroke-linejoin: round !important; }
+  .ks-tl b, .ks-when { display: block !important; margin: 0 !important; padding: 0 !important; font-size: 13px !important; line-height: 18px !important; font-weight: 400 !important; color: #4d5661 !important; }
+  .ks-tl .is-done .ks-dot { border-color: #1b6e2e !important; background: #1b6e2e !important; color: #fff !important; }
+  .ks-tl .is-done b { font-weight: 600 !important; color: #1a1d21 !important; }
+  .ks-tl .is-now { background: #e4edfc !important; box-shadow: inset 0 -3px 0 #e8963a !important; }
+  .ks-tl .is-now .ks-dot { border-color: #162f6a !important; background: #162f6a !important; color: #fff !important; }
+  .ks-tl .is-now b { font-weight: 700 !important; color: #162f6a !important; }
+  .ks-tl .is-now .ks-when { color: #1a1d21 !important; }
+  .ks-tl .is-now.is-back { background: #fdf0dc !important; }
+  .ks-tl .is-now.is-back .ks-dot { border-color: #8a4b00 !important; background: #8a4b00 !important; }
+  .ks-tl .is-now.is-back b { color: #8a4b00 !important; }
+  .ks-tl .is-now.is-stop { background: #fbe9e7 !important; box-shadow: inset 0 -3px 0 #b3261e !important; }
+  .ks-tl .is-now.is-stop .ks-dot { border-color: #b3261e !important; background: #b3261e !important; }
+  .ks-tl .is-now.is-stop b { color: #b3261e !important; }
+  .ks-tl--track { margin: 18px 0 16px !important; }
+  @media screen and (max-width: 1180px) { .ks-tl li { padding-left: 4px !important; padding-right: 4px !important; } }
+  .ks-way { margin: 12px 0 16px !important; }
   .ks-nth { display: none !important; font-style: normal !important; font-weight: 400 !important; color: #4d5661 !important; }
   .ks-foot { display: flex !important; flex-wrap: wrap !important; justify-content: space-between !important; align-items: center !important; gap: 8px 16px !important; margin: 0 !important; padding: 10px 16px !important; border: 0 !important; background: none !important; font-size: 13px !important; line-height: 18px !important; color: #4d5661 !important; }
   .ks-foot span { font-size: 13px !important; color: #4d5661 !important; }
@@ -219,13 +237,6 @@
   .ks-copy { font-size: 14px !important; }
   .ks-what { margin: 0 !important; font-size: 14px !important; line-height: 20px !important; color: #4d5661 !important; }
   .ks-what b { font-weight: 400 !important; color: #1a1d21 !important; }
-  .ks-line { display: flex !important; margin: 9px 0 13px !important; padding: 0 !important; border: 0 !important; list-style: none !important; }
-  .ks-line li { flex: 1 1 auto !important; margin: 0 !important; padding: 7px 16px 0 0 !important; border: 0 !important; border-top: 2px solid #cfd8e6 !important; background: none !important; font-size: 13px !important; line-height: 18px !important; color: #4d5661 !important; }
-  .ks-line li::before, .ks-line li::after { content: none !important; }
-  .ks-line b, .ks-line span { display: block !important; font-size: 13px !important; line-height: 18px !important; font-weight: 400 !important; color: #4d5661 !important; }
-  .ks-line .is-done, .ks-line .is-now { border-top-color: #162f6a !important; }
-  .ks-line .is-done b { color: #1a1d21 !important; }
-  .ks-line .is-now b { font-weight: 600 !important; color: #162f6a !important; }
   .ks-waybtn, .ks-tobox { display: none !important; }
 
   #appDetailModal .modal__box { display: block !important; position: static !important; width: auto !important; min-width: 0 !important; max-width: 1240px !important; height: auto !important; max-height: none !important; margin: 0 auto !important; padding: 0 24px 48px !important; overflow: visible !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; animation: none !important; transform: none !important; }
@@ -650,11 +661,24 @@
     .ks-more { height: 40px !important; margin-left: 8px !important; padding: 0 8px !important; }
     .ks-t tbody tr.ks-detail { display: block !important; margin-top: -2px !important; padding: 0 16px 14px !important; }
     .ks-t tbody .ks-detail > td { padding: 0 !important; }
-    .ks-stages, .ks-stages:not(:has(li:nth-child(6))) { display: block !important; padding-top: 12px !important; }
-    .ks-stages li { display: flex !important; gap: 8px !important; padding: 0 0 6px !important; }
-    .ks-stages li:last-child { padding: 0 !important; }
-    .ks-stages li:not(:last-child)::after { content: none !important; }
-    .ks-stages b { flex: 0 0 172px !important; }
+    /* the stages stand below one another; an opened application shows the stage in hand, the others at a press */
+    .ks-tl { display: block !important; padding: 6px !important; }
+    .ks-tl li { display: grid !important; grid-template-columns: 28px minmax(0, 1fr) !important; column-gap: 12px !important; align-items: center !important; padding: 7px 8px !important; text-align: left !important; }
+    .ks-tl li::before, .ks-tl li::after { left: 21px !important; right: auto !important; border-top: 0 !important; border-left: 2px solid #c9d3e2 !important; }
+    .ks-tl li::before { top: 0 !important; bottom: calc(50% + 18px) !important; height: auto !important; }
+    .ks-tl li::after { top: calc(50% + 18px) !important; bottom: 0 !important; height: auto !important; }
+    .ks-tl li:is(.is-done, .is-now)::before, .ks-tl li.is-done::after { border-left-color: #1b6e2e !important; }
+    .ks-tl .ks-dot { grid-column: 1 !important; grid-row: 1 / span 2 !important; margin: 0 !important; }
+    .ks-tl b, .ks-tl .ks-when { grid-column: 2 !important; }
+    .ks-tl b:last-child { grid-row: 1 / span 2 !important; }
+    .ks-tl .is-now { box-shadow: inset 3px 0 0 #e8963a !important; }
+    .ks-tl .is-now.is-stop { box-shadow: inset 3px 0 0 #b3261e !important; }
+    .ks-way { position: relative !important; }
+    .ks-way .ks-waybtn { display: inline-flex !important; position: absolute !important; z-index: 1 !important; right: 10px !important; top: 8px !important; margin: 0 !important; background: none !important; }
+    .ks-way li:is(.is-now, :first-child, :last-child) { padding-right: 96px !important; }
+    .ks-way:not(.is-open) .ks-tl li:not(.is-now), .ks-way:not(.is-open) .ks-tl li::before, .ks-way:not(.is-open) .ks-tl li::after { display: none !important; }
+    .ks-way:not(.is-open) .ks-tl:not(:has(.is-now)) li:last-child { display: grid !important; }
+    .ks-way:not(.is-open) .is-now .ks-nth { display: inline !important; }
     :is(.ks-t--work, .ks-t--done) td[data-l]::before { content: attr(data-l) ": " !important; font-size: 13px !important; color: #4d5661 !important; }
     :is(.ks-t--work, .ks-t--done) td[data-l] .ks-sm { display: inline !important; margin-left: 4px !important; }
     :is(.ks-t--work, .ks-t--done) td[data-l] .ks-sm::before { content: "(" !important; }
@@ -697,16 +721,6 @@
     .ks-title .ks-h1 { font-size: 22px !important; line-height: 30px !important; }
     .ks-guide { margin-left: 0 !important; }
     .ks-what { margin-top: 4px !important; }
-    .ks-way { position: relative !important; margin: 12px 0 16px !important; padding: 9px 14px !important; border: 1px solid #cfd8e6 !important; border-radius: 4px !important; background: #fff !important; }
-    .ks-way .ks-waybtn { display: inline-flex !important; position: absolute !important; right: 6px !important; top: 7px !important; margin: 0 !important; }
-    .ks-line { display: block !important; margin: 0 !important; }
-    .ks-line li { display: none !important; padding: 0 !important; border: 0 !important; }
-    .ks-line li.is-now, .ks-line:not(:has(.is-now)) li:last-child { display: block !important; padding-right: 92px !important; }
-    .ks-line .is-now .ks-nth { display: inline !important; }
-    .ks-way.is-open .ks-line li { display: flex !important; gap: 8px !important; padding: 3px 0 !important; }
-    .ks-way.is-open .ks-line li:first-child { padding-right: 92px !important; }
-    .ks-way.is-open .ks-line b { flex: 0 0 150px !important; }
-    .ks-way.is-open .ks-line .is-now .ks-nth { display: none !important; }
     #appDetailModal .v3-cw-tab { padding: 10px 10px 9px !important; }
     #appDetailModal .v3-docstbl, #appDetailModal .v3-docstbl tbody { display: block !important; }
     #appDetailModal .v3-docstbl thead { display: none !important; }
@@ -745,8 +759,16 @@
     .ks-t--work thead th:nth-child(3) { width: 19% !important; }
     .ks-t--mine { table-layout: auto !important; }
     .ks-clamp { display: block !important; overflow: visible !important; }
-    .ks-stages { gap: 12px !important; }
-    .ks-stages li:not(:last-child)::after { content: none !important; }
+    .ks-tl { padding: 4px !important; background: none !important; break-inside: avoid !important; }
+    .ks-tl li { padding: 6px 4px 8px !important; }
+    .ks-tl li::before, .ks-tl li::after { top: 19px !important; }
+    .ks-tl b, .ks-when { font-size: 11px !important; line-height: 15px !important; }
+    .ks-tl li:is(.is-done, .is-now) .ks-dot { background: #fff !important; }      /* readable also where background graphics are not printed */
+    .ks-tl .is-done .ks-dot { color: #1b6e2e !important; }
+    .ks-tl .is-now .ks-dot { color: #162f6a !important; }
+    .ks-tl li.is-now.is-back .ks-dot { background: #fff !important; color: #8a4b00 !important; }
+    .ks-tl li.is-now.is-stop .ks-dot { background: #fff !important; color: #b3261e !important; }
+    .ks-tl li.is-now, .ks-tl li.is-now.is-stop { box-shadow: none !important; outline: 1px solid #162f6a !important; }
     .ks-t tr, #appDetailModal :is(tr, .ks-h, .r36-rules > li) { break-inside: avoid !important; }
     .ks-h2, #appDetailModal .ks-ph { break-after: avoid !important; }
     #appDetailModal.open { min-height: 0 !important; }
