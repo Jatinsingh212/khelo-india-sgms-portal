@@ -18,7 +18,11 @@
   const typed = s => `<span data-v3-typed="1">${esc(s || '')}</span>`;   /* written by a person: the older code, which changes the portal's own words, leaves it alone */
   /* a remark as it was typed. The sentence the portal itself puts at its end with an amount is not typed: it follows the language of the page */
   const CLOSING = /^([^]*?)\s*((?:Recommended|Sanctioned|Approved) [Aa]ssistance: ₹ ?[\d,]+(?:\.\d+)? ?(?:Cr|crore|lakh)\.?)$/;
-  const remark = s => { const m = CLOSING.exec(s || ''); return m ? `${m[1] ? typed(m[1]) + ' ' : ''}<span>${esc(m[2])}</span>` : typed(s); };
+  /* the applicant's reply is kept as one text: on a Hindi page the portal's own words in it are said in Hindi, what was written stays */
+  const REPLY = /^(?:Comment: ([^]*?))?(?:(?:^| )Documents replaced: ([^]*?)\.)?(?:(?:^| )Responding to: ([^]*))?$/;
+  const docsHi = s => { const w = s.split(', '), out = []; for (let i = 0, j, h; i < w.length; i = j) { for (j = w.length; j > i; j--) { const t = w.slice(i, j).join(', '); h = inHi(t); if (h !== t) break; } if (j === i) h = w[j++]; out.push(h); } return out.join(', '); };
+  const reply = s => { const m = hi() && REPLY.exec(s || ''); return m ? [m[1] && `टिप्पणी: ${typed(m[1])}`, m[2] && `बदले गए दस्तावेज़: <span>${esc(docsHi(m[2]))}।</span>`, m[3] && `इसके उत्तर में: ${typed(m[3])}`].filter(Boolean).join(' ') : ''; };
+  const remark = s => { const r = reply(s); if (r) return r; const m = CLOSING.exec(s || ''); return m ? `${m[1] ? typed(m[1]) + ' ' : ''}<span>${esc(m[2])}</span>` : typed(s); };
   const time = d => new Date(d).getTime() || 0;
   const day = d => esc(fmtDay(d));
   const dayNo = t => Math.floor((t + 5.5 * 36e5) / DAY), daysFrom = d => Math.max(0, dayNo(Date.now()) - dayNo(time(d)));   /* calendar days in India */
@@ -574,7 +578,7 @@
     let again = $('.ks-again', act.parentElement);
     if (r1) {
       const files = (a.docs || []).filter(x => x.resubAt && Math.abs(time(x.resubAt) - time(r1.at)) < 6e5).map(x => inHi(x.name)), n = a.resubmitCount || 1;
-      const t = `<b>${T(`Response received on ${fmtDay(r1.at)} (${n} of 2)`, `${fmtDay(r1.at)} को उत्तर प्राप्त (2 में से ${n})`)}</b>${files.length ? `<br>${T('New files', 'नई फ़ाइलें')}: ${esc(files.join('; '))}` : ''}${r1.remarks ? `<br>${typed(files.length ? r1.remarks.replace(/ Documents replaced: [^]*$/, '') : r1.remarks)}` : ''}`;
+      const t = `<b>${T(`Response received on ${fmtDay(r1.at)} (${n} of 2)`, `${fmtDay(r1.at)} को उत्तर प्राप्त (2 में से ${n})`)}</b>${files.length ? `<br>${T('New files', 'नई फ़ाइलें')}: ${esc(files.join('; '))}` : ''}${r1.remarks ? `<br>${remark(files.length ? r1.remarks.replace(/ Documents replaced: [^]*$/, '') : r1.remarks)}` : ''}`;
       if (!again) { again = document.createElement('p'); again.className = 'ks-again'; act.before(again); }
       if (again.__t !== t) { again.__t = t; again.innerHTML = t; }
     } else if (again) again.remove();

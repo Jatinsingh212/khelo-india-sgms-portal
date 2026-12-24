@@ -3463,12 +3463,13 @@ try {
   const regRows = () => {
     const list = window.v3Regs ? window.v3Regs.load().slice().reverse() : [];
     if (!list.length) return `<p class="dash__empty">${T('No registrations yet. Applicants register from the Sign In page.', 'अभी कोई पंजीकरण नहीं। आवेदक साइन इन पृष्ठ से पंजीकरण करते हैं।')}</p>`;
+    const typeOf = s => { const x = ((window.v3Forms && window.v3Forms.REG_TYPES) || []).find(y => y[0] === s); return x ? T(x[0], x[1]) : esc(s); };
     const ST = { pending: ['Waiting for verification', 'सत्यापन की प्रतीक्षा'], verified: ['Verified', 'सत्यापित'], returned: ['Returned for correction', 'सुधार के लिए लौटाया'] };
     return `<div class="table-wrap"><table class="v3-table"><caption class="v3-sr">${T('Registrations of applicants', 'आवेदकों के पंजीकरण')}</caption>
       <thead><tr><th scope="col">${T('Registration', 'पंजीकरण')}</th><th scope="col">${T('Entity', 'संस्था')}</th><th scope="col">${T('Authorised Signatory', 'अधिकृत हस्ताक्षरकर्ता')}</th><th scope="col">${T('Documents', 'दस्तावेज़')}</th><th scope="col">${T('Status', 'स्थिति')}</th><th scope="col">${T('Action', 'कार्रवाई')}</th></tr></thead>
       <tbody>${list.map(r => `<tr>
         <td>${esc(r.id)}<br><small>${K.fmtDay(r.submittedAt)}</small></td>
-        <td><b>${esc(r.entity)}</b><br><small>${esc(r.type)}; PAN ${esc(r.pan)}${r.cin ? '; ' + esc(r.cin) : ''}; ${esc(r.state)}</small></td>
+        <td><b>${esc(r.entity)}</b><br><small>${typeOf(r.type)}; ${T('PAN', 'पैन')} ${esc(r.pan)}${r.cin ? '; ' + esc(r.cin) : ''}; <span>${esc(r.state)}</span></small></td>
         <td>${esc(r.nodal)}, ${esc(r.desig)}<br><small>${esc(r.email)}; +91 ${esc(String(r.mobile).replace(/^(\d{2})\d{6}(\d{2})$/, '$1XXXXXX$2'))}</small></td>
         <td><ul class="v3-ul v3-ul--tight v3-reg-docs">${(r.docs || []).map(d => `<li>${esc(d.name)}: ${[d, ...(d.more || [])].map(x => (window.v3Files ? window.v3Files.linkFor(x.file, x.size) : esc(x.file))).join(', ')}</li>`).join('')}</ul></td>
         <td><span class="v3-state v3-state--${r.status}">${T((ST[r.status] || ST.pending)[0], (ST[r.status] || ST.pending)[1])}</span>${r.remarks ? `<br><small data-v3-typed="1">${esc(r.remarks)}</small>` : ''}</td>
@@ -5272,7 +5273,7 @@ try {
     [/^Released (.+?) through PFMS$/, m => `PFMS के माध्यम से ${m[1]} जारी`],
     [/^Request made: (.+)$/, m => `अनुरोध किया गया: ${hiText(m[1])}`],
     [/^Evidence uploaded for a condition precedent$/, () => 'पूर्ववर्ती शर्त के लिए साक्ष्य अपलोड किया गया'],
-    [/^Released as set out in the Operational Guidelines for .+\.$/, () => 'खेल सामग्री विनिर्माण क्षेत्र (SGMZ) की परिचालन दिशानिर्देशों के अनुसार जारी।'],
+    [/^Released as set out in the Operational Guidelines for .+\.$/, () => 'खेल सामग्री विनिर्माण क्षेत्र (SGMZ) के परिचालन दिशानिर्देशों के अनुसार जारी।'],
     [/^(.+ (?:am|pm|पूर्वाह्न|अपराह्न)) · (.+)$/, m => HI[m[2]] ? `${m[1]} · ${HI[m[2]]}` : m[0]],
     [/^Test Zone (.+)$/, m => `Test Zone ${m[1]}`]
   ];
@@ -6116,7 +6117,7 @@ try {
       .replace(/(?:Sanctioned|Approved) [Aa]ssistance:/g, 'अनुमोदित सहायता:')
       .replace(/^No\. (\S+), issued (.+?) by (.+?)(?:, para (.+))?$/, (x, no, on, by, p) => `संख्या ${no}, ${on} को ${by} द्वारा जारी${p ? ', पैरा ' + p : ''}`)
       .replace(/^No\. (\S+), (?=\d)/, 'संख्या $1, ')
-      .replace(/Claimed (.+?)\. Filed (.+?)\.$/, 'दावा: $1। $2 को दाखिल।')
+      .replace(/(^\. )?Claimed (.+?)\. Filed (.+?)\.$/, (x, stop, sum, on) => `${stop ? '। ' : ''}दावा: ${sum}। ${on} को दाखिल।`)
       .replace(/^Released (₹[\d.,]+ (?:crore|करोड़|lakh|लाख)) on (.+)$/, '$1 $2 को जारी')
       .replace(/^Released (₹[\d.,]+ (?:crore|करोड़)) through PFMS/, 'PFMS के माध्यम से $1 जारी')
       .replace(/^Approved for (₹[\d.,]+ (?:crore|करोड़)), release pending/, '$1 अनुमोदित, जारी करना शेष')
@@ -6411,7 +6412,7 @@ try {
     const committee = s.role === 'sec_incentives' && a.stage === 'sec_appraisal' && !a.deficiency;
 
     if (a.basic) $$('.r36-pre details.r36-block', m).forEach(d => { if (/before the on-screen form|ऑन-स्क्रीन/.test(d.textContent) && !d.querySelector('ul')) d.remove(); });
-    $$('.brief p', m).forEach(p => { if (/40%/.test(p.textContent) && !/11\.3/.test(p.textContent)) p.textContent += ' ' + T('Of every instalment, 10% is for the Incubator and 90% for the start-up (11.3).', 'हर किस्त का 10% इन्क्यूबेटर के लिए और 90% स्टार्ट-अप के लिए है (11.3)।'); });
+    $$('.brief p', m).forEach(p => { if (/40%/.test(p.textContent) && !p.querySelector('.rv-hi')) p.insertAdjacentHTML('beforeend', ' ' + K.B('Of every instalment, 10% is for the Incubator and 90% for the start-up (11.3).', 'हर किस्त का 10% इन्क्यूबेटर के लिए और 90% स्टार्ट-अप के लिए है (11.3)।')); });
 
     if (s.role === 'department') {
       const scrut = $('fieldset.scrut', act);
@@ -7325,6 +7326,7 @@ try {
       if (!n.parentElement || n.parentElement.closest('textarea, input, .rv-en, [lang="en"], script, style')) continue;
       if (n.parentElement.tagName === 'OPTION' && !n.parentElement.hasAttribute('value')) continue;     /* its words are its value */
       const before = n.textContent; let t = before;
+      if (known(t)) continue;                                              /* the Hindi layer has the whole sentence: its parts are left alone */
       /* a name of a document or of an action inside a longer line */
       const file = /^(\s*(?:✓\s*)?)(.+?)( · [^·]+\.[a-z0-9]{2,5}\s*)$/i.exec(t) || (n.parentElement.closest('.r36-files li') && /^(\s*)(.+?)(: [^:]+)$/.exec(t));
       if (file && known(file[2])) t = file[1] + known(file[2]) + file[3];
@@ -7833,6 +7835,8 @@ try {
     };
     Fm.__named = true;
     try { if (window.CIPS_HI) Object.values(window.v3DocNames).concat([window.v3AnchorSlotText]).forEach(m => Object.values(m).forEach(n => { if (!window.CIPS_HI[n[0]]) window.CIPS_HI[n[0]] = n[1]; })); } catch (e) {}
+    /* the documents asked for in addition have their Hindi names in their own tables */
+    try { if (window.CIPS_HI) [].concat((window.v3AnchorExtra || []).map(x => x.text), Object.values(window.v3DocAdd || {}).flat().map(x => x.row.slice(1))).forEach(n => { if (!window.CIPS_HI[n[0]]) window.CIPS_HI[n[0]] = n[1]; }); } catch (e) {}
   }, 0));
 })();
 
@@ -8390,7 +8394,7 @@ try {
         <div class="v3-rs__what"><textarea id="v3RsNote" rows="2" maxlength="1000" required aria-required="true" aria-describedby="v3RsNoteH v3RsNoteE"></textarea>
         <p class="v3-rs-err" id="v3RsNoteE" hidden></p></div></div>
       <div class="v3-rs__line v3-rs__send"><div class="v3-rs__what"><button type="button" class="btn btn--solid" id="v3RsSend">${T('Submit response', 'उत्तर जमा करें')}</button>
-        <p>${T(`This is resubmission ${n + 1} of ${LIMIT}. It then goes back to ${to[0]}.`, `यह ${LIMIT} में से ${n + 1}वीं पुनः-प्रस्तुति है। इसके बाद आवेदन ${to[1]} में वापस जाता है।`)}</p></div></div></section>`;
+        <p>${T(`This is resubmission ${n + 1} of ${LIMIT}. It then goes back to ${to[0]}.`, `यह ${LIMIT} में से ${['पहली', 'दूसरी'][n]} पुनः-प्रस्तुति है। इसके बाद आवेदन ${to[1]} में वापस जाता है।`)}</p></div></div></section>`;
   };
 
   const fileOf = inp => inp && inp.files && inp.files[0];
@@ -8442,7 +8446,7 @@ try {
     a.resubmitCount = used(a) + 1;
     const asked = a.deficiencyRemarks;
     addHistory(a, a.applicantName || s.name, `Applicant resubmitted (${a.resubmitCount}/${LIMIT})`,
-      [`Comment: ${note}`, names.length ? `Documents replaced: ${names.join(', ')}` : '', asked ? `Responding to: ${asked}` : ''].filter(Boolean).map(x => /[.!?]$/.test(x) ? x : x + '.').join(' '), 'applicant');
+      [`Comment: ${note}`, names.length ? `Documents replaced: ${names.join(', ')}` : '', asked ? `Responding to: ${asked}` : ''].filter(Boolean).map(x => /[.!?।]$/.test(x) ? x : x + '.').join(' '), 'applicant');
     a.deficiencyRemarks = '';
     recomputeDeficiency(a);
     a.resubLastAt = now;
@@ -8693,6 +8697,219 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 })();
 
 (() => {
+  /* Version 3: Hindi of the messages, answers and names that the Hindi page still showed in English (the owner, 24 December 2026).
+     A number is written {0}, {1}. Sentences with a name or an amount in them are in the patterns of the Hindi layer (v2-layer-js). */
+  const HI = window.CIPS_HI || (window.CIPS_HI = {});
+  [
+    /* the States and Union Territories, as on the registration form; the value kept stays in English */
+    ['Andaman and Nicobar Islands', 'अंडमान और निकोबार द्वीप समूह'], ['Andhra Pradesh', 'आंध्र प्रदेश'], ['Arunachal Pradesh', 'अरुणाचल प्रदेश'], ['Assam', 'असम'], ['Bihar', 'बिहार'], ['Chandigarh', 'चंडीगढ़'],
+    ['Chhattisgarh', 'छत्तीसगढ़'], ['Dadra and Nagar Haveli and Daman and Diu', 'दादरा और नगर हवेली तथा दमन और दीव'], ['Delhi', 'दिल्ली'], ['Goa', 'गोवा'], ['Gujarat', 'गुजरात'], ['Haryana', 'हरियाणा'],
+    ['Himachal Pradesh', 'हिमाचल प्रदेश'], ['Jammu and Kashmir', 'जम्मू और कश्मीर'], ['Jharkhand', 'झारखंड'], ['Karnataka', 'कर्नाटक'], ['Kerala', 'केरल'], ['Ladakh', 'लद्दाख'], ['Lakshadweep', 'लक्षद्वीप'],
+    ['Madhya Pradesh', 'मध्य प्रदेश'], ['Maharashtra', 'महाराष्ट्र'], ['Manipur', 'मणिपुर'], ['Meghalaya', 'मेघालय'], ['Mizoram', 'मिज़ोरम'], ['Nagaland', 'नागालैंड'], ['Odisha', 'ओडिशा'], ['Puducherry', 'पुडुचेरी'],
+    ['Punjab', 'पंजाब'], ['Rajasthan', 'राजस्थान'], ['Sikkim', 'सिक्किम'], ['Tamil Nadu', 'तमिलनाडु'], ['Telangana', 'तेलंगाना'], ['Tripura', 'त्रिपुरा'], ['Uttar Pradesh', 'उत्तर प्रदेश'],
+    ['Uttarakhand', 'उत्तराखंड'], ['West Bengal', 'पश्चिम बंगाल'],
+    /* the three documents of a registration, as on its form */
+    ['PAN of the entity', 'संस्था का पैन'], ['Board Resolution or Authorisation Letter', 'बोर्ड संकल्प या प्राधिकार पत्र'], ['Certificate of Incorporation or Registration', 'निगमन या पंजीकरण प्रमाणपत्र'],
+    /* signing in, registering, feedback */
+    ['Signed in as the demo applicant.', 'प्रदर्शन आवेदक के रूप में साइन इन किया गया।'],
+    ['Signed in as a new applicant with no applications yet.', 'नए आवेदक के रूप में साइन इन किया गया। अभी कोई आवेदन नहीं है।'],
+    ['You have signed out.', 'आप साइन आउट हो गए हैं।'],
+    ['You were signed out after {0} minutes without activity. Sign in again to continue.', '{0} मिनट तक कोई गतिविधि न होने से आपको साइन आउट कर दिया गया। जारी रखने के लिए फिर साइन इन करें।'],
+    ['Registration successful. You are now logged in.', 'पंजीकरण हो गया। अब आप साइन इन हैं।'],
+    ['Please accept the Terms & Conditions and the Privacy Policy.', 'कृपया नियम एवं शर्तें और गोपनीयता नीति स्वीकार करें।'],
+    ['The answer to the security check is not correct. Please try the new question.', 'सुरक्षा जांच का उत्तर सही नहीं है। कृपया नए प्रश्न का उत्तर दें।'],
+    ['Please write your feedback.', 'कृपया अपनी प्रतिक्रिया लिखें।'],
+    ['Thank you. Your feedback has been recorded.', 'धन्यवाद। आपकी प्रतिक्रिया दर्ज कर ली गई है।'],
+    ['-- Select a rating --', '-- रेटिंग चुनें --'],
+    ['Very easy', 'बहुत आसान'],
+    ['Easy', 'आसान'],
+    ['Neither easy nor difficult', 'न आसान, न कठिन'],
+    ['Difficult', 'कठिन'],
+    ['Very difficult', 'बहुत कठिन'],
+    /* applying */
+    ['Your answers have been carried into the application. Add your registered entity name to continue.', 'आपके उत्तर आवेदन में भर दिए गए हैं। आगे बढ़ने के लिए अपनी पंजीकृत इकाई का नाम लिखें।'],
+    ['Your answers from the eligibility check have been filled in. Check them and add your registered entity name.', 'पात्रता जांच के आपके उत्तर भर दिए गए हैं। उन्हें जांचें और अपनी पंजीकृत इकाई का नाम लिखें।'],
+    ['Saved application discarded.', 'सहेजा गया आवेदन हटा दिया गया।'],
+    ['Official accounts cannot submit applications.', 'अधिकारी खाते से आवेदन जमा नहीं किया जा सकता।'],
+    ['Please enter the registered entity name.', 'कृपया पंजीकृत इकाई का नाम लिखें।'],
+    ['Please accept the declaration before submitting.', 'कृपया जमा करने से पहले घोषणा स्वीकार करें।'],
+    ['Choose the Applicant demonstration role before submitting.', 'जमा करने से पहले आवेदक की प्रदर्शन भूमिका चुनें।'],
+    ['Udyam Registration verified.', 'उद्यम पंजीकरण सत्यापित।'],
+    ['Choose which document each file is.', 'चुनें कि हर फ़ाइल कौन सा दस्तावेज़ है।'],
+    ['The documents could not be combined. They will be submitted separately.', 'दस्तावेज़ एक साथ नहीं जोड़े जा सके। वे अलग-अलग जमा होंगे।'],
+    ['Only PDF, JPG or PNG files are accepted.', 'केवल PDF, JPG या PNG फ़ाइलें स्वीकार की जाती हैं।'],
+    ['The file is {0} MB. The limit is {1} MB. Compress it or scan at a lower resolution.', 'फ़ाइल {0} MB की है। सीमा {1} MB है। इसे छोटा करें या कम रिज़ॉल्यूशन पर स्कैन करें।'],
+    ['The file is empty or too small to be a real document.', 'फ़ाइल खाली है या दस्तावेज़ होने के लिए बहुत छोटी है।'],
+    ['Branding and Outreach Support is a Global Sports Goods Expo organised by the Department. Participants register on the Expo Portal when the Call for Participation is issued; there is no application on this portal.', 'ब्रांडिंग और आउटरीच सहायता विभाग द्वारा आयोजित वैश्विक खेल सामान एक्सपो है। भागीदारी का आमंत्रण जारी होने पर प्रतिभागी एक्सपो पोर्टल पर पंजीकरण करते हैं; इस पोर्टल पर कोई आवेदन नहीं है।'],
+    /* an application that is returned, and the applicant's own list */
+    ['Maximum of {0} resubmissions has already been used for this application.', 'इस आवेदन को {0} बार पुनः जमा करने का अवसर पहले ही उपयोग हो चुका है।'],
+    ['Resubmitted. Your application is back in the queue at the same stage.', 'पुनः जमा किया गया। आपका आवेदन उसी चरण की सूची में वापस है।'],
+    ['Please upload a replacement file for every flagged document before submitting.', 'जमा करने से पहले हर चिह्नित दस्तावेज़ की नई फ़ाइल अपलोड करें।'],
+    ['You can open only your own applications.', 'आप केवल अपने आवेदन खोल सकते हैं।'],
+    ['respond to the deficiency', 'कमी का उत्तर दें'],
+    /* the desks */
+    ['This application is no longer waiting for your action. The list has been refreshed.', 'यह आवेदन अब आपकी कार्रवाई की प्रतीक्षा में नहीं है। सूची ताज़ा कर दी गई है।'],
+    ['Enter a comment describing the issue with this document.', 'टिप्पणी में लिखें कि इस दस्तावेज़ में क्या समस्या है।'],
+    ['Add remarks describing the deficiency.', 'टिप्पणी में कमी का विवरण लिखें।'],
+    ['Add remarks naming the mandatory condition that is not met.', 'टिप्पणी में लिखें कि कौन सी अनिवार्य शर्त पूरी नहीं है।'],
+    ['Add remarks: the conditions, the information needed or the reasons.', 'टिप्पणी लिखें: शर्तें, आवश्यक जानकारी या कारण।'],
+    ['Add remarks for this decision.', 'इस निर्णय के लिए टिप्पणी लिखें।'],
+    ['Add the conditions of approval.', 'अनुमोदन की शर्तें लिखें।'],
+    ['Registration to verify', 'सत्यापन के लिए पंजीकरण'],
+    ['Figures updated.', 'आंकड़े अपडेट किए गए।'],
+    ['First declare that you have no conflict of interest in this proposal (para {0}).', 'पहले घोषित करें कि इस प्रस्ताव में आपका कोई हित-विरोध नहीं है (पैरा {0})।'],
+    ['{0} marks is below the minimum of {1}. Choose "Rejection" as the recommendation, or return the proposal.', '{0} अंक न्यूनतम अंकों से कम हैं। अनुशंसा में “अस्वीकृति” चुनें, या प्रस्ताव लौटाएं।'],
+    ['ANRF did not qualify the proposal (para {0}). Reject it as a mandatory condition not met, with remarks.', 'ANRF ने प्रस्ताव को योग्य नहीं पाया (पैरा {0})। अनिवार्य शर्त पूरी न होने के कारण इसे टिप्पणी सहित अस्वीकार करें।'],
+    ['Complete the ANRF referral record', 'ANRF को भेजे गए प्रस्ताव का विवरण पूरा करें'],
+    ['The empanelment request has errors', 'सूचीकरण के अनुरोध में त्रुटियां हैं'],
+    ['Score the proposal', 'प्रस्ताव को अंक दें'],
+    ['Alignment with the priority areas', 'प्राथमिकता क्षेत्रों से अनुरूपता'],
+    ['Project Lead: technical qualification and relevant experience', 'प्रोजेक्ट लीड: तकनीकी योग्यता और संबंधित अनुभव'],
+    ['Cumulative cap of {0}% of investment. Paid year by year against turnover growth, with an annual cap of {1}% of investment.', 'निवेश के {0}% की संचयी सीमा। राशि टर्नओवर की वृद्धि पर हर वर्ष दी जाती है, जिसकी वार्षिक सीमा निवेश का {1}% है।'],
+    /* after the approval: letters, claims, releases, reports, requests */
+    ['Enter the letter number.', 'पत्र संख्या दर्ज करें।'],
+    ['Enter the order number.', 'आदेश संख्या दर्ज करें।'],
+    ['Enter the date on the letter. It cannot be in the future.', 'पत्र की तिथि दर्ज करें। यह आज के बाद की नहीं हो सकती।'],
+    ['Enter the date on the order. It cannot be in the future.', 'आदेश की तिथि दर्ज करें। यह आज के बाद की नहीं हो सकती।'],
+    ['The date on the letter is before the day the application was submitted. Check the year.', 'पत्र की तिथि आवेदन जमा होने के दिन से पहले की है। वर्ष जांचें।'],
+    ['The date on the order is before the day the application was submitted. Check the year.', 'आदेश की तिथि आवेदन जमा होने के दिन से पहले की है। वर्ष जांचें।'],
+    ['Choose the signed letter as a PDF file.', 'हस्ताक्षरित पत्र की PDF फ़ाइल चुनें।'],
+    ['Choose the signed order as a PDF file.', 'हस्ताक्षरित आदेश की PDF फ़ाइल चुनें।'],
+    ['Choose the signed agreement.', 'हस्ताक्षरित समझौता चुनें।'],
+    ['Choose the evidence file.', 'साक्ष्य की फ़ाइल चुनें।'],
+    ['Enter the amount claimed.', 'दावे की राशि दर्ज करें।'],
+    ['Enter the amount utilised from earlier releases.', 'पहले जारी राशि में से उपयोग की गई राशि दर्ज करें।'],
+    ['Enter the amount admitted.', 'स्वीकार्य राशि दर्ज करें।'],
+    ['Add remarks: why the amount is reduced.', 'टिप्पणी में लिखें कि राशि क्यों घटाई गई।'],
+    ['Upload the report.', 'रिपोर्ट अपलोड करें।'],
+    ['Enter the financial assistance approved (₹ crore).', 'अनुमोदित वित्तीय सहायता दर्ज करें (₹ करोड़)।'],
+    ['Enter the amount.', 'राशि दर्ज करें।'],
+    ['Upload every completion document.', 'समापन के सभी दस्तावेज़ अपलोड करें।'],
+    ['The claim form has errors', 'दावा प्रपत्र में त्रुटियां हैं'],
+    ['The request has errors', 'अनुरोध में त्रुटियां हैं'],
+    ['Rejection of the application, recovery of assistance already released, and action as considered appropriate under applicable law', 'आवेदन की अस्वीकृति, पहले जारी सहायता की वसूली, और लागू कानून के अंतर्गत उचित कार्रवाई'],
+    ['Investment to start within {0} months and Commercial Production within {1} months of the Approval Letter; Eligible Capital Investment complete within four years of the Approval Letter; Production Obligation within up to four years from the start of investment.', 'अनुमोदन पत्र से {0} माह में निवेश और {1} माह में वाणिज्यिक उत्पादन शुरू; अनुमोदन पत्र से चार वर्ष में पात्र पूंजी निवेश पूरा; निवेश शुरू होने से अधिकतम चार वर्ष में उत्पादन दायित्व।'],
+    ['Investment to start within {0} months and Commercial Production within {1} months of the Approval Letter; Eligible Capital Investment complete within four years of the Approval Letter; Production Obligation within up to four years from the start of investment ({2}).', 'अनुमोदन पत्र से {0} माह में निवेश और {1} माह में वाणिज्यिक उत्पादन शुरू; अनुमोदन पत्र से चार वर्ष में पात्र पूंजी निवेश पूरा; निवेश शुरू होने से अधिकतम चार वर्ष में उत्पादन दायित्व ({2})।'],
+    /* requests, reports, recovery and the documents of a claim */
+    ['Second instalment', 'दूसरी किस्त'],
+    ['Third instalment', 'तीसरी किस्त'],
+    ['Single reimbursement', 'एकमुश्त प्रतिपूर्ति'],
+    ['Returned to the applicant', 'आवेदक को लौटाया गया'],
+    ['Declined', 'अनुमोदित नहीं'],
+    ['Resubmitted by the claimant', 'दावेदार ने पुनः जमा किया'],
+    ['Recovered', 'वसूल की गई राशि'],
+    ['Change of ownership or control', 'स्वामित्व या नियंत्रण में परिवर्तन'],
+    ['Any modification to an approved project', 'अनुमोदित परियोजना में कोई भी संशोधन'],
+    ['Changes to the approved project', 'अनुमोदित परियोजना में परिवर्तन'],
+    ['Change in scope / cost overrun', 'दायरे में परिवर्तन / लागत में वृद्धि'],
+    ['Changes to the approved activities', 'अनुमोदित गतिविधियों में परिवर्तन'],
+    ['Revision of instalment schedule', 'किस्तों की अनुसूची में संशोधन'],
+    ['Status of progress', 'प्रगति की स्थिति'],
+    ['Revised implementation plan', 'संशोधित कार्यान्वयन योजना'],
+    ['Proposed new completion date', 'पूर्णता की प्रस्तावित नई तिथि'],
+    ['Nature of change', 'परिवर्तन का प्रकार'],
+    ['Date of change', 'परिवर्तन की तिथि'],
+    ['Ownership', 'स्वामित्व'],
+    ['Shareholding', 'शेयरधारिता'],
+    ['Management control', 'प्रबंधन नियंत्रण'],
+    ['Constitution', 'गठन'],
+    ['Merger', 'विलय'],
+    ['Demerger', 'विभाजन'],
+    ['Amalgamation', 'समामेलन'],
+    ['Scope', 'दायरा'],
+    ['Cost', 'लागत'],
+    ['Products', 'उत्पाद'],
+    ['Location', 'स्थान'],
+    ['Investment plan', 'निवेश योजना'],
+    ['Implementation period', 'कार्यान्वयन अवधि'],
+    ['Milestones', 'माइलस्टोन'],
+    ['Key outputs', 'प्रमुख आउटपुट'],
+    ['Implementation responsibility', 'कार्यान्वयन की ज़िम्मेदारी'],
+    ['Obligations under the Sanction Order / Approval Letter', 'स्वीकृति आदेश / अनुमोदन पत्र के अंतर्गत दायित्व'],
+    ['Obligations under the Sanction Order', 'स्वीकृति आदेश के अंतर्गत दायित्व'],
+    ['Objectives', 'उद्देश्य'],
+    ['Technology or product focus', 'प्रौद्योगिकी या उत्पाद का विषय'],
+    ['Milestones or deliverables', 'लक्ष्य या प्रदेय'],
+    ['Budget allocation', 'बजट आवंटन'],
+    ['Force Majeure', 'अप्रत्याशित घटना (फ़ोर्स मेज्योर)'],
+    ['Needs the prior approval of the Department', 'विभाग का पूर्व अनुमोदन आवश्यक है'],
+    ['Ask at least {0} days before the period ends, with reasons, the status of each milestone and a revised plan; up to {1} months, with no additional assistance.', 'अवधि समाप्त होने से कम से कम {0} दिन पहले अनुरोध करें, कारण, हर माइलस्टोन की स्थिति और संशोधित योजना सहित; अधिकतम {1} माह, अतिरिक्त सहायता के बिना।'],
+    ['At least {0}% Indian ownership is kept throughout; if it falls below, support is suspended.', 'पूरी अवधि में कम से कम {0}% भारतीय स्वामित्व बना रहे; इससे कम होने पर सहायता निलंबित होती है।'],
+    ['Reports under the Approval Letter reporting conditions', 'अनुमोदन पत्र की रिपोर्टिंग शर्तों के अंतर्गत रिपोर्ट'],
+    ['Annual claim with supporting documents', 'सहायक दस्तावेज़ों के साथ वार्षिक दावा'],
+    ['Progress report on physical and financial progress', 'भौतिक और वित्तीय प्रगति की रिपोर्ट'],
+    ['Annual action plan for the subsequent period', 'अगली अवधि की वार्षिक कार्य योजना'],
+    ['Progress report to both the Department and ANRF', 'विभाग और ANRF दोनों को प्रगति रिपोर्ट'],
+    ['Intellectual property status report', 'बौद्धिक संपदा की स्थिति रिपोर्ट'],
+    ['Training and assessment reports', 'प्रशिक्षण और मूल्यांकन रिपोर्ट'],
+    ['Coordination framework (not per project)', 'समन्वय ढांचा (प्रति परियोजना नहीं)'],
+    ['Claim or release in excess of the admissible entitlement', 'स्वीकार्य राशि से अधिक का दावा या जारी राशि'],
+    ['False or misleading information', 'गलत या भ्रामक जानकारी'],
+    ['Failure to comply with the Sanction Order, Approval Letter or Guidelines', 'स्वीकृति आदेश, अनुमोदन पत्र या दिशानिर्देशों का पालन न करना'],
+    ['Failure to comply with the Approval Letter or Guidelines', 'अनुमोदन पत्र या दिशानिर्देशों का पालन न करना'], ['Failure to comply with the Approval Letter, Approval Letter or Guidelines', 'अनुमोदन पत्र या दिशानिर्देशों का पालन न करना'],
+    ['Unutilised balance and interest earned', 'अप्रयुक्त शेष राशि और अर्जित ब्याज'],
+    ['Unutilised or excess amounts at completion', 'पूर्णता पर अप्रयुक्त या अतिरिक्त राशि'],
+    ['Amount found inadmissible after closure', 'परियोजना बंद होने के बाद अस्वीकार्य पाई गई राशि'],
+    ['Diversion, misutilisation, excess release, false information', 'निधि का विचलन, दुरुपयोग, अधिक राशि जारी होना, गलत जानकारी'],
+    ['Suspension, withholding or cancellation of assistance and recovery with applicable interest', 'सहायता का निलंबन, रोकना या रद्द करना और लागू ब्याज सहित वसूली'],
+    ['Suspension, withholding or cancellation and recovery with applicable interest', 'निलंबन, रोकना या रद्द करना और लागू ब्याज सहित वसूली'],
+    ['Suspension or cancellation of assistance and recovery of the amount released', 'सहायता का निलंबन या रद्द करना और जारी राशि की वसूली'],
+    ['Dealt with per Department directions and Government financial rules', 'विभाग के निर्देशों और सरकारी वित्तीय नियमों के अनुसार कार्रवाई'],
+    ['Dealt with under applicable Government financial rules and Department directions', 'लागू सरकारी वित्तीय नियमों और विभाग के निर्देशों के अनुसार कार्रवाई'],
+    ['Adjusted or recovered before financial closure', 'वित्तीय समापन से पहले समायोजन या वसूली'],
+    ['Recovered; closure does not relieve the beneficiary', 'राशि वसूल की जाती है; परियोजना बंद होने से लाभार्थी इससे मुक्त नहीं होता'],
+    ['Department may withhold, defer, reduce or cancel an instalment', 'विभाग किस्त को रोक, टाल, घटा या रद्द कर सकता है'],
+    ['Department may withhold, defer, reduce or cancel any instalment', 'विभाग किसी भी किस्त को रोक, टाल, घटा या रद्द कर सकता है'],
+    ['Department may withhold, defer, reduce or cancel fund release', 'विभाग जारी की जाने वाली राशि को रोक, टाल, घटा या रद्द कर सकता है'],
+    ['Adjustment or recovery', 'समायोजन या वसूली'],
+    ['Application closed or rejected; assistance disbursed recovered with interest as above; blacklisting and legal action', 'आवेदन बंद या अस्वीकृत; दी गई सहायता की ऊपर बताए अनुसार ब्याज सहित वसूली; काली सूची में डालना और कानूनी कार्रवाई'],
+    ['Non-release of the corresponding balance; adjustment or recovery where applicable', 'संबंधित शेष राशि जारी नहीं होती; जहां लागू हो, समायोजन या वसूली'],
+    ['AMC may prescribe corrective measures or initiate recovery', 'AMC सुधार के उपाय तय कर सकती है या वसूली शुरू कर सकती है'],
+    ['Executed Grant Agreement and Incubator-Start-up Agreement', 'निष्पादित अनुदान समझौता और इन्क्यूबेटर-स्टार्ट-अप समझौता'],
+    ['Declaration of commencement of project activities', 'परियोजना गतिविधियां शुरू होने की घोषणा'],
+    ['Milestone {0} completion report with verifiable evidence of deliverables', 'लक्ष्य {0} की पूर्णता रिपोर्ट, प्रदेयों के सत्यापन योग्य साक्ष्य सहित'],
+    ['Statement of expenditure', 'व्यय विवरण'],
+    ['Utilisation Certificate for the first instalment in GFR format', 'GFR प्रारूप में पहली किस्त का उपयोग प्रमाणपत्र'],
+    ['Updated implementation plan', 'अद्यतन कार्यान्वयन योजना'],
+    ['Project completion report covering all approved deliverables', 'सभी अनुमोदित प्रदेयों सहित परियोजना पूर्णता रिपोर्ट'],
+    ['Statement of expenditure for the entire project audited by a Chartered Accountant', 'पूरी परियोजना का व्यय विवरण, चार्टर्ड अकाउंटेंट द्वारा लेखापरीक्षित'],
+    ['Final Utilisation Certificate in GFR format', 'GFR प्रारूप में अंतिम उपयोग प्रमाणपत्र'],
+    ['Details of outcomes achieved (employment, IP, commercialisation)', 'प्राप्त परिणामों का विवरण (रोज़गार, बौद्धिक संपदा, व्यावसायीकरण)'],
+    ['Declaration of refund of any unspent balance', 'बची हुई राशि लौटाने की घोषणा'],
+    ['Physical demonstration, third-party testing reports or accredited lab certification (if required for prototypes, products or hardware)', 'भौतिक प्रदर्शन, तृतीय पक्ष की परीक्षण रिपोर्ट या प्रत्यायित प्रयोगशाला का प्रमाणन (यदि प्रोटोटाइप, उत्पाद या हार्डवेयर के लिए आवश्यक हो)'],
+    ['State contribution released to date', 'राज्य का अब तक जारी अंशदान'], ['Issued after the proposal is approved', 'प्रस्ताव के अनुमोदन के बाद जारी किया जाता है'],
+    /* answers kept with an application */
+    ['Yes', 'हां'],
+    ['No', 'नहीं'],
+    ['Global Company', 'वैश्विक कंपनी'],
+    ['Domestic Company', 'घरेलू कंपनी'],
+    ['Greenfield project', 'ग्रीनफ़ील्ड परियोजना'],
+    ['Expansion project', 'विस्तार परियोजना'],
+    ['First-time Certification', 'पहली बार का प्रमाणन'],
+    ['Renewal of Certification', 'प्रमाणन का नवीनीकरण'],
+    ['Centre of Excellence', 'उत्कृष्टता केंद्र'],
+    ['ANRF Research Co-funding', 'अनुसंधान नेशनल रिसर्च फाउंडेशन के साथ अनुसंधान सह-वित्तपोषण'],
+    ['VGF for Testing Laboratory', 'परीक्षण प्रयोगशाला के लिए व्यवहार्यता अंतर वित्तपोषण'],
+    ['Skill Development', 'कौशल विकास'],
+    /* downloads, links and names of controls */
+    ['No files selected for download.', 'डाउनलोड के लिए कोई फ़ाइल नहीं चुनी गई।'],
+    ['Please select at least one annexure to download.', 'डाउनलोड के लिए कम से कम एक अनुलग्नक चुनें।'],
+    ['Please select at least one guideline or annexure to download.', 'डाउनलोड के लिए कम से कम एक दिशानिर्देश या अनुलग्नक चुनें।'],
+    ['Please select at least one format to download.', 'डाउनलोड के लिए कम से कम एक प्रारूप चुनें।'],
+    ['Read aloud is not available in this browser.', 'इस ब्राउज़र में पढ़कर सुनाने की सुविधा उपलब्ध नहीं है।'],
+    ['Audio is not available in this browser.', 'इस ब्राउज़र में ऑडियो उपलब्ध नहीं है।'],
+    ['Track Application', 'आवेदन ट्रैक करें'],
+    ['Scheme Guidelines', 'स्कीम के दिशानिर्देश'],
+    ['My applications', 'मेरे आवेदन'],
+    ['Back to top', 'पृष्ठ के ऊपर जाएं'],
+    ['State Emblem of India', 'भारत का राजचिह्न'],
+    ['National Portal of India (opens in a new window)', 'भारत का राष्ट्रीय पोर्टल (नई विंडो में खुलता है)'], ['RTI: Right to Information, RTI Online portal (opens in a new window)', 'RTI: सूचना का अधिकार, RTI ऑनलाइन पोर्टल (नई विंडो में खुलता है)'],
+    ['Department of Sports, Ministry of Youth Affairs & Sports, Government of India', 'खेल विभाग, युवा कार्यक्रम एवं खेल मंत्रालय, भारत सरकार'],
+    ['{0} components and {1} Sub-components', '{0} घटक और {1} उप-घटक']
+  ].forEach(([en, hi]) => { if (HI[en] == null) HI[en] = hi; });
+})();
+
+(() => {
   /* Version 3: the workflow the owner set on 16 December 2026.
      - Only the PMA asks the applicant for corrections. At Scrutiny or Appraisal it marks one or more documents, each with
        its reason, and sends them together with "Return to applicant": one round of the applicant's two.
@@ -8773,6 +8990,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     }
     const before = a.stage;
     if (action === 'forward' || action === 'recommend') setTimeout(() => where(id, before), 0);
+    if (action === 'reject') setTimeout(() => decided(id, before), 0);
     if (action === 'deficiency') {
       const box = document.getElementById('actionRemarks'), remarks = ((box && box.value) || '').trim();
       if (!remarks && !marks.length) { say(T('Write what the applicant must correct, or mark the documents to resubmit.', 'लिखें कि आवेदक को क्या सुधारना है, या दोबारा जमा किए जाने वाले दस्तावेज़ चिह्नित करें।')); if (box) box.focus(); return; }
@@ -8794,6 +9012,20 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     else if (b.stage === 'amc_review') say(before === 'sec_appraisal' ? T('Recommended. It is now on the Department of Sports\' Decision desk.', 'अनुशंसा की गई। अब यह खेल विभाग के निर्णय डेस्क पर है।')
       : T('Sent to the Department of Sports\' Decision desk.', 'खेल विभाग के निर्णय डेस्क को भेजा गया।'));
   };
+  /* what was decided, and what comes next, said at once (the owner, 24 December 2026: after "Approve" nothing was said).
+     The letter is named as the open step names it; where the applicant is next, this office is asked for nothing. */
+  const decided = (id, before, action) => {
+    const b = loadApps().find(x => x.id === id); if (!b || b.stage === before) return;
+    if (b.stage === 'rejected') { say(T('Rejection recorded. The applicant can now read the decision and the reason.', 'अस्वीकृति दर्ज की गई। आवेदक अब निर्णय और उसका कारण पढ़ सकता है।')); return; }
+    if (b.stage !== 'sanctioned') return;
+    const [en, h] = action === 'approve_cond' ? ['Approved with conditions.', 'शर्तों के साथ अनुमोदित।'] : ['Approved.', 'अनुमोदित।'];
+    let steps = []; try { steps = (window.cipsTasks && window.cipsTasks(b)) || []; } catch (e) { console.error('v3 decided', e); }
+    const up = steps.map(t => (t.role === 'department' ? /^Upload the (.+?)(?: \(.*\))?$/.exec(t.text || '') : null)).find(Boolean);
+    say(up ? T(`${en} Now upload the signed ${up[1]}. The application is under “Pending with this office”.`, `${h} अब हस्ताक्षरित ${window.cipsHiTr ? window.cipsHiTr(up[1]) : up[1]} अपलोड करें। आवेदन “इस कार्यालय में लंबित” सूची में है।`)
+      : steps.length && steps[0].role === 'applicant' ? T(`${en} The next step is with the applicant.`, `${h} अगला चरण आवेदक के पास है।`) : T(en, h));
+    /* the steps after the approval are opened when the list has been drawn already: it is drawn again, so that the message and the list agree */
+    setTimeout(() => { if ($('#view-dashboard.active') && typeof renderDashboard === 'function') renderDashboard(); }, 0);
+  };
   ready(() => setTimeout(() => {
     wrap('deptAct', pmaAct);
     wrap('secAct', pmaAct);
@@ -8809,7 +9041,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         if (b && b.stage === 'sec_appraisal') { b.sentBack = { by: who(), at: now(), comment: t }; saveApps(list); say(T('Sent back to the PMA (Recommendation).', 'पीएमए (अनुशंसा) को वापस भेजा गया।')); }
         return r;
       }
-      return f.apply(this, rest);
+      const before = a.stage, r = f.apply(this, rest); decided(id, before, action); return r;
     });
   }, 0));
 
@@ -9410,7 +9642,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       if (!v && (m = /^Annual claim for Performance Year (\d) \(FY ([\d-]+)\) filed: (.*)$/.exec(k))) v = `प्रदर्शन वर्ष ${m[1]} (वित्त वर्ष ${m[2]}) का वार्षिक दावा दाखिल: ${m[3]}`;
       if (!v && (m = /^Annual claim filed: (.*)$/.exec(k))) v = `वार्षिक दावा दाखिल: ${m[1]}`;
       if (!v && (m = /^Request made: (.*)$/.exec(k))) v = `अनुरोध किया गया: ${(window.CIPS_HI || {})[m[1]] || m[1]}`;
-      if (!v && (m = /^Released (.*) through PFMS$/.exec(k))) v = `पीएफएमएस से ${m[1]} जारी`;
+      if (!v && (m = /^Released (.*) through PFMS$/.exec(k))) v = `PFMS से ${m[1].replace(/ lakh$/, ' लाख').replace(/ crore$/, ' करोड़')} जारी`;
+      if (!v && (m = /^Approved for (.*), release pending$/.exec(k))) v = `${m[1]} अनुमोदित, राशि जारी होना शेष`;
       if (!v && (m = /^Approved for (.*)$/.exec(k))) v = `${m[1]} के लिए अनुमोदित`;
       if (!v && (m = /^(No\. \S+), issued (.*) by (.*), para (.*)$/.exec(k))) v = `${m[1]}, ${m[2]} को ${m[3]} द्वारा जारी, पैरा ${m[4]}`;
       if (!v && (m = /^Accepted by (.*) on (.*)\.$/.exec(k))) v = `${m[1]} ने ${m[2]} को स्वीकार किया।`;
@@ -9421,7 +9654,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       if (!v && (m = /^(.*): (\S+\.pdf)$/i.exec(k)) && docHi(m[1]) !== m[1]) v = `${docHi(m[1])}: ${m[2]}`;     /* a claim document on the claim's card */
       if (!v && (m = /^(\. )?Claimed (.*?)\. Filed (.*?)\.$/.exec(k))) v = `${m[1] ? '। ' : ''}दावा: ${m[2]}। ${m[3]} को दाखिल।`;
       /* the history lines of the desks and of a claim */
-      if (!v && (m = /^Annual claim: (.*) released through PFMS$/.exec(k))) v = `वार्षिक दावा: पीएफएमएस से ${m[1]} जारी`;
+      if (!v && (m = /^Annual claim: (.*) released through PFMS$/.exec(k))) v = `वार्षिक दावा: PFMS से ${m[1]} जारी`;
       if (!v && (m = /^Annual claim approved for (.*)$/.exec(k))) v = `${m[1]} के लिए वार्षिक दावा अनुमोदित`;
       if (!v && (m = /^recommended to AMC: (.*)$/.exec(k))) v = `एएमसी को अनुशंसा: ${m[1] === 'approval' ? 'अनुमोदन' : (window.CIPS_HI || {})[m[1]] || m[1]}`;
       if (!v && (m = /^(.*?)Recommended assistance: (.*)\.$/.exec(k))) v = `${m[1]}अनुशंसित सहायता: ${m[2]}।`;
@@ -9997,7 +10230,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     [/^(First|Each subsequent|Final) instalment filed: /, (x, k) => `${KIND[k]} किस्त दाखिल: `],
     [/^(First|Each subsequent|Final) instalment: (₹.*?) released through PFMS$/, (x, k, v) => `${KIND[k]} किस्त: PFMS से ${v} जारी`],
     [/^(First|Each subsequent|Final) instalment approved for (₹.*)$/, (x, k, v) => `${KIND[k]} किस्त: ${v} अनुमोदित`],
-    [/^Released (₹.*?) through PFMS$/, 'PFMS से $1 जारी'], [/^Approved for (₹.*)$/, '$1 के लिए अनुमोदित'],
+    [/^Released (₹.*?) through PFMS$/, 'PFMS से $1 जारी'], [/^Approved for (₹.*?), release pending$/, '$1 अनुमोदित, राशि जारी होना शेष'], [/^Approved for (₹.*)$/, '$1 के लिए अनुमोदित'],
     [/^With the Project Management Agency\. Claimed (.+?)\. Filed (.+?)\.$/, 'परियोजना प्रबंधन एजेंसी के पास। दावा $1। $2 को दाखिल।'],
     [/^With the Department(?: of Sports)?\. Claimed (.+?)\. Filed (.+?)\.$/, 'विभाग के पास। दावा $1। $2 को दाखिल।'],
     [/^\. Claimed (.+?)\. Filed (.+?)\.$/, '। दावा $1। $2 को दाखिल।'],
@@ -10340,6 +10573,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     [/Claimed (₹[^.]*?(?:\.\d+)?[^.]*)\. Filed (.+?)\.$/, 'दावा $1। $2 को दाखिल।'],
     [/Claimed (₹.+?)\. /, 'दावा $1। '],
     [/Filed (\d.+?)\./, '$1 को दाखिल।'],
+    [/^\. (?=दावा )/, '। '],
     [/^Released (₹.+?) through PFMS/, 'पीएफएमएस से $1 जारी'],
     [/^Released (₹.+?) on (.+)$/, '$2 को $1 जारी'],
     [/^Approved for (₹.+?), release pending/, '$1 के लिए अनुमोदित, जारी होना बाकी'],
@@ -10997,8 +11231,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         const num = Number(raw);
         return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: num % 1 ? 2 : 0, maximumFractionDigits: 2 }) + (document.documentElement.lang === 'hi' ? ' करोड़' : ' crore');
       }
-      if (/_al_ref$/.test(item.id)) return raw.replace(/,\s*\d{1,2} \S+ \d{4}$/, '').trim();   /* the number alone; it may have commas of its own */
-      return raw;
+      if (/_al_ref$/.test(item.id)) return raw.replace(/,\s*\d{1,2} \S+ \d{4}$/, '').replace(/^No\. /, T('No. ', 'संख्या ')).trim();   /* the number alone; it may have commas of its own */
+      return document.documentElement.lang === 'hi' && window.cipsHiTr ? window.cipsHiTr(raw) : raw;   /* written again at every change, so in Hindi here */
     };
 
     const makeStep = (num, title, kind) => {
@@ -12588,6 +12822,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (!p || SKIP_TAG[p.tagName]) return;
     var v = n.nodeValue;
     if (!v) return;
+    if (v.indexOf('।.') >= 0) n.nodeValue = v = v.replace(/।\.(?!\.)/g, '।');   /* a remark kept before 24 December 2026: one full stop */
     var w = words.get(n);
     if (w && w[1] === v) return;                                  /* it reads as this walk left it */
     var plainHere = !(p.tagName === 'OPTION' && !p.hasAttribute('value'));   /* such an option's text is its value */

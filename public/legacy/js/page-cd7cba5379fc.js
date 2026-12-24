@@ -3,7 +3,8 @@
   /* GIGW conformity: keyboard access, dialogs, names for repeated controls, required-field cues, About page, language choice, login security check. */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const getStore = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const text = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
+  /* the words of an element, in the language that is shown (some hold both, one of them hidden) */
+  const text = el => { let t = el; if (el.querySelector && el.querySelector('.rv-en, .rv-hi')) { t = el.cloneNode(true); t.querySelectorAll(document.documentElement.lang === 'hi' ? '.rv-en' : '.rv-hi').forEach(x => x.remove()); } return (t.textContent || '').replace(/\s+/g, ' ').trim(); };
 
   /* ---------- 1. Links and buttons made from non-interactive elements become keyboard operable ---------- */
   const NAVIGATES = /navigateTo|goHome|goToSchemes|openScheme|goTrack|flowSelect|pickFinderResult/;

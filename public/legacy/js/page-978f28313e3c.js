@@ -360,7 +360,7 @@
       app.assist = amt.amount;
       app.assistUnit = amt.unit;
       const h = app.history[app.history.length - 1];
-      h.remarks = `${h.remarks ? h.remarks.replace(/\.?$/, '. ') : ''}${label}: ${fmtAmt(amt.amount, amt.unit)}.`;
+      h.remarks = `${h.remarks ? h.remarks.replace(/\s+$/, '').replace(/([^.!?।])$/, '$1.') + ' ' : ''}${label}: ${fmtAmt(amt.amount, amt.unit)}.`;
       saveApps(apps);
       if (session && session.role) renderDashboard();
     };

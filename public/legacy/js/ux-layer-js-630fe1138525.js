@@ -2,7 +2,8 @@
 (() => {
   /* Usability layer: errors next to the field, shorter tables, a welcome-back panel, phone action bar, clearer names. */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  const text = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
+  /* the words of an element, in the language that is shown (some hold both, one of them hidden) */
+  const text = el => { let t = el; if (el.querySelector && el.querySelector('.rv-en, .rv-hi')) { t = el.cloneNode(true); t.querySelectorAll(document.documentElement.lang === 'hi' ? '.rv-en' : '.rv-hi').forEach(x => x.remove()); } return (t.textContent || '').replace(/\s+/g, ' ').trim(); };
 
   /* ---------- 1. Errors are shown next to the field they belong to ---------- */
   function clearFieldError(el) {
@@ -236,6 +237,7 @@
       const shown = text(el).replace(/\s*[→←]+\s*$/, '');
       const label = el.getAttribute('aria-label');
       if (!shown || norm(shown).length < 2 || norm(label).includes(norm(shown))) return;
+      if (document.documentElement.lang === 'hi' && !/[\u0900-\u097f]/.test(label) && window.cipsHiTr && window.cipsHiTr(label) !== label) return;   /* the Hindi layer writes this one, and puts the English back */
       const ctx = label.includes(': ') ? label.slice(label.indexOf(': ') + 2) : label;
       el.setAttribute('aria-label', shown + ': ' + ctx);
     });

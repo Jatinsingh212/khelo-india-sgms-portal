@@ -747,7 +747,7 @@
     .ks-clamp { display: block !important; overflow: visible !important; }
     .ks-stages { gap: 12px !important; }
     .ks-stages li:not(:last-child)::after { content: none !important; }
-    .ks-t tr, #appDetailModal .ks-h, #appDetailModal .r36-rules > li { break-inside: avoid !important; }
+    .ks-t tr, #appDetailModal :is(tr, .ks-h, .r36-rules > li) { break-inside: avoid !important; }
     .ks-h2, #appDetailModal .ks-ph { break-after: avoid !important; }
     #appDetailModal.open { min-height: 0 !important; }
     #agendaModal { background: none !important; }
@@ -762,5 +762,47 @@
     #appDetailModal.open[data-ks][data-who] .v3-recd > h5 { border-width: 1px !important; border-radius: 3px 3px 0 0 !important; }
     #appDetailModal .r36-matrix tfoot { display: table-row-group !important; }
     #appDetailModal.open[data-ks][data-who] .ks-ph { display: block !important; margin: 0 0 8px !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 16px !important; }
+
+    /* every page begins under the heading of the first sheet and runs on: only its small parts are kept together
+       (24 December 2026: a whole page was kept together before, so it moved to the next sheet and left the first one empty) */
+    :is(.view, #appDetailModal), :is(.view, #appDetailModal) :is(section, article, .scard, .doc, .panel) { break-inside: auto !important; }
+    .view :is(h1, h2, h3, h4, h5, summary) { break-after: avoid !important; }
+    .view :is(li, tr, .faq-item, .contact-tile, .sitemap > div, .v3-intro__body > p) { break-inside: avoid !important; }
+    .view :is(.page-head, .page-body, .home-top) > .container, .v3-home > .container, .v3-about > .container { max-width: none !important; padding-left: 0 !important; padding-right: 0 !important; }
+    .home-top :is(h1, p, p span), .v3-card__h { color: #1a1d21 !important; }
+    .view :is(.page-head, .home-top, .v3-card__h) { background: none !important; }   /* dark words, so no dark band, also where background graphics are printed */
+    :is(.view, #appDetailModal, #agendaModal) :focus { outline: none !important; box-shadow: none !important; }   /* the frame around the part in use is for the screen */
+    .view.active { margin-bottom: 0 !important; }
+    .view .home-top { padding: 8px 0 0 !important; }
+    .view .v3-home, .view .v3-about { margin-bottom: 0 !important; padding-top: 16px !important; padding-bottom: 0 !important; }
+    .view .page-head { padding-bottom: 4px !important; }
+    .view .page-body { padding-top: 8px !important; padding-bottom: 0 !important; }
+    .view .page-body .doc { padding: 0 !important; border: 0 !important; }
+    .v3-card__k { break-after: avoid !important; }
+    .v3-table__grp, .ks-t--mine tr:has(+ .ks-detail) { break-after: avoid !important; }
+    /* the home page on one sheet */
+    .v3-home .v3-intro { margin-bottom: 16px !important; }
+    .v3-home .v3-intro__body { padding: 12px 16px !important; }
+    .v3-home :is(.v3-card__h, .v3-card__body) { padding: 8px 16px !important; }
+    .v3-home .v3-card__list a { min-height: 0 !important; padding: 5px 2px !important; }
+    .v3-home .v3-subcols { row-gap: 10px !important; }
+    /* tables stay tables: a sheet is narrower than the screen and would get the stacked rows of a phone */
+    .v3-table--cards { display: table !important; width: 100% !important; border-collapse: collapse !important; }
+    .v3-table--cards thead { display: table-header-group !important; position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; }
+    .v3-table--cards :is(tbody, tfoot) { display: table-row-group !important; }
+    .v3-table--cards tr { display: table-row !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; }
+    .v3-table--cards :is(th, td) { display: table-cell !important; width: auto !important; padding: 7px 10px !important; border: 1px solid #cfd8e6 !important; vertical-align: top !important; }
+    .v3-table--cards :is(th, td)[data-l]::before { content: none !important; }
+    /* the questions with all their answers, not only the one that is open on the screen */
+    .faq-item { margin: 0 !important; padding: 8px 0 !important; border: 0 !important; border-bottom: 1px solid #d9e0eb !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+    .faq-item::details-content { display: block !important; block-size: auto !important; content-visibility: visible !important; opacity: 1 !important; }
+    .faq-item summary::after, .faq-item summary::marker { content: none !important; }
+    .faq-item summary, .faq-item summary *, .faq-item summary::before { color: #1a1d21 !important; background: none !important; }
+  }
+
+  /* ---------- 9. The top strip in Hindi: both names of the Government on a wide screen, the Hindi one on a phone ---------- */
+  @media (max-width: 640px) {
+    html[lang="hi"] .govbar__left > span[lang="hi"] { display: inline !important; }
+    html[lang="hi"] .govbar__left > span[lang="en"] { display: none !important; }
   }
 }
