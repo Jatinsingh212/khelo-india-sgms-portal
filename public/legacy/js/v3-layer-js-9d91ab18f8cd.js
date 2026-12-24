@@ -3950,7 +3950,6 @@ try {
   const fillBoxes = () => {
     $$('#v3ApBody input[type="file"]').forEach(i => window.v3Up.set(i, i.id === 'v3ApForms' ? st.forms : i.id === 'v3ApOther' ? st.other : i.id === 'v3AnFiles' ? st.an.files.map(f => f.file) : st.slots[i.id.slice(5)]));
   };
-  const listed = list => (list.length > 1 ? list.map((f, i) => `${i + 1}. ${esc(f.name)}`).join('<br>') : list.map(f => esc(f.name)).join(''));
 
   const slotBox = x => {
     const id = 'v3Sl_' + x[0];
@@ -3989,18 +3988,19 @@ try {
   const step3 = s => {
     const c = st.code, r = regOf();
     const an = isAnchor(c) ? st.an : null;
-    const files = an && !slotsOf(c).length
-      ? AN().docs(an).map(d => { const f = an.files.find(x => x.key === an.assign[d.i]); return `<span>${esc(hi() && window.cipsHiTr ? window.cipsHiTr(d.name) : d.name)}</span>: <b>${esc(f ? f.name : '')}</b>`; }).join('<br>')
-      : slotsOf(c).length ? slotsOf(c).map(x => `<span>${esc(T(x[1], x[2]))}</span>: <b>${(L => (L.length ? L.map((f, i) => (L.length > 1 ? `${i + 1}. ` : '') + esc(f.name)).join(', ') : T('Not attached', 'संलग्न नहीं')))(st.slots[x[0]] || [])}</b>`).join('<br>')
-      : listed(st.forms);
+    /* the documents: a list of its own below the answers, each document at the left and its files at the right (the owner, 24 December 2026) */
+    const docsH = an && !slotsOf(c).length ? T('Documents in the checklist', 'जांच सूची के दस्तावेज़') : slotsOf(c).length ? T('Documents', 'दस्तावेज़') : hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the additional zone', 'अतिरिक्त क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक');
+    const docs = an && !slotsOf(c).length
+      ? AN().docs(an).map(d => { const f = an.files.find(x => x.key === an.assign[d.i]); return [hi() && window.cipsHiTr ? window.cipsHiTr(d.name) : d.name, f ? [f] : []]; })
+      : slotsOf(c).length ? slotsOf(c).map(x => [T(x[1], x[2]), st.slots[x[0]] || []]) : [[docsH, st.forms]];
+    docs.push([T('Other supporting documents', 'अन्य सहायक दस्तावेज़'), st.other]);
+    const docRow = ([name, L]) => `<li><span class="v3-rvd__d">${esc(name)}</span>${L.length ? `<ul class="v3-rvd__f">${L.map((f, i) => `<li>${L.length > 1 ? `<span class="v3-rvd__n">${i + 1}.</span>` : ''}<span class="v3-rvd__name">${esc(f.name)}</span>${f.size ? `<span class="v3-rvd__s">${kb(f.size)}</span>` : ''}</li>`).join('')}</ul>` : `<span class="v3-rvd__none">${T('Not attached', 'संलग्न नहीं')}</span>`}</li>`;
     const rows = [
       [T('Sub-component', 'उप-घटक'), esc(title(c)), 1],
       [T('Entity', 'संस्था'), esc(entityName()), r ? 0 : 2],
       [T('Authorised Signatory', 'अधिकृत हस्ताक्षरकर्ता'), esc(r ? `${r.nodal}, ${r.desig}` : s.name), 0],
       ...(an ? AN().rowsOf(AN().answers(an)).map(x => [esc(x[0]), esc(x[1]), 2]) : []),
-      ...(hasFm(c) ? FMS().answers(st, c).map(x => [x[0], x[1], 2]) : []),
-      [an && !slotsOf(c).length ? T('Documents in the checklist', 'जांच सूची के दस्तावेज़') : slotsOf(c).length ? T('Documents', 'दस्तावेज़') : hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the additional zone', 'अतिरिक्त क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक'), files, 2],
-      [T('Other supporting documents', 'अन्य सहायक दस्तावेज़'), st.other.length ? listed(st.other) : T('None', 'कोई नहीं'), 2]
+      ...(hasFm(c) ? FMS().answers(st, c).map(x => [x[0], x[1], 2]) : [])
     ];
     const comb = an && an.combined;
     const combined = an && !slotsOf(c).length ? `<div class="v3-f"><p class="v3-row"><button type="button" class="btn btn--outline" data-v3ap="combine">${T('Prepare one combined PDF (optional)', 'एक संयुक्त पीडीएफ बनाएं (वैकल्पिक)')}</button></p>${comb ? `<p class="v3-have" role="status"><a data-v3combined href="${comb.url}" download="${esc(comb.name)}">${T('Download the combined PDF', 'संयुक्त पीडीएफ डाउनलोड करें')} (${comb.pages} ${T('pages', 'पृष्ठ')}, ${kb(comb.size)})</a>${comb.skipped ? ` <span>${T(`${comb.skipped} file(s) could not be read into it and are listed on its first page.`, `${comb.skipped} फ़ाइल(ें) इसमें नहीं जुड़ सकीं; वे इसके पहले पृष्ठ पर सूचीबद्ध हैं।`)}</span>` : ''}</p>` : ''}</div>` : '';
@@ -4008,6 +4008,7 @@ try {
       <h2 id="v3ApH" tabindex="-1">${T('Step 3 of 3: Check and submit', 'चरण 3 में से 3: जांचें और जमा करें')}</h2>
       ${errSummary()}
       <div class="table-wrap"><table class="v3-table v3-table--kv"><caption class="v3-sr">${T('Your application', 'आपका आवेदन')}</caption><tbody>${rows.map(x => `<tr><th scope="row">${x[0]}</th><td>${x[1]}</td><td class="v3-actions">${x[2] ? `<button type="button" class="v3-linkbtn" data-v3ap="goto" data-step="${x[2]}">${T('Change', 'बदलें')}<span class="v3-sr"> ${x[0]}</span></button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      <section class="v3-rvd" aria-labelledby="v3RvdH"><div class="v3-rvd__h"><h3 id="v3RvdH">${docsH}</h3><button type="button" class="v3-linkbtn" data-v3ap="goto" data-step="2">${T('Change', 'बदलें')}<span class="v3-sr"> ${docsH}</span></button></div><ol>${docs.map(docRow).join('')}</ol></section>
       ${combined}
       ${an ? `<div class="v3-f v3-check${st.errors.v3AnFdi ? ' has-err' : ''}"><input type="checkbox" id="v3AnFdi"${an.fdi ? ' checked' : ''} required aria-required="true"${st.errors.v3AnFdi ? ' aria-invalid="true" aria-describedby="v3AnFdi-e"' : ''}><label for="v3AnFdi">${T('I declare that any foreign investment in the applicant complies with the foreign direct investment policy and rules in force (para 7.3).', 'मैं घोषणा करता/करती हूं कि आवेदक में कोई भी विदेशी निवेश लागू प्रत्यक्ष विदेशी निवेश नीति और नियमों के अनुरूप है (पैरा 7.3)।')}</label>${errLine('v3AnFdi')}</div>` : ''}
       <div class="v3-f v3-check${st.errors.v3ApDecl ? ' has-err' : ''}"><input type="checkbox" id="v3ApDecl"${st.decl ? ' checked' : ''}${st.errors.v3ApDecl ? ' aria-invalid="true" aria-describedby="v3ApDecl-e"' : ''}><label for="v3ApDecl">${T('I declare that the information in this application and its documents is true and complete, and that I am authorised by the entity to submit it.', 'मैं घोषणा करता/करती हूं कि इस आवेदन और इसके दस्तावेज़ों की जानकारी सत्य और पूर्ण है, और मैं संस्था की ओर से इसे जमा करने के लिए अधिकृत हूं।')}</label>${errLine('v3ApDecl')}</div>
