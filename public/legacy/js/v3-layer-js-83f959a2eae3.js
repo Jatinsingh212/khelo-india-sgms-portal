@@ -3842,8 +3842,8 @@ try {
     const c = st.code, r = regOf();
     const an = isAnchor(c) ? st.an : null;
     const files = an && !slotsOf(c).length
-      ? AN().docs(an).map(d => { const f = an.files.find(x => x.key === an.assign[d.i]); return `${esc(hi() && window.cipsHiTr ? window.cipsHiTr(d.name) : d.name)}: <b>${esc(f ? f.name : '')}</b>`; }).join('<br>')
-      : slotsOf(c).length ? slotsOf(c).map(x => `${esc(T(x[1], x[2]))}: <b>${st.slots[x[0]] ? esc(st.slots[x[0]].name) : T('Not attached', 'संलग्न नहीं')}</b>`).join('<br>')
+      ? AN().docs(an).map(d => { const f = an.files.find(x => x.key === an.assign[d.i]); return `<span>${esc(hi() && window.cipsHiTr ? window.cipsHiTr(d.name) : d.name)}</span>: <b>${esc(f ? f.name : '')}</b>`; }).join('<br>')
+      : slotsOf(c).length ? slotsOf(c).map(x => `<span>${esc(T(x[1], x[2]))}</span>: <b>${st.slots[x[0]] ? esc(st.slots[x[0]].name) : T('Not attached', 'संलग्न नहीं')}</b>`).join('<br>')
       : st.forms.map(f => esc(f.name)).join('<br>');
     const rows = [
       [T('Sub-component', 'उप-घटक'), esc(title(c)), 1],
@@ -4172,8 +4172,8 @@ try {
     }), 60));
   });
 
-  addEventListener('beforeprint', () => document.querySelectorAll('details.v3-det').forEach(d => { if (!d.open) { d.open = true; d.dataset.v3print = '1'; } }));
-  addEventListener('afterprint', () => document.querySelectorAll('details.v3-det[data-v3print]').forEach(d => { d.open = false; delete d.dataset.v3print; }));
+  addEventListener('beforeprint', () => document.querySelectorAll('details.v3-det, #appDetailModal[data-ks="dec"] .r36-score').forEach(d => { if (!d.open) { d.open = true; d.dataset.v3print = '1'; } }));
+  addEventListener('afterprint', () => document.querySelectorAll('details[data-v3print]').forEach(d => { d.open = false; delete d.dataset.v3print; }));
   ready(() => {
     after('navigateTo', v => { if (v === 'sitemap') setTimeout(sitemap, 0); });
     after('setLang', () => { const s = $('#v3SiteInfo'); if (s) { s.remove(); if (($('.view.active') || {}).id === 'view-sitemap') sitemap(); } });
@@ -8229,7 +8229,7 @@ try {
     const asked = app.deficiencyRemarks && !(flagged.length && /^Resubmit the marked documents\.?$/.test(app.deficiencyRemarks)) ? app.deficiencyRemarks : '';
     const remark = asked || !flagged.length ? `<div class="v3-rs__line"><b>${T('Remarks', 'टिप्पणी')}</b><div class="v3-rs__what"><p${asked ? typed : ''}>${asked ? esc(asked) : T('One or more documents need your attention.', 'एक या अधिक दस्तावेज़ों पर ध्यान देना आवश्यक है।')}</p></div></div>` : '';
     const lines = flagged.map(d => `<div class="v3-rs__line" data-i="${d.i}"><b>${esc(d.name)}</b><div class="v3-rs__what"><p${typed}>${esc(d.comment || '')}</p>${d.fileName ? `<span class="v3-rs__was">${T('Earlier file', 'पिछली फ़ाइल')}: ${esc(d.fileName)}</span>` : ''}</div>${canAnswer ? `<div class="v3-rs-up">
-          <label class="v3-rs-up__btn"><input type="file" accept=".pdf,application/pdf" data-v3rs="${d.i}" aria-describedby="v3RsUpE${d.i}"><span aria-hidden="true">${T('Upload corrected file', 'संशोधित फ़ाइल अपलोड करें')}</span><span class="v3-sr">${esc(T(`Upload corrected file for ${d.name}`, `${d.name} के लिए संशोधित फ़ाइल अपलोड करें`))}</span></label>
+          <label class="v3-rs-up__btn"><input type="file" accept=".pdf,application/pdf" data-v3rs="${d.i}" aria-describedby="v3RsUpE${d.i}"><span aria-hidden="true">${T('Upload corrected file', 'संशोधित फ़ाइल अपलोड करें')}</span><span class="v3-sr">${esc(T(`Upload corrected file for ${d.name}`, `${inHi(d.name)} के लिए संशोधित फ़ाइल अपलोड करें`))}</span></label>
           <span class="v3-rs-up__name" id="v3RsUpN${d.i}" role="status"></span></div><p class="v3-rs-err" id="v3RsUpE${d.i}" hidden></p>` : ''}</div>`).join('');
     if (!canAnswer) {
       return `<section class="v3-rs v3-rs--max" aria-labelledby="v3RsH"><h2 class="v3-rs__h" id="v3RsH">${T('What has been asked', 'क्या मांगा गया है')}</h2>${remark}${lines}
@@ -8264,7 +8264,7 @@ try {
     app.docs.forEach((d, i) => {
       if (!d.flagged) return;
       const inp = $(`#appDetailModal input[data-v3rs="${i}"]`), f = fileOf(inp);
-      const m = !f ? T(`Upload a corrected file for ${d.name}.`, `${d.name} के लिए संशोधित फ़ाइल अपलोड करें।`) : !isPdf(f) ? T(`The file for ${d.name} must be a PDF.`, `${d.name} की फ़ाइल पीडीएफ होनी चाहिए।`) : '';
+      const m = !f ? T(`Upload a corrected file for ${d.name}.`, `${inHi(d.name)} के लिए संशोधित फ़ाइल अपलोड करें।`) : !isPdf(f) ? T(`The file for ${d.name} must be a PDF.`, `${inHi(d.name)} की फ़ाइल पीडीएफ होनी चाहिए।`) : '';
       err('v3RsUpE' + i, m); if (m) bad.push(['v3RsUpE' + i, m, inp]); else swaps.push([i, inp]);
     });
     $$('.v3-rs-extra').forEach(row => {
@@ -10625,6 +10625,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (pre.parentElement === pane && pre.previousElementSibling === head) return;      /* it stands there already: moving it again would take the focus away */
     if (head) head.after(pre); else pane.prepend(pre);
   };
+  /* on paper all parts are printed one after the other: the score then stands with the proposal, whichever tab is open */
+  [['beforeprint', 'details'], ['afterprint', '']].forEach(([n, tab]) => addEventListener(n, () => { const box = $('#appDetailModal.open .v3-cw'); if (box) scoreOnTop(box, tab || cwTab); }));
   const cleanLifeVerbose = lifeEl => {
     if (!lifeEl) return;
     /* Remove redundant section intro walls of text and formula dropdowns across all sub-components */
@@ -12275,6 +12277,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   var ANNEX_EN_RE = /\s*[,;:]?\s*\b(?:Annexures?|Annex|Ann\.?)\s+(?:\d+(?:\.\d+)*[A-Za-z]?(?:-[A-Za-z0-9]+)?|[IVXLCDM]+\b(?:\s*(?:to|-|–|,|and)\s*[IVXLCDM]+\b)*)/gi;
   var ANNEX_HI_RE = /\s*[,;:]?\s*(?:अनुलग्नक|पैरा|उप-?खंड)\s*(?:[IVXLCDM]+|\d+(?:\.\d+)*[A-Za-z]?(?:-[A-Za-z0-9]+)?)(?:\s*\([ivxlcdm0-9]+\))*(?:\s*(?:,|;|से|-|–|और)\s*(?:[IVXLCDM]+|\d+(?:\.\d+)*[A-Za-z]?|\([ivxlcdm0-9]+\)))*/gi;
 
+  var IN_FORMAT = /\bin the format given in Annexure [IVXLCDM\d]+: Format of (?:Undertaking|Reimbursement Claim)\b/g;
+
   function stripGuidelineRefs(input, preserveEdges) {
     if (!input || typeof input !== 'string' || !FAST.test(input)) return input;
     input = input.replace(/\b(completed), meeting \d+(?:\.\d+)+(?![\d.]*\d)/g, '$1').replace(/, \d+(?:\.\d+)+ के अनुरूप/g, '').replace(/\s*\(अनुच्छेद\s*[\d.]+[^()]*\)/g, '');
@@ -12286,7 +12290,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     var s = input;
 
     /* "in the format given in Annexure I: Format of Undertaking": without the number the format would be named twice */
-    s = s.replace(/\bin the format given in Annexure [IVXLCDM\d]+: Format of (?:Undertaking|Reimbursement Claim)\b/g, 'in the prescribed format');
+    s = s.replace(IN_FORMAT, 'in the prescribed format');
     s = s.replace(/(वचन-पत्र|प्रतिपूर्ति दावा), अनुलग्नक [IVXLCDM\d]+: (?:वचन-पत्र|प्रतिपूर्ति दावे) का प्रारूप में दिए गए प्रारूप में/g, 'निर्धारित प्रारूप में $1');
     s = s.replace(/\bAnnual claim with Annex(?:ure)?s?\s+\d+(?:\.\d+)?[A-Za-z]?\s+documents\b/gi, 'Annual claim with supporting documents');
     s = s.replace(/\band statutory Annexures\b/gi, 'and supporting declarations');
@@ -12363,7 +12367,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (!x || !FAST.test(x)) return x;
     var m = ownTexts(), t = x.trim(), whole = m.get(t);
     if (whole != null) return x.replace(t, function () { return whole; });
-    x = x.replace(/(Documents replaced: )([^]*?)(\. Responding to: |$)/, function (q, a, list, z) { return a + list.replace(/(^|, )Annexure (?:\d+[A-Z]?|[IVX]+): /g, '$1') + z; });
+    x = x.replace(/(Documents replaced: )([^]*?)(\. Responding to: |$)/, function (q, a, list, z) { return a + list.replace(IN_FORMAT, 'in the prescribed format').replace(/(^|, )Annexure (?:\d+[A-Z]?|[IVX]+): /g, '$1') + z; });
     ownParts.forEach(function (p) { if (x.indexOf(p) >= 0) x = x.split(p).join(m.get(p)); });
     return x;
   }

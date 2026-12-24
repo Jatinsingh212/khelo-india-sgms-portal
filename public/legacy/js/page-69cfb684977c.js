@@ -1339,7 +1339,7 @@
         ${canFlag && !d.flagged ? `
           <button type="button" class="btn btn--outline btn--xs" onclick="toggleDocFlagBox(${i})">Mark for Resubmission</button>
           <div class="doc-flag-box" id="docFlagBox${i}" hidden>
-            <textarea id="docFlagComment${i}" placeholder="Describe the issue with this document" aria-label="Describe the issue with ${d.name}"></textarea>
+            <textarea id="docFlagComment${i}" placeholder="Describe the issue with this document" aria-label="Describe the issue with ${(window.v3StripRefs && window.v3StripRefs(d.name)) || d.name}"></textarea>
             <button type="button" class="btn btn--solid btn--xs" onclick="confirmDocFlag('${app.id}', ${i})">Mark this document</button>
           </div>` : ''}
       </div>`).join('');

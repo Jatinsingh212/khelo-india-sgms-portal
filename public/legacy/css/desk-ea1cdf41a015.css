@@ -182,7 +182,7 @@
   body.ks-in footer { margin-top: 0 !important; }
   /* the bar between the two names of the Department: each name keeps room for a bar at its left, and what would stand left of the edge is not shown.
      So the bar is seen when both names are on one line, and no bar stands alone at the end of a line. The empty text after the stroke keeps it silent for screen readers */
-  .topbar .brand .brand__dept { clip-path: inset(-20px -20px -20px 0) !important; }
+  .topbar .brand .brand__dept { clip-path: inset(-999px -999px -999px 0) !important; }
   .topbar .brand .v2-bi { column-gap: 0 !important; margin-left: -1.6em !important; }
   .topbar .brand .v2-bi > [lang] { position: relative !important; padding-left: 1.6em !important; }
   .topbar .brand .v2-bi > .v2-bi__sep { display: none !important; }
@@ -765,6 +765,8 @@
     #appDetailModal.open .v3-cw-tabs, #appDetailModal.open:not([data-ks="life"]) .v3-cw-right, #appDetailModal.open[data-ks][data-who] :is(.actions, .r36-act, .r36-todo, .v3-docstbl__act, .v3-docstbl__mk, .r36-rules .check, .r36-rules .field, .r36-rules input, .r36-rules label) { display: none !important; }
     #appDetailModal.open .r36-rules > li { grid-template-columns: minmax(0, 1fr) !important; }
     #appDetailModal.open[data-ks][data-who] .modal__box .v3-cw-pane:not(:empty), #appDetailModal.open[data-ks="life"][data-who] .modal__box .v3-cw-right { display: block !important; margin: 0 0 16px !important; padding: 0 !important; border: 0 !important; }
+    #appDetailModal.open[data-ks][data-who] :is(.v3-docstbl-wrap, [data-cwp="rules"] .r36-block), #appDetailModal.open[data-who="office"]:not([data-ks="life"]) :is(#appDetailTimeline, #appDetailFields, .r36-pre > .r36-block:first-child) { border-top: 1px solid #d9e0eb !important; border-radius: 4px !important; }
+    #appDetailModal.open[data-ks][data-who] .v3-recd > h5 { border-width: 1px !important; border-radius: 3px 3px 0 0 !important; }
     #appDetailModal.open[data-ks][data-who] .ks-ph { display: block !important; margin: 0 0 8px !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 16px !important; }
   }
 }

@@ -4107,7 +4107,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     }).join('');
     return `<div class="table-wrap"><table class="r36-matrix"><caption>Evaluation matrix (${esc(m.total || 100)} marks${m.min != null ? `; at least ${esc(m.min)} to be recommended` : ''})</caption>
       <thead><tr><th scope="col">No.</th><th scope="col">Criterion</th><th scope="col" class="num">Maximum</th><th scope="col" class="num">Marks</th></tr></thead><tbody>${rows}</tbody>
-      <tfoot><tr><th scope="row" colspan="2">Total</th><td class="num">${esc(m.total || m.rows.reduce((s, r) => s + (+r.max || 0), 0))}</td><td class="num"><strong id="r36Total">${app.score ? esc(app.score.total) : '0'}</strong></td></tr></tfoot></table></div>`;
+      <tfoot><tr><th scope="row" colspan="2">Total</th><td class="num">${esc(m.total || m.rows.reduce((s, r) => s + (+r.max || 0), 0))}</td><td class="num"><strong${editable ? ' id="r36Total"' : ''}>${app.score ? esc(app.score.total) : '0'}</strong></td></tr></tfoot></table></div>`;
   };
   const scoreSummary = app => {
     const m = matrixOf(app); if (!m || !app.score) return '';
@@ -5082,10 +5082,10 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     [/^Action needed: (.+?)\.?$/, m => `कार्रवाई आवश्यक: ${m[1].split('; ').map(x => (window.v3Step ? window.v3Step(x) : x)).join('; ')}।`], [/^After approval: tasks for you \((\d+)\)$/, m => `अनुमोदन के बाद: आपके कार्य (${m[1]})`],
     [/^Application Form \(Annexure (.+)\)$/, m => `आवेदन प्रपत्र (अनुलग्नक ${m[1]})`], [/^Rules to check \((\d+)\)$/, m => `जांचने योग्य नियम (${m[1]})`],
     [/^(?:Appraisal score|Score): $/, () => 'अंक: '], [/^(\d+(?:\.\d+)?) of (\d+)$/, m => `${m[2]} में से ${m[1]}`],
-    [/^ · meets the minimum$/, () => ' · न्यूनतम पूरा'], [/^ · below the minimum of (\d+)$/, m => ` · न्यूनतम ${m[1]} से कम`],
+    [/^ · meets the minimum$/, () => ' · न्यूनतम पूरा'], [/^ · below the minimum(?: of (\d+))?$/, m => ` · न्यूनतम ${m[1] ? m[1] + ' ' : ''}से कम`],
     [/^Checked by the portal: met\.$/, () => 'पोर्टल द्वारा जांचा गया: पूरा।'], [/^Not met: (.+)$/, m => 'पूरा नहीं: ' + m[1]],
-    [/^(\d+) marks: meets the minimum of (\d+)\.$/, m => `${m[1]} अंक: न्यूनतम ${m[2]} पूरा।`],
-    [/^(\d+(?:\.\d+)?) marks: below the minimum of (\d+)\. Below the minimum, the proposal can only be recommended for rejection\.$/, m => `${m[1]} अंक: न्यूनतम ${m[2]} से कम। न्यूनतम से कम होने पर प्रस्ताव की केवल अस्वीकृति की सिफारिश की जा सकती है।`],
+    [/^(\d+(?:\.\d+)?) marks: meets the minimum(?: of (\d+))?\.$/, m => `${m[1]} अंक: न्यूनतम ${m[2] ? m[2] + ' ' : ''}पूरा।`],
+    [/^(\d+(?:\.\d+)?) marks: below the minimum(?: of (\d+))?\. Below the minimum, the proposal can only be recommended for rejection\.$/, m => `${m[1]} अंक: न्यूनतम ${m[2] ? m[2] + ' ' : ''}से कम। न्यूनतम से कम होने पर प्रस्ताव की केवल अस्वीकृति की सिफारिश की जा सकती है।`],
     [/^Error: (.+)$/, m => 'त्रुटि: ' + tr(m[1])], [/^This is required\.$/, () => 'यह आवश्यक है।'], [/^Choose an option\.$/, () => 'एक विकल्प चुनें।'],
     [/^Choose Yes or No\.$/, () => 'हां या नहीं चुनें।'], [/^Enter a number\.$/, () => 'संख्या दर्ज करें।'], [/^Upload the file\.$/, () => 'फ़ाइल अपलोड करें।'],
     [/^Add at least (\d+) rows?\.$/, m => `कम से कम ${m[1]} पंक्ति जोड़ें।`], [/^Enter (\d+) or more\.$/, m => `${m[1]} या अधिक दर्ज करें।`], [/^Enter (\d+) or less\.$/, m => `${m[1]} या कम दर्ज करें।`],
