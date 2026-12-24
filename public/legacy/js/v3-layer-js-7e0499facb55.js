@@ -2537,7 +2537,7 @@ try {
       const rows = g => CODES.filter(c => c[0] === g).map(c => `<tr><th scope="row">${name(c)}</th><td>${line(TX(c).what || '')}</td><td class="v3-actions">${go('scheme:' + c, T('Details', 'विवरण') + sr(c))}${c !== '2.4' && window.cipsCall && window.cipsCall.state(c) === 'open' ? go('apply:' + c, T('Apply', 'आवेदन') + sr(c)) : ''}</td></tr>`).join('');
       /* one table; the names are not listed a second time above it (the owner, 22 December 2026) */
       return band('v3c2', 'The eight Sub-components', 'आठ उप-घटक',
-          `<p>${T('The Scheme gives support in two ways: Incentives, for investment, production and infrastructure, and Interventions, for testing, research, start-ups and market development.', 'स्कीम दो प्रकार से सहायता देती है: प्रोत्साहन, जो निवेश, उत्पादन और अवसंरचना के लिए हैं, और हस्तक्षेप, जो परीक्षण, अनुसंधान, स्टार्ट-अप और बाज़ार विकास के लिए हैं।')}</p>
+          `<p>${T('The Scheme gives support in two ways: Incentives and Interventions.', 'स्कीम दो प्रकार से सहायता देती है: प्रोत्साहन और हस्तक्षेप।')}</p>
            <div class="table-wrap"><table class="v3-table"><caption class="v3-sr">${T('Sub-components of the Scheme', 'स्कीम के उप-घटक')}</caption>
             <thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('What it supports', 'क्या सहायता मिलती है')}</th><th scope="col">${T('Action', 'कार्रवाई')}</th></tr></thead>
             <tbody><tr class="v3-table__grp"><th scope="rowgroup" colspan="3">${T('Incentives', 'प्रोत्साहन')}</th></tr>${rows('1')}<tr class="v3-table__grp"><th scope="rowgroup" colspan="3">${T('Interventions', 'हस्तक्षेप')}</th></tr>${rows('2')}</tbody></table></div>`);
@@ -2573,8 +2573,8 @@ try {
        22 December 2026) */
     process: () => {
       const S = [
-        [['Register', 'पंजीकरण'], ['Sign in with the mobile number of your Authorised Signatory and register your organisation. Keep three documents ready: the PAN, the authorisation letter or Board Resolution, and the certificate of incorporation or registration.',
-          'अपने अधिकृत हस्ताक्षरकर्ता के मोबाइल नंबर से साइन इन करें और अपनी संस्था का पंजीकरण करें। तीन दस्तावेज़ तैयार रखें: पैन, प्राधिकार पत्र या बोर्ड संकल्प, और निगमन या पंजीकरण प्रमाणपत्र।']],
+        [['Register', 'पंजीकरण'], ['Keep three documents ready as PDFs: the PAN of the entity, the Board Resolution or Authorisation Letter, and the Certificate of Incorporation or Registration. On the Sign In page, choose Register your entity. Fill in the details of the entity and its Authorised Signatory, upload the documents and submit. After that, sign in with the registered mobile number and an OTP.',
+          'तीन दस्तावेज़ पीडीएफ में तैयार रखें: संस्था का पैन, बोर्ड संकल्प या प्राधिकार पत्र, और निगमन या पंजीकरण प्रमाणपत्र। साइन इन पृष्ठ पर "अपनी संस्था पंजीकृत करें" चुनें। संस्था और उसके अधिकृत हस्ताक्षरकर्ता का विवरण भरें, दस्तावेज़ अपलोड करें और जमा करें। इसके बाद पंजीकृत मोबाइल नंबर और ओटीपी से साइन इन करें।']],
         [['Verification', 'सत्यापन'], ['Your details and documents are checked. Once the registration is verified, you can apply.',
           'आपके विवरण और दस्तावेज़ जांचे जाते हैं। पंजीकरण सत्यापित होने पर आप आवेदन कर सकते हैं।']],
         [['Get ready', 'तैयारी'], ['Choose the Sub-component you need, read its page and its Guidelines, and download its forms.',
@@ -2587,8 +2587,8 @@ try {
           'कुछ कम या अस्पष्ट हो तो आपको बताया जाता है कि क्या ठीक करना है। उसे ठीक करके दोबारा जमा करें।']],
         [['Decision', 'निर्णय'], ['The decision is shown on this portal. If the application is approved, the Department issues an Approval Letter or a Sanction Order.',
           'निर्णय इसी पोर्टल पर दिखता है। आवेदन अनुमोदित होने पर विभाग अनुमोदन पत्र या स्वीकृति आदेश जारी करता है।']],
-        [['Claim', 'दावा'], ['Submit your claim with the documents asked for. The assistance is released after the claim is checked. For certification, the claim goes in with the application.',
-          'मांगे गए दस्तावेज़ों के साथ अपना दावा जमा करें। दावे की जांच के बाद सहायता जारी की जाती है। प्रमाणन के लिए दावा आवेदन के साथ ही दिया जाता है।']]
+        [['Claim', 'दावा'], ['Submit your claim with the documents asked for. The assistance is released after the claim is checked.',
+          'मांगे गए दस्तावेज़ों के साथ अपना दावा जमा करें। दावे की जांच के बाद सहायता जारी की जाती है।']]
       ];
       return band('v3p1', 'From registration to claim, step by step', 'पंजीकरण से दावे तक, चरण दर चरण',
         `<p>${T('You can apply while the Call for Proposals of your Sub-component is open.', 'अपने उप-घटक का प्रस्ताव आमंत्रण खुला रहने तक आप आवेदन कर सकते हैं।')} ${go('info:timeline', T('See the dates', 'तिथियां देखें'))}</p>
@@ -2625,7 +2625,7 @@ try {
       const ST = { open: ['Open', 'खुला'], upcoming: ['Opening soon', 'जल्द खुलेगा'], closed: ['Closed', 'बंद'] };
       const d = x => (x ? K.fmtDay(x) : '-');
       const calls = C && C.all ? C.all() : {};
-      const callRows = CODES.map(c => { if (c === '2.4') return `<tr><th scope="row">${name(c)}</th><td class="v3-date">-</td><td class="v3-date">-</td><td>${T('On the Expo Portal, for each edition', 'एक्सपो पोर्टल पर, प्रत्येक संस्करण के लिए')}</td></tr>`; const k = calls[c] || {}, st = C ? (C.publicState || C.state)(c) : ''; const s = ST[st] || ['', '']; return `<tr><th scope="row">${name(c)}</th><td class="v3-date">${d(k.opens)}</td><td class="v3-date">${d(k.closes)}</td><td><span class="v3-state v3-state--${st}">${T(s[0], s[1])}</span></td></tr>`; }).join('');
+      const callRows = CODES.map(c => { if (c === '2.4') return `<tr><th scope="row">${name(c)}</th><td class="v3-date">-</td><td class="v3-date">-</td><td>${T('On the Expo Portal', 'एक्सपो पोर्टल पर')}</td></tr>`; const k = calls[c] || {}, st = C ? (C.publicState || C.state)(c) : ''; const s = ST[st] || ['', '']; return `<tr><th scope="row">${name(c)}</th><td class="v3-date">${d(k.opens)}</td><td class="v3-date">${d(k.closes)}</td><td><span class="v3-state v3-state--${st}">${T(s[0], s[1])}</span></td></tr>`; }).join('');
       return band('v3t1', 'Opening and closing dates', 'खुलने और बंद होने की तिथियां',
         `<p>${T('Applications are accepted while the Call for Proposals of the Sub-component is open.', 'उप-घटक का प्रस्ताव आमंत्रण खुला रहने तक आवेदन स्वीकार किए जाते हैं।')}</p>
          <div class="table-wrap"><table class="v3-table"><caption class="v3-sr">${T('Calls for Proposals by Sub-component', 'उप-घटक के अनुसार प्रस्ताव आमंत्रण')}</caption><thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('Opens', 'खुलता है')}</th><th scope="col">${T('Closes', 'बंद होता है')}</th><th scope="col">${T('Status', 'स्थिति')}</th></tr></thead><tbody>${callRows}</tbody></table></div>`);
@@ -2891,7 +2891,6 @@ try {
     const doc = d => { const have = (f.docs || {})[d[0]]; return field('v3d-' + d[0], T(d[1], d[2]), `<input id="v3d-${d[0]}" type="file" accept="application/pdf,.pdf"${desc('v3d-' + d[0])} required>${have ? `<p class="v3-have">${ico.ok}<span>${esc(have.name)} (${Math.max(1, Math.round(have.size / 1024))} KB)</span></p>` : ''}`, true, (d[0] === 'auth' ? T('The "Board Resolution or Authorisation Letter" document proves the organisation has authorised the above Authorised Signatory for the mentioned entity.', '"बोर्ड संकल्प या प्राधिकार पत्र" दस्तावेज़ यह प्रमाणित करता है कि संस्था ने ऊपर दिए गए अधिकृत हस्ताक्षरकर्ता को उल्लिखित संस्था के लिए अधिकृत किया है।') + ' ' : '') + T(`PDF, up to ${MAXMB} MB.`, `पीडीएफ, ${MAXMB} एमबी तक।`)); };
     return `<form class="v3-sform v3-reg" id="v3RegForm" novalidate>
         <p class="v3-card-sub">${st.reg ? T('Correct your registration', 'अपना पंजीकरण सुधारें') : T('Register your entity', 'अपनी संस्था पंजीकृत करें')}</p>
-        <p class="v3-hint">${T('The Authorised Signatory named here signs in with this mobile number.', 'यहां नामित अधिकृत हस्ताक्षरकर्ता इसी मोबाइल नंबर से साइन इन करता है।')}</p>
         <div class="v3-reg-docs" role="note"><strong>${T('Keep these PDFs ready before registering:', 'पंजीकरण से पहले ये पीडीएफ तैयार रखें:')}</strong><ul><li>${T('PAN of the entity', 'संस्था का पैन')}</li><li>${T('Board Resolution or Authorisation Letter', 'बोर्ड संकल्प या प्राधिकार पत्र')}</li><li>${T('Certificate of Incorporation or Registration', 'निगमन या पंजीकरण प्रमाणपत्र')}</li></ul></div>
         ${errSummary()}
         <fieldset class="v3-fs"><legend>${T('Entity', 'संस्था')}</legend>
@@ -4232,13 +4231,6 @@ try {
   };
 
   const render = () => {
-    /* the two lines under the name, in place of the "Central Sector Scheme" line */
-    const sub = $('#view-about .page-head p');
-    if (sub) {
-      sub.removeAttribute('data-i18n'); sub.classList.add('v3-about__tag');
-      sub.innerHTML = T('<strong><em>Strengthening India’s Sports Goods Manufacturing Base</em></strong><span>Scheme will strengthen the innovation-to-manufacturing pathway by linking research, product development and prototyping with testing, validation and commercialisation.</span>',
-        '<strong>भारत के खेल सामग्री विनिर्माण आधार को मज़बूत करना</strong><span>स्कीम अनुसंधान, उत्पाद विकास और प्रोटोटाइपिंग को परीक्षण, सत्यापन और व्यावसायीकरण से जोड़कर नवाचार से विनिर्माण तक के मार्ग को मज़बूत करेगी।</span>');
-    }
     const body = $('#view-about .page-body'); if (!body) return;
     let box = $('#v3About', body);
     if (!box) { box = document.createElement('div'); box.id = 'v3About'; box.className = 'v3-about'; body.prepend(box); }
@@ -7852,16 +7844,13 @@ try {
   const K = window.KV3; if (!K) return;
   const { T, after, ready } = K;
   /* The FAQs, rewritten and added to at the owner's request (22 December 2026): short questions and answers in plain words,
-     in seven groups, each as [English question, Hindi question, English answer, Hindi answer]. No numbers of the
+     in six groups, each as [English question, Hindi question, English answer, Hindi answer]. No numbers of the
      Sub-components, no amounts, and no word on who checks an application inside the office. */
   const on = (fn, label) => `<a href="#" onclick="${fn}; return false;">${label}</a>`;
   const PG = {
     subs: ["openInfo('components')", 'Sub-components', 'उप-घटक'],
-    guide: ["openInfo('guidelines')", 'Scheme Guidelines', 'स्कीम के दिशानिर्देश'],
     calls: ["openInfo('timeline')", K.INFO.find(x => x.slug === 'timeline').en, K.INFO.find(x => x.slug === 'timeline').hi],
-    process: ["openInfo('process')", 'Registration and Application Process', 'पंजीकरण और आवेदन प्रक्रिया'],
-    help: ["navigateTo('help')", 'Help', 'सहायता'],
-    contact: ["navigateTo('contact')", 'Contact Us', 'संपर्क करें']
+    process: ["openInfo('process')", 'Registration and Application Process', 'पंजीकरण और आवेदन प्रक्रिया']
   };
   const e = k => on(PG[k][0], PG[k][1]), h = k => on(PG[k][0], PG[k][2]);
   const FAQ = [
@@ -7884,8 +7873,8 @@ try {
     ] },
     { h: ['Who can apply', 'कौन आवेदन कर सकता है'], q: [
       ['Who can apply?', 'कौन आवेदन कर सकता है?',
-        'It depends on the Sub-component. Companies, Limited Liability Partnerships, small enterprises, start-ups, industrial park developers, State Government agencies, laboratories and educational institutions can each apply under one or more of them. The page of each Sub-component lists who can apply and five main conditions.',
-        'यह उप-घटक पर निर्भर करता है। कंपनियां, सीमित देयता भागीदारी, छोटे उद्यम, स्टार्ट-अप, औद्योगिक पार्क डेवलपर, राज्य सरकार की एजेंसियां, प्रयोगशालाएं और शैक्षणिक संस्थान, प्रत्येक एक या अधिक उप-घटकों में आवेदन कर सकते हैं। हर उप-घटक के पृष्ठ पर लिखा है कि कौन आवेदन कर सकता है और पांच मुख्य शर्तें क्या हैं।'],
+        'It depends on the Sub-component. Companies, Limited Liability Partnerships, small enterprises, start-ups, industrial park developers, State Government agencies, laboratories and educational institutions can each apply under one or more of them.',
+        'यह उप-घटक पर निर्भर करता है। कंपनियां, सीमित देयता भागीदारी, छोटे उद्यम, स्टार्ट-अप, औद्योगिक पार्क डेवलपर, राज्य सरकार की एजेंसियां, प्रयोगशालाएं और शैक्षणिक संस्थान, प्रत्येक एक या अधिक उप-घटकों में आवेदन कर सकते हैं।'],
       ['Which Sub-component is right for me?', 'मेरे लिए कौन-सा उप-घटक सही है?',
         '<ul class="v3-ul"><li>To develop a manufacturing zone: Support for Setting up Sports Goods Manufacturing Zones.</li><li>To set up or expand a large factory in a zone: Anchor Investment Support.</li><li>To grow the sales of a manufacturing unit: Turnover Linked Support.</li><li>To improve an existing cluster: Support for Existing Clusters.</li><li>To get products certified: Certification and Testing Support.</li><li>For research, a testing laboratory or training: Research and Skill Development Support.</li><li>To develop a new product as a start-up: Start-up Support.</li><li>To show products to the world: Branding and Outreach Support.</li></ul>',
         '<ul class="v3-ul"><li>विनिर्माण क्षेत्र विकसित करने के लिए: खेल सामान विनिर्माण क्षेत्र स्थापित करने हेतु सहायता।</li><li>किसी क्षेत्र में बड़ा कारखाना लगाने या बढ़ाने के लिए: एंकर निवेश सहायता।</li><li>विनिर्माण इकाई की बिक्री बढ़ाने के लिए: टर्नओवर से जुड़ी सहायता।</li><li>किसी मौजूदा क्लस्टर को बेहतर बनाने के लिए: मौजूदा क्लस्टरों के लिए सहायता।</li><li>उत्पादों का प्रमाणन कराने के लिए: प्रमाणन और परीक्षण सहायता।</li><li>अनुसंधान, परीक्षण प्रयोगशाला या प्रशिक्षण के लिए: अनुसंधान और कौशल विकास सहायता।</li><li>स्टार्ट-अप के रूप में नया उत्पाद विकसित करने के लिए: स्टार्ट-अप सहायता।</li><li>अपने उत्पाद दुनिया को दिखाने के लिए: ब्रांडिंग और आउटरीच सहायता।</li></ul>'],
@@ -7924,11 +7913,11 @@ try {
         'On the page of each Sub-component, near the end. You can download them one by one or all together. They are the official forms from the Guidelines.',
         'प्रत्येक उप-घटक के पृष्ठ पर, अंत की ओर। आप उन्हें एक-एक करके या एक साथ डाउनलोड कर सकते हैं। ये दिशानिर्देशों के आधिकारिक प्रपत्र हैं।'],
       ['Which documents do I need to apply?', 'आवेदन के लिए कौन-से दस्तावेज़ चाहिए?',
-        'Each Sub-component has its own list. You see it as soon as you choose the Sub-component in the application. Usually it includes papers about your organisation, financial statements, a project report and signed undertakings. Each file must be a PDF of up to 10 MB.',
-        'प्रत्येक उप-घटक की अपनी सूची है। आवेदन में उप-घटक चुनते ही वह दिख जाती है। इसमें आमतौर पर आपकी संस्था के कागज़ात, वित्तीय विवरण, परियोजना रिपोर्ट और हस्ताक्षरित वचन-पत्र होते हैं। हर फ़ाइल 10 एमबी तक की पीडीएफ होनी चाहिए।'],
+        'Each Sub-component has its own list. You see it as soon as you choose the Sub-component in the application. Usually it includes details about your organisation, financial statements, a project report and signed undertakings.',
+        'प्रत्येक उप-घटक की अपनी सूची है। आवेदन में उप-घटक चुनते ही वह दिख जाती है। इसमें आमतौर पर आपकी संस्था की जानकारी, वित्तीय विवरण, परियोजना रिपोर्ट और हस्ताक्षरित वचन-पत्र होते हैं।'],
       ['How do I take part in the Global Sports Goods Expo?', 'वैश्विक खेल सामान एक्सपो में भाग कैसे लें?',
-        'Apply through the Expo itself. Exhibitors, buyers, visitors and speakers register on the Expo Portal for each edition. There is no application for it on this portal.',
-        'सीधे एक्सपो के माध्यम से आवेदन करें। प्रदर्शक, खरीदार, आगंतुक और वक्ता हर संस्करण के लिए एक्सपो पोर्टल पर पंजीकरण करते हैं। इस पोर्टल पर इसके लिए कोई आवेदन नहीं है।']
+        'Apply through the dedicated Expo portal. There is no application for it on this portal.',
+        'समर्पित एक्सपो पोर्टल के माध्यम से आवेदन करें। इस पोर्टल पर इसके लिए कोई आवेदन नहीं है।']
     ] },
     { h: ['After you apply', 'आवेदन के बाद'], q: [
       ['How do I know where my application stands?', 'मुझे कैसे पता चलेगा कि मेरा आवेदन कहां है?',
@@ -7941,8 +7930,8 @@ try {
         'It is shown in My Applications. If your application is approved, you can also open and download the letter issued by the Department there.',
         'निर्णय मेरे आवेदन में दिखता है। आवेदन अनुमोदित होने पर विभाग का जारी पत्र भी आप वहीं खोल और डाउनलोड कर सकते हैं।'],
       ['What are the Approval Letter and the Sanction Order?', 'अनुमोदन पत्र और स्वीकृति आदेश क्या हैं?',
-        'The Approval Letter tells you that your proposal has been approved, and on what conditions. The Sanction Order sanctions the financial assistance. Which of them you receive depends on the Sub-component.',
-        'अनुमोदन पत्र बताता है कि आपका प्रस्ताव अनुमोदित हो गया है और किन शर्तों पर। स्वीकृति आदेश वित्तीय सहायता स्वीकृत करता है। आपको इनमें से कौन-सा मिलेगा, यह उप-घटक पर निर्भर करता है।']
+        'The Approval Letter tells you that your proposal has been approved, and on what conditions. The Sanction Order sanctions the financial assistance.',
+        'अनुमोदन पत्र बताता है कि आपका प्रस्ताव अनुमोदित हो गया है और किन शर्तों पर। स्वीकृति आदेश वित्तीय सहायता स्वीकृत करता है।']
     ] },
     { h: ['Support and claims', 'सहायता और दावे'], q: [
       ['How is the support paid?', 'सहायता कैसे दी जाती है?',
@@ -7954,17 +7943,6 @@ try {
       ['By when must I claim for a certificate?', 'प्रमाणपत्र के लिए दावा कब तक करना होता है?',
         'Within three months of the date of the certificate. Under Certification and Testing Support, the claim is made with the application itself.',
         'प्रमाणपत्र की तिथि से तीन महीने के भीतर। प्रमाणन और परीक्षण सहायता में दावा आवेदन के साथ ही किया जाता है।']
-    ] },
-    { h: ['Using this portal', 'इस पोर्टल का उपयोग'], q: [
-      ['Can I use the portal in Hindi?', 'क्या मैं पोर्टल हिंदी में उपयोग कर सकता/सकती हूं?',
-        'Yes. Choose Hindi in the language menu at the top of the page. You can also make the text larger or smaller there.',
-        'हां। पृष्ठ के ऊपर भाषा मेनू में हिंदी चुनें। वहीं आप अक्षरों का आकार भी बड़ा या छोटा कर सकते हैं।'],
-      ['Where can I read the rules?', 'नियम कहां पढ़ सकते हैं?',
-        `In the Operational Guidelines of each Sub-component, under ${e('guide')}. The pages of this portal explain them in short. If the two differ, the Guidelines apply.`,
-        `प्रत्येक उप-घटक के परिचालन दिशानिर्देशों में, जो ${h('guide')} में हैं। इस पोर्टल के पृष्ठ उन्हें संक्षेप में समझाते हैं। दोनों में अंतर हो तो दिशानिर्देश लागू होंगे।`],
-      ['Whom can I contact for help?', 'सहायता के लिए किससे संपर्क करें?',
-        `See ${e('help')} for the steps on this portal. For a question or a complaint, write to the Department of Sports: the address is under ${e('contact')}. Give your reference number if you have one.`,
-        `इस पोर्टल के चरणों के लिए ${h('help')} देखें। प्रश्न या शिकायत के लिए खेल विभाग को लिखें: पता ${h('contact')} में है। संदर्भ संख्या हो तो उसे अवश्य लिखें।`]
     ] }
   ];
   const faqs = () => {

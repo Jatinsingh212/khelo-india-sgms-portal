@@ -192,7 +192,6 @@
     <div class="page-head"><div class="container">
       <nav class="crumbs" aria-label="Breadcrumb"><a onclick="goHome()">Home</a><i>/</i><span aria-current="page">About the scheme</span></nav>
       <span class="eyebrow">About</span><h1>About the Khelo India Sports Goods Manufacturing Scheme</h1>
-      <p>A Central Sector Scheme of the Department of Sports to build a globally competitive sports goods manufacturing ecosystem in India.</p>
     </div></div>
     <div class="page-body"><div class="container">
       ${['incentives', 'interventions'].map(g => `<div class="dash__card"><h2 class="dash__queue-title">${g === 'incentives' ? 'Incentives' : 'Interventions'}</h2>
