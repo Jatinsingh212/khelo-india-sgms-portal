@@ -4172,6 +4172,8 @@ try {
     }), 60));
   });
 
+  /* an opened application: where the page stands when a print begins. Opening and moving things for paper shifts it; it is put there again at the end (forPaper) */
+  addEventListener('beforeprint', () => { if (window.v3Place == null && document.querySelector('#appDetailModal.open .v3-cw')) { window.v3Place = scrollY; document.documentElement.style.overflowAnchor = 'none'; } });
   addEventListener('beforeprint', () => document.querySelectorAll('details.v3-det, #appDetailModal[data-ks="dec"] .r36-score').forEach(d => { if (!d.open) { d.open = true; d.dataset.v3print = '1'; } }));
   addEventListener('afterprint', () => document.querySelectorAll('details[data-v3print]').forEach(d => { d.open = false; delete d.dataset.v3print; }));
   ready(() => {
@@ -10626,11 +10628,16 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (head) head.after(pre); else pane.prepend(pre);
   };
   /* on paper all parts are printed one after the other: the score then stands with the proposal, whichever tab is open.
-     Moving it takes the keyboard away from its heading, so that is given back after the print */
+     Moving it takes the keyboard away from its heading and shifts the page, so both are given back after the print */
   let held = null;
   const forPaper = tab => { const box = $('#appDetailModal.open .v3-cw'); if (box) scoreOnTop(box, tab); };
   addEventListener('beforeprint', () => { const on = document.activeElement; if (on && on !== document.body) held = on.closest('.r36-pre') ? on : null; forPaper('details'); });
-  addEventListener('afterprint', () => { forPaper(cwTab); if (held && held.isConnected && document.activeElement === document.body) held.focus({ preventScroll: true }); held = null; });
+  addEventListener('afterprint', () => {
+    forPaper(cwTab);
+    if (held && held.isConnected && document.activeElement === document.body) held.focus({ preventScroll: true });
+    if (window.v3Place != null) { if ($('#appDetailModal.open .v3-cw')) scrollTo({ left: scrollX, top: window.v3Place, behavior: 'instant' }); document.documentElement.style.overflowAnchor = ''; }
+    held = window.v3Place = null;
+  });
   const cleanLifeVerbose = lifeEl => {
     if (!lifeEl) return;
     /* Remove redundant section intro walls of text and formula dropdowns across all sub-components */
