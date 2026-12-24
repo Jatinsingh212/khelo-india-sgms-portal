@@ -1212,9 +1212,14 @@ try {
     const u = URL.createObjectURL(b); urls.set(key, u); return u;
   };
 
-  /* keep one chosen file; returns its key */
-  const keep = async file => {
-    if (!file || !file.name) return '';
+  /* keep one chosen file; returns its key. A file already on its way is not sent twice. */
+  const going = new Map();
+  const keep = file => {
+    if (!file || !file.name) return Promise.resolve('');
+    const id = [file.name, file.size, file.lastModified].join('|'); if (going.has(id)) return going.get(id);
+    const p = keepOne(file).finally(() => going.delete(id)); going.set(id, p); return p;
+  };
+  const keepOne = async file => {
     const same = loadIndex().find(x => x.n === file.name && x.s === file.size && x.m === file.lastModified);
     if (same) return same.k;
     const up = window.SGMS ? await SGMS.upload(file) : null; if (!up) return '';
@@ -1233,7 +1238,7 @@ try {
      The box also carries the key and size of its file, for screens that record only the name (a replaced document). */
   document.addEventListener('change', e => {
     const t = e.target; if (!(t && t.type === 'file' && t.files && t.files.length) || /^r36lf\d+$/.test(t.id)) return;   /* a signed letter is sent when its button is pressed */
-    const f = t.files[0]; t.dataset.v3size = f.size;
+    const f = t.files[0]; t.dataset.v3size = f.size; delete t.dataset.v3key;
     keepAll(t.files).then(keys => { if (t.files && t.files[0] === f) t.dataset.v3key = keys[0] || ''; });
   }, true);
   document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files; if (f && f.length) keepAll(f); }, true);
@@ -1265,6 +1270,15 @@ try {
     a.append(sr, tag);
     return a;
   };
+  /* a document uploaded as more than one file: its row opens each one, "File 1", "File 2" (the owner, 24 December 2026) */
+  const moreLinks = (row, d, id) => {
+    const td = row.querySelector('.v3-docstbl__act'), first = td && td.querySelector('a');
+    if (!first || !Array.isArray(d.more) || !d.more.length || td.querySelector('.v3-doc-more')) return;
+    const add = d.more.map((x, n) => [find(x.fileName, +x.size, x.key, id), x.fileName, n + 2]).filter(x => x[0]); if (!add.length) return;
+    const name = (a, n, file) => { a.textContent = T(`File ${n}`, `फ़ाइल ${n}`); a.title = file; a.setAttribute('aria-label', T(`Open file ${n}: ${file} (opens in a new tab)`, `फ़ाइल ${n} खोलें: ${file} (नए टैब में खुलती है)`)); };
+    name(first, 1, d.fileName);
+    add.forEach(([x, file, n]) => { const a = linkHtml(x, file); a.classList.add('btn', 'btn--outline', 'btn--xs', 'v3-doc-openbtn', 'v3-doc-more'); name(a, n, file); td.append(a); });
+  };
   /* the names are matched by their words, and two files may have the same name: each row of the documents opens the file of that row */
   const ownFiles = app => {
     const m = document.getElementById('appDetailModal'); if (!m || !app) return;
@@ -1273,9 +1287,10 @@ try {
     m.querySelectorAll('#appDetailDocs :is(tr.v3-doc-tr, .doc-check-row)').forEach((row, i) => {
       const d = all[i]; if (!d) return; const was = '.v3-rs-ver a.v3-fileopen';
       aim([...row.querySelectorAll('a.v3-fileopen')].find(a => !a.closest('.v3-rs-ver')), d);
-      const vers = (d.versions || []).filter(v => v && v.fileName); row.querySelectorAll(was).forEach((a, k) => aim(a, vers[k]));
+      const vers = (d.versions || []).filter(v => v && v.fileName).flatMap(v => [v, ...(v.more || [])]); row.querySelectorAll(was).forEach((a, k) => aim(a, vers[k]));
+      moreLinks(row, d, app.id);
     });
-    m.querySelectorAll('.v3-rs__line[data-i] .v3-rs__was a.v3-fileopen').forEach(a => aim(a, (app.docs || [])[+a.closest('.v3-rs__line').dataset.i]));
+    m.querySelectorAll('.v3-rs__line[data-i] .v3-rs__was').forEach(w => { const d = (app.docs || [])[+w.closest('.v3-rs__line').dataset.i], L = d ? [d, ...(d.more || [])] : []; w.querySelectorAll('a.v3-fileopen').forEach((a, k) => aim(a, L[k])); });
   };
   const NOFILE = () => T('Sample record: no file to open', 'नमूना रिकॉर्ड: खोलने के लिए कोई फ़ाइल नहीं');
   const decorate = () => {
@@ -1347,7 +1362,132 @@ try {
     if (!x) return `<span class="v3-filewait" data-n="${K.esc(name)}" data-s="${+size || ''}">${K.esc(name)} <span class="v3-nofile">(${NOFILE()})</span></span>`;
     const box = document.createElement('span'); box.append(linkHtml(x, name)); return box.innerHTML;
   };
-  window.v3Files = { keep, open, index: loadIndex, urlOf, find, filesOf, linkFor };
+  window.v3Files = { keep, keepAll, open, index: loadIndex, urlOf, find, filesOf, linkFor };
+})();
+
+(() => {
+  /* One upload box for the whole portal (the owner, 24 December 2026): empty, it is a dashed box to press or to drop a
+     file on; with a file, the whole box is green and lists its files at the right as 1., 2., each with its Remove. More
+     than one file can be attached in a box. The page's own <input type="file"> stays inside the box and holds the files,
+     so every screen reads them from it as before. A signed letter of an office is one file. */
+  const K = window.KV3; if (!K) return;
+  const { esc, T, ready } = K;
+  const MAXN = 10;
+  const SKIP = '#view-apply, #compDocs, .doc-resub-row, [hidden][type="file"]';   /* screens of the earlier versions, not shown */
+  const held = new WeakMap(), boxes = new WeakMap();
+  const value = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  const kb = n => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+  const single = i => /^r36lf\d+$/.test(i.id);
+  const own = i => !!i.closest('#v3ApBody');                       /* the Apply screens check their files themselves */
+  const maxMb = i => +i.dataset.mb || 10;
+  const same = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+  const pics = i => /jpe?g|png/i.test(i.accept || '');
+  const UP = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
+  const ADD = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+
+  const btnText = (i, n) => (n ? (single(i) ? UP + T('Change file', 'फ़ाइल बदलें') : ADD + T('Add file', 'फ़ाइल जोड़ें')) : UP + T('Choose file', 'फ़ाइल चुनें'));
+  const tipText = i => {
+    const kind = pics(i) ? T('PDF, JPG or PNG', 'पीडीएफ, जेपीजी या पीएनजी') : T('PDF', 'पीडीएफ'), m = maxMb(i);
+    return single(i) ? T(`${kind}, up to ${m} MB`, `${kind}, ${m} एमबी तक`) : T(`${kind}, up to ${m} MB each. You can add more than one file.`, `${kind}, प्रत्येक ${m} एमबी तक। एक से अधिक फ़ाइलें जोड़ी जा सकती हैं।`);
+  };
+  const rows = list => list.map((f, n) => `<li><span class="v3-up__n">${n + 1}.</span><span class="v3-up__name v3-files__n" data-v3-typed="1" data-v3keep="1">${esc(f.name)}</span><span class="v3-up__size">${kb(f.size)}</span><button type="button" class="v3-up__rm" data-i="${n}">${T('Remove', 'हटाएं')}<span class="v3-sr"> ${esc(f.name)}</span></button></li>`).join('');
+
+  const draw = i => {
+    const b = boxes.get(i); if (!b) return;
+    const list = held.get(i) || [], n = list.length;
+    b.classList.toggle('has-files', n > 0);
+    b.querySelector('.v3-up__btn').innerHTML = btnText(i, n);
+    b.querySelector('.v3-up__tip').textContent = tipText(i);
+    const ol = b.querySelector('.v3-up__list');
+    ol.hidden = !n; ol.setAttribute('aria-label', T('Files attached', 'संलग्न फ़ाइलें')); ol.innerHTML = rows(list);
+  };
+  const fault = (i, msg) => { const e = boxes.get(i) && boxes.get(i).querySelector('.v3-up__err'); if (e) { e.textContent = msg || ''; e.hidden = !msg; } };
+  /* the files a box holds are set on its input, so that every screen finds them there */
+  const put = (i, list) => {
+    const d = new DataTransfer(); list.forEach(f => d.items.add(f));
+    i.files = d.files; held.set(i, [...i.files]);
+    if (!list.length) { delete i.dataset.v3key; delete i.dataset.v3size; }
+    draw(i);
+  };
+
+  let seq = 0;
+  const make = i => {
+    if (boxes.has(i) || i.closest(SKIP)) return;
+    const had = document.activeElement === i;
+    if (!single(i)) i.multiple = true;
+    const b = document.createElement('div'), tip = 'v3UpTip' + (++seq);
+    b.className = 'v3-up';
+    b.innerHTML = `<div class="v3-up__pick"><span class="v3-up__btn" aria-hidden="true"></span><span class="v3-up__tip" id="${tip}"></span></div><ol class="v3-up__list" hidden></ol><p class="v3-up__err" role="alert" hidden></p>`;
+    i.replaceWith(b); b.firstElementChild.prepend(i);
+    i.classList.add('v3-up__in');
+    i.setAttribute('aria-describedby', [i.getAttribute('aria-describedby'), tip].filter(Boolean).join(' '));
+    boxes.set(i, b); b.v3in = i; held.set(i, [...(i.files || [])]);
+    /* a screen that empties its box by itself */
+    Object.defineProperty(i, 'value', { configurable: true, get() { return value.get.call(this); }, set(v) { value.set.call(this, v); held.set(this, [...this.files]); draw(this); } });
+    draw(i);
+    if (had) i.focus({ preventScroll: true });
+  };
+  const scan = root => (root || document).querySelectorAll('input[type="file"]').forEach(make);
+
+  /* files chosen or dropped are added to those already in the box. This runs before every other listener of the page. */
+  window.addEventListener('change', e => {
+    const i = e.target; if (!(i && i.type === 'file')) return;
+    make(i); if (!boxes.has(i)) return;
+    const was = held.get(i) || [], now = [...i.files], bad = [];
+    if (now.length === was.length && now.every((f, k) => f === was[k])) return;      /* nothing new: a file was removed */
+    let list = single(i) ? [] : was.slice();
+    now.forEach(f => {
+      if (single(i) && list.length) return;
+      if (list.some(x => same(x, f))) { bad.push(T(`${f.name} is already added.`, `${f.name} पहले से जोड़ी गई है।`)); return; }
+      if (!own(i)) {
+        const pdf = /pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name), pic = pics(i) && /\.(jpe?g|png)$/i.test(f.name);
+        if (!pdf && !pic) { bad.push(pics(i) ? T(`${f.name} is not a PDF, JPG or PNG file.`, `${f.name} पीडीएफ, जेपीजी या पीएनजी फ़ाइल नहीं है।`) : T(`${f.name} is not a PDF file.`, `${f.name} पीडीएफ फ़ाइल नहीं है।`)); return; }
+        if (f.size > maxMb(i) * 1048576) { bad.push(T(`${f.name} is larger than ${maxMb(i)} MB.`, `${f.name} ${maxMb(i)} एमबी से बड़ी है।`)); return; }
+        if (list.length >= MAXN) { bad.push(T(`At most ${MAXN} files can be attached here.`, `यहां अधिकतम ${MAXN} फ़ाइलें संलग्न की जा सकती हैं।`)); return; }
+      }
+      list.push(f);
+    });
+    if (single(i) && !list.length) list = was;                     /* the choice was cancelled or refused: the earlier file stays */
+    put(i, list); fault(i, [...new Set(bad)].join(' '));
+    if (!own(i) && K.say && list.length > was.length) K.say(T('File added.', 'फ़ाइल जोड़ी गई।'));
+  }, true);
+
+  const removeAt = (i, n) => {
+    const list = (held.get(i) || []).slice(), f = list.splice(n, 1)[0]; if (!f) return;
+    put(i, list); fault(i, '');
+    i.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!own(i) && K.say) K.say(T(`${f.name} removed.`, `${f.name} हटाई गई।`));
+  };
+  document.addEventListener('click', e => {
+    const r = e.target.closest && e.target.closest('.v3-up__rm'); if (!r) return;
+    e.preventDefault();
+    const b = r.closest('.v3-up'), i = b.v3in; if (!i) return;
+    removeAt(i, +r.dataset.i);
+    if (i.isConnected && b.isConnected) i.focus({ preventScroll: true });
+  });
+  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(n => document.addEventListener(n, e => {
+    const b = e.target.closest && e.target.closest('.v3-up'); if (!b) return;
+    b.classList.toggle('is-over', n === 'dragenter' || n === 'dragover');
+    /* dropped beside the button of a green box: added too */
+    if (e.target === b.v3in || !b.v3in || !b.contains(b.v3in)) return;
+    if (n === 'dragover') e.preventDefault();
+    if (n === 'drop') { e.preventDefault(); const d = e.dataTransfer; if (d && d.files.length) { b.v3in.files = d.files; b.v3in.dispatchEvent(new Event('change', { bubbles: true })); } }
+  }));
+
+  /* the same box shown a second time, beside the question it belongs to (the claim form): it acts on the first one's input */
+  const mirror = (host, i) => {
+    const list = held.get(i) || [...(i.files || [])];
+    host.innerHTML = `<div class="v3-up${list.length ? ' has-files' : ''}"><div class="v3-up__pick"><button type="button" class="v3-up__btn v3-up__open">${btnText(i, list.length)}</button><span class="v3-up__tip">${tipText(i)}</span></div>${list.length ? `<ol class="v3-up__list" aria-label="${T('Files attached', 'संलग्न फ़ाइलें')}">${rows(list)}</ol>` : ''}</div>`;
+    host.firstElementChild.v3in = i;
+    host.querySelector('.v3-up__open').addEventListener('click', () => i.click());
+  };
+
+  window.v3Up = { MAXN, scan, mirror, set: (i, list) => { if (!i) return; make(i); put(i, list || []); }, names: i => (held.get(i) || []).map(f => f.name) };
+  ready(() => {
+    scan();
+    new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches('input[type="file"]') || n.querySelector('input[type="file"]'))))) scan(); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(() => document.querySelectorAll('.v3-up__in').forEach(draw)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  });
 })();
 
 (() => {
@@ -2888,7 +3028,7 @@ try {
   const registerForm = () => {
     const f = st.form;
     const opt = (list, v) => list.map(x => { const val = Array.isArray(x) ? x[0] : x, lab = Array.isArray(x) ? T(x[0], x[1]) : x; return `<option value="${esc(val)}"${val === v ? ' selected' : ''}>${esc(lab)}</option>`; }).join('');
-    const doc = d => { const have = (f.docs || {})[d[0]]; return field('v3d-' + d[0], T(d[1], d[2]), `<input id="v3d-${d[0]}" type="file" accept="application/pdf,.pdf"${desc('v3d-' + d[0])} required>${have ? `<p class="v3-have">${ico.ok}<span>${esc(have.name)} (${Math.max(1, Math.round(have.size / 1024))} KB)</span></p>` : ''}`, true, (d[0] === 'auth' ? T('The "Board Resolution or Authorisation Letter" document proves the organisation has authorised the above Authorised Signatory for the mentioned entity.', '"बोर्ड संकल्प या प्राधिकार पत्र" दस्तावेज़ यह प्रमाणित करता है कि संस्था ने ऊपर दिए गए अधिकृत हस्ताक्षरकर्ता को उल्लिखित संस्था के लिए अधिकृत किया है।') + ' ' : '') + T(`PDF, up to ${MAXMB} MB.`, `पीडीएफ, ${MAXMB} एमबी तक।`)); };
+    const doc = d => { return field('v3d-' + d[0], T(d[1], d[2]), `<input id="v3d-${d[0]}" type="file" data-mb="${MAXMB}" accept="application/pdf,.pdf"${desc('v3d-' + d[0])} required>`, true, (d[0] === 'auth' ? T('The "Board Resolution or Authorisation Letter" document proves the organisation has authorised the above Authorised Signatory for the mentioned entity.', '"बोर्ड संकल्प या प्राधिकार पत्र" दस्तावेज़ यह प्रमाणित करता है कि संस्था ने ऊपर दिए गए अधिकृत हस्ताक्षरकर्ता को उल्लिखित संस्था के लिए अधिकृत किया है।') : '')); };
     return `<form class="v3-sform v3-reg" id="v3RegForm" novalidate>
         <p class="v3-card-sub">${st.reg ? T('Correct your registration', 'अपना पंजीकरण सुधारें') : T('Register your entity', 'अपनी संस्था पंजीकृत करें')}</p>
         <div class="v3-reg-docs" role="note"><strong>${T('Keep these PDFs ready before registering:', 'पंजीकरण से पहले ये पीडीएफ तैयार रखें:')}</strong><ul><li>${T('PAN of the entity', 'संस्था का पैन')}</li><li>${T('Board Resolution or Authorisation Letter', 'बोर्ड संकल्प या प्राधिकार पत्र')}</li><li>${T('Certificate of Incorporation or Registration', 'निगमन या पंजीकरण प्रमाणपत्र')}</li></ul></div>
@@ -3003,6 +3143,7 @@ try {
       ${s ? signedInBox(s) : `<div id="v3tp">${applicantPanel()}</div>`}`;
     $('#v3DemoWrap').innerHTML = window.SGMS && !SGMS.demo ? '' : demoBox();
     if (st.step === 'otp') tickResend();
+    if (st.step === 'register' && !s) DOCS.forEach(d => window.v3Up.set($('#v3d-' + d[0]), (st.form.docs || {})[d[0]]));   /* the files chosen stay in their boxes */
     if (focusSel) { const el = $(focusSel); if (el) el.focus(); }
     document.title = `${T('Sign In', 'साइन इन')} | ${T('Khelo India Sports Goods Manufacturing Scheme', 'खेलो इंडिया खेल सामग्री विनिर्माण स्कीम')}`;
   };
@@ -3066,7 +3207,7 @@ try {
     f.entity = (v('v3rEntity') || '').trim(); f.type = v('v3rType') || ''; f.pan = (v('v3rPan') || '').trim().toUpperCase(); f.cin = (v('v3rCin') || '').trim().toUpperCase();
     f.state = v('v3rState') || ''; f.nodal = (v('v3rNodal') || '').trim(); f.desig = (v('v3rDesig') || '').trim(); f.email = (v('v3rEmail') || '').trim(); f.mobile = (v('v3rMob') || '').trim();
     f.decl = !!($('#v3rDecl') || {}).checked; f.docs = f.docs || {};
-    DOCS.forEach(d => { const inp = $('#v3d-' + d[0]); const file = inp && inp.files && inp.files[0]; if (file) f.docs[d[0]] = { fileKey: inp.dataset.v3key || '', name: file.name, size: file.size, type: file.type, bad: !/pdf$/i.test(file.type || '') && !/\.pdf$/i.test(file.name), big: file.size > MAXMB * 1048576 }; });
+    DOCS.forEach(d => { const inp = $('#v3d-' + d[0]); if (inp) f.docs[d[0]] = [...(inp.files || [])]; });   /* the box refuses a file that is not a PDF or is too large */
   };
   const submitReg = () => {
     readForm(); const f = st.form, E = {};
@@ -3082,12 +3223,12 @@ try {
     if (!/^[6-9]\d{9}$/.test(f.mobile)) E.v3rMob = T('Enter a valid 10-digit mobile number.', 'मान्य 10 अंकों का मोबाइल नंबर दर्ज करें।');
     else if (!st.reg && load().some(r => r.mobile === f.mobile && r.status === 'returned')) E.v3rMob = T('This number has a registration returned for correction. Sign in with it to correct and resubmit the registration.', 'इस नंबर का पंजीकरण सुधार के लिए लौटाया गया है। पंजीकरण सुधारकर दोबारा जमा करने के लिए इससे साइन इन करें।');
     else if (load().some(r => r.mobile === f.mobile && r.status !== 'returned' && (!st.reg || r.id !== st.reg.id))) E.v3rMob = T('This mobile number is already registered. Sign in with it instead.', 'यह मोबाइल नंबर पहले से पंजीकृत है। इसके बजाय इससे साइन इन करें।');
-    DOCS.forEach(d => { const x = f.docs[d[0]]; if (!x) E['v3d-' + d[0]] = T(`Upload the ${d[1]}.`, `${d[2]} अपलोड करें।`); else if (x.bad) { E['v3d-' + d[0]] = T(`The ${d[1]} must be a PDF file.`, `${d[2]} पीडीएफ फ़ाइल होनी चाहिए।`); delete f.docs[d[0]]; } else if (x.big) { E['v3d-' + d[0]] = T(`The ${d[1]} is larger than ${MAXMB} MB.`, `${d[2]} ${MAXMB} एमबी से बड़ा है।`); delete f.docs[d[0]]; } });
+    DOCS.forEach(d => { if (!(f.docs[d[0]] || []).length) E['v3d-' + d[0]] = T(`Upload the ${d[1]}.`, `${d[2]} अपलोड करें।`); });
     if (!f.decl) E.v3rDecl = T('Accept the declaration to submit.', 'जमा करने के लिए घोषणा स्वीकार करें।');
     st.errors = E;
     if (Object.keys(E).length) return render('#v3ErrSum');
     const sr = SGMS.submitRegistration({ id: st.reg ? st.reg.id : null, entity: f.entity, type: f.type, pan: f.pan, cin: f.cin, state: f.state, nodal: f.nodal, desig: f.desig, email: f.email, mobile: f.mobile, decl: f.decl,
-      docs: DOCS.map(d => ({ key: d[0], file: f.docs[d[0]].name, size: f.docs[d[0]].size, fileKey: f.docs[d[0]].fileKey || '' })) });
+      docs: DOCS.map(d => { const [one, ...more] = f.docs[d[0]].map(x => { const k = window.v3Files && window.v3Files.find(x.name, x.size); return { file: x.name, size: x.size, fileKey: (k && k.k) || '' }; }); return Object.assign({ key: d[0] }, one, more.length ? { more } : {}); }) });
     if (!sr.ok) {
       st.errors = {}; Object.keys(sr.errors || {}).forEach(k => { const m = sr.errors[k]; st.errors[k] = T(m[0], m[1]); });
       if (!Object.keys(st.errors).length) st.errors.v3rEntity = T(sr.en || 'The registration was not saved.', sr.hi || 'पंजीकरण सहेजा नहीं गया।');
@@ -3329,7 +3470,7 @@ try {
         <td>${esc(r.id)}<br><small>${K.fmtDay(r.submittedAt)}</small></td>
         <td><b>${esc(r.entity)}</b><br><small>${esc(r.type)}; PAN ${esc(r.pan)}${r.cin ? '; ' + esc(r.cin) : ''}; ${esc(r.state)}</small></td>
         <td>${esc(r.nodal)}, ${esc(r.desig)}<br><small>${esc(r.email)}; +91 ${esc(String(r.mobile).replace(/^(\d{2})\d{6}(\d{2})$/, '$1XXXXXX$2'))}</small></td>
-        <td><ul class="v3-ul v3-ul--tight v3-reg-docs">${(r.docs || []).map(d => `<li>${esc(d.name)}: ${window.v3Files ? window.v3Files.linkFor(d.file, d.size) : esc(d.file)}</li>`).join('')}</ul></td>
+        <td><ul class="v3-ul v3-ul--tight v3-reg-docs">${(r.docs || []).map(d => `<li>${esc(d.name)}: ${[d, ...(d.more || [])].map(x => (window.v3Files ? window.v3Files.linkFor(x.file, x.size) : esc(x.file))).join(', ')}</li>`).join('')}</ul></td>
         <td><span class="v3-state v3-state--${r.status}">${T((ST[r.status] || ST.pending)[0], (ST[r.status] || ST.pending)[1])}</span>${r.remarks ? `<br><small data-v3-typed="1">${esc(r.remarks)}</small>` : ''}</td>
         <td class="v3-actions">${r.status === 'pending' ? `<button type="button" class="btn btn--solid btn--sm" data-v3reg="verify" data-id="${esc(r.id)}">${T('Verify', 'सत्यापित करें')}<span class="v3-sr"> ${esc(r.id)}</span></button><button type="button" class="btn btn--outline btn--sm" data-v3reg="return" data-id="${esc(r.id)}">${T('Return', 'लौटाएं')}<span class="v3-sr"> ${esc(r.id)}</span></button>` : '-'}</td>
       </tr>`).join('')}</tbody></table></div>`;
@@ -3450,7 +3591,7 @@ try {
   };
 
   document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('[data-v3desk]');
+    const b = e.target.closest && e.target.closest('button[data-v3desk]');   /* the page itself carries the name of its desk too */
     if (b && cur) {
       if (b.dataset.v3vtab) window.__v3VerifyTab = b.dataset.v3vtab;
       if (b.dataset.v3desk !== cur.id) switchDesk(cur.who, b.dataset.v3desk);
@@ -3643,10 +3784,9 @@ try {
 
   const uploads = st => {
     const a = st.an, list = docs(a), err = st.errors.v3AnList, ferr = st.errors.v3AnFiles;
-    const chosen = a.files.length ? `<ul class="v3-files" aria-label="${T('Files added', 'जोड़ी गई फ़ाइलें')}">${a.files.map(f => `<li><span class="v3-files__n">${esc(f.name)}</span><span class="v3-files__s">${kb(f.size)}</span><button type="button" class="v3-linkbtn" data-v3ap="anremove" data-key="${f.key}">${T('Remove', 'हटाएं')}<span class="v3-sr"> ${esc(f.name)}</span></button></li>`).join('')}</ul>` : '';
     const opts = v => `<option value="">${T('Not yet attached', 'अभी संलग्न नहीं')}</option>${a.files.map(f => `<option value="${f.key}"${f.key === v ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}`;
     const done = list.filter(d => a.assign[d.i]).length;
-    return `<div class="v3-f${ferr ? ' has-err' : ''}"><label for="v3AnFiles">${T('Add your files', 'अपनी फ़ाइलें जोड़ें')}</label><input type="file" id="v3AnFiles" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple${ferr ? ' aria-invalid="true" aria-describedby="v3AnFiles-e"' : ''}>${ferr ? `<p class="v3-err" id="v3AnFiles-e">${esc(ferr)}</p>` : ''}${chosen}</div>
+    return `<div class="v3-f${ferr ? ' has-err' : ''}"><label for="v3AnFiles">${T('Add your files', 'अपनी फ़ाइलें जोड़ें')}</label><input type="file" id="v3AnFiles" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple${ferr ? ' aria-invalid="true" aria-describedby="v3AnFiles-e"' : ''}>${ferr ? `<p class="v3-err" id="v3AnFiles-e">${esc(ferr)}</p>` : ''}</div>
       <div class="v3-f${err ? ' has-err' : ''}" id="v3AnList" tabindex="-1"><p class="v3-elig__k" id="v3AnListH">${T(`Document checklist: ${done} of ${list.length} attached`, `दस्तावेज़ जांच सूची: ${list.length} में से ${done} संलग्न`)}</p>${err ? `<p class="v3-err" id="v3AnList-e">${esc(err)}</p>` : ''}
         <div class="table-wrap"><table class="v3-table v3-table--docs"><caption class="v3-sr">${T('Documents needed, and the file that contains each', 'आवश्यक दस्तावेज़, और हर एक वाली फ़ाइल')}</caption><thead><tr><th scope="col">${T('Document', 'दस्तावेज़')}</th><th scope="col">${T('File that contains it', 'जिस फ़ाइल में है')}</th></tr></thead>
         <tbody>${list.map(d => `<tr><th scope="row"><label for="v3AnDoc${d.i}">${esc(label(d.name))}</label></th><td><select id="v3AnDoc${d.i}" data-andoc="${d.i}"${err && !a.assign[d.i] ? ' aria-invalid="true" aria-describedby="v3AnList-e"' : ''}>${opts(a.assign[d.i])}</select></td></tr>`).join('')}</tbody></table></div></div>`;
@@ -3741,9 +3881,10 @@ try {
   const AN = () => window.v3Anchor, isAnchor = c => c === '1.2' && !!AN();
   const FMS = () => window.v3Forms, hasFm = c => !!FMS() && FMS().has(c);
   const slotsOf = c => { const r = regOf(); return hasFm(c) ? FMS().slots(c, st, r ? r.type : '') : isAnchor(c) && st.an && AN().slots ? AN().slots(st.an) : []; };
-  const slotFiles = c => slotsOf(c).map(x => [x, st.slots[x[0]]]).filter(p => p[1]);
+  const slotFiles = c => slotsOf(c).map(x => [x, st.slots[x[0]] || []]).filter(p => p[1].length);   /* the files of each document, one or more */
+  const noSlot = x => !x[5] && !(st.slots[x[0]] || []).length;
   const kindMsg = c => { const r = regOf(); return r && FMS() ? FMS().allowed(c, r.type) : ''; };
-  const MAXMB = 10, MAXFILES = 20;
+  const MAXMB = 10, MAXFILES = 20, MAXSLOT = 10;
   const st = { step: 1, code: '', forms: [], other: [], slots: {}, entity: '', decl: false, errors: {}, done: null, an: null };
   const closedText = () => T('The Call for Proposals of this Sub-component is not open, so an application cannot be made now.', 'इस उप-घटक का प्रस्ताव आमंत्रण खुला नहीं है, इसलिए अभी आवेदन नहीं किया जा सकता।');
   let pendingSignIn = false;
@@ -3804,11 +3945,15 @@ try {
       <p class="v3-row"><button type="submit" class="btn btn--solid">${T('Continue', 'आगे बढ़ें')}</button></p>
     </form>`;
 
-  const fileList = (list, kind) => list.length ? `<ul class="v3-files" aria-label="${kind === 'forms' ? T('Application Form and Annexures chosen', 'चुने गए आवेदन प्रपत्र और अनुलग्नक') : T('Other documents chosen', 'चुने गए अन्य दस्तावेज़')}">${list.map((f, i) => `<li><span class="v3-files__n">${esc(f.name)}</span><span class="v3-files__s">${kb(f.size)}</span><button type="button" class="v3-linkbtn" data-v3ap="remove" data-kind="${kind}" data-i="${i}">${T('Remove', 'हटाएं')}<span class="v3-sr"> ${esc(f.name)}</span></button></li>`).join('')}</ul>` : '';
+  /* the files chosen are put back into their boxes each time the page is drawn (v3Up shows them) */
+  const fillBoxes = () => {
+    $$('#v3ApBody input[type="file"]').forEach(i => window.v3Up.set(i, i.id === 'v3ApForms' ? st.forms : i.id === 'v3ApOther' ? st.other : i.id === 'v3AnFiles' ? st.an.files.map(f => f.file) : st.slots[i.id.slice(5)]));
+  };
+  const listed = list => (list.length > 1 ? list.map((f, i) => `${i + 1}. ${esc(f.name)}`).join('<br>') : list.map(f => esc(f.name)).join(''));
 
   const slotBox = x => {
-    const id = 'v3Sl_' + x[0], f = st.slots[x[0]];
-    return `<div class="v3-f${st.errors[id] ? ' has-err' : ''}"><label for="${id}">${T(x[1], x[2])}${x[5] ? ` <small>(${T('if applicable', 'यदि लागू हो')})</small>` : ' <span class="v3-req" aria-hidden="true">*</span>'}</label><input type="file" id="${id}" accept="application/pdf,.pdf"${x[5] ? '' : ' aria-required="true"'}${st.errors[id] ? ` aria-invalid="true" aria-describedby="${id}-e"` : ''}>${errLine(id)}${f ? `<ul class="v3-files" aria-label="${T('File chosen', 'चुनी गई फ़ाइल')}"><li><span class="v3-files__n">${esc(f.name)}</span><span class="v3-files__s">${kb(f.size)}</span><button type="button" class="v3-linkbtn" data-v3ap="unslot" data-key="${x[0]}">${T('Remove', 'हटाएं')}<span class="v3-sr"> ${esc(f.name)}</span></button></li></ul>` : ''}</div>`;
+    const id = 'v3Sl_' + x[0];
+    return `<div class="v3-f${st.errors[id] ? ' has-err' : ''}"><label for="${id}">${T(x[1], x[2])}${x[5] ? ` <small>(${T('if applicable', 'यदि लागू हो')})</small>` : ' <span class="v3-req" aria-hidden="true">*</span>'}</label><input type="file" id="${id}" accept="application/pdf,.pdf"${x[5] ? '' : ' aria-required="true"'}${st.errors[id] ? ` aria-invalid="true" aria-describedby="${id}-e"` : ''}>${errLine(id)}</div>`;
   };
 
   const step2 = s => {
@@ -3832,8 +3977,8 @@ try {
       ${hasFm(c) && FMS().noFormats(c, st) ? `<section class="v3-apsec" aria-labelledby="v3ApDl"><h3 id="v3ApDl">${T('1. Prepare the documents', '1. दस्तावेज़ तैयार करें')}</h3><p>${T('No format is prescribed for an additional zone. Prepare the documents listed below (Clause 12.1).', 'अतिरिक्त क्षेत्र के लिए कोई प्रारूप निर्धारित नहीं है। नीचे दिए गए दस्तावेज़ तैयार करें (खंड 12.1)।')}</p></section>` : `<section class="v3-apsec" aria-labelledby="v3ApDl"><h3 id="v3ApDl">${(ap || {}).noAppForm ? T('1. Download the Annexure', '1. अनुलग्नक डाउनलोड करें') : T('1. Download the formats', '1. प्रारूप डाउनलोड करें')}</h3><p>${(ap || {}).noAppForm ? T('Download the Annexure for your kind of support. It lists the documents to file and gives the format of the project report (Part C).', 'अपनी सहायता के प्रकार का अनुलग्नक डाउनलोड करें। उसमें जमा किए जाने वाले दस्तावेज़ और परियोजना रिपोर्ट का प्रारूप (भाग C) है।') : (ap || {}).formsName ? T(`Download the ${ap.formsName[0]} of this Sub-component, fill them in and sign them.`, `इस उप-घटक के ${ap.formsName[1]} डाउनलोड करें, उन्हें भरें और हस्ताक्षर करें।`) : T('Download the Application Form and Annexures of this Sub-component, fill them in and sign them.', 'इस उप-घटक का आवेदन प्रपत्र और अनुलग्नक डाउनलोड करें, उन्हें भरें और हस्ताक्षर करें।')}</p>${dl}</section>`}
       <section class="v3-apsec" aria-labelledby="v3ApUp"><h3 id="v3ApUp">${hasFm(c) && FMS().noFormats(c, st) ? T('2. Upload them', '2. उन्हें अपलोड करें') : (ap || {}).noAppForm ? T('2. Upload your documents', '2. अपने दस्तावेज़ अपलोड करें') : T('2. Upload them, filled and signed', '2. उन्हें भरकर और हस्ताक्षर करके अपलोड करें')}</h3>
         ${(() => { const L = hasFm(c) ? FMS().checklist(c, st) : []; return L.length ? `<p class="v3-hint" id="v3ApList-h">${T('Your files must contain:', 'आपकी फ़ाइलों में ये होने चाहिए:')}</p><ul class="v3-ul v3-checklist" aria-labelledby="v3ApList-h">${L.map(x => `<li>${esc(T(x[0], x[1]))}</li>`).join('')}</ul>` : ''; })()}
-        ${slotsOf(c).length ? `<p class="v3-hint">${T(`One PDF for each document, up to ${MAXMB} MB each.`, `हर दस्तावेज़ की एक पीडीएफ, प्रत्येक ${MAXMB} एमबी तक।`)}</p>${slotsOf(c).map(slotBox).join('')}` : hasFm(c) && FMS().slotsWait(c, st) ? `<p class="v3-note">${T('Choose the kind of support above to see the documents to upload.', 'अपलोड किए जाने वाले दस्तावेज़ देखने के लिए ऊपर सहायता का प्रकार चुनें।')}</p>` : isAnchor(c) ? AN().uploads(st) : `<div class="v3-f${st.errors.v3ApForms ? ' has-err' : ''}"><label for="v3ApForms">${hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the additional zone', 'अतिरिक्त क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक')} <span class="v3-req" aria-hidden="true">*</span></label><input type="file" id="v3ApForms" accept="application/pdf,.pdf" multiple aria-required="true"${st.errors.v3ApForms ? ' aria-invalid="true" aria-describedby="v3ApForms-e"' : ''}>${errLine('v3ApForms')}${fileList(st.forms, 'forms')}</div>`}
-        <div class="v3-f${st.errors.v3ApOther ? ' has-err' : ''}"><label for="v3ApOther">${T('Other supporting documents (if any)', 'अन्य सहायक दस्तावेज़ (यदि हों)')}</label><input type="file" id="v3ApOther" accept="application/pdf,.pdf" multiple${st.errors.v3ApOther ? ' aria-invalid="true" aria-describedby="v3ApOther-e"' : ''}>${errLine('v3ApOther')}${fileList(st.other, 'other')}</div>
+        ${slotsOf(c).length ? `<p class="v3-hint">${T('Attach each document in its own box. If a document is in parts, add all its files in the same box.', 'हर दस्तावेज़ उसके अपने बॉक्स में संलग्न करें। यदि कोई दस्तावेज़ कई भागों में है, तो उसकी सभी फ़ाइलें उसी बॉक्स में जोड़ें।')}</p>${slotsOf(c).map(slotBox).join('')}` : hasFm(c) && FMS().slotsWait(c, st) ? `<p class="v3-note">${T('Choose the kind of support above to see the documents to upload.', 'अपलोड किए जाने वाले दस्तावेज़ देखने के लिए ऊपर सहायता का प्रकार चुनें।')}</p>` : isAnchor(c) ? AN().uploads(st) : `<div class="v3-f${st.errors.v3ApForms ? ' has-err' : ''}"><label for="v3ApForms">${hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the additional zone', 'अतिरिक्त क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक')} <span class="v3-req" aria-hidden="true">*</span></label><input type="file" id="v3ApForms" accept="application/pdf,.pdf" multiple aria-required="true"${st.errors.v3ApForms ? ' aria-invalid="true" aria-describedby="v3ApForms-e"' : ''}>${errLine('v3ApForms')}</div>`}
+        <div class="v3-f${st.errors.v3ApOther ? ' has-err' : ''}"><label for="v3ApOther">${T('Other supporting documents (if any)', 'अन्य सहायक दस्तावेज़ (यदि हों)')}</label><input type="file" id="v3ApOther" accept="application/pdf,.pdf" multiple${st.errors.v3ApOther ? ' aria-invalid="true" aria-describedby="v3ApOther-e"' : ''}>${errLine('v3ApOther')}</div>
       </section>
       <p class="v3-row"><button type="button" class="btn btn--outline" data-v3ap="goto" data-step="1">${T('Back', 'पीछे')}</button><button type="submit" class="btn btn--solid">${T('Continue', 'आगे बढ़ें')}</button></p>
     </form>`;
@@ -3845,8 +3990,8 @@ try {
     const an = isAnchor(c) ? st.an : null;
     const files = an && !slotsOf(c).length
       ? AN().docs(an).map(d => { const f = an.files.find(x => x.key === an.assign[d.i]); return `<span>${esc(hi() && window.cipsHiTr ? window.cipsHiTr(d.name) : d.name)}</span>: <b>${esc(f ? f.name : '')}</b>`; }).join('<br>')
-      : slotsOf(c).length ? slotsOf(c).map(x => `<span>${esc(T(x[1], x[2]))}</span>: <b>${st.slots[x[0]] ? esc(st.slots[x[0]].name) : T('Not attached', 'संलग्न नहीं')}</b>`).join('<br>')
-      : st.forms.map(f => esc(f.name)).join('<br>');
+      : slotsOf(c).length ? slotsOf(c).map(x => `<span>${esc(T(x[1], x[2]))}</span>: <b>${(L => (L.length ? L.map((f, i) => (L.length > 1 ? `${i + 1}. ` : '') + esc(f.name)).join(', ') : T('Not attached', 'संलग्न नहीं')))(st.slots[x[0]] || [])}</b>`).join('<br>')
+      : listed(st.forms);
     const rows = [
       [T('Sub-component', 'उप-घटक'), esc(title(c)), 1],
       [T('Entity', 'संस्था'), esc(entityName()), r ? 0 : 2],
@@ -3854,7 +3999,7 @@ try {
       ...(an ? AN().rowsOf(AN().answers(an)).map(x => [esc(x[0]), esc(x[1]), 2]) : []),
       ...(hasFm(c) ? FMS().answers(st, c).map(x => [x[0], x[1], 2]) : []),
       [an && !slotsOf(c).length ? T('Documents in the checklist', 'जांच सूची के दस्तावेज़') : slotsOf(c).length ? T('Documents', 'दस्तावेज़') : hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the additional zone', 'अतिरिक्त क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक'), files, 2],
-      [T('Other supporting documents', 'अन्य सहायक दस्तावेज़'), st.other.length ? st.other.map(f => esc(f.name)).join('<br>') : T('None', 'कोई नहीं'), 2]
+      [T('Other supporting documents', 'अन्य सहायक दस्तावेज़'), st.other.length ? listed(st.other) : T('None', 'कोई नहीं'), 2]
     ];
     const comb = an && an.combined;
     const combined = an && !slotsOf(c).length ? `<div class="v3-f"><p class="v3-row"><button type="button" class="btn btn--outline" data-v3ap="combine">${T('Prepare one combined PDF (optional)', 'एक संयुक्त पीडीएफ बनाएं (वैकल्पिक)')}</button></p>${comb ? `<p class="v3-have" role="status"><a data-v3combined href="${comb.url}" download="${esc(comb.name)}">${T('Download the combined PDF', 'संयुक्त पीडीएफ डाउनलोड करें')} (${comb.pages} ${T('pages', 'पृष्ठ')}, ${kb(comb.size)})</a>${comb.skipped ? ` <span>${T(`${comb.skipped} file(s) could not be read into it and are listed on its first page.`, `${comb.skipped} फ़ाइल(ें) इसमें नहीं जुड़ सकीं; वे इसके पहले पृष्ठ पर सूचीबद्ध हैं।`)}</span>` : ''}</p>` : ''}</div>` : '';
@@ -3905,6 +4050,7 @@ try {
     else if (st.done) html = stepper() + ack();
     else html = stepper() + (st.step === 1 ? step1() : st.step === 2 ? step2(s) : step3(s));
     body.innerHTML = html;
+    fillBoxes();
     K.cardTables(body);
     const f = focusSel === false ? null : $(focusSel || (Object.keys(st.errors).length ? '#v3ApErr' : '#v3ApH'));
     if (f) f.focus({ preventScroll: false });
@@ -3924,27 +4070,41 @@ try {
       if (AN().IDS[t.id]) { readStep2(); delete st.errors[t.id]; if (AN().RERENDER.includes(t.id)) render('#' + t.id); return; }
       if (t.dataset.andoc != null) { readStep2(); if (t.value) st.an.assign[t.dataset.andoc] = t.value; else delete st.an.assign[t.dataset.andoc]; st.an.combined = null; st.errors = {}; render('#' + t.id); return; }
       if (t.id === 'v3AnFiles') {
-        const chosen = [...(t.files || [])]; readStep2();
-        AN().addFiles(st.an, chosen).then(bad => { st.errors = {}; if (bad.length) st.errors.v3AnFiles = bad.join(' '); render(bad.length ? '#v3ApErr' : '#v3AnFiles'); if (!bad.length) say(T('File added.', 'फ़ाइल जोड़ी गई।')); });
+        const all = [...(t.files || [])], chosen = all.filter(f => !st.an.files.some(x => x.file === f)); readStep2();
+        st.an.files.filter(x => !all.includes(x.file)).forEach(x => AN().removeFile(st.an, x.key));
+        AN().addFiles(st.an, chosen).then(bad => { st.errors = {}; if (bad.length) st.errors.v3AnFiles = bad.join(' '); render(bad.length ? '#v3ApErr' : '#v3AnFiles'); if (!bad.length && chosen.length) say(T('File added.', 'फ़ाइल जोड़ी गई।')); });
         return;
       }
     }
     if (/^v3Sl_/.test(t.id)) {
       readStep2();
-      const f = (t.files || [])[0]; if (!f) return;
-      st.errors = {};
-      if (!(/pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name))) st.errors[t.id] = T(`${f.name} is not a PDF file.`, `${f.name} पीडीएफ फ़ाइल नहीं है।`);
-      else if (f.size > MAXMB * 1048576) st.errors[t.id] = T(`${f.name} is larger than ${MAXMB} MB.`, `${f.name} ${MAXMB} एमबी से बड़ी है।`);
-      const done = () => { const bad = !!st.errors[t.id]; if (!bad) st.slots[t.id.slice(5)] = f; render(bad ? '#v3ApErr' : '#' + t.id); if (!bad) say(T('File added.', 'फ़ाइल जोड़ी गई।')); };
-      /* 1.2 also looks inside the file, as its upload always did */
-      if (!st.errors[t.id] && isAnchor(st.code) && AN().check) { AN().check(f).then(m => { if (m) st.errors[t.id] = m; done(); }); return; }
-      done();
+      const key = t.id.slice(5), was = st.slots[key] || [], all = [...(t.files || [])], kept = all.filter(f => was.includes(f)), bad = [];
+      const gone = was.filter(f => !all.includes(f));
+      const done = () => {
+        st.errors = bad.length ? { [t.id]: bad.join(' ') } : {};
+        if (kept.length) st.slots[key] = kept; else delete st.slots[key];
+        render(bad.length ? '#v3ApErr' : '#' + t.id);
+        if (!bad.length) say(gone.length ? T(`${gone[0].name} removed.`, `${gone[0].name} हटाई गई।`) : T('File added.', 'फ़ाइल जोड़ी गई।'));
+      };
+      (async () => {
+        for (const f of all.filter(x => !was.includes(x))) {
+          let m = '';
+          if (!(/pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name))) m = T(`${f.name} is not a PDF file.`, `${f.name} पीडीएफ फ़ाइल नहीं है।`);
+          else if (f.size > MAXMB * 1048576) m = T(`${f.name} is larger than ${MAXMB} MB.`, `${f.name} ${MAXMB} एमबी से बड़ी है।`);
+          else if (kept.length >= MAXSLOT) m = T(`At most ${MAXSLOT} files can be attached for one document.`, `एक दस्तावेज़ के लिए अधिकतम ${MAXSLOT} फ़ाइलें संलग्न की जा सकती हैं।`);
+          /* 1.2 also looks inside the file, as its upload always did */
+          else if (isAnchor(st.code) && AN().check) m = await AN().check(f);
+          if (m) bad.push(m); else kept.push(f);
+        }
+        done();
+      })();
       return;
     }
     if (t.id !== 'v3ApForms' && t.id !== 'v3ApOther') return;
     readStep2();
-    const list = t.id === 'v3ApForms' ? st.forms : st.other, key = t.id, bad = [];
-    [...(t.files || [])].forEach(f => {
+    const list = t.id === 'v3ApForms' ? st.forms : st.other, key = t.id, bad = [], all = [...(t.files || [])];
+    const gone = list.filter(f => !all.includes(f)); gone.forEach(f => list.splice(list.indexOf(f), 1));
+    all.filter(f => !list.includes(f)).forEach(f => {
       const pdf = /pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name);
       if (!pdf) bad.push(T(`${f.name} is not a PDF file.`, `${f.name} पीडीएफ फ़ाइल नहीं है।`));
       else if (f.size > MAXMB * 1048576) bad.push(T(`${f.name} is larger than ${MAXMB} MB.`, `${f.name} ${MAXMB} एमबी से बड़ी है।`));
@@ -3954,7 +4114,7 @@ try {
     st.errors = {};
     if (bad.length) st.errors[key] = bad.join(' ');
     render(bad.length ? '#v3ApErr' : '#' + key);
-    if (!bad.length) say(T('File added.', 'फ़ाइल जोड़ी गई।'));
+    if (!bad.length) say(gone.length ? T(`${gone[0].name} removed.`, `${gone[0].name} हटाई गई।`) : T('File added.', 'फ़ाइल जोड़ी गई।'));
   }
   function onClick(e) {
     if (K.errLink(e)) return;
@@ -3963,10 +4123,7 @@ try {
     if (a === 'signin') { e.preventDefault(); pendingSignIn = true; if (window.v3OpenSignIn) window.v3OpenSignIn(); }
     else if (a === 'register') { pendingSignIn = true; if (window.openRegisterModal) window.openRegisterModal(); }
     else if (a === 'goto') { readStep2(); st.errors = {}; st.step = +b.dataset.step; render(); }
-    else if (a === 'anremove') { readStep2(); const f = AN().removeFile(st.an, b.dataset.key); st.errors = {}; render('#v3AnFiles'); if (f) say(T(`${f.name} removed.`, `${f.name} हटाई गई।`)); }
-    else if (a === 'unslot') { readStep2(); const k = b.dataset.key, f = st.slots[k]; delete st.slots[k]; st.errors = {}; render('#v3Sl_' + k); if (f) say(T(`${f.name} removed.`, `${f.name} हटाई गई।`)); }
     else if (a === 'combine') { b.disabled = true; AN().combine(st.an, entityName()).then(() => render('a[data-v3combined]')).catch(err => { console.error('v3 combine', err); b.disabled = false; say(T('The combined PDF could not be prepared. Your files are unchanged.', 'संयुक्त पीडीएफ नहीं बन सकी। आपकी फ़ाइलें वैसी ही हैं।')); }); }
-    else if (a === 'remove') { readStep2(); const list = b.dataset.kind === 'forms' ? st.forms : st.other; const f = list.splice(+b.dataset.i, 1)[0]; st.errors = {}; render('#' + (b.dataset.kind === 'forms' ? 'v3ApForms' : 'v3ApOther')); if (f) say(T(`${f.name} removed.`, `${f.name} हटाई गई।`)); }
     else if (a === 'track') { if (st.done && typeof goTrack === 'function') goTrack(st.done.id); }
     else if (a === 'print') window.print();
     else if (a === 'again') { reset(); render(); }
@@ -3986,7 +4143,7 @@ try {
       if (kindMsg(st.code)) st.errors.v3ApCode = kindMsg(st.code);
       if (hasFm(st.code)) FMS().validate(st, st.code, st.errors);
       if (isAnchor(st.code)) AN().validate(st.an, st.errors);
-      if (slotsOf(st.code).length) slotsOf(st.code).filter(x => !x[5] && !st.slots[x[0]]).forEach(x => { st.errors['v3Sl_' + x[0]] = T(`Upload: ${x[1]}.`, `अपलोड करें: ${x[2]}।`); });
+      if (slotsOf(st.code).length) slotsOf(st.code).filter(noSlot).forEach(x => { st.errors['v3Sl_' + x[0]] = T(`Upload: ${x[1]}.`, `अपलोड करें: ${x[2]}।`); });
       else if (!isAnchor(st.code) && !st.forms.length && !(hasFm(st.code) && FMS().slotsWait(st.code, st))) st.errors.v3ApForms = hasFm(st.code) && FMS().noFormats(st.code, st) ? T('Upload the documents for the additional zone.', 'अतिरिक्त क्षेत्र के दस्तावेज़ अपलोड करें।') : T('Upload the Application Form and Annexures, filled and signed.', 'भरा हुआ और हस्ताक्षरित आवेदन प्रपत्र और अनुलग्नक अपलोड करें।');
       if (Object.keys(st.errors).length) return render();
       st.step = 3; return render();
@@ -4006,7 +4163,7 @@ try {
     const s = sess(); if (!s || s.role || !st.code || !canApply(st.code)) return;
     let an = null;
     if (isAnchor(st.code)) { const E = {}; AN().validate(st.an, E); if (Object.keys(E).length) { st.step = 2; st.errors = E; return render(); } an = AN().record(st.an); }
-    if (slotsOf(st.code).length ? slotsOf(st.code).some(x => !x[5] && !st.slots[x[0]]) : !an && !st.forms.length) return;
+    if (slotsOf(st.code).length ? slotsOf(st.code).some(noSlot) : !an && !st.forms.length) return;
     if (kindMsg(st.code)) { st.step = 1; st.errors = { v3ApCode: kindMsg(st.code) }; return render(); }
     let fm = null;
     if (hasFm(st.code)) { const E = {}; FMS().validate(st, st.code, E); if (Object.keys(E).length) { st.step = 2; st.errors = E; return render(); } fm = FMS().record(st, st.code); }
@@ -4018,7 +4175,7 @@ try {
       id, refNo: id, code: c, title: C.title || title(c), group: c[0] === '1' ? 'incentives' : 'interventions',
       applicantEmail: s.email, applicantName: s.name, entityName: entityName(),
       values: an ? an.values : fm ? fm.values : {}, eligibility: an ? an.eligibility : fm && c !== '2.2' && c !== '2.3' ? { status: 'declared', title: 'Declared by the applicant on the short form; to be checked at scrutiny', flags: fm.flags } : { status: 'not-assessed', title: 'Not assessed online; checked at scrutiny' },
-      docs: slotsOf(c).length ? slotFiles(c).map(p => ({ name: p[0][1], uploaded: true, fileName: p[1].name, size: p[1].size, flagged: false, comment: '', versions: [] })) : st.forms.map((f, i) => ({ name: (n => st.forms.length > 1 ? `${n}, file ${i + 1} of ${st.forms.length}` : n)(hasFm(st.code) && FMS().noFormats(st.code, st) ? 'Documents for the additional zone' : 'Application Form and Annexures'), uploaded: true, fileName: f.name, size: f.size, flagged: false, comment: '', versions: [] })),
+      docs: slotsOf(c).length ? slotFiles(c).map(([x, [f, ...more]]) => Object.assign({ name: x[1], uploaded: true, fileName: f.name, size: f.size, flagged: false, comment: '', versions: [] }, more.length ? { more: more.map(m => ({ fileName: m.name, size: m.size })) } : {})) : st.forms.map((f, i) => ({ name: (n => st.forms.length > 1 ? `${n}, file ${i + 1} of ${st.forms.length}` : n)(hasFm(st.code) && FMS().noFormats(st.code, st) ? 'Documents for the additional zone' : 'Application Form and Annexures'), uploaded: true, fileName: f.name, size: f.size, flagged: false, comment: '', versions: [] })),
       otherDocs: st.other.map(meta).concat(an ? an.extra : []),
       amount: null, amountUnit: null,
       stage: 'department_scrutiny', deficiency: false, deficiencyRemarks: '', resubmitCount: 0,
@@ -5187,7 +5344,7 @@ try {
     });
     if (letters && a.life.alter14) {
       const files = a.life.alter14.files;
-      if (files) letters.insertAdjacentHTML('beforeend', `<div class="v3-alter"><p><strong>${T('Revised statements (14.1)', 'संशोधित विवरण (14.1)')}</strong></p><ul class="r36-files">${files.map((f, i) => `<li>${esc(T(ALTER[i][0], ALTER[i][1]))}: ${esc(f.name)}</li>`).join('')}</ul></div>`);
+      if (files) letters.insertAdjacentHTML('beforeend', `<div class="v3-alter"><p><strong>${T('Revised statements (14.1)', 'संशोधित विवरण (14.1)')}</strong></p><ul class="r36-files">${files.map((f, i) => `<li>${esc(T(ALTER[i][0], ALTER[i][1]))}: ${[f, ...(f.more || [])].map(x => esc(x.name)).join(', ')}</li>`).join('')}</ul></div>`);
       else if (needAlter(a)) {
         /* the Sanction Order waits for them */
         const issue = $('[data-act-for="issue"]', letters); if (issue && /Sanction Order|स्वीकृति आदेश/i.test(issue.textContent)) issue.outerHTML = `<p class="r36-sub">${T('The AMC materially altered the scope or cost proposed in the Detailed Project Report. The Sanction Order can be issued once the applicant has submitted the revised implementation schedule, cost statement and facility-wise scope (14.1).', 'AMC ने विस्तृत परियोजना रिपोर्ट में प्रस्तावित कार्यक्षेत्र या लागत में महत्वपूर्ण बदलाव किया है। आवेदक के संशोधित कार्यान्वयन कार्यक्रम, लागत विवरण और सुविधा-वार कार्यक्षेत्र जमा करने के बाद ही स्वीकृति आदेश जारी हो सकता है (14.1)।')}</p>`;
@@ -6328,10 +6485,10 @@ try {
     const acc = $('[data-l36="accept"]', act);
     if (acc && !$('#v3LeadAcc', act)) {
       const box = acc.closest('.r36-act'), tick = $('label.check', box);
-      (tick || acc.closest('.actions')).insertAdjacentHTML('beforebegin', `<div class="field field--full"><label for="v3LeadAcc">${T('Project Lead\'s letter of acceptance of the terms and conditions of the Sanction Order (8.2)', 'स्वीकृति आदेश के निबंधन और शर्तों का प्रोजेक्ट लीड का स्वीकृति पत्र (8.2)')} <span class="r36-req">${T('(required)', '(आवश्यक)')}</span></label><input type="file" id="v3LeadAcc" accept="application/pdf,.pdf" aria-required="true" aria-describedby="v3LeadAcc-h"><span class="r36-hint" id="v3LeadAcc-h">${T('Signed by the Project Lead. PDF, up to 10 MB.', 'प्रोजेक्ट लीड के हस्ताक्षर सहित। पीडीएफ, 10 एमबी तक।')}</span></div>`);
+      (tick || acc.closest('.actions')).insertAdjacentHTML('beforebegin', `<div class="field field--full"><label for="v3LeadAcc">${T('Project Lead\'s letter of acceptance of the terms and conditions of the Sanction Order (8.2)', 'स्वीकृति आदेश के निबंधन और शर्तों का प्रोजेक्ट लीड का स्वीकृति पत्र (8.2)')} <span class="r36-req">${T('(required)', '(आवश्यक)')}</span></label><input type="file" id="v3LeadAcc" accept="application/pdf,.pdf" aria-required="true" aria-describedby="v3LeadAcc-h"><span class="r36-hint" id="v3LeadAcc-h">${T('Signed by the Project Lead.', 'प्रोजेक्ट लीड के हस्ताक्षर सहित।')}</span></div>`);
     }
     const lead = (a.life || {}).leadAcceptance, secL = $('details[data-sec="letters"] .r36-life__body', m);
-    if (lead && secL && !$('.v3-lead', secL)) secL.insertAdjacentHTML('beforeend', `<p class="r36-sub v3-lead">${esc(T('Project Lead\'s letter of acceptance (8.2)', 'प्रोजेक्ट लीड का स्वीकृति पत्र (8.2)'))}: ${lead.k ? `<a class="v3-fileopen" data-v3file="${esc(lead.k)}" href="${window.SGMS ? esc(SGMS.fileUrl(lead.k)) : '#'}" target="_blank" rel="noopener">${esc(lead.name)}</a>` : esc(lead.name)}</p>`);
+    if (lead && secL && !$('.v3-lead', secL)) secL.insertAdjacentHTML('beforeend', `<p class="r36-sub v3-lead">${esc(T('Project Lead\'s letter of acceptance (8.2)', 'प्रोजेक्ट लीड का स्वीकृति पत्र (8.2)'))}: ${[lead, ...(lead.more || [])].map(x => (x.k ? `<a class="v3-fileopen" data-v3file="${esc(x.k)}" href="${window.SGMS ? esc(SGMS.fileUrl(x.k)) : '#'}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name))).join(', ')}</p>`);
     /* an extension of the 60-day acceptance period runs to a date (23.2): the last desk enters it with its approval */
     $$('[data-l36="qok"]', m).forEach(b => {
       const q = ((a.life || {}).requests || []).find(x => x.id === b.dataset.k), row = b.closest('.actions');
@@ -7478,7 +7635,8 @@ try {
     const n2 = ((window.v3DocRename || {})[app.code] || {})[n];
     const d = (app.docs || []).find(x => x.name === n || (n2 && x.name === n2));
     const f = d && window.v3Files ? window.v3Files.find(d.fileName, +d.size, d.key, app.id) : null;
-    return f ? `<a class="v3-fileopen" data-v3file="${esc(f.k)}" href="${window.SGMS ? esc(SGMS.fileUrl(f.k)) : '#'}" target="_blank" rel="noopener" data-ux-named="1" data-ctx-done="1">${esc(docName(d ? d.name : n2 || n))}<span class="v3-sr">, ${T('open the file (opens in a new tab)', 'फ़ाइल खोलें (नए टैब में खुलती है)')}</span><span class="v3-fileopen__tag" aria-hidden="true">${T('Open', 'खोलें')}</span></a>` : esc(docName(n));
+    const more = ((d && d.more) || []).map((x, j) => { const g = window.v3Files && window.v3Files.find(x.fileName, +x.size, x.key, app.id); return g ? `, <a class="v3-fileopen" data-v3file="${esc(g.k)}" href="${window.SGMS ? esc(SGMS.fileUrl(g.k)) : '#'}" target="_blank" rel="noopener" data-ux-named="1" data-ctx-done="1">${T(`file ${j + 2}`, `फ़ाइल ${j + 2}`)}<span class="v3-sr">, ${T('opens in a new tab', 'नए टैब में खुलती है')}</span></a>` : ''; }).join('');
+    return f ? `<a class="v3-fileopen" data-v3file="${esc(f.k)}" href="${window.SGMS ? esc(SGMS.fileUrl(f.k)) : '#'}" target="_blank" rel="noopener" data-ux-named="1" data-ctx-done="1">${esc(docName(d ? d.name : n2 || n))}<span class="v3-sr">, ${T('open the file (opens in a new tab)', 'फ़ाइल खोलें (नए टैब में खुलती है)')}</span><span class="v3-fileopen__tag" aria-hidden="true">${T('Open', 'खोलें')}</span></a>${more}` : esc(docName(n));
   });
   const howOf = (app, id) => ((app.ruleHow || {})[id]) || null;
 
@@ -8196,7 +8354,7 @@ try {
       const vers = (d.versions || []).filter(v => v && v.fileName);
       if (vers.length && d.resubAt) {
         row.insertAdjacentHTML('beforeend', `<div class="v3-rs-ver"><p><b>${T(`Replaced by the applicant on ${day(d.resubAt)}`, `आवेदक ने ${day(d.resubAt)} को बदला`)}</b>${d.resubAsked ? `. ${T('Asked', 'मांगा गया')}: <span data-v3-typed="1">${esc(d.resubAsked)}</span>` : ''}</p>
-          <p>${T('Earlier version', 'पिछला संस्करण')}: ${vers.map(v => esc(v.fileName)).join(', ')}</p></div>`);
+          <p>${T('Earlier version', 'पिछला संस्करण')}: ${vers.flatMap(v => [v, ...(v.more || [])]).map(v => esc(v.fileName)).join(', ')}</p></div>`);
       }
     });
   };
@@ -8214,9 +8372,8 @@ try {
     /* the sentence the portal writes by itself when only documents are marked says nothing the lines below do not */
     const asked = app.deficiencyRemarks && !(flagged.length && /^Resubmit the marked documents\.?$/.test(app.deficiencyRemarks)) ? app.deficiencyRemarks : '';
     const remark = asked || !flagged.length ? `<div class="v3-rs__line"><b>${T('Remarks', 'टिप्पणी')}</b><div class="v3-rs__what"><p${asked ? typed : ''}>${asked ? esc(asked) : T('One or more documents need your attention.', 'एक या अधिक दस्तावेज़ों पर ध्यान देना आवश्यक है।')}</p></div></div>` : '';
-    const lines = flagged.map(d => `<div class="v3-rs__line" data-i="${d.i}"><b>${esc(d.name)}</b><div class="v3-rs__what"><p${typed}>${esc(d.comment || '')}</p>${d.fileName ? `<span class="v3-rs__was">${T('Earlier file', 'पिछली फ़ाइल')}: ${esc(d.fileName)}</span>` : ''}</div>${canAnswer ? `<div class="v3-rs-up">
-          <label class="v3-rs-up__btn"><input type="file" accept=".pdf,application/pdf" data-v3rs="${d.i}" aria-describedby="v3RsUpE${d.i}"><span aria-hidden="true">${T('Upload corrected file', 'संशोधित फ़ाइल अपलोड करें')}</span><span class="v3-sr">${esc(T(`Upload corrected file for ${d.name}`, `${inHi(d.name)} के लिए संशोधित फ़ाइल अपलोड करें`))}</span></label>
-          <span class="v3-rs-up__name" id="v3RsUpN${d.i}" role="status"></span></div><p class="v3-rs-err" id="v3RsUpE${d.i}" hidden></p>` : ''}</div>`).join('');
+    const lines = flagged.map(d => `<div class="v3-rs__line" data-i="${d.i}"><b>${esc(d.name)}</b><div class="v3-rs__what"><p${typed}>${esc(d.comment || '')}</p>${d.fileName ? `<span class="v3-rs__was">${T('Earlier file', 'पिछली फ़ाइल')}: ${[d, ...(d.more || [])].map(x => esc(x.fileName)).join(', ')}</span>` : ''}</div>${canAnswer ? `<div class="v3-rs-up">
+          <label class="v3-sr" for="v3RsUp${d.i}">${esc(T(`Upload corrected file for ${d.name}`, `${inHi(d.name)} के लिए संशोधित फ़ाइल अपलोड करें`))}</label><input type="file" id="v3RsUp${d.i}" accept=".pdf,application/pdf" data-v3rs="${d.i}" aria-describedby="v3RsUpE${d.i}"></div><p class="v3-rs-err" id="v3RsUpE${d.i}" hidden></p>` : ''}</div>`).join('');
     if (!canAnswer) {
       return `<section class="v3-rs v3-rs--max" aria-labelledby="v3RsH"><h2 class="v3-rs__h" id="v3RsH">${T('What has been asked', 'क्या मांगा गया है')}</h2>${remark}${lines}
         <div class="v3-rs__line v3-rs__max"><b>${T('Resubmissions', 'पुनः-प्रस्तुतियां')}</b><div class="v3-rs__what"><p>${T(`Maximum resubmissions (${LIMIT}) reached for this application. Please await the reviewing authority’s decision.`, `इस आवेदन के लिए अधिकतम पुनः-प्रस्तुतियां (${LIMIT}) हो चुकी हैं। कृपया समीक्षा प्राधिकारी के निर्णय की प्रतीक्षा करें।`)}</p>
@@ -8237,7 +8394,6 @@ try {
   };
 
   const fileOf = inp => inp && inp.files && inp.files[0];
-  const keyOf = async inp => { for (let t = 0; t < 40 && !inp.dataset.v3key; t++) await new Promise(r => setTimeout(r, 50)); return inp.dataset.v3key || ''; };
   const err = (id, msg) => { const e = document.getElementById(id); if (!e) return; e.textContent = msg || ''; e.hidden = !msg; };
 
   const send = async id => {
@@ -8265,22 +8421,21 @@ try {
     }
     if (sum) sum.hidden = true;
     const btn = $('#v3RsSend'); if (btn) { btn.disabled = true; btn.textContent = T('Submitting…', 'जमा किया जा रहा है…'); }
-    const keys = await Promise.all(swaps.map(([, inp]) => keyOf(inp)));
+    const keys = await Promise.all(swaps.map(([, inp]) => window.v3Files.keepAll(inp.files)));
     const list = loadApps(), a = list.find(x => x.id === id);
     if (!a || !open(a) || used(a) >= LIMIT) { if (btn) btn.disabled = false; return; }
     const now = new Date().toISOString(), names = [];
     swaps.forEach(([which, inp], k) => {
-      const f = fileOf(inp), size = f.size;
+      const got = [...inp.files].map((f, n) => ({ fileName: f.name, size: f.size, key: keys[k][n] })), [f, ...more] = got;
       if (which === 'other') {
         a.otherDocs = a.otherDocs || [];
-        a.otherDocs.push({ name: 'Corrected document (resubmission)', fileName: f.name, key: keys[k], size, at: now });
-        names.push(f.name); return;
+        got.forEach(x => { a.otherDocs.push(Object.assign({ name: 'Corrected document (resubmission)' }, x, { at: now })); names.push(x.fileName); }); return;
       }
       const d = a.docs[+which]; if (!d) return;
       d.versions = d.versions || [];
-      if (d.fileName) d.versions.push({ fileName: d.fileName, size: d.size, key: d.key, replacedAt: now });
+      if (d.fileName) d.versions.push(Object.assign({ fileName: d.fileName, size: d.size, key: d.key, replacedAt: now }, d.more ? { more: d.more } : {}));
       d.resubAsked = d.flagged ? (d.comment || '') : (a.deficiencyRemarks || '');
-      d.fileName = f.name; d.key = keys[k]; d.size = size; d.uploaded = true; d.flagged = false; d.resubAt = now;
+      Object.assign(d, f, { uploaded: true, flagged: false, resubAt: now }); if (more.length) d.more = more; else delete d.more;
       names.push(d.name);
     });
     a.docs.forEach(d => { if (d.flagged) d.flagged = false; });
@@ -8317,13 +8472,8 @@ try {
     $('#v3RsSend').addEventListener('click', () => send(id));
   };
 
-  /* a chosen file shows its name on its line and in the panel */
-  document.addEventListener('change', e => {
-    const t = e.target; if (!(t && t.matches && t.matches('input[data-v3rs]'))) return;
-    const i = t.dataset.v3rs, f = fileOf(t), nm = document.getElementById('v3RsUpN' + i);
-    if (nm) nm.textContent = f ? f.name : '';
-    if (f) err('v3RsUpE' + i, isPdf(f) ? '' : T('The file must be a PDF.', 'फ़ाइल पीडीएफ होनी चाहिए।'));
-  });
+  /* a file chosen clears the message of its line */
+  document.addEventListener('change', e => { const t = e.target; if (t && t.matches && t.matches('input[data-v3rs]') && fileOf(t)) err('v3RsUpE' + t.dataset.v3rs, ''); });
 
   /* ---------- the steps an approval leaves open, for the bell and for My Applications ----------
      the record keeps them in English; the screens show them in the language of the page, without paragraph numbers */
@@ -10318,7 +10468,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         }
         if (ok && lead) {
           /* the letter goes to the portal like the signed acceptance, so it can be opened later (8.2) */
-          const f = window.SGMS ? SGMS.uploadNow(lead) : { name: lead.name, size: lead.size, at: new Date().toISOString() };
+          const f = window.CIPS36.fileOf($('#v3LeadAcc'));
           if (!f) return false;
           app.life.leadAcceptance = f;
           if (typeof addHistory === 'function') addHistory(app, (sess() || {}).name, 'Project Lead\'s letter of acceptance of the terms uploaded', f.name, 'applicant');
@@ -11255,7 +11405,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         }
         var sig = curVal + '|' + (active.docs || []).map(function (d) {
           var hit = findDocInput(d.re);
-          var fname = (hit && hit.inp.files && hit.inp.files[0]) ? hit.inp.files[0].name : '';
+          var fname = hit ? window.v3Up.names(hit.inp).join('|') : '';
           return d.label + '=' + fname;
         }).join(',') + '|' + (active.note || '');
         if (!box) {
@@ -11284,16 +11434,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
           star.setAttribute('aria-hidden', 'true');
           star.textContent = ' *';
           titleSpan.appendChild(star);
-          var statusSpan = document.createElement('span');
-          statusSpan.className = 'v3-inl-file';
-          statusSpan.textContent = fileObj ? ('✓ ' + fileObj.name) : T('PDF required (max 10 MB)', 'PDF आवश्यक (अधिकतम 10 MB)');
-          nameCol.append(titleSpan, statusSpan);
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'v3-inl-btn';
-          btn.textContent = fileObj ? T('Change PDF', 'बदलें') : T('Upload PDF', 'PDF अपलोड करें');
-          btn.addEventListener('click', function () { hit.inp.click(); });
-          row.append(nameCol, btn);
+          nameCol.append(titleSpan);
+          var up = document.createElement('div');
+          window.v3Up.mirror(up, hit.inp);
+          row.append(nameCol, up);
           box.appendChild(row);
         });
         if (active.note) {

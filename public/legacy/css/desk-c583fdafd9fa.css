@@ -54,7 +54,7 @@
   .ks-tag--wait { background: #e9f0fd !important; color: #162f6a !important; }
   .ks-tag--no { background: #fbe9e7 !important; color: #b3261e !important; }
   .ks-tag--end { background: #eef1f5 !important; color: #4d5661 !important; }
-  .ks-side :focus-visible, .ks-work :focus-visible, .ks-top :focus-visible, .view.ks-on > .page-body :focus-visible, #appDetailModal :focus-visible, #agendaModal :focus-visible, #appDetailModal .v3-rs-up__btn:has(input:focus-visible) { outline: 2px solid #214aab !important; outline-offset: 2px !important; box-shadow: none !important; }
+  .ks-side :focus-visible, .ks-work :focus-visible, .ks-top :focus-visible, .view.ks-on > .page-body :focus-visible, #appDetailModal :focus-visible, #agendaModal :focus-visible { outline: 2px solid #214aab !important; outline-offset: 2px !important; box-shadow: none !important; }
   .ks-work :is(.ks-h1, .ks-h2):focus, .ks-top :is(.ks-h1, .ks-h2):focus, #appDetailModal :is(.ks-h1, .v3-cw-rhead h2, .v3-fl-count):focus, #agendaModal .modal__box:focus { outline: 0 !important; box-shadow: none !important; }
 
   /* ---------- 3. The lists ---------- */
@@ -267,6 +267,8 @@
   #appDetailModal .v3-docstbl .v3-doc-openbtn:hover { text-decoration: underline !important; color: #1d3f8f !important; }
   #appDetailModal .v3-docstbl .v3-doc-empty { font-size: 13px !important; font-style: normal !important; color: #4d5661 !important; }
   #appDetailModal .v3-docstbl .btn { display: inline !important; width: auto !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-family: inherit !important; font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; letter-spacing: 0 !important; text-align: right !important; text-transform: none !important; text-decoration: none !important; color: #214aab !important; transform: none !important; }
+  /* a document of more than one file: File 1, File 2, one below the other */
+  #appDetailModal .v3-docstbl .v3-docstbl__act:has(.v3-doc-more) .v3-doc-openbtn { display: block !important; width: fit-content !important; margin: 0 0 0 auto !important; padding: 2px 0 !important; }
   #appDetailModal .v3-docstbl .btn:hover { text-decoration: underline !important; color: #1d3f8f !important; }
   #appDetailModal .v3-docstbl .doc-flag-box { display: block !important; margin: 6px 0 2px !important; padding: 0 !important; }
   #appDetailModal .v3-docstbl .doc-flag-box[hidden] { display: none !important; }
@@ -320,18 +322,12 @@
   #appDetailModal .v3-rs__what p { margin: 0 !important; font-size: 14px !important; line-height: 20px !important; color: #1a1d21 !important; }
   #appDetailModal .v3-rs__was { display: block !important; font-size: 13px !important; line-height: 18px !important; color: #4d5661 !important; }
   #appDetailModal .v3-fileopen__tag { display: none !important; }
-  #appDetailModal .v3-rs-up { display: block !important; margin: 0 !important; padding: 0 !important; text-align: right !important; }
-  #appDetailModal .v3-rs-up__btn { position: relative !important; display: inline-block !important; margin: 0 !important; padding: 6px 14px !important; border: 1px solid #162f6a !important; border-radius: 4px !important; background: #fff !important; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: #162f6a !important; cursor: pointer !important; }
-  #appDetailModal .v3-rs-up__btn:hover { background: #f1f5fb !important; }
-  #appDetailModal .v3-rs-up__btn span { font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: #162f6a !important; }
-  #appDetailModal .v3-rs-up__btn input { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; opacity: 0 !important; cursor: pointer !important; }
+  #appDetailModal .v3-rs-up { display: block !important; grid-column: 2 / 4 !important; margin: 0 !important; padding: 0 !important; }
   #appDetailModal .v3-rs-ver { max-width: none !important; margin: 4px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
   #appDetailModal .v3-rs-ver p { margin: 0 !important; font-size: 13px !important; line-height: 18px !important; color: #4d5661 !important; }
   #appDetailModal .v3-rs-ver b { font-weight: 600 !important; color: #1b6e2e !important; }
   #appDetailModal .v3-rs-ver a.v3-fileopen { display: inline !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 13px !important; line-height: 18px !important; font-weight: 400 !important; color: #214aab !important; overflow-wrap: anywhere !important; }
   #appDetailModal .v3-rs-ver a.v3-fileopen .v3-fileopen__tag { display: none !important; }
-  #appDetailModal .v3-rs-up__name { display: block !important; max-width: 200px !important; margin: 4px 0 0 !important; font-size: 13px !important; line-height: 18px !important; overflow-wrap: anywhere !important; color: #1b6e2e !important; }
-  #appDetailModal .v3-rs-up__name:empty { display: none !important; }
   #appDetailModal .v3-rs-err { grid-column: 2 / 4 !important; margin: 0 !important; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: #b3261e !important; }
   #appDetailModal #v3RsNote { display: block !important; width: 100% !important; height: 46px !important; min-height: 46px !important; margin: 0 !important; padding: 6px 12px !important; border: 1px solid #8592a6 !important; border-radius: 4px !important; background: #fff !important; box-shadow: none !important; font-family: inherit !important; font-size: 14px !important; line-height: 20px !important; color: #1a1d21 !important; resize: vertical !important; }
   #appDetailModal .v3-rs__send > .v3-rs__what { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px 16px !important; }
@@ -384,13 +380,12 @@
   #appDetailModal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { height: 36px !important; min-height: 0 !important; }
   #appDetailModal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.v2-money), select) { padding-left: 10px !important; }
   #appDetailModal textarea { height: 56px !important; min-height: 56px !important; padding: 6px 12px !important; resize: vertical !important; }
-  #appDetailModal input[type="file"] { display: block !important; width: 100% !important; max-width: 100% !important; height: 36px !important; min-height: 0 !important; margin: 0 !important; padding: 5px 8px !important; border: 1px solid #8592a6 !important; border-radius: 4px !important; background: #fff !important; box-shadow: none !important; font-family: inherit !important; font-size: 13px !important; line-height: 24px !important; color: #1a1d21 !important; }
-  #appDetailModal .v3-rs-up__btn input[type="file"] { height: 100% !important; padding: 0 !important; border: 0 !important; }
+  #appDetailModal input[type="file"]:not(.v3-up__in) { display: block !important; width: 100% !important; max-width: 100% !important; height: 36px !important; min-height: 0 !important; margin: 0 !important; padding: 5px 8px !important; border: 1px solid #8592a6 !important; border-radius: 4px !important; background: #fff !important; box-shadow: none !important; font-family: inherit !important; font-size: 13px !important; line-height: 24px !important; color: #1a1d21 !important; }
   #appDetailModal :is(input, select, textarea)[aria-invalid="true"] { border-color: #b3261e !important; }
-  #appDetailModal [data-act-for="report"] .fields > .field:is(:has(> #r36rk), .r36-filefield) { grid-column: span 2 !important; }
+  #appDetailModal [data-act-for="report"] .fields > .field:has(> #r36rk) { grid-column: span 2 !important; }
   #appDetailModal .fields { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important; gap: 12px 16px !important; align-items: start !important; margin: 0 !important; padding: 0 !important; }
   #appDetailModal .field { min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
-  #appDetailModal .field--full { grid-column: 1 / -1 !important; }
+  #appDetailModal :is(.field--full, .fields > .r36-filefield) { grid-column: 1 / -1 !important; }
   #appDetailModal .field > label, #appDetailModal .amount-field label { display: block !important; margin: 0 0 4px !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #1a1d21 !important; }
   #appDetailModal .field > :is(input, select, textarea) { width: 100% !important; }
   #appDetailModal .r36-req { font-weight: 400 !important; color: #b3261e !important; }
@@ -536,8 +531,8 @@
   #appDetailModal .r36-act { max-width: 948px !important; }
   #appDetailModal .r36-act:not(.v3-cacc) { display: flex !important; flex-wrap: wrap !important; align-items: flex-end !important; gap: 10px 16px !important; }
   #appDetailModal .r36-act:not(.v3-cacc) > * { flex: 1 1 100% !important; margin: 0 !important; }
-  #appDetailModal .r36-act:not(.v3-cacc) > .r36-filefield { flex: 0 1 calc(50% - 8px) !important; }
-  #appDetailModal .r36-act:not(.v3-cacc) > .r36-filefield + .actions { flex: 0 0 auto !important; }
+  /* an upload box takes the whole row: its files are listed at the right of the button */
+  #appDetailModal .r36-act:not(.v3-cacc) > .r36-filefield { flex: 1 1 100% !important; }
   #appDetailModal .r36-act > h5, #appDetailModal .r36-life__body h5 { margin: 0 0 4px !important; padding: 0 !important; border: 0 !important; font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #162f6a !important; }
   #appDetailModal[data-ks="life"] .actions { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-start !important; gap: 8px !important; margin: 10px 0 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
   #appDetailModal[data-ks="life"] .actions > .btn, #appDetailModal[data-ks="life"] .r36-list .btn { display: inline-block !important; width: auto !important; min-height: 36px !important; margin: 0 !important; padding: 8px 14px !important; font-size: 13px !important; line-height: 18px !important; }
@@ -562,6 +557,7 @@
   #appDetailModal details.v3-cacc__step .v3-cacc__badge { margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; font-size: 13px !important; line-height: 20px !important; font-weight: 400 !important; color: #4d5661 !important; }
   #appDetailModal .v3-cacc__body { padding: 12px 16px 16px !important; border: 0 !important; background: none !important; }
   #appDetailModal .v3-cacc-grid { gap: 12px 16px !important; }
+  #appDetailModal .v3-cacc-grid--docs { grid-template-columns: minmax(0, 1fr) !important; }   /* one upload box to a row, as on the Apply page */
   #appDetailModal .v3-cacc__next { margin: 12px 0 0 !important; padding: 0 !important; border: 0 !important; text-align: left !important; justify-content: flex-start !important; }
   #appDetailModal .v3-cacc-ref { margin: 0 0 12px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; }
   #appDetailModal .v3-cacc-ref__tag { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; font-size: 13px !important; font-weight: 400 !important; color: #4d5661 !important; }
@@ -728,14 +724,11 @@
     #appDetailModal .r36-rules > li > .r36-sub { text-align: left !important; }
     #appDetailModal .v3-rs__line { grid-template-columns: minmax(0, 1fr) !important; }
     #appDetailModal .v3-rs__line > *, #appDetailModal .v3-rs__what:nth-child(2):last-child, #appDetailModal .v3-rs__f > .v3-rs__what, #appDetailModal .v3-rs__send > .v3-rs__what, #appDetailModal .v3-rs-err { grid-column: 1 !important; }
-    #appDetailModal .v3-rs-up { text-align: left !important; }
-    #appDetailModal .v3-rs-up__btn { padding: 10px 16px !important; }
+    #appDetailModal .v3-rs-up { grid-column: 1 !important; }
     #appDetailModal .btn { min-height: 40px !important; }
     #appDetailModal[data-ks="life"] .actions > .btn, #appDetailModal[data-ks="life"] .r36-list .btn { min-height: 40px !important; }
-    #appDetailModal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select), #appDetailModal input[type="file"] { height: 40px !important; }
-    #appDetailModal input[type="file"] { padding-top: 7px !important; }
-    #appDetailModal .r36-act:not(.v3-cacc) > .r36-filefield { flex: 1 1 100% !important; }
-    #appDetailModal [data-act-for="report"] .fields > .field:is(:has(> #r36rk), .r36-filefield) { grid-column: 1 / -1 !important; }
+    #appDetailModal :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { height: 40px !important; }
+    #appDetailModal [data-act-for="report"] .fields > .field:has(> #r36rk) { grid-column: 1 / -1 !important; }
     #appDetailModal .r36-matrix input { width: 64px !important; }
     #appDetailModal .table-wrap:not(.v3-docstbl-wrap) { overflow-x: auto !important; }
     #appDetailModal .mini-table { min-width: 560px !important; }

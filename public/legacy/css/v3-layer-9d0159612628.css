@@ -228,7 +228,34 @@ html body .v3-tabs [role="tab"][aria-selected="true"] { background: #fff; color:
 .v3-hint { margin: -2px 0 6px !important; color: var(--v3-muted); font-size: 13.5px; }
 html body .v3-f input[type="text"], html body .v3-f input[type="tel"], html body .v3-f input[type="email"], html body .v3-f select, html body .v3-f textarea {
   display: block; width: 100%; min-height: 44px; padding: 9px 12px; border: 1.5px solid #8b9bb0; border-radius: 8px; background: #fff; color: var(--v3-ink); font: inherit; font-size: 16px; box-sizing: border-box; }
-html body .v3-f input[type="file"] { display: block; width: 100%; padding: 8px; border: 1.5px dashed #8b9bb0; border-radius: 8px; background: #f8fafd; font: inherit; font-size: 14.5px; box-sizing: border-box; }
+/* one upload box for the whole portal (v3Up; the owner, 24 December 2026): a dashed box to press or drop on; with files, the
+   whole box is green, the button at the left and the files at the right as 1., 2. */
+.v3-up { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; width: 100%; min-height: 58px; padding: 10px 14px; border: 1.5px dashed #8b9bb0; border-radius: 8px; background: #f8fafd; box-sizing: border-box; text-align: left; }
+.v3-up:not(.has-files):hover, .v3-up.is-over { border-color: var(--v3-navy); background: #eef3fb; }
+.v3-up.has-files { border: 1.5px solid #2f8f4e; background: #e6f5ea; }
+.v3-up.has-files.is-over { background: #d8efde; }
+.v3-f.has-err .v3-up:not(.has-files) { border-color: var(--v3-red); }
+.v3-up__pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; flex: 0 1 auto; min-width: 0; }
+.v3-up.has-files .v3-up__pick { position: relative; flex: none; }
+.v3-up.has-files .v3-up__tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html body .v3-up .v3-up__pick input.v3-up__in[type="file"] { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.v3-up__in::file-selector-button { cursor: pointer; }
+html body .v3-up .v3-up__btn { display: inline-flex; align-items: center; gap: 8px; width: auto; min-height: 36px; margin: 0; padding: 7px 14px; border: 1px solid var(--v3-navy); border-radius: 6px; background: #fff; color: var(--v3-navy); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; box-sizing: border-box; cursor: pointer; }
+html body .v3-up.has-files .v3-up__btn { border-color: #2f8f4e; color: #17602f; }
+.v3-up__btn svg { flex: none; }
+.v3-up__in:focus-visible ~ .v3-up__btn, html body .v3-up button:focus-visible { outline: 3px solid var(--v3-saffron); outline-offset: 2px; }
+.v3-up__tip { color: var(--v3-muted); font-size: 13.5px; line-height: 1.4; }
+html body .v3-up .v3-up__list { flex: 1 1 280px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+html body .v3-up .v3-up__list[hidden], .v3-up__err[hidden] { display: none; }
+html body .v3-up .v3-up__list li { display: flex; align-items: center; gap: 10px; margin: 0; padding: 5px 0; border: 0; background: none; font-size: 14.5px; line-height: 20px; list-style: none; }
+html body .v3-up .v3-up__list li + li { border-top: 1px solid #bfe0c9; }
+.v3-up__n { flex: none; min-width: 20px; color: #17602f; font-weight: 700; }
+html body .v3-up .v3-up__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--v3-ink); font-weight: 600; }
+.v3-up__size { flex: none; color: #3f5548; font-size: 13px; white-space: nowrap; }
+html body .v3-up button.v3-up__rm { flex: none; width: auto; min-width: 0; min-height: 28px; margin: 0; padding: 3px 6px; border: 0; border-radius: 4px; background: none; box-shadow: none; color: #a1221b; font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 20px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+html body .v3-up button.v3-up__rm:hover { background: #fbe4e2; }
+.v3-up__err { flex: 1 0 100%; margin: 0; color: var(--v3-red); font-size: 13.5px; font-weight: 600; }
+@media (max-width: 480px) { html body .v3-up .v3-up__list { flex-basis: 100%; } .v3-up__size { display: none; } html body .v3-up button.v3-up__rm { min-height: 36px; } }
 html body .v3-f input:focus-visible, html body .v3-f select:focus-visible, html body .v3-f textarea:focus-visible { outline: 3px solid var(--v3-saffron); outline-offset: 1px; border-color: var(--v3-navy); }
 .v3-f.has-err input, .v3-f.has-err select, .v3-f.has-err textarea { border-color: var(--v3-red) !important; }
 .v3-err { margin: 5px 0 0 !important; color: var(--v3-red); font-weight: 600; font-size: 14px; }
@@ -415,10 +442,7 @@ html body .v3-apsec h3 { margin: 0 0 8px; font-size: 17px; color: var(--v3-navy)
 .v3-pick__t small { color: var(--v3-muted); font-weight: 600; }
 .v3-pick__s { color: var(--v3-muted); font-size: 14px; }
 .v3-pick__n { grid-column: 2; justify-self: start; white-space: normal; }
-.v3-files { margin: 8px 0 0; padding: 0; list-style: none; }
-.v3-files li { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; padding: 8px 12px; border: 1px solid #cfe0cf; border-radius: 8px; background: #f2faf4; }
 .v3-files__n { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; color: var(--v3-ink); }
-.v3-files__s { flex: none; color: var(--v3-muted); font-size: 13.5px; }
 .v3-ack { border-left: 5px solid var(--v3-green); }
 html body .v3-ack h2 { display: flex; align-items: center; gap: 10px; }
 .v3-ack__ref { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; margin: 0 0 14px; padding: 12px 14px; border: 1px dashed #a9c6e6; border-radius: 10px; background: #f4f8fd; }
@@ -625,11 +649,6 @@ html body #v3s1 .v3-band__name { text-transform: none; letter-spacing: 0; font-s
 html body #appDetailDocs .doc-check-row.v3-rs-flag { background: #fdecec; border-left: 4px solid #b3261e; border-radius: 6px; padding: 10px 12px; flex-wrap: wrap; }
 html body #appDetailDocs .doc-check-row.v3-rs-flag .doc-flag-comment { color: #8c1d18; font-weight: 600; }
 .v3-rs-up { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
-.v3-rs-up__btn { position: relative; display: inline-flex; align-items: center; padding: 7px 14px; border: 1.5px solid #b3261e; border-radius: 8px; background: #fff; color: #8c1d18; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-.v3-rs-up__btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
-.v3-rs-up__btn:focus-within { outline: 3px solid #1f5fbf; outline-offset: 2px; }
-.v3-rs-up__btn:hover { background: #fff5f5; }
-.v3-rs-up__name { font-size: 13px; color: #33384a; }
 .v3-rs-ver { flex-basis: 100%; margin-top: 8px; padding: 8px 10px; background: #f3f8f2; border-left: 3px solid #2f8f46; border-radius: 4px; font-size: 13px; color: #24292f; }
 .v3-rs-ver p { margin: 0 0 2px; }
 .v3-rs { margin-top: 8px; padding: 18px 20px; border: 1px solid #d6dbe6; border-radius: 12px; background: #fff; }
@@ -664,9 +683,8 @@ html[lang="hi"] .v3-rs__k { text-transform: none; letter-spacing: 0; font-size: 
 html body .v3-rs__max .v3-rs__contact { margin-top: 6px; font-size: 12.5px; font-weight: 400; color: #000; }
 html body .v3-rs__max .v3-rs__contact a { color: #000; font-weight: 600; }
 @media (max-width: 640px) { .v3-rs { padding: 14px; } .v3-rs-extra { grid-template-columns: 1fr; } }
-html body .v3-rs-extra__f select, html body .v3-rs-extra__f input[type="file"] { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #b8bfcc; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; color: #1d2433; }
-html body .v3-rs-extra__f input[type="file"] { border-style: dashed; padding: 7px 10px; }
-html body .v3-rs-extra__f select:focus-visible, html body .v3-rs-extra__f input[type="file"]:focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; }
+html body .v3-rs-extra__f select { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #b8bfcc; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; color: #1d2433; }
+html body .v3-rs-extra__f select:focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; }
 /* a tick kept from an earlier visit (the owner, 16 December 2026) */
 html body .v3-tick-by { display: block; margin-top: 8px; padding: 6px 10px; background: #eef7ef; border-left: 3px solid #2f8f46; border-radius: 4px; font-size: 13px; color: #1e4d2b; }
 /* the workflow of 16 December 2026: marked documents wait for "Return to applicant"; a send-back from the Department */
@@ -2869,21 +2887,6 @@ html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc-sub > h6 {
   text-transform: uppercase;
   color: #475569;
 }
-/* Document cards inside Step 3 */
-html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc-grid--docs .field {
-  border: 1px solid #e2e8f0;
-  border-radius: 7px;
-  padding: 11px 13px;
-  background: #fafcff;
-}
-html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc-grid--docs .field.has-file {
-  border-color: #86efac;
-  background: #f0fdf4;
-}
-html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc-grid--docs input[type="file"] {
-  width: 100%;
-  font-size: 12.5px;
-}
 /* Continue button row */
 html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc__next {
   display: flex;
@@ -3584,74 +3587,11 @@ html body #appDetailModal fieldset.r36-yn > .v3-inl-uploads {
   gap: 6px !important;
   margin-top: 6px !important;
 }
-html body #appDetailModal .v3-inl-row {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  padding: 8px 10px !important;
-  border: 1px solid #bfdbfe !important;
-  border-radius: 6px !important;
-  background: #f4f8ff !important;
-  box-sizing: border-box !important;
-}
-html body #appDetailModal .v3-inl-row.is-done {
-  border-color: #86efac !important;
-  background: #f0fdf4 !important;
-}
-html body #appDetailModal .v3-inl-meta {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 2px !important;
-  min-width: 0 !important;
-  flex: 1 1 auto !important;
-}
-html body #appDetailModal .v3-inl-lbl {
-  font-size: 12.2px !important;
-  font-weight: 700 !important;
-  color: #0e2859 !important;
-  line-height: 1.3 !important;
-}
-html body #appDetailModal .v3-inl-row.is-done .v3-inl-lbl {
-  color: #166534 !important;
-}
-html body #appDetailModal .v3-inl-file {
-  font-size: 11px !important;
-  color: #475569 !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}
-html body #appDetailModal .v3-inl-row.is-done .v3-inl-file {
-  color: #166534 !important;
-  font-weight: 600 !important;
-}
-html body #appDetailModal button.v3-inl-btn {
-  flex: 0 0 auto !important;
-  appearance: none !important;
-  background: #0e2859 !important;
-  color: #ffffff !important;
-  border: 1px solid #0e2859 !important;
-  border-radius: 5px !important;
-  padding: 5px 11px !important;
-  font-size: 11.5px !important;
-  font-weight: 600 !important;
-  cursor: pointer !important;
-  white-space: nowrap !important;
-  line-height: 1.2 !important;
-}
-html body #appDetailModal button.v3-inl-btn:hover {
-  background: #173a7a !important;
-}
-html body #appDetailModal .v3-inl-row.is-done button.v3-inl-btn {
-  background: #ffffff !important;
-  color: #166534 !important;
-  border-color: #86efac !important;
-}
-html body #appDetailModal button.v3-inl-btn:focus-visible {
-  outline: 2px solid #1d4ed8 !important;
-  outline-offset: 2px !important;
-}
+/* a question's document: its name, and below it the portal's upload box across the whole row (v3Up.mirror) */
+html body #appDetailModal .v3-inl-row { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+html body #appDetailModal .v3-inl-row + .v3-inl-row { margin-top: 8px !important; }
+html body #appDetailModal .v3-inl-meta { margin: 0 0 4px !important; }
+html body #appDetailModal .v3-inl-lbl { font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: #1a1d21 !important; }
 html body #appDetailModal .v3-inl-note {
   margin: 0 !important;
   padding: 5px 9px !important;
@@ -3661,15 +3601,6 @@ html body #appDetailModal .v3-inl-note {
   border: 1px solid #e2e8f0 !important;
   border-radius: 5px !important;
   line-height: 1.35 !important;
-}
-@media (max-width: 560px) {
-  html body #appDetailModal .v3-inl-row {
-    flex-direction: column !important;
-    align-items: stretch !important;
-  }
-  html body #appDetailModal button.v3-inl-btn {
-    width: 100% !important;
-  }
 }
 
 
@@ -3799,16 +3730,6 @@ html body #appDetailModal .v3-cw.v3-cw--life .r36-claimform.v3-cacc fieldset.v3-
 html body #appDetailModal .v3-cw.v3-cw--life .r36-claimform.v3-cacc fieldset.v3-chk-card > .v3-inl-uploads[hidden] {
   display: none !important;
 }
-html body #appDetailModal .v3-cw.v3-cw--life .v3-inl-row {
-  padding: 8px 12px !important;
-  min-height: 46px !important;
-}
-html body #appDetailModal .v3-cw.v3-cw--life button.v3-inl-btn {
-  min-width: 108px !important;
-  text-align: center !important;
-  justify-content: center !important;
-  padding: 7px 14px !important;
-}
 /* Step 1 crisp vertical alignment */
 html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc-grid .field > input,
 html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc-grid .field > select {
@@ -3820,24 +3741,6 @@ html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc__step[data-cacc-step="type
   flex-direction: column !important;
   align-items: flex-start !important;
   gap: 6px !important;
-}
-/* Step 3 equal-height document cards with aligned Choose File baseline across both columns */
-html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc-grid--docs {
-  align-items: stretch !important;
-}
-html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc-grid--docs .field:not([hidden]) {
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  height: 100% !important;
-  box-sizing: border-box !important;
-}
-html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc-grid--docs .field > label {
-  margin-bottom: 0 !important;
-}
-html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc-grid--docs input[type="file"] {
-  margin-top: auto !important;
 }
 /* Mobile: stack question + pills + inline drawer cleanly with zero indent squeeze */
 @media (max-width: 640px) {
@@ -3855,9 +3758,6 @@ html body #appDetailModal .v3-cw.v3-cw--life .v3-cacc-grid--docs input[type="fil
   html body #appDetailModal .v3-cw.v3-cw--life .r36-claimform.v3-cacc fieldset.v3-chk-card > .v3-inl-uploads {
     grid-row: 3 !important;
     padding-left: 0 !important;
-  }
-  html body #appDetailModal .v3-cw.v3-cw--life button.v3-inl-btn {
-    width: 100% !important;
   }
 }
 

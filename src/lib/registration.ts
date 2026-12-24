@@ -11,7 +11,7 @@ import { clean } from './clean';
 
 const T = schema;
 const DOCS: [string, string, string][] = [['pan', 'PAN of the entity', 'संस्था का पैन'], ['auth', 'Board Resolution or Authorisation Letter', 'बोर्ड संकल्प या प्राधिकार पत्र'], ['inc', 'Certificate of Incorporation or Registration', 'निगमन या पंजीकरण प्रमाणपत्र']];
-const MAXMB = 5;
+const MAXMB = 5, MAXFILES = 10;
 const lower = (s: unknown) => String(s || '').trim().toLowerCase();
 const fy = () => { const d = new Date(), y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-${String(y + 1).slice(2)}`; };
 
@@ -58,19 +58,28 @@ export async function submitRegistration(who: Who, b: any) {
   /* the three PDFs: each must have reached the portal from this visitor, be a PDF and at most 5 MB */
   const given: any[] = Array.isArray(b.docs) ? b.docs : [];
   const docs: any[] = [], fileKeys: string[] = [];
+  /* a document may be more than one file (the owner, 24 December 2026): the others are in its `more`, checked in the same way */
   for (const d of DOCS) {
-    const x = given.find(g => g && g.key === d[0]);
-    if (!x || !x.file) { E['v3d-' + d[0]] = fill(['Upload the {0}.', '{1} अपलोड करें।'], d[1], d[2]); continue; }
-    const mine = sql`(${T.files.uploadedBySession} = ${who.session?.id ?? null} or ${T.files.uploadedByAccount} = ${who.account?.id ?? null})`;
-    const [file] = x.fileKey
-      ? await db.select().from(T.files).where(and(eq(T.files.key, String(x.fileKey)), mine))
-      : await db.select().from(T.files).where(and(eq(T.files.name, String(x.file)), eq(T.files.size, +x.size || -1), mine)).orderBy(sql`${T.files.createdAt} desc`).limit(1);
-    const old = existing && (existing.record as any).docs?.find((o: any) => o.key === d[0] && o.file === x.file && o.size === x.size);
-    if (!file && !old) { E['v3d-' + d[0]] = fill(M.fileMissing, d[1], d[2]); continue; }
-    if (file && file.type !== 'application/pdf') { E['v3d-' + d[0]] = fill(['The {0} must be a PDF file.', '{1} पीडीएफ फ़ाइल होनी चाहिए।'], d[1], d[2]); continue; }
-    if (file && file.size > MAXMB * 1048576) { E['v3d-' + d[0]] = fill([`The {0} is larger than ${MAXMB} MB.`, `{1} ${MAXMB} एमबी से बड़ा है।`], d[1], d[2]); continue; }
-    docs.push({ key: d[0], name: d[1], file: file ? file.name : old.file, size: file ? file.size : old.size, ...(file ? { fileKey: file.key } : old.fileKey ? { fileKey: old.fileKey } : {}) });
-    if (file) fileKeys.push(file.key);
+    const x0 = given.find(g => g && g.key === d[0]);
+    const all: any[] = x0 ? [x0, ...(Array.isArray(x0.more) ? x0.more : [])] : [null];
+    if (all.length > MAXFILES) { E['v3d-' + d[0]] = fill([`At most ${MAXFILES} files can be attached for the {0}.`, `{1} के लिए अधिकतम ${MAXFILES} फ़ाइलें संलग्न की जा सकती हैं।`], d[1], d[2]); continue; }
+    const kept: any[] = [];
+    for (const x of all) {
+      if (!x || !x.file) { E['v3d-' + d[0]] = fill(['Upload the {0}.', '{1} अपलोड करें।'], d[1], d[2]); break; }
+      const mine = sql`(${T.files.uploadedBySession} = ${who.session?.id ?? null} or ${T.files.uploadedByAccount} = ${who.account?.id ?? null})`;
+      const [file] = x.fileKey
+        ? await db.select().from(T.files).where(and(eq(T.files.key, String(x.fileKey)), mine))
+        : await db.select().from(T.files).where(and(eq(T.files.name, String(x.file)), eq(T.files.size, +x.size || -1), mine)).orderBy(sql`${T.files.createdAt} desc`).limit(1);
+      const old = existing && (existing.record as any).docs?.filter((o: any) => o.key === d[0]).flatMap((o: any) => [o, ...(o.more || [])]).find((o: any) => o.file === x.file && o.size === x.size);
+      if (!file && !old) { E['v3d-' + d[0]] = fill(M.fileMissing, d[1], d[2]); break; }
+      if (file && file.type !== 'application/pdf') { E['v3d-' + d[0]] = fill(['The {0} must be a PDF file.', '{1} पीडीएफ फ़ाइल होनी चाहिए।'], d[1], d[2]); break; }
+      if (file && file.size > MAXMB * 1048576) { E['v3d-' + d[0]] = fill([`The {0} is larger than ${MAXMB} MB.`, `{1} ${MAXMB} एमबी से बड़ा है।`], d[1], d[2]); break; }
+      kept.push({ file: file ? file.name : old.file, size: file ? file.size : old.size, ...(file ? { fileKey: file.key } : old.fileKey ? { fileKey: old.fileKey } : {}) });
+      if (file) fileKeys.push(file.key);
+    }
+    if (E['v3d-' + d[0]] || !kept.length) continue;
+    const [one, ...more] = kept;
+    docs.push({ key: d[0], name: d[1], ...one, ...(more.length ? { more } : {}) });
   }
   if (!f.decl) E.v3rDecl = M.decl;
   if (Object.keys(E).length) { await audit(who, 'registration', id0, 'refused', { fields: Object.keys(E) }); return { ok: false as const, errors: E }; }

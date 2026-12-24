@@ -31,7 +31,7 @@ import { canon } from './canon';
 import { clean } from './clean';
 import { Refused } from './http';
 import {
-  register, act, h, S, M, no, clone, keysAre, sameText, trailOk, fresh, lettersDesk, isApplicant, atDesk, only, sumPositive,
+  register, firstFile, act, h, S, M, no, clone, keysAre, sameText, trailOk, fresh, lettersDesk, isApplicant, atDesk, only, sumPositive,
   changedIndex, latestToday, isDay, txt, rsBoth, type Ctx, type Result, type Pair
 } from './life';
 
@@ -73,7 +73,7 @@ function written(c: Ctx, r: Result): Result {
   const bad = (x: unknown) => { if (x) no(M.notStep); };
   const named = (by: any) => bad(typeof by !== 'string' || !line || by !== line.actor);
   /* the file the bridge sent at the click, as its answer names it (so sync.ts always has its size to compare) */
-  const upload = (f: any) => { bad(!keysAre(f, FILE_KEYS) || typeof f.name !== 'string' || typeof f.size !== 'number' || typeof f.at !== 'string'); fresh(f.at); };
+  const upload = (f: any) => { bad(!keysAre(firstFile(f), FILE_KEYS) || typeof f.name !== 'string' || typeof f.size !== 'number' || typeof f.at !== 'string'); fresh(f.at); };
   /* v3 9725-9726: a lakh box is turned into crore, rounded to nine places, before v2 reads it */
   const lakhBox = (v: any) => bad(typeof v !== 'number' || Math.round(v * 1e9) / 1e9 !== v);
   for (const l of c.lines) bad(!keysAre(l, LINE_KEYS) || typeof l.actor !== 'string' || typeof l.remarks !== 'string');

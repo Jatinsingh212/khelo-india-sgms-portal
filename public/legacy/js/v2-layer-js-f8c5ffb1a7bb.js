@@ -3989,7 +3989,13 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     return 'As in the demonstration record';
   };
   /* a file chosen in an <input type=file>: only its name and size are kept (the file goes into the bundle) */
-  const fileOf = el => el && el.files && el.files[0] ? (window.SGMS ? SGMS.uploadNow(el.files[0]) : { name: el.files[0].name, size: el.files[0].size, at: now() }) : null;
+  /* the file of a box; when the box holds more than one, the others are in its `more` (the owner, 24 December 2026) */
+  const fileOf = el => {
+    const got = []; for (const f of (el && el.files) || []) { const x = window.SGMS ? SGMS.uploadNow(f) : { name: f.name, size: f.size, at: now() }; if (!x) return null; got.push(x); }
+    if (!got.length) return null;
+    if (got.length > 1) got[0].more = got.slice(1);
+    return got[0];
+  };
 
   window.CIPS36 = { $, $$, esc, SPEC, COMMON, specFor, strandOf, official, role, who, say, now, day, addDays, iso, toCr, rs, fyOf, ROLE_LABEL, roleOf, PATTERNS, fieldHtml, renderFields, readFields, errorSummary, showValue, byHand, sample, fileOf };
 })();
@@ -4403,7 +4409,8 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   /* applicants see what they did and the outcomes, not who holds the file inside the Department (as in Track) */
   const trail = (list, r) => { if (r === 'applicant') list = (list || []).filter(t => t.role === 'applicant' || /^(Approved|Released|Returned|Rejected|Declined)/.test(t.what)).map(t => t.role === 'applicant' ? t : Object.assign({}, t, { by: 'Department of Sports', role: 'department' })); return list && list.length ? `<ol class="r36-trail">${list.map(t => `<li><strong>${esc(t.what)}</strong> · ${esc(t.by)} (${esc(RL(t.role))}), ${esc(day(t.at))}${t.remarks ? `<br>${byHand(t.remarks)}` : ''}</li>`).join('')}</ol>` : ''; };
   const nameOf = s => String(s).replace(/\s*\(required\)/g, '').replace(/[\s*]+$/, '');       /* a label as it was read off the form */
-  const files = list => (list || []).filter(Boolean).length ? `<ul class="r36-files">${list.filter(Boolean).map(f => `<li>${esc(f.label ? nameOf(f.label) + ': ' : '')}${f.k && window.SGMS ? `<a href="${esc(SGMS.fileUrl(f.k))}" target="_blank" rel="noopener">${esc(f.name)}</a>` : esc(f.name)}</li>`).join('')}</ul>` : '';
+  const allOf = f => (f ? [f, ...(f.more || []).map(m => Object.assign({ label: f.label }, m))] : []), namesOf = f => allOf(f).map(x => esc(x.name)).join(', ');
+  const files = list => (list || []).filter(Boolean).length ? `<ul class="r36-files">${list.flatMap(allOf).map(f => `<li>${esc(f.label ? nameOf(f.label) + ': ' : '')}${f.k && window.SGMS ? `<a href="${esc(SGMS.fileUrl(f.k))}" target="_blank" rel="noopener">${esc(f.name)}</a>` : esc(f.name)}</li>`).join('')}</ul>` : '';
   const sec = (key, title, badge, body, open) => `<details class="r36-block r36-life__sec" data-sec="${key}"${open ? ' open' : ''}><summary><span>${esc(title)}</span>${badge ? `<span class="r36-sub">${badge}</span>` : ''}</summary><div class="r36-life__body">${body}</div></details>`;
 
   /* The letters (the owner, 23 December 2026): the portal writes none. The AMC or the Department of Sports uploads the
@@ -4460,7 +4467,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
         if (s.signed && !s.executed && r === 'department') act = `<div class="r36-act"><div class="fields"><div class="field"><label for="r36agref${i}">Agreement reference <span class="r36-req">(required)</span></label><input type="text" id="r36agref${i}" maxlength="80"></div><div class="field"><label for="r36agdt${i}">Date of execution <span class="r36-req">(required)</span></label><input type="date" id="r36agdt${i}" value="${iso(new Date())}"></div></div><div class="actions">${btn('agrexec', 'Record execution', i, true)}</div></div>`;
       }
       return `<li class="${s.executed ? 'is-done' : ''}"><strong>${esc(a.name)}</strong><br><span class="r36-sub">${esc((a.parties || []).join(', '))}${a.when ? '; ' + esc(a.when) : ''}</span>
-        ${s.signed ? `<br><span>Signed copy: ${esc(s.signed.name)}, ${esc(day(s.signed.at))}</span>${s.signed.k && window.SGMS ? ` <a class="r36-view" href="${esc(SGMS.fileUrl(s.signed.k))}" target="_blank" rel="noopener"><span>Open</span><span class="v3-sr"> ${inHindi() ? '(नए टैब में खुलता है)' : '(opens in a new tab)'}</span></a>` : ''}` : ''}${s.executed ? `<br><span class="r36-ok">Executed: ${esc(s.executed.ref)}, ${esc(day(s.executed.date))} (${esc(s.executed.by)})</span>` : ''}${act}</li>`;
+        ${s.signed ? `<br><span>Signed copy: ${namesOf(s.signed)}, ${esc(day(s.signed.at))}</span>${s.signed.k && window.SGMS ? ` <a class="r36-view" href="${esc(SGMS.fileUrl(s.signed.k))}" target="_blank" rel="noopener"><span>Open</span><span class="v3-sr"> ${inHindi() ? '(नए टैब में खुलता है)' : '(opens in a new tab)'}</span></a>` : ''}` : ''}${s.executed ? `<br><span class="r36-ok">Executed: ${esc(s.executed.ref)}, ${esc(day(s.executed.date))} (${esc(s.executed.by)})</span>` : ''}${act}</li>`;
     }).join('');
     const n = list.filter((a, i) => (L.agreements[i] || {}).executed).length;
     return sec('agreements', 'Agreements', `${n} of ${list.length} executed`, `<ol class="r36-list">${body}</ol>`, tasks(app).some(t => t.sec === 'agreements' && t.role === r));
@@ -4475,7 +4482,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
         if (s.evidence && !s.returned && !s.verified && r === 'department') act = `<div class="r36-act">${remarksBox('r36cpr' + i, 'Remarks (required to return)')}<div class="actions">${btn('cpok', 'Verified', i, true)}${btn('cpret', 'Return to the applicant', i)}</div></div>`;
       }
       return `<li class="${s.verified ? 'is-done' : ''}"><strong>${esc(c.text)}</strong><br><span class="r36-sub">Evidence: ${esc(c.evidence || 'as the Department requires')}</span>
-        ${s.evidence ? `<br><span>Uploaded: ${esc(s.evidence.name)}, ${esc(day(s.evidence.at))}</span>` : ''}${s.verified ? `<br><span class="r36-ok">Verified by ${esc(s.verified.by)}, ${esc(day(s.verified.at))}</span>` : ''}${act}</li>`;
+        ${s.evidence ? `<br><span>Uploaded: ${namesOf(s.evidence)}, ${esc(day(s.evidence.at))}</span>` : ''}${s.verified ? `<br><span class="r36-ok">Verified by ${esc(s.verified.by)}, ${esc(day(s.verified.at))}</span>` : ''}${act}</li>`;
     }).join('');
     const n = list.filter((c, i) => (L.cps[i] || {}).verified).length;
     return sec('cps', 'Conditions precedent', `${n} of ${list.length} verified`, `<ol class="r36-list">${body}</ol>`, tasks(app).some(t => t.sec === 'cps' && t.role === r));

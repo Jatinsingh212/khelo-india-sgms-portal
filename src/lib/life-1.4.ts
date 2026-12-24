@@ -26,7 +26,7 @@ import { canon } from './canon';
 import { clean } from './clean';
 import { Refused } from './http';
 import {
-  register, M, no, h, S, clone, keysAre, sameText, txt, fresh, expect, lineIs, isApplicant, atDesk, only, lettersDesk,
+  register, firstFile, M, no, h, S, clone, keysAre, sameText, txt, fresh, expect, lineIs, isApplicant, atDesk, only, lettersDesk,
   accepted, changedKey, changedIndex, sumPositive, latestToday, isDay, rsBoth, sumOf, EPS, type Ctx, type Action, type Result, type Pair,
   type ActionName, type CodeRules
 } from './life';
@@ -244,7 +244,7 @@ function written(c: Ctx, r: Result): Result {
   const bad = (x: unknown) => { if (x) no(M.notStep); };
   const named = (by: any) => bad(typeof by !== 'string' || (line && by !== line.actor));
   const trail = (t: any) => { bad(!keysAre(t, TRAIL) || !typed(t.remarks)); named(t.by); };
-  const upload = (f: any, label = false) => bad(!keysAre(f, label ? [...FILE, 'label'] : FILE) || typeof f.name !== 'string' || typeof f.size !== 'number' || typeof f.at !== 'string');
+  const upload = (f: any, label = false) => bad(!keysAre(firstFile(f), label ? [...FILE, 'label'] : FILE) || typeof f.name !== 'string' || typeof f.size !== 'number' || typeof f.at !== 'string');
   const bare = () => bad(!line || line.remarks !== '');
   const last = (list: any[]) => list[list.length - 1];
   for (const l of c.lines) bad(!keysAre(l, LINE) || typeof l.actor !== 'string' || typeof l.remarks !== 'string');

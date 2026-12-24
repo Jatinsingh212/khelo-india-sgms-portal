@@ -31,6 +31,8 @@ export async function projectApplication(tx: Tx, rec: any, by: { account: string
   /* documents: the application's own list and the other documents */
   await replace(T.applicationDocuments, [
     ...list(rec.docs).map((d, i) => ({ list: 'docs', d, i })),
+    /* the other files of a document uploaded as more than one: document 3's third file is at position 201 */
+    ...list(rec.docs).flatMap((d, i) => list(obj(d).more).map((x, j) => ({ list: 'docs-more', d: { ...obj(x), name: obj(d).name }, i: i * 100 + j }))),
     ...list(rec.otherDocs).map((d, i) => ({ list: 'other', d, i }))
   ].filter(x => x.d && typeof x.d === 'object').map(({ list: l, d, i }) => ({
     applicationId: id, position: i, list: l, name: text(d.name), fileName: text(d.fileName || d.name), size: int(d.size),

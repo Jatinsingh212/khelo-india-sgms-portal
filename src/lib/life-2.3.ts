@@ -27,7 +27,7 @@ import { canon } from './canon';
 import { clean } from './clean';
 import { Refused } from './http';
 import {
-  register, M, no, h, S, COMMON, clone, keysAre, sameText, txt, fresh, file, expect, isApplicant, atDesk, only, lettersDesk,
+  register, firstFile, M, no, h, S, COMMON, clone, keysAre, sameText, txt, fresh, file, expect, isApplicant, atDesk, only, lettersDesk,
   changedKey, changedIndex, latestToday, passedEverywhere, extendedTo, dayOverEverywhere, isDay, approvedRequest, MORE_TIME, rsBoth, type Ctx, type Action, type Result, type Pair,
   type ActionName, type CodeRules
 } from './life';
@@ -196,7 +196,7 @@ function written(c: Ctx, r: Result): Result {
   const bad = (x: unknown) => { if (x) no(M.notStep); };
   const named = (by: any) => bad(typeof by !== 'string' || (!!line && by !== line.actor));
   const trail = (t: any) => { bad(!keysAre(t, TRAIL) || !typed(t.remarks)); named(t.by); };
-  const upload = (f: any, label = false) => bad(!keysAre(f, label ? [...FILE, 'label'] : FILE) || typeof f.name !== 'string' || typeof f.size !== 'number'
+  const upload = (f: any, label = false) => bad(!keysAre(firstFile(f), label ? [...FILE, 'label'] : FILE) || typeof f.name !== 'string' || typeof f.size !== 'number'
     || typeof f.at !== 'string' || (label && typeof f.label !== 'string'));
   const last = (list: any[]) => list[list.length - 1];
   for (const l of c.lines) bad(!keysAre(l, LINE) || typeof l.actor !== 'string' || typeof l.remarks !== 'string');
@@ -305,7 +305,7 @@ register('2.3', {
       fresh(x.at); if (x.file) file(c, x.file);
       /* the letter is sent to the portal like the signed acceptance, so it can be opened later (8.2): the file as the
          server kept it */
-      if (!keysAre(la, ['name', 'size', 'at', 'k']) || !txt(la.name)) no(M.notStep);
+      if (!keysAre(firstFile(la), ['name', 'size', 'at', 'k']) || !txt(la.name)) no(M.notStep);
       fresh(la.at); file(c, la);
       expect(c, { ...clone(L0), accepted: x, leadAcceptance: la });
       const [l1, l2] = c.lines;

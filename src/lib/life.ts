@@ -475,9 +475,22 @@ export function trailOk(c: Ctx, t: any, what?: string | RegExp, needRemarks: boo
   if (needRemarks && !txt(t.remarks)) no(needRemarks === true ? M.remarks : needRemarks);
 }
 export function file(c: Ctx, f: any) {
-  if (!f || typeof f !== 'object' || typeof f.k !== 'string' || !/^kf[a-z0-9]+$/.test(f.k)) no(M.fileMissing);
+  const kept = (x: any) => !!x && typeof x === 'object' && typeof x.k === 'string' && /^kf[a-z0-9]+$/.test(x.k);
+  if (!kept(f)) no(M.fileMissing);
   c.need.files.push(f);
+  /* a box may hold more than one file (the owner, 24 December 2026): the others are in `more`, each a file the server
+     kept, checked in the same way (sync.ts) */
+  if (f.more === undefined) return;
+  if (!Array.isArray(f.more) || !f.more.length || f.more.length >= MAX_FILES) no(M.notStep);
+  f.more.forEach((x: any) => {
+    if (!keysAre(x, ['name', 'size', 'at', 'k']) || !kept(x)) no(M.fileMissing);
+    fresh(x.at); c.need.files.push(x);
+  });
+  if (new Set([f, ...f.more].map((x: any) => x.k)).size !== f.more.length + 1) no(M.notStep);
 }
+export const MAX_FILES = 10;                                      /* in one box */
+/* the entry of a box's first file, without the others: its own keys are checked by each Sub-component */
+export const firstFile = (f: any) => { if (!f || typeof f !== 'object' || Array.isArray(f)) return f; const { more, ...x } = f; return x; };
 export const isApplicant = (c: Ctx) => c.who.kind === 'applicant' || no(M.applicant);
 export const atDesk = (c: Ctx, d: string) => (c.who.kind === 'official' && c.desk === d);
 export const lettersDesk = (c: Ctx) => atDesk(c, 'letters') || only('letters');

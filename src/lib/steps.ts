@@ -12,6 +12,7 @@ import { canon } from './canon';
 import { cleanText } from './clean';
 import { refuse } from './http';
 import { rules, fmt } from './rules';
+import { MAX_FILES } from './life';
 import { checkLife, newLifeOk, isLifeCode, type LifeNeed } from './life-all';
 import type { Who } from './auth';
 
@@ -584,8 +585,10 @@ function docsKept(old: any, rec: any) {
   a.forEach((d: any, i: number) => {
     const n = b[i] || {};
     if (String(n.name || '') !== String(d.name || '')) no(S.notStep);
-    const same = String(n.fileName || '') === String(d.fileName || '') && +n.size === +d.size;
-    const kept = (Array.isArray(n.versions) ? n.versions : []).some((v: any) => String(v.fileName || '') === String(d.fileName || ''));
+    const files = (x: any) => canon([x, ...(Array.isArray(x.more) ? x.more : [])].map((f: any) => [String(f?.fileName || ''), +f?.size || 0]));
+    const same = files(n) === files(d);
+    const kept = (Array.isArray(n.versions) ? n.versions : []).some((v: any) => v && String(v.fileName || '') === String(d.fileName || '') && canon(v.more ?? null) === canon(d.more ?? null));
+    moreOk(n);
     if (!same && d.fileName && !kept) no(S.notStep);
   });
 }
@@ -710,4 +713,13 @@ export function checkNewRecord(rec: any) {
   const docs = Array.isArray(rec.docs) ? rec.docs : [];
   if (!docs.length && !(Array.isArray(rec.otherDocs) && rec.otherDocs.length) && !rec.combinedFile) no(S.docsMissing);
   if (docs.some((d: any) => !d || !d.uploaded || !d.fileName)) no(S.docsMissing);
+  docs.forEach(moreOk);
+}
+/* a document uploaded as more than one file (the owner, 24 December 2026): the others are in its `more`, each with its name and size */
+function moreOk(d: any) {
+  if (!isObj(d) || d.more === undefined) return;
+  if (!Array.isArray(d.more) || !d.more.length || d.more.length >= MAX_FILES) no(S.notStep);
+  d.more.forEach((x: any) => {
+    if (!isObj(x) || Object.keys(x).some(k => !['fileName', 'size', 'key'].includes(k)) || typeof x.fileName !== 'string' || !x.fileName || !(+x.size > 0)) no(S.docsMissing);
+  });
 }

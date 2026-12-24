@@ -187,7 +187,7 @@ export const counters = pgTable('counters', {
 export const applicationDocuments = pgTable('application_documents', {
   applicationId: text('application_id').notNull(),
   position: integer('position').notNull(),
-  list: text('list').notNull(),                          // docs | other
+  list: text('list').notNull(),                          // docs | docs-more (the other files of a document) | other
   name: text('name'),
   fileName: text('file_name'),
   size: integer('size'),
