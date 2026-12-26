@@ -391,7 +391,7 @@
   function saveOfficials(list) { try { localStorage.setItem('cipsOfficials', JSON.stringify(list)); } catch (e) {} }
 
   function nextAppId(code) {
-    if (window.SGMS) { const sid = SGMS.nextAppId(code); if (sid) return sid; }
+    if (window.SGMS) return SGMS.nextAppId(code);                /* only the portal gives out numbers; '' when none came */
     const apps = loadApps();
     const prefix = `KISM-${code}-`;
     let max = 0;
@@ -1347,7 +1347,7 @@
       out += `<div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;font-weight:700;color:var(--navy-900)">Other Supporting Documents (${app.otherDocs.length}):</div>` +
         app.otherDocs.map(d => `
           <div class="doc-check-row" style="background:#f8fafc;border-left:3px solid var(--navy-700)">
-            <span>📎 <strong>${escHtml(d.name)}</strong>${d.fileName ? ' · ' + escHtml(d.fileName) : ''}</span>
+            <span>📎 <strong${/\.(pdf|png|jpe?g)$/i.test(d.name) ? ' data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1"' : ''}>${escHtml(d.name)}</strong>${d.fileName ? ' · ' + escHtml(d.fileName) : ''}</span>
           </div>`).join('');
     }
     return out;

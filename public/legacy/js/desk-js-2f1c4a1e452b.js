@@ -470,9 +470,22 @@
   /* work that others have sent since: asked for when a page of the menu is opened or the window comes to the front again,
      never while an application is open (its page is drawn from the records it was opened with) */
   let asked = Date.now();
+  /* the newest registration stands first, and Verify acts at once: when one comes in, the row under the pointer, or the
+     first one on the screen, stays where it is, and the keyboard stays at its button */
+  const sameRow = drawAgain => {
+    const rows = () => $$('#v3Regs tbody tr'), no = r => ((r.cells[0] || {}).firstChild || {}).textContent, at = document.activeElement, seen = r => { const b = r.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };
+    const was = rows().find(r => r.contains(at)) || rows().find(r => r.matches(':hover')) || rows().find(seen), id = was && no(was), y = was && was.getBoundingClientRect().top, k = was ? $$('a, button', was).indexOf(at) : -1;
+    drawAgain();
+    const now = id && rows().find(r => no(r) === id); if (!now) return;
+    window.scrollBy({ top: now.getBoundingClientRect().top - y, behavior: 'instant' });
+    const to = k >= 0 && $$('a, button', now)[k]; if (to) to.focus({ preventScroll: true });
+  };
   const news = () => {
     const f = window.SGMS && window.SGMS.again; if (!f || !sess() || openId() || Date.now() - asked < 15e3) return; asked = Date.now();
-    f(() => !openId() && !moving, () => { if (!OLD[page] && window[who() ? 'renderDashboard' : 'renderMyApplications']) window[who() ? 'renderDashboard' : 'renderMyApplications'](); else draw(); });
+    f(() => !openId() && !moving, () => {
+      const name = who() ? 'renderDashboard' : 'renderMyApplications', regs = page === 'regs' && !$('#v3Regs .v3-retrow');      /* not while a remark is being written */
+      if (window[name] && regs) sameRow(window[name]); else if (window[name] && !OLD[page]) window[name](); else draw();
+    });
   };
   /* the address history: a page of the menu is one step, an opened application is one more */
   const here = () => { const s = sess(); return s ? { ksPage: s.role ? page : my.page, ksWho: who() || 'applicant' } : {}; };
@@ -731,8 +744,9 @@
     const r1 = o && isOpen(a) && !a.deficiency && (a.history || []).filter(h => /^Applicant resubmitted/.test(h.action || '')).pop();
     let again = $('.ks-again', act.parentElement);
     if (r1) {
-      const files = (a.docs || []).filter(x => x.resubAt && Math.abs(time(x.resubAt) - time(r1.at)) < 6e5).map(x => inHi(x.name)), n = a.resubmitCount || 1;
-      const t = `<b>${T(`Response received on ${fmtDay(r1.at)} (${n} of 2)`, `${fmtDay(r1.at)} को उत्तर प्राप्त (2 में से ${n})`)}</b>${files.length ? `<br>${T('New files', 'नई फ़ाइलें')}: ${esc(files.join('; '))}` : ''}${r1.remarks ? `<br>${remark(files.length ? r1.remarks.replace(/ Documents replaced: [^]*$/, '') : r1.remarks)}` : ''}`;
+      const near = t => !!t && Math.abs(time(t) - time(r1.at)) < 6e5, n = a.resubmitCount || 1;
+      const files = (a.docs || []).filter(x => near(x.resubAt)).map(x => esc(inHi(x.name))).concat(window.v3Files.asSent((a.otherDocs || []).filter(x => near(x.at))));
+      const t = `<b>${T(`Response received on ${fmtDay(r1.at)} (${n} of 2)`, `${fmtDay(r1.at)} को उत्तर प्राप्त (2 में से ${n})`)}</b>${files.length ? `<br>${T('New files', 'नई फ़ाइलें')}: ${files.join('; ')}` : ''}${r1.remarks ? `<br>${remark(files.length ? r1.remarks.replace(/ Documents replaced: [^]*$/, '') : r1.remarks)}` : ''}`;
       if (!again) { again = document.createElement('p'); again.className = 'ks-again'; act.before(again); }
       if (again.__t !== t) { again.__t = t; again.innerHTML = t; }
     } else if (again) again.remove();
@@ -763,11 +777,11 @@
     const box = $('.modal__box', m), tab = $('.v3-cw-tab.is-on', box), t = tab && tab.dataset.cwt, y = window.scrollY, skip = f => f.id === 'v3CwReasonSel' || /^(button|submit|hidden)$/.test(f.type);
     const key = (f, i, l) => f.id || `${f.name || f.type}#${l.filter(x => !x.id && (x.name || x.type) === (f.name || f.type)).indexOf(f)}`;
     const read = () => { const l = $$('input, select, textarea', m).filter(f => !skip(f)); return new Map(l.map((f, i) => [key(f, i, l), f])); };
-    const was = [...read()].map(([k, f]) => [k, f.type === 'file' ? { files: f.files } : /checkbox|radio/.test(f.type) ? { on: f.checked } : { v: f.value }, f.tagName]);
+    const was = [...read()].map(([k, f]) => [k, f.type === 'file' ? { files: f.files, why: window.v3Up ? window.v3Up.why(f) : [] } : /checkbox|radio/.test(f.type) ? { on: f.checked } : { v: f.value }, f.tagName]);
     const parts = $$('#appDetailAction details[data-sec]', m).map(x => [x.dataset.sec, x.open]);
     window.openAppDetail(id); named(id);
     parts.forEach(([k, on]) => { const x = partIn(el('appDetailAction'), k); if (x) x.open = on; });
-    const fill = only => { const now = read(); was.forEach(([k, x, tg]) => { const f = now.get(k); if (!f || (only && tg !== only)) return; if (x.files) { if (x.files.length) { try { f.files = x.files; f.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} } } else if ('on' in x) { if (f.checked !== x.on) { f.checked = x.on; f.dispatchEvent(new Event('change', { bubbles: true })); } } else if (f.value !== x.v) { f.value = x.v; f.dispatchEvent(new Event(tg === 'SELECT' ? 'change' : 'input', { bubbles: true })); } }); };
+    const fill = only => { const now = read(); was.forEach(([k, x, tg]) => { const f = now.get(k); if (!f || (only && tg !== only)) return; if (x.files) { if (x.files.length || x.why.length) { try { if (window.v3Up) window.v3Up.set(f, [...x.files], x.why); else f.files = x.files; f.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} } } else if ('on' in x) { if (f.checked !== x.on) { f.checked = x.on; f.dispatchEvent(new Event('change', { bubbles: true })); } } else if (f.value !== x.v) { f.value = x.v; f.dispatchEvent(new Event(tg === 'SELECT' ? 'change' : 'input', { bubbles: true })); } }); };
     setTimeout(() => { if (openId() !== id) return; fill('SELECT'); fill(); const b = t && $(`.v3-cw-tab[data-cwt="${t}"]`, box); if (b && !b.classList.contains('is-on')) b.click(); window.scrollTo({ top: y, behavior: 'instant' }); }, 210);
   };
 

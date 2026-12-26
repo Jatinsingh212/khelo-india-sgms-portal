@@ -7,7 +7,7 @@
    - an applicant answers a return at most twice, and cannot move the application;
    - the history is only added to; a record changed meanwhile elsewhere is not overwritten;
    - no sample records are kept, and applications are deleted only in the demonstration ("Clear all applications"). */
-import { eq, isNotNull, like, notInArray, sql } from 'drizzle-orm';
+import { eq, inArray, isNotNull, like, notInArray, or, sql, and, isNull } from 'drizzle-orm';
 import { db, schema, type Tx } from './db';
 import { env } from './env';
 import { canon } from './canon';
@@ -68,6 +68,24 @@ async function lifeNeeds(tx: Tx, who: Who, id: string, need: LifeNeed) {
 const T = schema;
 const no = (m: Msg, status = 403, extra: Record<string, unknown> = {}): never => refuse(m[0], m[1], status, extra);
 const conflict = (id: string): never => no(M.conflict, 409, { conflict: true, id });
+/* every file an applicant names in an application has reached the portal and is theirs (as in boot.ts): a file the portal
+   did not take is not a document. It is found by its key; a page opened before the keys were kept gives only its name and
+   size (signs are left out of the names: they are cleaned in two ways). Files that stood in the application already (old)
+   are not looked up again. A file sent before signing in, by the same visitor, is theirs from now on, so that it is tied
+   to the application and the officials can open it (project.ts) */
+async function filesKept(tx: Tx, who: Who, old: any, rec: any) {
+  const list = (x: any): any[] => (Array.isArray(x) ? x : []), nameOf = (f: any) => String(f.fileName || f.name || '').replace(/[^\p{L}\p{M}\p{N}]+/gu, '').slice(0, 150);
+  const all = (r: any) => [...list(r?.docs), ...list(r?.otherDocs)].flatMap((d: any) => [d, ...list(d?.more)]).filter((f: any) => f && typeof f === 'object');
+  const one = (f: any) => canon([f.key || '', nameOf(f), +f.size || 0]), was = new Set(all(old).map(one)), added = all(rec).filter((f: any) => !was.has(one(f)));
+  if (!added.length) return;
+  const a = who.account!, kept = await tx.select({ key: T.files.key, name: T.files.name, size: T.files.size, account: T.files.uploadedByAccount }).from(T.files).where(or(
+    eq(T.files.uploadedByAccount, a.id), and(eq(T.files.uploadedBySession, who.session!.id), isNull(T.files.uploadedByAccount)), a.registrationId ? eq(T.files.registrationId, a.registrationId) : sql`false`,
+    sql`${T.files.applicationId} in (select id from applications where applicant_account = ${a.id})`));
+  const found = added.map((f: any) => kept.find(k => k.size === +f.size && (f.key ? k.key === String(f.key) : nameOf(k) === nameOf(f))));
+  if (found.some(k => !k)) no(LIFE_MSG.file, 403, { files: true });
+  const early = found.filter(k => !k!.account).map(k => k!.key);
+  if (early.length) await tx.update(T.files).set({ uploadedByAccount: a.id }).where(inArray(T.files.key, early));
+}
 const CODES = ['1.1', '1.2', '1.3', '1.4', '2.1', '2.2', '2.3'];
 const STAGES = ['department_scrutiny', 'sec_appraisal', 'amc_review', 'sanctioned', 'rejected'];
 const APP_ID = /^KISM-(\d\.\d)-(\d{4,6})$/;
@@ -156,6 +174,7 @@ export async function saveApplications(who: Who, body: { upserts?: Up[]; deletes
           const kp = kindProblem(rec.code, String((reg?.record as any)?.type || '')); if (kp) no(kp);
         }
         checkNewRecord(rec);
+        await filesKept(tx, who, null, rec);
         const first: LastStep = { name: 'submit', account: acct.id, at: new Date().toISOString() };
         await tx.insert(T.applications).values({ id, ...appColumns(rec), applicantAccount: acct.id, record: rec, lastStep: first, version: 1 });
         versions[id] = 1;
@@ -188,6 +207,7 @@ export async function saveApplications(who: Who, body: { upserts?: Up[]; deletes
           if (!old.deficiency && rec.deficiency && !holds) no(M.notAllowed);
           if (APPLICANT_GAVE.some(k => canon(rec[k]) !== canon(old[k]))) no(M.notAllowed);
         } else no(M.notAllowed);
+        if (who.kind === 'applicant') await filesKept(tx, who, old, rec);
         /* stage 2: the save must be one step of the workflow (steps.ts) */
         const need: LifeNeed = { files: [] };
         const last = (row.lastStep as LastStep) || null;

@@ -13,6 +13,7 @@
   var SENT = { cipsApplications: 'applications', cipsV3Regs: 'registrations', cipsCalls: 'calls', cipsCallsLog: 'calllog', cipsIncubators: 'incubators' };
   var HELD = { cipsApplications: 1, cipsV3Regs: 1, cipsCalls: 1, cipsCallsLog: 1, cipsIncubators: 1, cipsOfficials: 1, kv3FileIndex: 1 };
   var cache = {}, versions = { apps: {}, regs: {} }, current = null, appCount = 0;
+  var turn = Promise.resolve();           /* the files of a visitor who has not signed in go one after the other */
   var confirmed = null, queued = false;   /* the applications as the server last accepted them; a step not yet sent */
 
   var P = Storage.prototype, rawGet = P.getItem, rawSet = P.setItem, rawRemove = P.removeItem;
@@ -65,15 +66,21 @@
     r.status = x.status;
     return r;
   }
-  function refused(r) {
-    window.v3LastRefusal = { en: r.en || '', hi: r.hi || '', at: Date.now() };
-    if (r.status === 409 && r.conflict) {
+  function refused(r, stay) {
+    window.v3LastRefusal = { en: r.en || '', hi: r.hi || '', at: Date.now(), files: !!r.files, status: r.status, unsure: !!r.unsure };
+    if (r.status === 409 && r.conflict && !stay) {
       say(r.en, r.hi);
       setTimeout(function () { location.reload(); }, 1800);
       return;
     }
-    if (r.status === 401) refresh();
+    if (r.status === 401 || (stay && r.status === 403)) refresh();      /* who is signed in now: it can be somebody else, from another window */
     say(r.en || 'This change was not saved.', r.hi || 'यह परिवर्तन सहेजा नहीं गया।');
+  }
+  /* a file the portal did not take: { no: [the reason, in Hindi] }. The screens take it out of its box and show the reason there */
+  var AWAY = { ok: false, status: 0, en: 'Check the connection and choose the file again.', hi: 'कनेक्शन जांचें और फ़ाइल फिर से चुनें।' };
+  function notTaken(r) {
+    if (r.status === 401) refresh();
+    return { no: [r.en || 'Choose it again.', r.hi || 'इसे फिर से चुनें।'] };
   }
   /* what the person now signed in may see */
   function refresh() {
@@ -105,16 +112,25 @@
   /* Applications: one step of the workflow is written by the screens in a few saves (the step, then its amount, marks
      or after-approval record). They are sent together, once the screens have finished the step, so the server checks
      the whole step at once. A new application is sent at once, so the screens can tell whether it was saved. */
-  function flushApps() {
+  function flushApps(isNew) {
     queued = false;
     var value = cache.cipsApplications, body = changes('cipsApplications', confirmed, value);
     if (!body) { confirmed = value; return true; }
     var r = call('POST', '/api/data/applications', body);
     if (!r.ok) {
+      /* the answer to a new application can be lost on its way. The portal's own list then says whether it has arrived; for
+         a number the portal gave out, a conflict can only mean that it had arrived already */
+      if (isNew && (!r.status || r.status >= 500 || r.status === 409)) {
+        var asked = refresh(), has = byId(parse(cache.cipsApplications, []));
+        if (asked && body.upserts.every(function (u) { return has[u.record.id]; })) return true;
+        r.unsure = !asked;
+        if (r.unsure && r.status === 409) { r.en = 'The portal could not be reached. Check the connection and try again.'; r.hi = 'पोर्टल से संपर्क नहीं हो सका। कनेक्शन जांचें और फिर से प्रयास करें।'; }
+      }
       cache.cipsApplications = confirmed;
-      refused(r);
-      /* the screens showed the step as taken: they are shown again as the server holds them */
-      if (!(r.status === 409 && r.conflict)) setTimeout(function () { location.reload(); }, 2500);
+      refused(r, isNew);
+      /* the screens showed the step as taken: they are shown again as the server holds them. A new application stays on
+         its page, which says that it was not saved: nothing entered there is lost, and it can be sent again */
+      if (!isNew && !(r.status === 409 && r.conflict)) setTimeout(function () { location.reload(); }, 2500);
       return false;
     }
     keepVersions('cipsApplications', r);
@@ -125,7 +141,7 @@
   function writeApps(value) {
     cache.cipsApplications = value;
     var had = byId(parse(confirmed, [])), isNew = (parse(value, []) || []).some(function (x) { return x && x.id && !had[x.id]; });
-    if (isNew) { flushApps(); return; }
+    if (isNew) { flushApps(true); return; }
     if (!queued) { queued = true; Promise.resolve().then(flush); }
   }
 
@@ -234,16 +250,18 @@
       if (!r.ok) { refused(r); return ''; }
       return r.id;
     },
-    /* an uploaded file goes to the server; the answer is its entry in the list of files */
+    /* an uploaded file goes to the server; the answer is its entry in the list of files, or the reason why it was not taken */
     uploading: 0,
     upload: function (file) {
       SGMS.uploading++;
-      return fetch('/api/files', {
+      var go = function () { return fetch('/api/files', {
         method: 'POST', body: file, credentials: 'same-origin',
         headers: { 'X-SGMS': '1', 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name || 'file'), 'X-Last-Modified': String(file.lastModified || '') }
       }).then(function (res) { return res.json().then(function (j) { j.status = res.status; return j; }); })
-        .then(function (j) { if (!j.ok) { refused(j); return null; } return j.file; },
-              function () { say('The file could not be sent to the portal. Check the connection and choose the file again.', 'फ़ाइल पोर्टल पर नहीं भेजी जा सकी। कनेक्शन जांचें और फ़ाइल फिर से चुनें।'); return null; })
+        .then(function (j) { return j.ok && j.file ? j.file : notTaken(j); }, function () { return notTaken(AWAY); }); };
+      /* a visitor who has not signed in is known to the server from the first file on: the files go one after the other,
+         so that all of them belong to the same visitor */
+      return (current ? go() : (turn = turn.then(go)))
         .then(function (x) { SGMS.uploading--; return x; });
     },
     /* the after-approval screens take a file as they act (a condition's evidence, a report, an inspection report):
@@ -258,8 +276,8 @@
         x.setRequestHeader('X-Last-Modified', String(file.lastModified || ''));
         x.send(file);
         r = parse(x.responseText, null) || {}; r.status = x.status;
-      } catch (e) { r = { ok: false, status: 0, en: 'The file could not be sent to the portal. Check the connection and choose the file again.', hi: 'फ़ाइल पोर्टल पर नहीं भेजी जा सकी। कनेक्शन जांचें और फ़ाइल फिर से चुनें।' }; }
-      if (!r.ok || !r.file) { refused(r); return null; }
+      } catch (e) { r = AWAY; }
+      if (!r.ok || !r.file) return notTaken(r);
       return { name: r.file.n, size: r.file.s, at: r.file.at, k: r.file.k };
     },
     fileUrl: function (key) { return '/api/files/' + encodeURIComponent(key); },

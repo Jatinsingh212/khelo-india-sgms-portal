@@ -1642,7 +1642,7 @@
       n.textContent = left + (left === 1 ? ' second' : ' seconds');
     }, 1000);
   };
-  setInterval(() => { if (!signedIn()) { last = Date.now(); return; } if (!box && Date.now() - last >= IDLE_MS) warn(); }, 5000);
+  setInterval(() => { if (!signedIn() || (window.SGMS && SGMS.uploading > 0)) { last = Date.now(); return; } if (!box && Date.now() - last >= IDLE_MS) warn(); }, 5000);
   /* signing in starts the clock afresh */
   if (typeof window.startSession === 'function') { const st = window.startSession; window.startSession = function () { last = Date.now(); return st.apply(this, arguments); }; }
   /* for testing and demonstrations: cipsIdle.warn() shows the warning now */
@@ -3990,14 +3990,17 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   };
   /* a file chosen in an <input type=file>: only its name and size are kept (the file goes into the bundle) */
   /* the file of a box; when the box holds more than one, the others are in its `more` (the owner, 24 December 2026) */
+  let lost = false;
   const fileOf = el => {
-    const got = []; for (const f of (el && el.files) || []) { const x = window.SGMS ? SGMS.uploadNow(f) : { name: f.name, size: f.size, at: now() }; if (!x) return null; got.push(x); }
+    const got = []; for (const f of (el && el.files) || []) { const x = window.SGMS ? SGMS.uploadNow(f) : { name: f.name, size: f.size, at: now() }; if (x.no) { lost = true; window.v3Files.out(f, x.no); return null; } got.push(x); }
     if (!got.length) return null;
     if (got.length > 1) got[0].more = got.slice(1);
     return got[0];
   };
+  /* a step is not taken when a file chosen for it did not reach the portal: the reason stands under its box */
+  const whole = step => { lost = false; const r = step(); return lost ? false : r; };
 
-  window.CIPS36 = { $, $$, esc, SPEC, COMMON, specFor, strandOf, official, role, who, say, now, day, addDays, iso, toCr, rs, fyOf, ROLE_LABEL, roleOf, PATTERNS, fieldHtml, renderFields, readFields, errorSummary, showValue, byHand, sample, fileOf };
+  window.CIPS36 = { $, $$, esc, SPEC, COMMON, specFor, strandOf, official, role, who, say, now, day, addDays, iso, toCr, rs, fyOf, ROLE_LABEL, roleOf, PATTERNS, fieldHtml, renderFields, readFields, errorSummary, showValue, byHand, sample, fileOf, whole };
 })();
 
 (() => {
@@ -4265,7 +4268,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
      203. A Project Management Agency role (9.1.5), and a list of post-approval tasks on each dashboard and for the
           applicant. */
   const K = window.CIPS36; if (!K) return;
-  const { $, $$, esc, specFor, COMMON, official, who, say, now, day, addDays, iso, toCr, rs, fyOf, ROLE_LABEL, roleOf, renderFields, readFields, errorSummary, showValue, byHand, fileOf } = K;
+  const { $, $$, esc, specFor, COMMON, official, who, say, now, day, addDays, iso, toCr, rs, fyOf, ROLE_LABEL, roleOf, renderFields, readFields, errorSummary, showValue, byHand, fileOf, whole } = K;
   const comps = () => typeof COMPONENTS !== 'undefined' ? COMPONENTS : {};
 
   /* ---------- roles ---------- */
@@ -4412,7 +4415,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   /* applicants see what they did and the outcomes, not who holds the file inside the Department (as in Track) */
   const trail = (list, r) => { if (r === 'applicant') list = (list || []).filter(t => t.role === 'applicant' || /^(Approved|Released|Returned|Rejected|Declined)/.test(t.what)).map(t => t.role === 'applicant' ? t : Object.assign({}, t, { by: 'Department of Sports', role: 'department' })); return list && list.length ? `<ol class="r36-trail">${list.map(t => `<li><strong>${esc(t.what)}</strong> · ${esc(t.by)} (${esc(RL(t.role))}), ${esc(day(t.at))}${t.remarks ? `<br>${byHand(t.remarks)}` : ''}</li>`).join('')}</ol>` : ''; };
   const nameOf = s => String(s).replace(/\s*\(required\)/g, '').replace(/[\s*]+$/, '');       /* a label as it was read off the form */
-  const allOf = f => (f ? [f, ...(f.more || []).map(m => Object.assign({ label: f.label }, m))] : []), namesOf = f => allOf(f).map(x => esc(x.name)).join(', ');
+  const allOf = f => (f ? [f, ...(f.more || []).map(m => Object.assign({ label: f.label }, m))] : []), namesOf = f => allOf(f).map(x => (x.k && window.v3Files ? window.v3Files.linkFor(x.name, x.size, x.k) : esc(x.name))).join(', ');      /* each name opens its own file */
   const files = list => (list || []).filter(Boolean).length ? `<ul class="r36-files">${list.flatMap(allOf).map(f => `<li>${esc(f.label ? nameOf(f.label) + ': ' : '')}${f.k && window.SGMS ? `<a href="${esc(SGMS.fileUrl(f.k))}" target="_blank" rel="noopener">${esc(f.name)}</a>` : esc(f.name)}</li>`).join('')}</ul>` : '';
   const sec = (key, title, badge, body, open) => `<details class="r36-block r36-life__sec" data-sec="${key}"${open ? ' open' : ''}><summary><span>${esc(title)}</span>${badge ? `<span class="r36-sub">${badge}</span>` : ''}</summary><div class="r36-life__body">${body}</div></details>`;
 
@@ -4475,7 +4478,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
         if (s.signed && !s.executed && r === 'department') act = `<div class="r36-act"><div class="fields"><div class="field"><label for="r36agref${i}">Agreement reference <span class="r36-req">(required)</span></label><input type="text" id="r36agref${i}" maxlength="80"></div><div class="field"><label for="r36agdt${i}">Date of execution <span class="r36-req">(required)</span></label><input type="date" id="r36agdt${i}" value="${iso(new Date())}"></div></div><div class="actions">${btn('agrexec', 'Record execution', i, true)}</div></div>`;
       }
       return `<li class="${s.executed ? 'is-done' : ''}"><strong>${esc(a.name)}</strong><br><span class="r36-sub">${esc((a.parties || []).join(', '))}${a.when ? '; ' + esc(a.when) : ''}</span>
-        ${s.signed ? `<br><span>Signed copy: ${namesOf(s.signed)}, ${esc(day(s.signed.at))}</span>${s.signed.k && window.SGMS ? ` <a class="r36-view" href="${esc(SGMS.fileUrl(s.signed.k))}" target="_blank" rel="noopener"><span>Open</span><span class="v3-sr"> ${inHindi() ? '(नए टैब में खुलता है)' : '(opens in a new tab)'}</span></a>` : ''}` : ''}${s.executed ? `<br><span class="r36-ok">Executed: ${esc(s.executed.ref)}, ${esc(day(s.executed.date))} (${esc(s.executed.by)})</span>` : ''}${act}</li>`;
+        ${s.signed ? `<br><span>${inHindi() ? 'हस्ताक्षरित प्रति' : 'Signed copy'}: ${namesOf(s.signed)}, ${esc(day(s.signed.at))}</span>` : ''}${s.executed ? `<br><span class="r36-ok">Executed: ${esc(s.executed.ref)}, ${esc(day(s.executed.date))} (${esc(s.executed.by)})</span>` : ''}${act}</li>`;
     }).join('');
     const n = list.filter((a, i) => (L.agreements[i] || {}).executed).length;
     return sec('agreements', 'Agreements', `${n} of ${list.length} executed`, `<ol class="r36-list">${body}</ol>`, tasks(app).some(t => t.sec === 'agreements' && t.role === r));
@@ -4490,7 +4493,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
         if (s.evidence && !s.returned && !s.verified && r === 'department') act = `<div class="r36-act">${remarksBox('r36cpr' + i, 'Remarks (required to return)')}<div class="actions">${btn('cpok', 'Verified', i, true)}${btn('cpret', 'Return to the applicant', i)}</div></div>`;
       }
       return `<li class="${s.verified ? 'is-done' : ''}"><strong>${esc(c.text)}</strong><br><span class="r36-sub">Evidence: ${esc(c.evidence || 'as the Department requires')}</span>
-        ${s.evidence ? `<br><span>Uploaded: ${namesOf(s.evidence)}, ${esc(day(s.evidence.at))}</span>` : ''}${s.verified ? `<br><span class="r36-ok">Verified by ${esc(s.verified.by)}, ${esc(day(s.verified.at))}</span>` : ''}${act}</li>`;
+        ${s.evidence ? `<br><span>${inHindi() ? 'अपलोड' : 'Uploaded'}: ${namesOf(s.evidence)}, ${esc(day(s.evidence.at))}</span>` : ''}${s.verified ? `<br><span class="r36-ok">Verified by ${esc(s.verified.by)}, ${esc(day(s.verified.at))}</span>` : ''}${act}</li>`;
     }).join('');
     const n = list.filter((c, i) => (L.cps[i] || {}).verified).length;
     return sec('cps', 'Conditions precedent', `${n} of ${list.length} verified`, `<ol class="r36-list">${body}</ol>`, tasks(app).some(t => t.sec === 'cps' && t.role === r));
@@ -4761,7 +4764,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     const k = b.dataset.k == null ? null : (/^\d+$/.test(b.dataset.k) ? +b.dataset.k : b.dataset.k);
     if (!window.v3Policy || !window.v3Policy.life(b.dataset.l36, app, k)) return;
     const open = $$('#appDetailAction details[open]').map(d => d.dataset.sec);
-    const msg = fn(app, k); if (msg === false || msg === null) return;
+    const msg = whole(() => fn(app, k)); if (msg === false || msg === null) return;
     saveApps(apps);
     if (typeof openAppDetail === 'function') openAppDetail(id);
     open.forEach(s => { const d = document.querySelector(`#appDetailAction details[data-sec="${s}"]`); if (d) d.open = true; });
@@ -6546,7 +6549,7 @@ window.CIPS_HI = {"Resubmitted ({0} of {1}).":"दोबारा जमा ({1}
         const old = $('#r47OtherView'); if (old) old.remove();
         if (a && a.otherDocs && a.otherDocs.length && box) {
           const at = $('#appDetailAction', box) || box.lastElementChild;
-          at.insertAdjacentHTML('beforebegin', `<section class="r47-other r47-other--view" id="r47OtherView" aria-labelledby="r47OtherViewH"><h3 id="r47OtherViewH">${T('Other supporting documents', 'अन्य सहायक दस्तावेज़')}</h3><ul class="r47-list">${a.otherDocs.map(f => `<li><span class="r47-name">${esc(f.name)}</span> <span class="r47-size">${size(f.size || 0)}</span></li>`).join('')}</ul></section>`);
+          at.insertAdjacentHTML('beforebegin', `<section class="r47-other r47-other--view" id="r47OtherView" aria-labelledby="r47OtherViewH"><h3 id="r47OtherViewH">${T('Other supporting documents', 'अन्य सहायक दस्तावेज़')}</h3><ul class="r47-list">${a.otherDocs.map(f => `<li><span class="r47-name"${/\.(pdf|png|jpe?g)$/i.test(f.name) ? ' data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1"' : ''}>${esc(f.name)}</span> <span class="r47-size">${size(f.size || 0)}</span></li>`).join('')}</ul></section>`);
         }
       } catch (e) { console.error(e); }
       return r;

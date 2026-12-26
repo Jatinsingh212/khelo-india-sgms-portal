@@ -1169,7 +1169,7 @@ try {
   /* the kept file for one listed file: its key if it has one, else the same name and the same size */
   const find = (name, size, key, app) => {
     const list = loadIndex();
-    if (key) { const x = list.find(e => e.k === key); if (x) return x; }
+    if (key) { const x = list.find(e => e.k === key); if (x) return x; if (window.SGMS && /^kf/.test(key)) return { k: key, n: name, s: size }; }      /* a paper sent after approval is not in an official's list, but its key opens it */
     if (!name || !(size > 0)) return null;
     const same = list.filter(x => x.n === name && x.s === size).reverse();          /* two applicants may send files of the same name and size: the application's own comes first */
     return (app && (same.find(x => x.a === app) || same.find(x => !x.a))) || same[0] || null;
@@ -1181,7 +1181,7 @@ try {
       if (!o || typeof o !== 'object' || depth > 9 || seen.has(o)) return; seen.add(o);
       if (Array.isArray(o)) { o.forEach(x => walk(x, depth + 1)); return; }
       const name = [o.fileName, o.file, o.name].find(v => typeof v === 'string' && FILE.test(v.trim()));
-      if (name) { const x = find(name.trim(), +o.size, o.key, app && app.id); if (x || !out.has(name.trim())) out.set(name.trim(), x || out.get(name.trim()) || null); }
+      if (name) { const x = find(name.trim(), +o.size, o.key || o.k, app && app.id); if (x || !out.has(name.trim())) out.set(name.trim(), x || out.get(name.trim()) || null); }
       Object.keys(o).forEach(k => { const v = o[k]; if (v && typeof v === 'object') walk(v, depth + 1); });
     };
     walk(app, 0);
@@ -1212,36 +1212,61 @@ try {
     const u = URL.createObjectURL(b); urls.set(key, u); return u;
   };
 
-  /* keep one chosen file; returns its key. A file already on its way is not sent twice. */
-  const going = new Map();
+  /* keep one chosen file; returns its key, or '' when the portal did not take it (whyOf then says the reason). A file
+     already on its way is not sent twice. */
+  const LOST = ['Choose it again.', 'इसे फिर से चुनें।'];
+  const going = new Map(), keys = new WeakMap(), why = new WeakMap();
   const keep = file => {
     if (!file || !file.name) return Promise.resolve('');
-    const id = [file.name, file.size, file.lastModified].join('|'); if (going.has(id)) return going.get(id);
-    const p = keepOne(file).finally(() => going.delete(id)); going.set(id, p); return p;
+    if (keys.has(file)) return Promise.resolve(keys.get(file));
+    const id = [file.name, file.size, file.lastModified].join('|');
+    if (!going.has(id)) going.set(id, keepOne(file).finally(() => going.delete(id)));
+    return going.get(id).then(r => { if (r.k) keys.set(file, r.k); else why.set(file, r.no || LOST); return r.k || ''; });
+  };
+  const keyOf = file => keys.get(file) || '';
+  /* the portal says that it does not have these files: they are sent again with the next try */
+  const forget = files => { const k = files.map(keyOf); files.forEach(f => keys.delete(f)); saveIndex(loadIndex().filter(x => !k.includes(x.k))); };
+  /* what stands after a file's name when it is refused, in both languages, and the two together in the language of the page */
+  const whyOf = file => { const w = why.get(file) || LOST; return { n: file.name, en: `was not uploaded. ${w[0]}`, hi: `अपलोड नहीं हुई। ${w[1]}` }; };
+  const words = x => (x.n ? x.n + ' ' : '') + T(x.en, x.hi);
+  /* what a file really is, by its first bytes, as the portal itself tests it (src/lib/storage.ts): its name can be wrong.
+     null when it may go into the box */
+  const look = async (file, pics) => {
+    const no = (en, hi) => ({ n: file.name, en, hi });
+    if (!file.size) return no('is empty. Choose another file.', 'खाली है। दूसरी फ़ाइल चुनें।');
+    let u; try { u = new Uint8Array(await file.slice(0, 8).arrayBuffer()); } catch (e) { return no('could not be read. Choose it again.', 'पढ़ी नहीं जा सकी। इसे फिर से चुनें।'); }
+    const is = (...b) => b.every((x, i) => u[i] === x);
+    if (is(0x25, 0x50, 0x44, 0x46, 0x2D) || (pics && (is(0x89, 0x50, 0x4E, 0x47) || is(0xFF, 0xD8, 0xFF)))) return null;
+    return pics ? no('is not a real PDF, JPG or PNG file. Choose another file.', 'असली पीडीएफ, जेपीजी या पीएनजी फ़ाइल नहीं है। दूसरी फ़ाइल चुनें।')
+      : no('is not a real PDF file. Save the document as a PDF and choose it again.', 'असली पीडीएफ फ़ाइल नहीं है। दस्तावेज़ को पीडीएफ के रूप में सहेजें और फिर से चुनें।');
   };
   const keepOne = async file => {
     const same = loadIndex().find(x => x.n === file.name && x.s === file.size && x.m === file.lastModified);
-    if (same) return same.k;
-    const up = window.SGMS ? await SGMS.upload(file) : null; if (!up) return '';
+    if (same) return { k: same.k };
+    const up = window.SGMS ? await SGMS.upload(file) : {}; if (!up.k) return up;
     const key = up.k;
     const list = loadIndex(), gone = [];
     list.push(up);
     while (list.length > MAX) gone.push(list.shift().k);
-    if (!saveIndex(list)) return '';
+    if (!saveIndex(list)) return {};
     if (gone.length) tx('readwrite', s => gone.forEach(k => s.delete(k))).catch(() => {});
     schedule();
-    return key;
+    return { k: key };
   };
-  const keepAll = files => Promise.all([...(files || [])].map(keep));
+  /* send the files of a box; returns their keys. A file the portal does not take is told to every screen at once: it
+     leaves its box, with the reason under it, so that nothing can be submitted with a file the portal does not have
+     (the owner, 24 December 2026) */
+  const out = (file, no) => { if (no) why.set(file, no); document.dispatchEvent(new CustomEvent('v3fileout', { detail: { file, why: whyOf(file) } })); };
+  const send = files => Promise.all([...(files || [])].map(f => keep(f).then(k => { if (!k) out(f); return k; })));
 
-  /* every upload box on the page, and files dropped on a drop area: the listener runs before the page's own.
-     The box also carries the key and size of its file, for screens that record only the name (a replaced document). */
+  /* every upload box on the page: the listener runs before the page's own. The Apply page sends its files itself, once it
+     has accepted them. The box also carries the key and size of its file, for screens that record only the name (a
+     replaced document). */
   document.addEventListener('change', e => {
-    const t = e.target; if (!(t && t.type === 'file' && t.files && t.files.length) || /^r36lf\d+$/.test(t.id)) return;   /* a signed letter is sent when its button is pressed */
+    const t = e.target; if (!(t && t.type === 'file' && t.files && t.files.length) || /^r36lf\d+$/.test(t.id) || t.closest('#v3ApBody')) return;   /* a signed letter is sent when its button is pressed */
     const f = t.files[0]; t.dataset.v3size = f.size; delete t.dataset.v3key;
-    keepAll(t.files).then(keys => { if (t.files && t.files[0] === f) t.dataset.v3key = keys[0] || ''; });
+    send(t.files).then(keys => { if (t.files && t.files[0] === f) t.dataset.v3key = keys[0] || ''; });
   }, true);
-  document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files; if (f && f.length) keepAll(f); }, true);
 
   /* ---------- open a kept file */
   const open = async (key, a) => {
@@ -1282,43 +1307,42 @@ try {
   /* the names are matched by their words, and two files may have the same name: each row of the documents opens the file of that row */
   const ownFiles = app => {
     const m = document.getElementById('appDetailModal'); if (!m || !app) return;
-    const aim = (a, d) => { const x = a && d && d.fileName ? find(d.fileName, +d.size, d.key, app.id) : null; if (!x || a.dataset.v3file === x.k) return; a.dataset.v3file = x.k; a.href = window.SGMS ? SGMS.fileUrl(x.k) : (urls.get(x.k) || '#'); };
-    const all = (app.docs || []).concat(app.otherDocs || []);
+    const aim = (a, d) => { const n = d && (d.fileName || d.name), x = a && n ? find(n, +d.size, d.key, app.id) : null; if (!x || a.dataset.v3file === x.k) return; a.dataset.v3file = x.k; a.href = window.SGMS ? SGMS.fileUrl(x.k) : (urls.get(x.k) || '#'); };
+    const all = (app.docs || []).concat(app.otherDocs || []), linkIn = e => (e.matches('a') ? e : e.querySelector('a.v3-fileopen'));
     m.querySelectorAll('#appDetailDocs :is(tr.v3-doc-tr, .doc-check-row)').forEach((row, i) => {
-      const d = all[i]; if (!d) return; const was = '.v3-rs-ver a.v3-fileopen';
+      const d = all[i]; if (!d) return; const was = '.v3-rs-ver p:last-child > [data-v3-verbatim]';      /* the earlier files, one each: not a name in the remark above them */
       aim([...row.querySelectorAll('a.v3-fileopen')].find(a => !a.closest('.v3-rs-ver')), d);
-      const vers = (d.versions || []).filter(v => v && v.fileName).flatMap(v => [v, ...(v.more || [])]); row.querySelectorAll(was).forEach((a, k) => aim(a, vers[k]));
+      const vers = (d.versions || []).filter(v => v && v.fileName).flatMap(v => [v, ...(v.more || [])]); row.querySelectorAll(was).forEach((e, k) => aim(linkIn(e), vers[k]));
       moreLinks(row, d, app.id);
     });
-    m.querySelectorAll('.v3-rs__line[data-i] .v3-rs__was').forEach(w => { const d = (app.docs || [])[+w.closest('.v3-rs__line').dataset.i], L = d ? [d, ...(d.more || [])] : []; w.querySelectorAll('a.v3-fileopen').forEach((a, k) => aim(a, L[k])); });
+    m.querySelectorAll('.v3-rs__line[data-i] .v3-rs__was').forEach(w => { const d = (app.docs || [])[+w.closest('.v3-rs__line').dataset.i], L = d ? [d, ...(d.more || [])] : []; w.querySelectorAll(':scope > [data-v3-verbatim]').forEach((e, k) => aim(linkIn(e), L[k])); });
+    m.querySelectorAll('#r47OtherView .r47-name').forEach((s, i) => aim(s.querySelector('a.v3-fileopen'), (app.otherDocs || [])[i]));
   };
   const NOFILE = () => T('Sample record: no file to open', 'नमूना रिकॉर्ड: खोलने के लिए कोई फ़ाइल नहीं');
   const decorate = () => {
     /* a file that was still being kept when its screen was drawn */
     document.querySelectorAll('.v3-filewait').forEach(w => { const x = find(w.dataset.n, +w.dataset.s); if (x) w.replaceWith(linkHtml(x, w.dataset.n)); });
-    const app = appNow();
+    const app = appNow(), own = app ? (app.docs || []).concat(app.otherDocs || []) : [];
     roots().forEach(root => {
       /* only the application's own files are linked, and only inside the application's window */
       const names = root.id === 'appDetailModal' || root.closest('#appDetailModal') ? (app ? filesOf(app) : new Map()) : new Map();
       [...names.keys()].forEach(n => { if (!names.get(n)) names.delete(n); });
       const sorted = [...names.keys()].sort((a, b) => b.length - a.length);
       if (sorted.length) {
-        root.querySelectorAll('tr.v3-doc-tr').forEach(tr => {
-          const fileCell = tr.querySelector('.v3-docstbl__file'), openTd = tr.querySelector('.v3-docstbl__act');
-          if (!fileCell || !openTd || openTd.querySelector('.v3-fileopen, .v3-specimen')) return;
-          const fnEl = fileCell.querySelector('.v3-doc-fname');
-          const txt = ((fnEl && (fnEl.getAttribute('title') || fnEl.textContent)) || fileCell.textContent || '').trim();
-          const hit = sorted.find(nm => txt === nm || txt.includes(nm));
-          if (!hit) return;
-          const a = linkHtml(names.get(hit), hit);
+        /* each row of the documents opens its own file. It is found by the application's record, not by the words on the
+           screen: there a name can read differently (in Hindi, or with an amount in it) */
+        root.querySelectorAll('#appDetailDocs :is(tr.v3-doc-tr, .doc-check-row)').forEach((tr, i) => {
+          const openTd = tr.querySelector('.v3-docstbl__act'), d = own[i] || {}, name = [d.fileName, d.file, d.name].find(v => typeof v === 'string' && FILE.test(v.trim()));
+          const x = openTd && name && !openTd.querySelector('.v3-fileopen, .v3-specimen') ? find(name.trim(), +d.size, d.key, app.id) : null; if (!x) return;
+          const a = linkHtml(x, name);
           a.classList.add('btn', 'btn--outline', 'btn--xs', 'v3-doc-openbtn');
-          a.setAttribute('aria-label', T('Open ', 'खोलें ') + hit);
+          a.setAttribute('aria-label', T('Open ', 'खोलें ') + name);
           a.textContent = T('Open', 'खोलें');
           openTd.innerHTML = '';
           openTd.appendChild(a);
         });
         const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
-          for (let p = n.parentElement; p && p !== root; p = p.parentElement) if (SKIP.test(p.tagName) || p.isContentEditable || (p.classList && p.classList.contains('v3-docstbl__file'))) return NodeFilter.FILTER_REJECT;
+          for (let p = n.parentElement; p && p !== root; p = p.parentElement) if (SKIP.test(p.tagName) || p.isContentEditable || p.matches('.v3-docstbl__file, .v3-doc-name, .v3-fl-note, .doc-flag-comment')) return NodeFilter.FILTER_REJECT;
           return sorted.some(s => n.nodeValue.includes(s)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
         } });
         const hits = []; while (w.nextNode()) hits.push(w.currentNode);
@@ -1356,13 +1380,15 @@ try {
     schedule();
   });
 
-  /* a link for a file listed outside an application's window (the registration desk) */
+  /* a link for one listed file, found by its key: the registration desk, and the papers sent after approval */
   const linkFor = (name, size, key) => {
     const x = find(name, +size, key);
     if (!x) return `<span class="v3-filewait" data-n="${K.esc(name)}" data-s="${+size || ''}">${K.esc(name)} <span class="v3-nofile">(${NOFILE()})</span></span>`;
-    const box = document.createElement('span'); box.append(linkHtml(x, name)); return box.innerHTML;
+    const box = document.createElement('span'), a = linkHtml(x, name); ['data-v3-typed', 'data-v3keep', 'data-v3-verbatim'].forEach(k => a.setAttribute(k, '1')); box.append(a); return box.innerHTML;
   };
-  window.v3Files = { keep, keepAll, open, index: loadIndex, urlOf, find, filesOf, linkFor };
+  /* the names of a record's files as they were sent: each is a link to its own file, and no pass over the page changes a word of them */
+  const asSent = list => list.map(x => { const n = x.fileName || x.name; return find(n, +x.size, x.key) ? linkFor(n, x.size, x.key) : `<span data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1">${K.esc(n)}</span>`; });
+  window.v3Files = { keep, send, out, forget, keyOf, whyOf, words, look, open, index: loadIndex, urlOf, find, filesOf, linkFor, asSent };
 })();
 
 (() => {
@@ -1374,7 +1400,7 @@ try {
   const { esc, T, ready } = K;
   const MAXN = 10;
   const SKIP = '#view-apply, #compDocs, .doc-resub-row, [hidden][type="file"]';   /* screens of the earlier versions, not shown */
-  const held = new WeakMap(), boxes = new WeakMap();
+  const held = new WeakMap(), boxes = new WeakMap(), faults = new WeakMap(), at = new WeakMap();
   const value = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
   const kb = n => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
   const single = i => /^r36lf\d+$/.test(i.id);
@@ -1390,7 +1416,11 @@ try {
     const kind = pics(i) ? T('PDF, JPG or PNG', 'पीडीएफ, जेपीजी या पीएनजी') : T('PDF', 'पीडीएफ'), m = maxMb(i);
     return single(i) ? T(`${kind}, up to ${m} MB`, `${kind}, ${m} एमबी तक`) : T(`${kind}, up to ${m} MB each. You can add more than one file.`, `${kind}, प्रत्येक ${m} एमबी तक। एक से अधिक फ़ाइलें जोड़ी जा सकती हैं।`);
   };
-  const rows = list => list.map((f, n) => `<li><span class="v3-up__n">${n + 1}.</span><span class="v3-up__name v3-files__n" data-v3-typed="1" data-v3keep="1">${esc(f.name)}</span><span class="v3-up__size">${kb(f.size)}</span><button type="button" class="v3-up__rm" data-i="${n}">${T('Remove', 'हटाएं')}<span class="v3-sr"> ${esc(f.name)}</span></button></li>`).join('');
+  const rows = list => list.map((f, n) => `<li><span class="v3-up__n">${n + 1}.</span><span class="v3-up__name v3-files__n" data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1">${esc(f.name)}</span><span class="v3-up__size">${kb(f.size)}</span><button type="button" class="v3-up__rm" data-i="${n}">${T('Remove', 'हटाएं')}<span class="v3-sr" data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1"> ${esc(f.name)}</span></button></li>`).join('');
+
+  /* a file that takes more than a moment to arrive (it is kept in a cloud folder) is named in its box while it is read */
+  const boxOf = i => (i.id ? (at.get(i) || '') + '|' + i.id : i), reading = new Set();
+  const waits = i => [...reading].filter(x => x.box === boxOf(i)).map(x => `<li><span class="v3-up__name" data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1">${esc(x.f.name)}</span><span class="v3-hint">${T('is being read…', 'पढ़ी जा रही है…')}</span><button type="button" class="v3-up__rm" data-w="${x.n}">${T('Remove', 'हटाएं')}<span class="v3-sr" data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1"> ${esc(x.f.name)}</span></button></li>`).join('');
 
   const draw = i => {
     const b = boxes.get(i); if (!b) return;
@@ -1398,10 +1428,25 @@ try {
     b.classList.toggle('has-files', n > 0);
     b.querySelector('.v3-up__btn').innerHTML = btnText(i, n);
     b.querySelector('.v3-up__tip').textContent = tipText(i);
-    const ol = b.querySelector('.v3-up__list');
-    ol.hidden = !n; ol.setAttribute('aria-label', T('Files attached', 'संलग्न फ़ाइलें')); ol.innerHTML = rows(list);
+    const ol = b.querySelector('.v3-up__list'), more = waits(i);
+    ol.hidden = !n && !more; ol.setAttribute('aria-label', T('Files attached', 'संलग्न फ़ाइलें')); ol.innerHTML = rows(list) + more;
+    showFault(i);
   };
-  const fault = (i, msg) => { const e = boxes.get(i) && boxes.get(i).querySelector('.v3-up__err'); if (e) { e.textContent = msg || ''; e.hidden = !msg; } };
+  /* why a file is not in the box: each reason is { n: the file's name, en, hi: what stands after it } */
+  const faultHtml = i => html(faults.get(i));
+  const html = list => (list || []).map(x => `<span>${x.n ? `<span data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1">${esc(x.n)}</span> ` : ''}${esc(T(x.en, x.hi))}</span>`).join(' ');
+  const errOf = i => boxes.get(i).querySelector('.v3-up__err');
+  const showFault = i => {
+    const e = errOf(i), line = document.getElementById(i.id + '-e'), t = document.createElement('p'); t.innerHTML = faultHtml(i);
+    const h = line && line.textContent === t.textContent ? '' : t.innerHTML;       /* not twice where the page's own error line says it */
+    if (e.v3h === h) return; e.v3h = h; e.innerHTML = h; e.hidden = !h;
+  };
+  const once = list => list.filter((x, n, l) => l.findIndex(y => y.n === x.n && y.en === x.en) === n);
+  const fault = (i, list) => {
+    if (!boxes.has(i)) return;
+    faults.set(i, once(list || []));
+    errOf(i).v3h = null; showFault(i);                             /* written anew each time: the same wrong file chosen again is told again */
+  };
   /* the files a box holds are set on its input, so that every screen finds them there */
   const put = (i, list) => {
     const d = new DataTransfer(); list.forEach(f => d.items.add(f));
@@ -1410,6 +1455,14 @@ try {
     draw(i);
   };
 
+  /* the same box, when its page was drawn again meanwhile. The box of another application can have the same id: that is
+     another box, and a file chosen for the first one does not go into it */
+  const here = i => {
+    if (i.isConnected) return i;
+    const x = i.id && document.getElementById(i.id); if (x) make(x);
+    return x && boxes.has(x) && at.get(x) === at.get(i) ? x : null;
+  };
+  const moved = f => no(f, 'was not added, because the page was changed meanwhile. Choose it again.', 'नहीं जोड़ी गई, क्योंकि इस बीच पृष्ठ बदल गया। इसे फिर से चुनें।');
   let seq = 0;
   const make = i => {
     if (boxes.has(i) || i.closest(SKIP)) return;
@@ -1417,44 +1470,126 @@ try {
     if (!single(i)) i.multiple = true;
     const b = document.createElement('div'), tip = 'v3UpTip' + (++seq);
     b.className = 'v3-up';
-    b.innerHTML = `<div class="v3-up__pick"><span class="v3-up__btn" aria-hidden="true"></span><span class="v3-up__tip" id="${tip}"></span></div><ol class="v3-up__list" hidden></ol><p class="v3-up__err" role="alert" hidden></p>`;
+    b.innerHTML = `<div class="v3-up__pick"><span class="v3-up__btn" aria-hidden="true"></span><span class="v3-up__tip" id="${tip}"></span></div><ol class="v3-up__list" hidden></ol><p class="v3-up__err" id="${tip}e" role="alert" hidden></p>`;
     i.replaceWith(b); b.firstElementChild.prepend(i);
     i.classList.add('v3-up__in');
-    i.setAttribute('aria-describedby', [i.getAttribute('aria-describedby'), tip].filter(Boolean).join(' '));
+    i.setAttribute('aria-describedby', [i.getAttribute('aria-describedby'), tip, tip + 'e'].filter(Boolean).join(' '));
     boxes.set(i, b); b.v3in = i; held.set(i, [...(i.files || [])]);
+    const page = i.closest('#appDetailModal'); at.set(i, (page && page.dataset.app) || '');      /* the application the box belongs to */
     /* a screen that empties its box by itself */
     Object.defineProperty(i, 'value', { configurable: true, get() { return value.get.call(this); }, set(v) { value.set.call(this, v); held.set(this, [...this.files]); draw(this); } });
+    /* the page can be drawn again while the window for choosing a file is open: the choice then falls on a box that is no
+       longer there, and is handed to the new one */
+    i.addEventListener('change', () => {
+      const to = here(i), was = held.get(i) || [], got = [...i.files].filter(f => !was.includes(f)); if (to === i || !got.length) return;
+      held.set(i, [...i.files]);
+      if (!to) { if (K.say) K.say(window.v3Files.words(moved(got[0]))); return; }
+      const d = new DataTransfer(); got.forEach(f => d.items.add(f)); to.files = d.files; to.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     draw(i);
     if (had) i.focus({ preventScroll: true });
   };
   const scan = root => (root || document).querySelectorAll('input[type="file"]').forEach(make);
 
-  /* files chosen or dropped are added to those already in the box. This runs before every other listener of the page. */
+  /* files chosen or dropped are added to those already in the box. This runs before every other listener of the page: no
+     screen gets a file, and none is sent to the portal, before it has been looked at */
+  const no = (f, en, hi) => ({ n: f ? f.name : '', en, hi });
+  const twice = f => Object.assign(no(f, 'is already added.', 'पहले से जोड़ी गई है।'), { have: true });
+  const test = async (i, f) => {
+    const pdf = /pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name), pic = pics(i) && /\.(jpe?g|png)$/i.test(f.name), m = maxMb(i);
+    return !pdf && !pic ? (pics(i) ? no(f, 'is not a PDF, JPG or PNG file.', 'पीडीएफ, जेपीजी या पीएनजी फ़ाइल नहीं है।') : no(f, 'is not a PDF file.', 'पीडीएफ फ़ाइल नहीं है।'))
+      : f.size > m * 1048576 ? no(f, `is larger than ${m} MB.`, `${m} एमबी से बड़ी है।`) : window.v3Files.look(f, pics(i));
+  };
+  /* A choice is dealt with at once, but a file kept in a cloud folder has to arrive first. A button pressed meanwhile waits
+     for it, so that nothing is sent without a file already chosen. When a file was refused, the button is not pressed, and
+     the reason is said: nothing goes without the document, or with the letter that stood in the box before */
+  const busy = new Set(); let lost = 0, last = null, count = 0;
+  /* it can be taken back while it is still being read: then it is as if it had not been chosen, and a button that waits is
+     not pressed, because another file may be chosen first */
+  const dropped = new WeakSet(), stop = new Map(), SKIP1 = { skip: true };
+  const refusal = (i, f) => (dropped.has(f) ? Promise.resolve(SKIP1) : Promise.race([test(i, f), new Promise(done => stop.set(f, () => done(SKIP1)))]).finally(() => stop.delete(f)));
+  const drop = n => { const x = [...reading].find(x => x.n === n); if (!x) return; dropped.add(x.f); reading.delete(x); if (stop.has(x.f)) stop.get(x.f)(); lost++; last = { why: no(x.f, 'removed.', 'हटाई गई।'), i: x.i }; if (K.say) K.say(window.v3Files.words(last.why)); };
+  /* a letter is one file: the next choice takes the place of one that is still being read */
+  const coming = new Map();
+  const instead = (i, now) => {
+    if (!single(i)) return; const k = boxOf(i);
+    (coming.get(k) || []).filter(f => stop.has(f)).forEach(f => { dropped.add(f); [...reading].filter(x => x.f === f).forEach(x => reading.delete(x)); stop.get(f)(); });
+    coming.set(k, now);
+  };
+  /* the files of a box stand in the order in which they were chosen, whichever arrives first */
+  const nth = new WeakMap(), order = list => list.sort((a, b) => (nth.get(a) || 0) - (nth.get(b) || 0));
+  const redraw = i => { const to = here(i), c = to && to.closest('.r36-claimform'); if (to) draw(to); if (c && c._v3caccSync) c._v3caccSync(); };      /* also the second box beside its question in the claim form */
+  const during = (i, files, p) => {
+    const mine = files.map(f => { nth.set(f, ++count); return { box: boxOf(i), i, f, n: count }; }), show = () => redraw(i);
+    const t = setTimeout(() => { mine.forEach(x => dropped.has(x.f) || reading.add(x)); show(); }, 300);
+    const end = bad => {
+      clearTimeout(t); busy.delete(p);
+      if (mine.filter(x => reading.delete(x)).length) show();
+      if (bad && bad.length) { lost++; last = { why: bad[0], i }; }
+    };
+    busy.add(p); p.then(end, () => end());
+  };
+  const idle = async () => { while (busy.size) { await Promise.allSettled([...busy]); await new Promise(r => setTimeout(r)); } };
+  const hold = () => { if (K.say) K.say(T('The file is being read. One moment.', 'फ़ाइल पढ़ी जा रही है। कृपया थोड़ा रुकें।')); };
+  window.addEventListener('click', e => {
+    const b = busy.size && e.target.closest && e.target.closest('button, input[type="submit"]'); if (!b || b.closest('.v3-up')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (b.v3wait) { hold(); return; }
+    b.v3wait = true; const n = lost, t = setTimeout(hold, 500);
+    idle().then(() => {
+      clearTimeout(t); b.v3wait = false;
+      if (lost === n) { if (b.isConnected && b.getClientRects().length) b.click(); return; }
+      const to = here(last.i); if (K.say) K.say(window.v3Files.words(last.why));
+      if (to && !own(to)) boxes.get(to).scrollIntoView({ block: 'nearest' });
+    });
+  }, true);
+  /* the answer is the list of the files not taken */
+  const turns = new Map();
+  const take = async (i, now) => {
+    const bad = [], good = [], seen = [], k = boxOf(i), turn = (turns.get(k) || 0) + 1; turns.set(k, turn);
+    for (const f of single(i) ? now.slice(0, 1) : now) seen.push([f, await refusal(i, f)]);
+    seen.forEach(([f, x]) => { if (dropped.has(f)) return; if (x) bad.push(x); else good.push(f); });      /* not the ones taken back meanwhile */
+    if (single(i) && turns.get(k) !== turn) return [];             /* another letter was chosen meanwhile */
+    const to = here(i);
+    if (!to) { const left = good.map(moved); if (left.length && K.say) K.say(window.v3Files.words(left[0])); return left; }
+    const had = held.get(to) || [], list = single(to) && good.length ? [] : had.slice();      /* a letter refused: the earlier file stays */
+    good.forEach(f => {
+      if (list.some(x => same(x, f))) { bad.push(twice(f)); return; }
+      if (list.length >= MAXN) { bad.push(no(null, `At most ${MAXN} files can be attached here.`, `यहां अधिकतम ${MAXN} फ़ाइलें संलग्न की जा सकती हैं।`)); return; }
+      list.push(f);
+    });
+    put(to, order(list)); fault(to, [...(faults.get(to) || []), ...bad]);
+    to.dispatchEvent(new Event('change', { bubbles: true }));      /* now for the other listeners */
+    if (K.say && list.some(f => !had.includes(f))) K.say(T('File added.', 'फ़ाइल जोड़ी गई।'));
+    return bad.filter(x => !x.have);
+  };
   window.addEventListener('change', e => {
     const i = e.target; if (!(i && i.type === 'file')) return;
     make(i); if (!boxes.has(i)) return;
-    const was = held.get(i) || [], now = [...i.files], bad = [];
-    if (now.length === was.length && now.every((f, k) => f === was[k])) return;      /* nothing new: a file was removed */
-    let list = single(i) ? [] : was.slice();
-    now.forEach(f => {
-      if (single(i) && list.length) return;
-      if (list.some(x => same(x, f))) { bad.push(T(`${f.name} is already added.`, `${f.name} पहले से जोड़ी गई है।`)); return; }
-      if (!own(i)) {
-        const pdf = /pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name), pic = pics(i) && /\.(jpe?g|png)$/i.test(f.name);
-        if (!pdf && !pic) { bad.push(pics(i) ? T(`${f.name} is not a PDF, JPG or PNG file.`, `${f.name} पीडीएफ, जेपीजी या पीएनजी फ़ाइल नहीं है।`) : T(`${f.name} is not a PDF file.`, `${f.name} पीडीएफ फ़ाइल नहीं है।`)); return; }
-        if (f.size > maxMb(i) * 1048576) { bad.push(T(`${f.name} is larger than ${maxMb(i)} MB.`, `${f.name} ${maxMb(i)} एमबी से बड़ी है।`)); return; }
-        if (list.length >= MAXN) { bad.push(T(`At most ${MAXN} files can be attached here.`, `यहां अधिकतम ${MAXN} फ़ाइलें संलग्न की जा सकती हैं।`)); return; }
-      }
-      list.push(f);
-    });
-    if (single(i) && !list.length) list = was;                     /* the choice was cancelled or refused: the earlier file stays */
-    put(i, list); fault(i, [...new Set(bad)].join(' '));
-    if (!own(i) && K.say && list.length > was.length) K.say(T('File added.', 'फ़ाइल जोड़ी गई।'));
+    const was = held.get(i) || [], now = [...i.files];
+    if (now.length === was.length && now.every((f, k) => f === was[k])) return;      /* nothing new: a file was removed, or the files have been looked at */
+    if (!own(i)) { e.stopImmediatePropagation(); instead(i, now); put(i, was); fault(i); during(i, now, take(i, now)); return; }
+    /* the Apply page looks at its files itself and then draws its boxes again */
+    const list = was.slice(), bad = [], d = new DataTransfer();
+    now.forEach(f => { if (list.some(x => same(x, f))) bad.push(twice(f)); else list.push(f); });
+    list.forEach(f => d.items.add(f)); i.files = d.files; held.set(i, [...i.files]); fault(i, bad);
+    if (list.length === was.length) e.stopImmediatePropagation();                    /* chosen twice: the box says so, nothing changes */
   }, true);
+
+  /* a file the portal did not take leaves its box, and the reason stands under it */
+  document.addEventListener('v3fileout', e => {
+    const { file, why } = e.detail;
+    document.querySelectorAll('.v3-up__in').forEach(i => {
+      const list = held.get(i) || []; if (!list.includes(file)) return;
+      e.detail.told = true; if (!own(i)) { lost++; last = { why, i }; }
+      put(i, list.filter(f => f !== file)); fault(i, [...(faults.get(i) || []), why]);
+      if (!own(i)) i.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    if (e.detail.told && K.say) K.say(window.v3Files.words(why));      /* not for a file already taken out by the person */
+  });
 
   const removeAt = (i, n) => {
     const list = (held.get(i) || []).slice(), f = list.splice(n, 1)[0]; if (!f) return;
-    put(i, list); fault(i, '');
+    put(i, list); fault(i);
     i.dispatchEvent(new Event('change', { bubbles: true }));
     if (!own(i) && K.say) K.say(T(`${f.name} removed.`, `${f.name} हटाई गई।`));
   };
@@ -1462,27 +1597,27 @@ try {
     const r = e.target.closest && e.target.closest('.v3-up__rm'); if (!r) return;
     e.preventDefault();
     const b = r.closest('.v3-up'), i = b.v3in; if (!i) return;
-    removeAt(i, +r.dataset.i);
+    if (r.dataset.w) { drop(+r.dataset.w); redraw(i); } else removeAt(i, +r.dataset.i);
     if (i.isConnected && b.isConnected) i.focus({ preventScroll: true });
   });
   ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(n => document.addEventListener(n, e => {
     const b = e.target.closest && e.target.closest('.v3-up'); if (!b) return;
     b.classList.toggle('is-over', n === 'dragenter' || n === 'dragover');
     /* dropped beside the button of a green box: added too */
-    if (e.target === b.v3in || !b.v3in || !b.contains(b.v3in)) return;
+    if (e.target === b.v3in || !b.v3in) return;
     if (n === 'dragover') e.preventDefault();
     if (n === 'drop') { e.preventDefault(); const d = e.dataTransfer; if (d && d.files.length) { b.v3in.files = d.files; b.v3in.dispatchEvent(new Event('change', { bubbles: true })); } }
   }));
 
   /* the same box shown a second time, beside the question it belongs to (the claim form): it acts on the first one's input */
   const mirror = (host, i) => {
-    const list = held.get(i) || [...(i.files || [])];
-    host.innerHTML = `<div class="v3-up${list.length ? ' has-files' : ''}"><div class="v3-up__pick"><button type="button" class="v3-up__btn v3-up__open">${btnText(i, list.length)}</button><span class="v3-up__tip">${tipText(i)}</span></div>${list.length ? `<ol class="v3-up__list" aria-label="${T('Files attached', 'संलग्न फ़ाइलें')}">${rows(list)}</ol>` : ''}</div>`;
+    const list = held.get(i) || [...(i.files || [])], more = waits(i);
+    host.innerHTML = `<div class="v3-up${list.length ? ' has-files' : ''}"><div class="v3-up__pick"><button type="button" class="v3-up__btn v3-up__open">${btnText(i, list.length)}</button><span class="v3-up__tip">${tipText(i)}</span></div>${list.length || more ? `<ol class="v3-up__list" aria-label="${T('Files attached', 'संलग्न फ़ाइलें')}">${rows(list)}${more}</ol>` : ''}${faultHtml(i) ? `<p class="v3-up__err" role="alert">${faultHtml(i)}</p>` : ''}</div>`;
     host.firstElementChild.v3in = i;
     host.querySelector('.v3-up__open').addEventListener('click', () => i.click());
   };
 
-  window.v3Up = { MAXN, scan, mirror, set: (i, list) => { if (!i) return; make(i); put(i, list || []); }, names: i => (held.get(i) || []).map(f => f.name) };
+  window.v3Up = { MAXN, scan, mirror, refusal, gone: f => dropped.has(f), order, during, moved, once, same, html, set: (i, list, why) => { if (!i) return; make(i); put(i, list || []); if (why && why.length) fault(i, why); }, why: i => faults.get(i) || [], names: i => (held.get(i) || []).map(f => f.name), shown: i => JSON.stringify([(held.get(i) || []).map(f => f.name), faults.get(i) || [], waits(i)]) };
   ready(() => {
     scan();
     new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches('input[type="file"]') || n.querySelector('input[type="file"]'))))) scan(); }).observe(document.body, { childList: true, subtree: true });
@@ -3143,7 +3278,7 @@ try {
       ${s ? signedInBox(s) : `<div id="v3tp">${applicantPanel()}</div>`}`;
     $('#v3DemoWrap').innerHTML = window.SGMS && !SGMS.demo ? '' : demoBox();
     if (st.step === 'otp') tickResend();
-    if (st.step === 'register' && !s) DOCS.forEach(d => window.v3Up.set($('#v3d-' + d[0]), (st.form.docs || {})[d[0]]));   /* the files chosen stay in their boxes */
+    if (st.step === 'register' && !s) DOCS.forEach(d => window.v3Up.set($('#v3d-' + d[0]), (st.form.docs || {})[d[0]], (st.form.why || {})[d[0]]));   /* the files chosen stay in their boxes, and why one was not taken */
     if (focusSel) { const el = $(focusSel); if (el) el.focus(); }
     document.title = `${T('Sign In', 'साइन इन')} | ${T('Khelo India Sports Goods Manufacturing Scheme', 'खेलो इंडिया खेल सामग्री विनिर्माण स्कीम')}`;
   };
@@ -3206,9 +3341,12 @@ try {
     const f = st.form; const v = id => ($('#' + id) || {}).value;
     f.entity = (v('v3rEntity') || '').trim(); f.type = v('v3rType') || ''; f.pan = (v('v3rPan') || '').trim().toUpperCase(); f.cin = (v('v3rCin') || '').trim().toUpperCase();
     f.state = v('v3rState') || ''; f.nodal = (v('v3rNodal') || '').trim(); f.desig = (v('v3rDesig') || '').trim(); f.email = (v('v3rEmail') || '').trim(); f.mobile = (v('v3rMob') || '').trim();
-    f.decl = !!($('#v3rDecl') || {}).checked; f.docs = f.docs || {};
-    DOCS.forEach(d => { const inp = $('#v3d-' + d[0]); if (inp) f.docs[d[0]] = [...(inp.files || [])]; });   /* the box refuses a file that is not a PDF or is too large */
+    f.decl = !!($('#v3rDecl') || {}).checked; f.docs = f.docs || {}; f.why = f.why || {};
+    DOCS.forEach(d => { const inp = $('#v3d-' + d[0]); if (inp) { f.docs[d[0]] = [...(inp.files || [])]; f.why[d[0]] = window.v3Up.why(inp); } });   /* the box refuses a file that is not a PDF or is too large */
   };
+  /* how sending the registration ended. When another page was opened while the files were on their way, a message says it there */
+  const ended = (sel, words) => { const here = $('#view-signin.active'), t = document.title; render(here ? sel : ''); if (!here) { document.title = t; say(words); } };
+  const notSent = () => ended('#v3ErrSum', [T('The registration was not submitted.', 'पंजीकरण जमा नहीं हुआ।'), ...Object.values(st.errors)].join(' '));
   const submitReg = () => {
     readForm(); const f = st.form, E = {};
     if (f.entity.length < 3) E.v3rEntity = T('Enter the name of the entity.', 'संस्था का नाम दर्ज करें।');
@@ -3226,17 +3364,34 @@ try {
     DOCS.forEach(d => { if (!(f.docs[d[0]] || []).length) E['v3d-' + d[0]] = T(`Upload the ${d[1]}.`, `${d[2]} अपलोड करें।`); });
     if (!f.decl) E.v3rDecl = T('Accept the declaration to submit.', 'जमा करने के लिए घोषणा स्वीकार करें।');
     st.errors = E;
-    if (Object.keys(E).length) return render('#v3ErrSum');
+    if (Object.keys(E).length) return notSent();
+    /* the files have reached the portal first: while one is still on its way, the page waits for it */
+    const F = window.v3Files, form = $('#v3RegForm'), all = DOCS.flatMap(d => f.docs[d[0]].map(x => [d[0], x]));
+    if (all.some(x => !F.keyOf(x[1]))) {
+      if (!form || form.dataset.wait) return;
+      form.dataset.wait = '1';
+      const b = $('button[type="submit"]', form); if (b) { b.disabled = true; b.textContent = T('Submitting…', 'जमा किया जा रहा है…'); }
+      F.send(all.map(x => x[1])).then(keys => {
+        if (!form.isConnected) return;                            /* the form was drawn again meanwhile: nothing is sent */
+        delete form.dataset.wait;
+        if (!keys.some(k => !k)) return submitReg();              /* the form is read once more: a file added meanwhile is waited for too */
+        readForm(); st.errors = {};
+        all.forEach(([d, x], n) => { if (!keys[n]) st.errors['v3d-' + d] = [st.errors['v3d-' + d], F.words(F.whyOf(x))].filter(Boolean).join(' '); });
+        notSent();
+      });
+      return;
+    }
     const sr = SGMS.submitRegistration({ id: st.reg ? st.reg.id : null, entity: f.entity, type: f.type, pan: f.pan, cin: f.cin, state: f.state, nodal: f.nodal, desig: f.desig, email: f.email, mobile: f.mobile, decl: f.decl,
-      docs: DOCS.map(d => { const [one, ...more] = f.docs[d[0]].map(x => { const k = window.v3Files && window.v3Files.find(x.name, x.size); return { file: x.name, size: x.size, fileKey: (k && k.k) || '' }; }); return Object.assign({ key: d[0] }, one, more.length ? { more } : {}); }) });
+      docs: DOCS.map(d => { const [one, ...more] = f.docs[d[0]].map(x => ({ file: x.name, size: x.size, fileKey: F.keyOf(x) })); return Object.assign({ key: d[0] }, one, more.length ? { more } : {}); }) });
     if (!sr.ok) {
       st.errors = {}; Object.keys(sr.errors || {}).forEach(k => { const m = sr.errors[k]; st.errors[k] = T(m[0], m[1]); });
+      DOCS.forEach(d => { if (st.errors['v3d-' + d[0]]) { F.forget(f.docs[d[0]]); f.docs[d[0]] = []; } });      /* not taken: the box is empty again */
       if (!Object.keys(st.errors).length) st.errors.v3rEntity = T(sr.en || 'The registration was not saved.', sr.hi || 'पंजीकरण सहेजा नहीं गया।');
-      return render('#v3ErrSum');
+      return notSent();
     }
     const reg = sr.reg;
     st.done = reg; st.reg = null; st.form = {}; st.step = 'registered'; st.mobile = reg.mobile;
-    render('.v3-status__h');
+    ended('.v3-status__h', T(`Registration submitted. Registration number: ${reg.id}.`, `पंजीकरण जमा किया गया। पंजीकरण संख्या: ${reg.id}।`));
   };
 
   function onClick(e) {
@@ -3287,7 +3442,7 @@ try {
        2026). Only "Register your entity" on another page asks for the form itself, and only for that one opening. */
     let toForm = false;
     after('navigateTo', v => { if (v === 'signin') { if (!toForm) fresh(); toForm = false; render(); try { if (location.hash !== '#/signin') history.replaceState(null, '', '#/signin'); } catch (e) {} const h = $('#v3SignH'); if (h) h.focus({ preventScroll: true }); } });
-    after('setLang', () => { if (($('.view.active') || {}).id === 'view-signin') render(); });
+    after('setLang', () => { if (($('.view.active') || {}).id === 'view-signin') { if ($('#v3RegForm')) readForm(); render(); } });
     after('logout', () => { window.__v3RegId = null; fresh(); });
     after('startSession', fresh);
     /* version 2's Log in, Register and demonstration-role dialogs open this page instead */
@@ -3471,7 +3626,7 @@ try {
         <td>${esc(r.id)}<br><small>${K.fmtDay(r.submittedAt)}</small></td>
         <td><b>${esc(r.entity)}</b><br><small>${typeOf(r.type)}; ${T('PAN', 'पैन')} ${esc(r.pan)}${r.cin ? '; ' + esc(r.cin) : ''}; <span>${esc(r.state)}</span></small></td>
         <td>${esc(r.nodal)}, ${esc(r.desig)}<br><small>${esc(r.email)}; +91 ${esc(String(r.mobile).replace(/^(\d{2})\d{6}(\d{2})$/, '$1XXXXXX$2'))}</small></td>
-        <td><ul class="v3-ul v3-ul--tight v3-reg-docs">${(r.docs || []).map(d => `<li>${esc(d.name)}: ${[d, ...(d.more || [])].map(x => (window.v3Files ? window.v3Files.linkFor(x.file, x.size) : esc(x.file))).join(', ')}</li>`).join('')}</ul></td>
+        <td><ul class="v3-ul v3-ul--tight v3-reg-docs">${(r.docs || []).map(d => `<li>${esc(d.name)}: ${[d, ...(d.more || [])].map(x => (window.v3Files ? window.v3Files.linkFor(x.file, x.size, x.fileKey) : esc(x.file))).join(', ')}</li>`).join('')}</ul></td>
         <td><span class="v3-state v3-state--${r.status}">${T((ST[r.status] || ST.pending)[0], (ST[r.status] || ST.pending)[1])}</span>${r.remarks ? `<br><small data-v3-typed="1">${esc(r.remarks)}</small>` : ''}</td>
         <td class="v3-actions">${r.status === 'pending' ? `<button type="button" class="btn btn--solid btn--sm" data-v3reg="verify" data-id="${esc(r.id)}">${T('Verify', 'सत्यापित करें')}<span class="v3-sr"> ${esc(r.id)}</span></button><button type="button" class="btn btn--outline btn--sm" data-v3reg="return" data-id="${esc(r.id)}">${T('Return', 'लौटाएं')}<span class="v3-sr"> ${esc(r.id)}</span></button>` : '-'}</td>
       </tr>`).join('')}</tbody></table></div>`;
@@ -3591,6 +3746,16 @@ try {
     } else if (regs) regs.remove();
   };
 
+  /* after a registration is verified or returned, the numbers of the side menu and of the bell change with the list. The
+     message is said when the portal has kept the decision (if not, its reason stays on the screen, and so do the list and
+     the remarks typed), the keyboard goes on at the heading of the page, and the registration stays in view */
+  const decided = (reg, msg) => {
+    const now = window.v3Regs.load().find(x => x.id === reg.id); if (now && now.status !== reg.status) return;
+    if (now) say(msg);
+    if (typeof renderDashboard === 'function') renderDashboard(); else draw();
+    const h = [$('#v3RegsH'), $('.view.active #ksH')].find(x => x && x.checkVisibility()); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    const row = $$('#v3Regs tbody tr').find(t => t.cells[0].textContent.startsWith(reg.id)); if (row) row.scrollIntoView({ block: 'nearest' });
+  };
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button[data-v3desk]');   /* the page itself carries the name of its desk too */
     if (b && cur) {
@@ -3603,12 +3768,11 @@ try {
     const who = window.v3Account();
     if (!who || who.who !== 'pma' || who.desk !== 'verify') { say(T('Only the verification desk of the PMA can decide a registration.', 'पंजीकरण पर निर्णय केवल पीएमए का सत्यापन डेस्क ले सकता है।')); return; }
     const list = window.v3Regs.load(), reg = list.find(x => x.id === r.dataset.id); if (!reg) return;
-    if (reg.status !== 'pending') { say(T(`Registration ${reg.id} has already been decided.`, `पंजीकरण ${reg.id} पर निर्णय पहले ही हो चुका है।`)); draw(); return; }
+    if (reg.status !== 'pending') { decided(reg, T(`Registration ${reg.id} has already been decided.`, `पंजीकरण ${reg.id} पर निर्णय पहले ही हो चुका है।`)); return; }
     const row = r.closest('tr');
     if (r.dataset.v3reg === 'verify') {
       reg.status = 'verified'; reg.remarks = ''; reg.history.push({ at: new Date().toISOString(), by: OFFICES.pma.name, action: 'Verified by the PMA' });
-      window.v3Regs.save(list); say(T(`Registration ${reg.id} verified. The applicant can now sign in and apply.`, `पंजीकरण ${reg.id} सत्यापित। आवेदक अब साइन इन करके आवेदन कर सकता है।`)); draw();
-      const h = $('#v3RegsH'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
+      window.v3Regs.save(list); decided(reg, T(`Registration ${reg.id} verified. The applicant can now sign in and apply.`, `पंजीकरण ${reg.id} सत्यापित। आवेदक अब साइन इन करके आवेदन कर सकता है।`));
     } else if (r.dataset.v3reg === 'return') {
       if (row.nextElementSibling && row.nextElementSibling.classList.contains('v3-retrow')) { $('textarea', row.nextElementSibling).focus(); return; }
       row.insertAdjacentHTML('afterend', `<tr class="v3-retrow"><td colspan="6"><div class="v3-f"><label for="v3ret-${row.rowIndex}">${T('Remarks for the applicant', 'आवेदक के लिए टिप्पणियां')} <span class="v3-req" aria-hidden="true">*</span></label><textarea id="v3ret-${row.rowIndex}" rows="2" required></textarea><p class="v3-err" hidden></p></div><p class="v3-row"><button type="button" class="btn btn--solid btn--sm" data-v3reg="return-go" data-id="${esc(reg.id)}">${T('Return the registration', 'पंजीकरण लौटाएं')}</button></p></td></tr>`);
@@ -3617,8 +3781,7 @@ try {
       const ta = $('textarea', row), err = $('.v3-err', row), txt = ta.value.trim();
       if (txt.length < 5) { err.hidden = false; err.id = ta.id + '-e'; err.textContent = T('Write the remarks (what the applicant should correct).', 'टिप्पणियां लिखें (आवेदक को क्या सुधारना है)।'); ta.setAttribute('aria-invalid', 'true'); ta.setAttribute('aria-describedby', err.id); ta.focus(); return; }
       reg.status = 'returned'; reg.remarks = txt; reg.history.push({ at: new Date().toISOString(), by: OFFICES.pma.name, action: 'Returned for correction', remarks: txt });
-      window.v3Regs.save(list); say(T(`Registration ${reg.id} returned to the applicant.`, `पंजीकरण ${reg.id} आवेदक को लौटाया गया।`)); draw();
-      const h = $('#v3RegsH'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
+      window.v3Regs.save(list); decided(reg, T(`Registration ${reg.id} returned to the applicant.`, `पंजीकरण ${reg.id} आवेदक को लौटाया गया।`));
     }
   });
 
@@ -3728,9 +3891,8 @@ try {
     if ([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A].every((b, i) => u[i] === b)) return 'image/png';
     return /^[\s\xEF\xBB\xBF]*%PDF-/.test(String.fromCharCode.apply(null, u)) ? 'application/pdf' : '';
   };
-  /* one file for one document box: at least 1 KB, and a PDF by its first bytes, not only by its name */
-  const check = async f => f.size < MIN_B ? T(`${f.name} is empty or smaller than 1 KB.`, `${f.name} खाली है या 1 केबी से छोटी है।`)
-    : (await kindOf(f)) !== 'application/pdf' ? T(`${f.name} is not a PDF file.`, `${f.name} पीडीएफ फ़ाइल नहीं है।`) : '';
+  /* one file for one document box: at least 1 KB */
+  const check = f => (f.size < MIN_B ? { n: f.name, en: 'is empty or smaller than 1 KB.', hi: 'खाली है या 1 केबी से छोटी है।' } : null);
   const addFiles = async (a, files) => {
     const bad = [];
     for (const f of files) {
@@ -3885,8 +4047,8 @@ try {
   const slotFiles = c => slotsOf(c).map(x => [x, st.slots[x[0]] || []]).filter(p => p[1].length);   /* the files of each document, one or more */
   const noSlot = x => !x[5] && !(st.slots[x[0]] || []).length;
   const kindMsg = c => { const r = regOf(); return r && FMS() ? FMS().allowed(c, r.type) : ''; };
-  const MAXMB = 10, MAXFILES = 20, MAXSLOT = 10;
-  const st = { step: 1, code: '', forms: [], other: [], slots: {}, entity: '', decl: false, errors: {}, done: null, an: null };
+  const MAXFILES = 20, MAXSLOT = 10;
+  const st = { step: 1, code: '', forms: [], other: [], slots: {}, why: {}, lost: new Set(), run: {}, num: null, entity: '', decl: false, errors: {}, done: null, an: null };
   const closedText = () => T('The Call for Proposals of this Sub-component is not open, so an application cannot be made now.', 'इस उप-घटक का प्रस्ताव आमंत्रण खुला नहीं है, इसलिए अभी आवेदन नहीं किया जा सकता।');
   let pendingSignIn = false;
 
@@ -3906,11 +4068,13 @@ try {
   const errSummary = () => {
     const ks = Object.keys(st.errors); if (!ks.length) return '';
     /* the browser did not keep the application: there is no field to correct, so no list of links */
-    if (st.errors.v3ApSave) return `<div class="v3-errsum" role="alert" tabindex="-1" id="v3ApErr"><p><b>${T('Your application was not submitted', 'आपका आवेदन जमा नहीं हुआ')}</b></p><p>${esc(st.errors.v3ApSave)}</p></div>`;
-    return `<div class="v3-errsum" role="alert" tabindex="-1" id="v3ApErr"><p><b>${T('Please correct the following:', 'कृपया निम्नलिखित सुधारें:')}</b></p><ul>${ks.map(k => `<li><a href="#${k}">${esc(st.errors[k])}</a></li>`).join('')}</ul></div>`;
+    if (st.errors.v3ApSave) return `<div class="v3-errsum" role="alert" tabindex="-1" id="v3ApErr"><p><b>${esc(st.errors.v3ApSaveT || T('Your application was not submitted', 'आपका आवेदन जमा नहीं हुआ'))}</b></p><p>${esc(st.errors.v3ApSave)}</p></div>`;
+    return `<div class="v3-errsum" role="alert" tabindex="-1" id="v3ApErr"><p><b>${T('Please correct the following:', 'कृपया निम्नलिखित सुधारें:')}</b></p><ul>${ks.map(k => `<li><a href="#${k}">${errHtml(k)}</a></li>`).join('')}</ul></div>`;
   };
+  /* why files were not taken is a list of reasons (st.why): it reads in the language of the page, and the names of the files stay as they are */
+  const errHtml = k => (Array.isArray(st.errors[k]) ? window.v3Up.html(st.errors[k]) : esc(st.errors[k]));
   const errAttr = id => (st.errors[id] ? ` aria-invalid="true" aria-describedby="${id}-h ${id}-e"` : ` aria-describedby="${id}-h"`);
-  const errLine = id => (st.errors[id] ? `<p class="v3-err" id="${id}-e">${esc(st.errors[id])}</p>` : '');
+  const errLine = id => (st.errors[id] ? `<p class="v3-err" id="${id}-e">${errHtml(id)}</p>` : '');
 
   /* ---------- the parts of the page ---------- */
   const STEPS = [['Sub-component', 'उप-घटक'], ['Documents', 'दस्तावेज़'], ['Declaration and submit', 'घोषणा और जमा करें']];
@@ -3946,9 +4110,10 @@ try {
       <p class="v3-row"><button type="submit" class="btn btn--solid">${T('Continue', 'आगे बढ़ें')}</button></p>
     </form>`;
 
-  /* the files chosen are put back into their boxes each time the page is drawn (v3Up shows them) */
+  /* the files chosen are put back into their boxes each time the page is drawn (v3Up shows them), with the reasons why a
+     file was not taken: st.why, by the id of the box, until something is chosen in that box again */
   const fillBoxes = () => {
-    $$('#v3ApBody input[type="file"]').forEach(i => window.v3Up.set(i, i.id === 'v3ApForms' ? st.forms : i.id === 'v3ApOther' ? st.other : i.id === 'v3AnFiles' ? st.an.files.map(f => f.file) : st.slots[i.id.slice(5)]));
+    $$('#v3ApBody input[type="file"]').forEach(i => window.v3Up.set(i, i.id === 'v3ApForms' ? st.forms : i.id === 'v3ApOther' ? st.other : i.id === 'v3AnFiles' ? st.an.files.map(f => f.file) : st.slots[i.id.slice(5)], st.why[i.id]));
   };
 
   const slotBox = x => {
@@ -3992,9 +4157,9 @@ try {
     const docsH = an && !slotsOf(c).length ? T('Documents in the checklist', 'जांच सूची के दस्तावेज़') : slotsOf(c).length ? T('Documents', 'दस्तावेज़') : hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the additional zone', 'अतिरिक्त क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक');
     const docs = an && !slotsOf(c).length
       ? AN().docs(an).map(d => { const f = an.files.find(x => x.key === an.assign[d.i]); return [hi() && window.cipsHiTr ? window.cipsHiTr(d.name) : d.name, f ? [f] : []]; })
-      : slotsOf(c).length ? slotsOf(c).map(x => [T(x[1], x[2]), st.slots[x[0]] || []]) : [[docsH, st.forms]];
-    docs.push([T('Other supporting documents', 'अन्य सहायक दस्तावेज़'), st.other]);
-    const docRow = ([name, L]) => `<li><span class="v3-rvd__d">${esc(name)}</span>${L.length ? `<ul class="v3-rvd__f">${L.map((f, i) => `<li>${L.length > 1 ? `<span class="v3-rvd__n">${i + 1}.</span>` : ''}<span class="v3-rvd__name">${esc(f.name)}</span>${f.size ? `<span class="v3-rvd__s">${kb(f.size)}</span>` : ''}</li>`).join('')}</ul>` : `<span class="v3-rvd__none">${T('Not attached', 'संलग्न नहीं')}</span>`}</li>`;
+      : slotsOf(c).length ? slotsOf(c).map(x => [T(x[1], x[2]), st.slots[x[0]] || [], 'v3Sl_' + x[0]]) : [[docsH, st.forms, 'v3ApForms']];
+    docs.push([T('Other supporting documents', 'अन्य सहायक दस्तावेज़'), st.other, 'v3ApOther']);
+    const docRow = ([name, L, id]) => `<li><span class="v3-rvd__d">${esc(name)}</span><div>${L.length ? `<ul class="v3-rvd__f">${L.map((f, i) => `<li>${L.length > 1 ? `<span class="v3-rvd__n">${i + 1}.</span>` : ''}<span class="v3-rvd__name" data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1">${esc(f.name)}</span>${f.size ? `<span class="v3-rvd__s">${kb(f.size)}</span>` : ''}</li>`).join('')}</ul>` : `<span class="v3-rvd__none">${T('Not attached', 'संलग्न नहीं')}</span>`}${(st.why[id] || []).length ? `<p class="v3-err">${window.v3Up.html(st.why[id])}</p>` : ''}</div></li>`;
     const rows = [
       [T('Sub-component', 'उप-घटक'), esc(title(c)), 1],
       [T('Entity', 'संस्था'), esc(entityName()), r ? 0 : 2],
@@ -4022,6 +4187,7 @@ try {
       <h2 id="v3ApH" tabindex="-1" class="v3-status__h">${ICON_OK}${T('Application submitted', 'आवेदन जमा किया गया')}</h2>
       <p class="v3-ack__ref"><span>${T('Application Reference Number', 'आवेदन संदर्भ संख्या')}</span><code>${esc(ref)}</code></p>
       <dl class="v3-dl"><dt>${T('Sub-component', 'उप-घटक')}</dt><dd>${esc(title(a.code))}</dd><dt>${T('Entity', 'संस्था')}</dt><dd>${esc(a.entityName)}</dd><dt>${T('Submitted on', 'जमा करने की तिथि')}</dt><dd>${K.fmtDay(a.submittedAt)}</dd><dt>${T('Documents', 'दस्तावेज़')}</dt><dd>${a.docs.length + (a.otherDocs || []).length}</dd></dl>
+      ${st.early ? `<p>${T('It had already arrived when you pressed the button the first time. Changes made after that are not part of it.', 'यह आवेदन पहली बार बटन दबाने पर ही पहुंच गया था। उसके बाद किए गए बदलाव इसमें शामिल नहीं हैं।')}</p>` : ''}
       <p>${T('What happens next: your application is under review. If anything is missing, you will see it under My Applications, where you can correct it and resubmit.', 'आगे क्या होगा: आपका आवेदन समीक्षाधीन है। यदि कुछ कमी है, तो वह मेरे आवेदन में दिखेगी, जहां आप उसे सुधारकर दोबारा जमा कर सकते हैं।')}</p>
       <p class="v3-row no-print"><button type="button" class="btn btn--solid" data-v3ap="track">${T('Track this application', 'यह आवेदन ट्रैक करें')}</button><a class="btn btn--outline" href="#/myapps" data-v3go="myapps">${T('My Applications', 'मेरे आवेदन')}</a><button type="button" class="btn btn--outline" data-v3ap="print">${T('Print', 'प्रिंट करें')}</button><button type="button" class="btn btn--outline" data-v3ap="again">${T('Apply for another Sub-component', 'दूसरे उप-घटक के लिए आवेदन करें')}</button></p>
     </div>`;
@@ -4056,16 +4222,20 @@ try {
     K.cardTables(body);
     const f = focusSel === false ? null : $(focusSel || (Object.keys(st.errors).length ? '#v3ApErr' : '#v3ApH'));
     if (f) f.focus({ preventScroll: false });
-    document.title = `${T('Apply', 'आवेदन करें')} | ${T('Khelo India Sports Goods Manufacturing Scheme', 'खेलो इंडिया खेल सामग्री विनिर्माण स्कीम')}`;
+    named();
   };
-  const reset = () => { st.step = 1; st.code = ''; st.forms = []; st.other = []; st.slots = {}; st.entity = ''; st.decl = false; st.errors = {}; st.done = null; st.fm = {}; st.an = AN() ? AN().blank() : null; };
+  const named = () => { document.title = `${T('Apply', 'आवेदन करें')} | ${T('Khelo India Sports Goods Manufacturing Scheme', 'खेलो इंडिया खेल सामग्री विनिर्माण स्कीम')}`; };
+  const reset = () => { st.step = 1; st.code = ''; st.forms = []; st.other = []; st.slots = {}; st.why = {}; st.lost = new Set(); st.run = {}; st.num = null; st.entity = ''; st.decl = false; st.errors = {}; st.done = null; st.fm = {}; st.an = AN() ? AN().blank() : null; };
 
   /* ---------- actions ---------- */
   const readStep2 = () => { const e = $('#v3ApEntity'); if (e) st.entity = e.value.trim(); if (isAnchor(st.code) && st.an) AN().read(st.an); if (hasFm(st.code)) FMS().read(st, st.code); };
+  /* the documents belong to one Sub-component: another one starts with empty boxes, and its declaration is given anew */
+  const setCode = c => { if (st.code !== c) { st.slots = {}; st.forms = []; st.other = []; st.why = {}; st.lost = new Set(); st.decl = false; } st.code = c; };
   function onChange(e) {
     const t = e.target;
-    if (t.name === 'v3code') { if (st.code !== t.value) st.slots = {}; st.code = t.value; $$('.v3-pick__c').forEach(c => c.classList.toggle('is-on', !!$('input:checked', c))); return; }
+    if (t.name === 'v3code') { setCode(t.value); $$('.v3-pick__c').forEach(c => c.classList.toggle('is-on', !!$('input:checked', c))); return; }
     if (t.id === 'v3ApDecl') { st.decl = t.checked; return; }
+    if (t.id === 'v3ApEntity') { st.entity = t.value.trim(); return; }
     if (hasFm(st.code) && /^v3F/.test(t.id)) { readStep2(); delete st.errors[t.id]; if (/(support|route|nature|loc|21cert)$/.test(t.id)) render('#' + t.id); return; }
     if (isAnchor(st.code) && st.an) {
       if (t.id === 'v3AnFdi') { st.an.fdi = t.checked; return; }
@@ -4074,50 +4244,79 @@ try {
       if (t.id === 'v3AnFiles') {
         const all = [...(t.files || [])], chosen = all.filter(f => !st.an.files.some(x => x.file === f)); readStep2();
         st.an.files.filter(x => !all.includes(x.file)).forEach(x => AN().removeFile(st.an, x.key));
-        AN().addFiles(st.an, chosen).then(bad => { st.errors = {}; if (bad.length) st.errors.v3AnFiles = bad.join(' '); render(bad.length ? '#v3ApErr' : '#v3AnFiles'); if (!bad.length && chosen.length) say(T('File added.', 'फ़ाइल जोड़ी गई।')); });
+        AN().addFiles(st.an, chosen).then(bad => { st.errors = {}; if (bad.length) st.errors.v3AnFiles = bad.join(' '); render(bad.length ? '#v3ApErr' : '#v3AnFiles'); if (!bad.length && chosen.length) say(T('File added.', 'फ़ाइल जोड़ी गई।')); window.v3Files.send(st.an.files.map(x => x.file)); });
         return;
       }
     }
-    if (/^v3Sl_/.test(t.id)) {
-      readStep2();
-      const key = t.id.slice(5), was = st.slots[key] || [], all = [...(t.files || [])], kept = all.filter(f => was.includes(f)), bad = [];
-      const gone = was.filter(f => !all.includes(f));
-      const done = () => {
-        st.errors = bad.length ? { [t.id]: bad.join(' ') } : {};
-        if (kept.length) st.slots[key] = kept; else delete st.slots[key];
-        render(bad.length ? '#v3ApErr' : '#' + t.id);
-        if (!bad.length) say(gone.length ? T(`${gone[0].name} removed.`, `${gone[0].name} हटाई गई।`) : T('File added.', 'फ़ाइल जोड़ी गई।'));
-      };
-      (async () => {
-        for (const f of all.filter(x => !was.includes(x))) {
-          let m = '';
-          if (!(/pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name))) m = T(`${f.name} is not a PDF file.`, `${f.name} पीडीएफ फ़ाइल नहीं है।`);
-          else if (f.size > MAXMB * 1048576) m = T(`${f.name} is larger than ${MAXMB} MB.`, `${f.name} ${MAXMB} एमबी से बड़ी है।`);
-          else if (kept.length >= MAXSLOT) m = T(`At most ${MAXSLOT} files can be attached for one document.`, `एक दस्तावेज़ के लिए अधिकतम ${MAXSLOT} फ़ाइलें संलग्न की जा सकती हैं।`);
-          /* 1.2 also looks inside the file, as its upload always did */
-          else if (isAnchor(st.code) && AN().check) m = await AN().check(f);
-          if (m) bad.push(m); else kept.push(f);
-        }
-        done();
-      })();
-      return;
-    }
-    if (t.id !== 'v3ApForms' && t.id !== 'v3ApOther') return;
-    readStep2();
-    const list = t.id === 'v3ApForms' ? st.forms : st.other, key = t.id, bad = [], all = [...(t.files || [])];
-    const gone = list.filter(f => !all.includes(f)); gone.forEach(f => list.splice(list.indexOf(f), 1));
-    all.filter(f => !list.includes(f)).forEach(f => {
-      const pdf = /pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name);
-      if (!pdf) bad.push(T(`${f.name} is not a PDF file.`, `${f.name} पीडीएफ फ़ाइल नहीं है।`));
-      else if (f.size > MAXMB * 1048576) bad.push(T(`${f.name} is larger than ${MAXMB} MB.`, `${f.name} ${MAXMB} एमबी से बड़ी है।`));
-      else if (st.forms.length + st.other.length >= MAXFILES) bad.push(T(`At most ${MAXFILES} files can be uploaded.`, `अधिकतम ${MAXFILES} फ़ाइलें अपलोड की जा सकती हैं।`));
-      else if (!list.some(x => x.name === f.name && x.size === f.size)) list.push(f);
-    });
-    st.errors = {};
-    if (bad.length) st.errors[key] = bad.join(' ');
-    render(bad.length ? '#v3ApErr' : '#' + key);
-    if (!bad.length) say(gone.length ? T(`${gone[0].name} removed.`, `${gone[0].name} हटाई गई।`) : T('File added.', 'फ़ाइल जोड़ी गई।'));
+    if (/^v3Sl_/.test(t.id) || t.id === 'v3ApForms' || t.id === 'v3ApOther') { readStep2(); const all = [...(t.files || [])], was = filesOf(t.id); window.v3Up.during(t, all.filter(f => !was.includes(f)), choose(t, all)); }
   }
+  /* the files of a box, by its id */
+  const filesOf = id => (id === 'v3ApForms' ? st.forms : id === 'v3ApOther' ? st.other : st.slots[id.slice(5)] || []);
+  /* one box, its message and the list at the top are written anew, and nothing else of the page: what is being typed, and
+     the keyboard, stay where they are */
+  const mark = id => {
+    const box = $('#' + id), f = box && box.closest('.v3-f'), sum = $('#v3ApErr'), on = document.activeElement === sum, list = errSummary();
+    if (sum) { if (list) sum.outerHTML = list; else sum.remove(); } else if (list && $('#v3ApH')) $('#v3ApH').insertAdjacentHTML('afterend', list);
+    if (sum && on && $('#v3ApErr')) $('#v3ApErr').focus({ preventScroll: true });
+    if (!f) return;
+    const bad = !!st.errors[id], old = document.getElementById(id + '-e'), by = (box.getAttribute('aria-describedby') || '').split(' ').filter(x => x && x !== id + '-e');
+    if (old) old.remove();
+    if (bad) { f.insertAdjacentHTML('beforeend', errLine(id)); by.unshift(id + '-e'); box.setAttribute('aria-invalid', 'true'); } else box.removeAttribute('aria-invalid');
+    f.classList.toggle('has-err', bad); box.setAttribute('aria-describedby', by.join(' '));
+    window.v3Up.set(box, filesOf(id), st.why[id]);
+  };
+  /* Files chosen or removed in a box. Every new file is looked at from the inside, as 1.2 always did: a renamed file is not a
+     PDF. It stands in the box once it has been looked at. The answer is the list of the files not taken */
+  const choose = async (t, all) => {
+    const id = t.id, slot = /^v3Sl_/.test(id), code = st.code, run = st.run, was = filesOf(id).slice(), kept = [], bad = [], words = window.v3Files.words;
+    const gone = was.filter(f => !all.includes(f)), fresh = all.filter(f => !was.includes(f));
+    st.why[id] = []; st.lost.delete(id);
+    if (fresh.length) window.v3Up.set(t, was.filter(f => all.includes(f)));
+    const seen = []; for (const f of fresh) seen.push([f, await window.v3Up.refusal(t, f) || (slot && isAnchor(code) ? AN().check(f) : null)]);
+    seen.forEach(([f, x]) => { if (window.v3Up.gone(f)) return; if (x) bad.push(x); else kept.push(f); });      /* not the ones taken back meanwhile */
+    if (code !== st.code || run !== st.run) {                      /* another Sub-component was chosen meanwhile, or the person signed out */
+      const left = kept.map(window.v3Up.moved); if (left.length) say(words(left[0])); return left;
+    }
+    /* only what this choice changed: the page can have been drawn again meanwhile, and another file chosen in the same box */
+    const list = filesOf(id).filter(f => !gone.includes(f)), max = slot ? MAXSLOT : MAXFILES, others = slot ? 0 : (id === 'v3ApForms' ? st.other : st.forms).length;
+    kept.forEach(f => {
+      if (list.some(x => window.v3Up.same(x, f))) return;
+      if (list.length + others < max) list.push(f);
+      else bad.push({ n: '', en: slot ? `At most ${max} files can be attached for one document.` : `At most ${max} files can be uploaded.`, hi: slot ? `एक दस्तावेज़ के लिए अधिकतम ${max} फ़ाइलें संलग्न की जा सकती हैं।` : `अधिकतम ${max} फ़ाइलें अपलोड की जा सकती हैं।` });
+    });
+    window.v3Up.order(list);
+    if (id === 'v3ApForms') st.forms = list; else if (id === 'v3ApOther') st.other = list; else if (list.length) st.slots[id.slice(5)] = list; else delete st.slots[id.slice(5)];
+    st.why[id] = window.v3Up.once((st.why[id] || []).concat(bad)); delete st.errors[id];
+    /* a reason stands at the top of the page at once, unless the person is typing elsewhere by now: then it waits for Continue */
+    const box = $('#' + id), el = document.activeElement, typing = el && el !== box && el.matches('textarea, select, input:not([type="file"]):not([type="checkbox"]):not([type="radio"])');
+    const top = bad.length && box && !typing && $('#view-applyv3.active');
+    if (top) st.errors[id] = st.why[id]; else if (bad.length) st.lost.add(id);
+    mark(id);
+    if (top) $('#v3ApErr').focus();
+    else if (bad.length || gone.length || kept.length) say(bad.length ? st.why[id].map(words).join(' ') : gone.length ? T(`${gone[0].name} removed.`, `${gone[0].name} हटाई गई।`) : T('File added.', 'फ़ाइल जोड़ी गई।'));
+    window.v3Files.send(list);                                     /* only the files taken go to the portal */
+    return bad;
+  };
+  /* the boxes the application has now. Of an earlier choice, such as another kind of support, only the files are still kept */
+  const used = id => id === 'v3ApOther' || (slotsOf(st.code).length ? slotsOf(st.code).some(x => 'v3Sl_' + x[0] === id) : id === 'v3ApForms');
+  /* st.lost: the boxes a file was refused in, while the reason has not stood at the top of the page yet. It is said there
+     once, so that nobody goes on without a document unawares; after that a person may go on without it */
+  const tell = () => { const ids = [...st.lost].filter(id => used(id) && (st.why[id] || []).length); st.lost.clear(); ids.forEach(id => { st.errors[id] = st.why[id]; }); return ids.length; };
+  /* a file the portal did not take is no longer part of the application. Its box shows the reason (v3Up); on step 3, where
+     the boxes are not on the screen, step 2 is opened again with it */
+  let waiting = null;
+  const going = () => !!waiting && waiting.form.isConnected;       /* Submit was pressed, and its page is still there: it goes as soon as its files have arrived */
+  const backToBoxes = () => { st.errors = {}; if (!tell()) return false; st.step = 2; if ($('#view-applyv3.active')) render(); return true; };
+  document.addEventListener('v3fileout', e => {
+    const { file, why } = e.detail, ids = [], lose = (l, id) => { const n = l.indexOf(file); if (n >= 0) { l.splice(n, 1); ids.push(id); } };
+    Object.keys(st.slots).forEach(k => { lose(st.slots[k], 'v3Sl_' + k); if (!st.slots[k].length) delete st.slots[k]; });
+    lose(st.forms, 'v3ApForms'); lose(st.other, 'v3ApOther');
+    ids.forEach(id => { st.why[id] = window.v3Up.once((st.why[id] || []).concat(why)); st.lost.add(id); });
+    const now = ids.filter(used); if (!now.length) return;
+    if (!e.detail.told) say(window.v3Files.words(why));
+    if (st.step === 3) { if (!going()) backToBoxes(); }
+    else if (st.step === 2 && $('#v3ApErr')) now.forEach(id => { st.errors[id] = st.why[id]; mark(id); });      /* the list at the top grows */
+  });
   function onClick(e) {
     if (K.errLink(e)) return;
     const b = e.target.closest('[data-v3ap]'); if (!b) return;
@@ -4130,6 +4329,11 @@ try {
     else if (a === 'print') window.print();
     else if (a === 'again') { reset(); render(); }
   }
+  /* the documents still to be uploaded */
+  const needDocs = () => {
+    if (slotsOf(st.code).length) slotsOf(st.code).filter(noSlot).forEach(x => { st.errors['v3Sl_' + x[0]] = T(`Upload: ${x[1]}.`, `अपलोड करें: ${x[2]}।`); });
+    else if (!isAnchor(st.code) && !st.forms.length && !(hasFm(st.code) && FMS().slotsWait(st.code, st))) st.errors.v3ApForms = hasFm(st.code) && FMS().noFormats(st.code, st) ? T('Upload the documents for the additional zone.', 'अतिरिक्त क्षेत्र के दस्तावेज़ अपलोड करें।') : T('Upload the Application Form and Annexures, filled and signed.', 'भरा हुआ और हस्ताक्षरित आवेदन प्रपत्र और अनुलग्नक अपलोड करें।');
+  };
   function onSubmit(e) {
     e.preventDefault();
     const f = e.target; st.errors = {};
@@ -4145,39 +4349,81 @@ try {
       if (kindMsg(st.code)) st.errors.v3ApCode = kindMsg(st.code);
       if (hasFm(st.code)) FMS().validate(st, st.code, st.errors);
       if (isAnchor(st.code)) AN().validate(st.an, st.errors);
-      if (slotsOf(st.code).length) slotsOf(st.code).filter(noSlot).forEach(x => { st.errors['v3Sl_' + x[0]] = T(`Upload: ${x[1]}.`, `अपलोड करें: ${x[2]}।`); });
-      else if (!isAnchor(st.code) && !st.forms.length && !(hasFm(st.code) && FMS().slotsWait(st.code, st))) st.errors.v3ApForms = hasFm(st.code) && FMS().noFormats(st.code, st) ? T('Upload the documents for the additional zone.', 'अतिरिक्त क्षेत्र के दस्तावेज़ अपलोड करें।') : T('Upload the Application Form and Annexures, filled and signed.', 'भरा हुआ और हस्ताक्षरित आवेदन प्रपत्र और अनुलग्नक अपलोड करें।');
+      needDocs(); tell();
       if (Object.keys(st.errors).length) return render();
       st.step = 3; return render();
     }
     if (f.id === 'v3ApS3') {
       st.decl = !!($('#v3ApDecl') || {}).checked;
-      if (isAnchor(st.code)) { st.an.fdi = !!($('#v3AnFdi') || {}).checked; if (!st.an.fdi) st.errors.v3AnFdi = T('Accept the declaration on foreign investment to submit.', 'जमा करने के लिए विदेशी निवेश की घोषणा स्वीकार करें।'); }
-      if (!st.decl) st.errors.v3ApDecl = T('Accept the declaration to submit.', 'जमा करने के लिए घोषणा स्वीकार करें।');
-      if (!canApply(st.code)) { st.step = 1; st.errors = { v3ApCode: closedText() }; }
-      if (Object.keys(st.errors).length) return render();
+      if (isAnchor(st.code)) st.an.fdi = !!($('#v3AnFdi') || {}).checked;
       submit();
     }
   }
 
+  /* the application was not taken, or no number came for it: everything stays on the page, which says why */
+  const notSaved = (s, all) => {
+    const L = (window.SGMS && window.v3LastRefusal) || {}, why = window.SGMS ? SGMS.lastReason() : '';
+    const me = window.SGMS && SGMS.session, low = x => String(x || '').trim().toLowerCase();
+    if (L.status === 401 || (me && low(me.email) !== low(s.email))) { signInAgain(s); return; }      /* ended, or somebody else has signed in in another window of this browser */
+    if (L.files) window.v3Files.forget(all);                       /* they are sent again with the next press */
+    if (L.status === 409 && !L.unsure) st.num = null;
+    st.errors = L.unsure ? { v3ApSaveT: T('Your application may not have arrived', 'हो सकता है कि आपका आवेदन न पहुंचा हो'), v3ApSave: why + T('It is not known whether your application has arrived. Your entries and files are still on this page. Please press Submit application again: it will not be sent twice.', 'यह पता नहीं चल सका कि आपका आवेदन पहुंचा या नहीं। आपकी जानकारी और फ़ाइलें इसी पृष्ठ पर बनी हुई हैं। कृपया “आवेदन जमा करें” फिर से दबाएं: आवेदन दो बार नहीं भेजा जाएगा।') }
+      : { v3ApSave: why + T('It could not be saved, so nothing has been sent. Your entries and files are still on this page. Please press Submit application again.', 'यह सहेजा नहीं जा सका, इसलिए कुछ भी भेजा नहीं गया है। आपकी जानकारी और फ़ाइलें इसी पृष्ठ पर बनी हुई हैं। कृपया “आवेदन जमा करें” फिर से दबाएं।') };
+    render();
+  };
+  /* The sign-in has ended on the portal, for example after a long break. The entries and files wait in this page for the same
+     person: after signing in again step 3 stands there as it was. Anybody else who signs in starts afresh */
+  let kept = null;
+  const signInAgain = s => {
+    kept = { email: s.email, st: Object.assign({}, st, { errors: {} }) };
+    if (typeof logout === 'function') logout();
+    window.v3OpenSignIn();
+    const m = T('Your sign-in has ended. Sign in again to submit the application: your entries and files are kept.', 'आपका साइन-इन समाप्त हो गया है। आवेदन जमा करने के लिए फिर से साइन इन करें: आपकी जानकारी और फ़ाइलें सुरक्षित हैं।'), f = $('#v3MobForm');
+    if (f) f.insertAdjacentHTML('beforebegin', `<p class="v3-note" role="status">${esc(m)}</p>`);
+    say(m);
+  };
+
   /* the application, in version 2's format */
   const submit = () => {
-    const s = sess(); if (!s || s.role || !st.code || !canApply(st.code)) return;
+    const s = sess(); if (!s || s.role || !st.code) return;
+    if (!canApply(st.code)) { st.step = 1; st.errors = { v3ApCode: closedText() }; return render(); }
+    /* looked at again after the wait below: a declaration can be taken back meanwhile */
+    st.errors = {};
+    if (isAnchor(st.code) && !st.an.fdi) st.errors.v3AnFdi = T('Accept the declaration on foreign investment to submit.', 'जमा करने के लिए विदेशी निवेश की घोषणा स्वीकार करें।');
+    if (!st.decl) st.errors.v3ApDecl = T('Accept the declaration to submit.', 'जमा करने के लिए घोषणा स्वीकार करें।');
+    if (Object.keys(st.errors).length) return render();
     let an = null;
     if (isAnchor(st.code)) { const E = {}; AN().validate(st.an, E); if (Object.keys(E).length) { st.step = 2; st.errors = E; return render(); } an = AN().record(st.an); }
+    needDocs(); if (Object.keys(st.errors).length) { st.step = 2; return render(); }
     if (slotsOf(st.code).length ? slotsOf(st.code).some(noSlot) : !an && !st.forms.length) return;
     if (kindMsg(st.code)) { st.step = 1; st.errors = { v3ApCode: kindMsg(st.code) }; return render(); }
     let fm = null;
     if (hasFm(st.code)) { const E = {}; FMS().validate(st, st.code, E); if (Object.keys(E).length) { st.step = 2; st.errors = E; return render(); } fm = FMS().record(st, st.code); }
+    /* every file has reached the portal before the application is sent: while one is still on its way, the page waits for it */
+    const F = window.v3Files, form = $('#v3ApS3'), all = (slotsOf(st.code).length ? slotFiles(st.code).flatMap(p => p[1]) : st.forms).concat(st.other);
+    if (all.some(f => !F.keyOf(f))) {
+      if (!form) return;
+      const b = $('button[type="submit"]', form); if (b) { b.disabled = true; b.textContent = T('Submitting…', 'जमा किया जा रहा है…'); }
+      const w = waiting = { form };                                /* each press waits only for the files the application has then, and the last press counts */
+      F.send(all).then(() => {
+        if (waiting !== w) return; waiting = null;
+        if (st.step === 3 && backToBoxes()) return;                 /* a file was refused */
+        if (w.form.isConnected) submit();                          /* the page was changed meanwhile: nothing is sent */
+      });
+      return;
+    }
     const c = st.code, C = comps()[c] || {};
     if (typeof nextAppId !== 'function' || typeof loadApps !== 'function' || typeof saveApps !== 'function') { say(T('The application could not be saved.', 'आवेदन सहेजा नहीं जा सका।')); return; }
-    const id = nextAppId(c), now = new Date().toISOString();
-    const meta = f => ({ name: f.name, size: f.size, type: f.type || 'application/pdf' });
+    /* the number is kept until the application has arrived: pressed again after an answer was lost, it cannot be sent twice */
+    const id = st.num && st.num.c === c ? st.num.id : nextAppId(c), now = new Date().toISOString();
+    if (!id) { notSaved(s, all); return; }
+    st.num = { c, id };
+    const meta = f => ({ name: f.name, size: f.size, type: f.type || 'application/pdf', key: F.keyOf(f) });      /* its key finds the file, whatever its name */
     const app = {
       id, refNo: id, code: c, title: C.title || title(c), group: c[0] === '1' ? 'incentives' : 'interventions',
       applicantEmail: s.email, applicantName: s.name, entityName: entityName(),
       values: an ? an.values : fm ? fm.values : {}, eligibility: an ? an.eligibility : fm && c !== '2.2' && c !== '2.3' ? { status: 'declared', title: 'Declared by the applicant on the short form; to be checked at scrutiny', flags: fm.flags } : { status: 'not-assessed', title: 'Not assessed online; checked at scrutiny' },
-      docs: slotsOf(c).length ? slotFiles(c).map(([x, [f, ...more]]) => Object.assign({ name: x[1], uploaded: true, fileName: f.name, size: f.size, flagged: false, comment: '', versions: [] }, more.length ? { more: more.map(m => ({ fileName: m.name, size: m.size })) } : {})) : st.forms.map((f, i) => ({ name: (n => st.forms.length > 1 ? `${n}, file ${i + 1} of ${st.forms.length}` : n)(hasFm(st.code) && FMS().noFormats(st.code, st) ? 'Documents for the additional zone' : 'Application Form and Annexures'), uploaded: true, fileName: f.name, size: f.size, flagged: false, comment: '', versions: [] })),
+      docs: slotsOf(c).length ? slotFiles(c).map(([x, [f, ...more]]) => Object.assign({ name: x[1], uploaded: true, fileName: f.name, size: f.size, key: F.keyOf(f), flagged: false, comment: '', versions: [] }, more.length ? { more: more.map(m => ({ fileName: m.name, size: m.size, key: F.keyOf(m) })) } : {})) : st.forms.map((f, i) => ({ name: (n => st.forms.length > 1 ? `${n}, file ${i + 1} of ${st.forms.length}` : n)(hasFm(st.code) && FMS().noFormats(st.code, st) ? 'Documents for the additional zone' : 'Application Form and Annexures'), uploaded: true, fileName: f.name, size: f.size, key: F.keyOf(f), flagged: false, comment: '', versions: [] })),
       otherDocs: st.other.map(meta).concat(an ? an.extra : []),
       amount: null, amountUnit: null,
       stage: 'department_scrutiny', deficiency: false, deficiencyRemarks: '', resubmitCount: 0,
@@ -4186,14 +4432,13 @@ try {
     if (typeof addHistory === 'function') addHistory(app, s.name, 'Application submitted', '', 'applicant');
     else app.history.push({ actor: s.name, role: 'applicant', action: 'Application submitted', remarks: '', at: now });
     if (an) { app.zoneId = an.zoneId; app.zoneName = an.zoneName; if (an.combinedFile) app.combinedFile = an.combinedFile; }
-    const apps = loadApps(); apps.push(app); saveApps(apps);
-    /* saveApps says nothing when the browser refuses to store (no space, or storage blocked), so read it back */
-    if (!loadApps().some(a => a.id === id)) {
-      st.errors = { v3ApSave: (window.SGMS ? SGMS.lastReason() : '') + T('It could not be saved, so nothing has been sent. Your entries and files are still on this page. Please press Submit application again.', 'यह सहेजा नहीं जा सका, इसलिए कुछ भी भेजा नहीं गया है। आपकी जानकारी और फ़ाइलें इसी पृष्ठ पर बनी हुई हैं। कृपया “आवेदन जमा करें” फिर से दबाएं।') };
-      return render();
-    }
-    st.done = app; st.slots = {}; st.forms = []; st.other = []; st.decl = false; st.errors = {}; st.an = AN() ? AN().blank() : null;
+    const apps = loadApps(); if (!apps.some(a => a.id === id)) { apps.push(app); saveApps(apps); }      /* it can stand there already: it had arrived, and the list was fetched again meanwhile */
+    /* saveApps says nothing when the application was not taken, so it is read back, as the portal holds it */
+    const kept = loadApps().find(a => a.id === id);
+    if (!kept) { notSaved(s, all); return; }
+    st.done = kept; st.early = kept.submittedAt !== now; st.num = null; st.slots = {}; st.why = {}; st.lost = new Set(); st.forms = []; st.other = []; st.decl = false; st.errors = {}; st.an = AN() ? AN().blank() : null;
     render();
+    if ($('#view-myapps.active') && typeof renderMyApplications === 'function') renderMyApplications();      /* the person went there while the files were on their way */
     say(T('Application submitted.', 'आवेदन जमा किया गया।'));
   };
 
@@ -4203,14 +4448,16 @@ try {
     build();
     nav0.call(window, 'applyv3');
     if (window.v3SyncNav) window.v3SyncNav('apply');
-    render();
+    if (going()) { named(); say(T('Your application is still being submitted. One moment.', 'आपका आवेदन अभी जमा किया जा रहा है। कृपया थोड़ा रुकें।')); }
+    else { if (st.step === 2 && !st.done) tell(); render(); }
     try { if (location.hash !== '#/apply') history.replaceState(null, '', '#/apply'); } catch (e) {}
   };
   window.v3OpenApply = code => {
+    if (going()) { show(); return; }
     if (st.done) reset();
     const s = sess();
     if (code && CODES.includes(String(code))) {
-      st.code = String(code);
+      setCode(String(code));
       st.step = s && !s.role && canApply(st.code) ? 2 : 1;
       st.errors = {};
       if (s && !s.role && canApply(st.code) && kindMsg(st.code)) { st.step = 1; st.errors.v3ApCode = kindMsg(st.code); }
@@ -4226,12 +4473,18 @@ try {
     nav0 = window.navigateTo;
     window.navigateTo = function (v) { if (v === 'apply') { show(); return; } return nav0.apply(this, arguments); };
     window.startApplication = code => window.v3OpenApply(code);
-    after('setLang', () => { if (($('.view.active') || {}).id === 'view-applyv3') render(false); });
+    after('setLang', () => { if (($('.view.active') || {}).id !== 'view-applyv3') return; const on = going(); render(false); if (on) submit(); });      /* an application that is being submitted goes on */
     after('startSession', () => {
-      const keep = pendingSignIn ? st.code : '';
+      const keep = pendingSignIn ? st.code : '', back = kept; kept = null;
       reset();
       const s = sess();
-      if (pendingSignIn && s && !s.role) { pendingSignIn = false; setTimeout(() => window.v3OpenApply(keep || undefined), 0); }
+      if (back && s && !s.role && back.email === s.email) {
+        Object.assign(st, back.st); pendingSignIn = false;
+        /* a file the portal does not hold for this person is sent again */
+        const F = window.v3Files, has = new Set(F.index().map(x => x.k)); F.forget([...Object.values(st.slots).flat(), ...st.forms, ...st.other].filter(f => !has.has(F.keyOf(f))));
+        setTimeout(show, 0);
+      }
+      else if (pendingSignIn && s && !s.role) { pendingSignIn = false; setTimeout(() => window.v3OpenApply(keep || undefined), 0); }
       else if (($('.view.active') || {}).id === 'view-applyv3') render(false);
     });
     after('logout', () => { reset(); pendingSignIn = false; });
@@ -5346,7 +5599,7 @@ try {
     });
     if (letters && a.life.alter14) {
       const files = a.life.alter14.files;
-      if (files) letters.insertAdjacentHTML('beforeend', `<div class="v3-alter"><p><strong>${T('Revised statements (14.1)', 'संशोधित विवरण (14.1)')}</strong></p><ul class="r36-files">${files.map((f, i) => `<li>${esc(T(ALTER[i][0], ALTER[i][1]))}: ${[f, ...(f.more || [])].map(x => esc(x.name)).join(', ')}</li>`).join('')}</ul></div>`);
+      if (files) letters.insertAdjacentHTML('beforeend', `<div class="v3-alter"><p><strong>${T('Revised statements (14.1)', 'संशोधित विवरण (14.1)')}</strong></p><ul class="r36-files">${files.map((f, i) => `<li>${esc(T(ALTER[i][0], ALTER[i][1]))}: ${[f, ...(f.more || [])].map(x => (x.k ? window.v3Files.linkFor(x.name, x.size, x.k) : esc(x.name))).join(', ')}</li>`).join('')}</ul></div>`);
       else if (needAlter(a)) {
         /* the Sanction Order waits for them */
         const issue = $('[data-act-for="issue"]', letters); if (issue && /Sanction Order|स्वीकृति आदेश/i.test(issue.textContent)) issue.outerHTML = `<p class="r36-sub">${T('The AMC materially altered the scope or cost proposed in the Detailed Project Report. The Sanction Order can be issued once the applicant has submitted the revised implementation schedule, cost statement and facility-wise scope (14.1).', 'AMC ने विस्तृत परियोजना रिपोर्ट में प्रस्तावित कार्यक्षेत्र या लागत में महत्वपूर्ण बदलाव किया है। आवेदक के संशोधित कार्यान्वयन कार्यक्रम, लागत विवरण और सुविधा-वार कार्यक्षेत्र जमा करने के बाद ही स्वीकृति आदेश जारी हो सकता है (14.1)।')}</p>`;
@@ -5395,7 +5648,7 @@ try {
         if (sel.value !== was) sel.dispatchEvent(new Event('change', { bubbles: true }));
         ruleLine(sel, applicant);
       }
-      $$('.r36-list > li', req).forEach(li => { if (/Clause 25|खंड 25/.test((($('strong', li) || {}).textContent || ''))) $$('.r36-files li', li).forEach(f => { if (!/Annexure II|अनुलग्नक II/.test(f.textContent)) f.textContent = DPR_LABEL() + ': ' + f.textContent; }); });
+      $$('.r36-list > li', req).forEach(li => { if (/Clause 25|खंड 25/.test((($('strong', li) || {}).textContent || ''))) $$('.r36-files li', li).forEach(f => { if (!/Annexure II|अनुलग्नक II/.test(f.textContent)) f.prepend(DPR_LABEL(), ': '); }); });
       /* the AMC records here whether it altered the DPR's scope or cost (14.1) */
       const amt = $('input[id^="r36q25"]', req);
       if (amt && s.role === 'amc' && !$('#v3Alter14', req)) amt.closest('.field').insertAdjacentHTML('afterend', `<label class="check field--full"><input type="checkbox" id="v3Alter14"> <span>${T('The AMC materially altered the scope or cost proposed in the DPR: revised statements are needed before the Sanction Order (14.1)', 'AMC ने विस्तृत परियोजना रिपोर्ट में प्रस्तावित कार्यक्षेत्र या लागत में महत्वपूर्ण बदलाव किया: स्वीकृति आदेश से पहले संशोधित विवरण आवश्यक (14.1)')}</span></label>`);
@@ -6490,7 +6743,7 @@ try {
       (tick || acc.closest('.actions')).insertAdjacentHTML('beforebegin', `<div class="field field--full"><label for="v3LeadAcc">${T('Project Lead\'s letter of acceptance of the terms and conditions of the Sanction Order (8.2)', 'स्वीकृति आदेश के निबंधन और शर्तों का प्रोजेक्ट लीड का स्वीकृति पत्र (8.2)')} <span class="r36-req">${T('(required)', '(आवश्यक)')}</span></label><input type="file" id="v3LeadAcc" accept="application/pdf,.pdf" aria-required="true" aria-describedby="v3LeadAcc-h"><span class="r36-hint" id="v3LeadAcc-h">${T('Signed by the Project Lead.', 'प्रोजेक्ट लीड के हस्ताक्षर सहित।')}</span></div>`);
     }
     const lead = (a.life || {}).leadAcceptance, secL = $('details[data-sec="letters"] .r36-life__body', m);
-    if (lead && secL && !$('.v3-lead', secL)) secL.insertAdjacentHTML('beforeend', `<p class="r36-sub v3-lead">${esc(T('Project Lead\'s letter of acceptance (8.2)', 'प्रोजेक्ट लीड का स्वीकृति पत्र (8.2)'))}: ${[lead, ...(lead.more || [])].map(x => (x.k ? `<a class="v3-fileopen" data-v3file="${esc(x.k)}" href="${window.SGMS ? esc(SGMS.fileUrl(x.k)) : '#'}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name))).join(', ')}</p>`);
+    if (lead && secL && !$('.v3-lead', secL)) secL.insertAdjacentHTML('beforeend', `<p class="r36-sub v3-lead">${esc(T('Project Lead\'s letter of acceptance', 'प्रोजेक्ट लीड का स्वीकृति पत्र'))}: ${[lead, ...(lead.more || [])].map(x => (x.k ? `<a class="v3-fileopen" data-v3file="${esc(x.k)}" href="${window.SGMS ? esc(SGMS.fileUrl(x.k)) : '#'}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name))).join(', ')}</p>`);
     /* an extension of the 60-day acceptance period runs to a date (23.2): the last desk enters it with its approval */
     $$('[data-l36="qok"]', m).forEach(b => {
       const q = ((a.life || {}).requests || []).find(x => x.id === b.dataset.k), row = b.closest('.actions');
@@ -8348,6 +8601,7 @@ try {
   const day = iso => { try { return new Date(iso).toLocaleDateString(K.hi() ? 'hi-IN' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
   const isPdf = f => /pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name || '');
 
+  const asSent = list => window.v3Files.asSent(list).join(', ');
   /* ---------- the Documents list: marked lines in red with their own upload button; replaced lines show both versions */
   const dressDocs = (app, canAnswer) => {
     const rows = $$('#appDetailDocs .doc-check-row');
@@ -8359,7 +8613,7 @@ try {
       const vers = (d.versions || []).filter(v => v && v.fileName);
       if (vers.length && d.resubAt) {
         row.insertAdjacentHTML('beforeend', `<div class="v3-rs-ver"><p><b>${T(`Replaced by the applicant on ${day(d.resubAt)}`, `आवेदक ने ${day(d.resubAt)} को बदला`)}</b>${d.resubAsked ? `. ${T('Asked', 'मांगा गया')}: <span data-v3-typed="1">${esc(d.resubAsked)}</span>` : ''}</p>
-          <p>${T('Earlier version', 'पिछला संस्करण')}: ${vers.flatMap(v => [v, ...(v.more || [])]).map(v => esc(v.fileName)).join(', ')}</p></div>`);
+          <p>${T('Earlier version', 'पिछला संस्करण')}: ${asSent(vers.flatMap(v => [v, ...(v.more || [])]))}</p></div>`);
       }
     });
   };
@@ -8377,7 +8631,7 @@ try {
     /* the sentence the portal writes by itself when only documents are marked says nothing the lines below do not */
     const asked = app.deficiencyRemarks && !(flagged.length && /^Resubmit the marked documents\.?$/.test(app.deficiencyRemarks)) ? app.deficiencyRemarks : '';
     const remark = asked || !flagged.length ? `<div class="v3-rs__line"><b>${T('Remarks', 'टिप्पणी')}</b><div class="v3-rs__what"><p${asked ? typed : ''}>${asked ? esc(asked) : T('One or more documents need your attention.', 'एक या अधिक दस्तावेज़ों पर ध्यान देना आवश्यक है।')}</p></div></div>` : '';
-    const lines = flagged.map(d => `<div class="v3-rs__line" data-i="${d.i}"><b>${esc(d.name)}</b><div class="v3-rs__what"><p${typed}>${esc(d.comment || '')}</p>${d.fileName ? `<span class="v3-rs__was">${T('Earlier file', 'पिछली फ़ाइल')}: ${[d, ...(d.more || [])].map(x => esc(x.fileName)).join(', ')}</span>` : ''}</div>${canAnswer ? `<div class="v3-rs-up">
+    const lines = flagged.map(d => `<div class="v3-rs__line" data-i="${d.i}"><b>${esc(d.name)}</b><div class="v3-rs__what"><p${typed}>${esc(d.comment || '')}</p>${d.fileName ? `<span class="v3-rs__was">${T('Earlier file', 'पिछली फ़ाइल')}: ${asSent([d, ...(d.more || [])])}</span>` : ''}</div>${canAnswer ? `<div class="v3-rs-up">
           <label class="v3-sr" for="v3RsUp${d.i}">${esc(T(`Upload corrected file for ${d.name}`, `${inHi(d.name)} के लिए संशोधित फ़ाइल अपलोड करें`))}</label><input type="file" id="v3RsUp${d.i}" accept=".pdf,application/pdf" data-v3rs="${d.i}" aria-describedby="v3RsUpE${d.i}"></div><p class="v3-rs-err" id="v3RsUpE${d.i}" hidden></p>` : ''}</div>`).join('');
     if (!canAnswer) {
       return `<section class="v3-rs v3-rs--max" aria-labelledby="v3RsH"><h2 class="v3-rs__h" id="v3RsH">${T('What has been asked', 'क्या मांगा गया है')}</h2>${remark}${lines}
@@ -8426,12 +8680,23 @@ try {
     }
     if (sum) sum.hidden = true;
     const btn = $('#v3RsSend'); if (btn) { btn.disabled = true; btn.textContent = T('Submitting…', 'जमा किया जा रहा है…'); }
-    const keys = await Promise.all(swaps.map(([, inp]) => window.v3Files.keepAll(inp.files)));
+    /* the new files reach the portal first; one it does not take has left its box, and nothing is sent */
+    const shows = () => $$('#appDetailModal .v3-rs :is(textarea, select, input)').flatMap(x => [x, x.type === 'file' ? '' : x.value, ...(x.files || [])]);
+    const F = window.v3Files, sent = swaps.map(([, inp]) => [...inp.files]), was = shows(), keys = await Promise.all(sent.map(l => F.send(l)));
+    const out = sent.flatMap((l, k) => l.filter((f, n) => !keys[k][n]));
+    if (out.length) {
+      if (btn) { btn.disabled = false; btn.textContent = T('Submit response', 'उत्तर जमा करें'); }
+      if (sum) { sum.innerHTML = `<p><b>${T('Please correct the following', 'कृपया निम्नलिखित ठीक करें')}</b></p><ul>${out.map(f => `<li>${esc(F.words(F.whyOf(f)))}</li>`).join('')}</ul>`; sum.hidden = false; sum.focus(); }
+      return;
+    }
+    /* a file or the comment was changed while the files were on their way: all of it is read again */
+    const is = shows();
+    if (is[0] === was[0] && (is.length !== was.length || is.some((x, n) => x !== was[n]))) { if (btn) { btn.disabled = false; btn.textContent = T('Submit response', 'उत्तर जमा करें'); } return send(id); }
     const list = loadApps(), a = list.find(x => x.id === id);
     if (!a || !open(a) || used(a) >= LIMIT) { if (btn) btn.disabled = false; return; }
     const now = new Date().toISOString(), names = [];
-    swaps.forEach(([which, inp], k) => {
-      const got = [...inp.files].map((f, n) => ({ fileName: f.name, size: f.size, key: keys[k][n] })), [f, ...more] = got;
+    swaps.forEach(([which], k) => {
+      const got = sent[k].map((f, n) => ({ fileName: f.name, size: f.size, key: keys[k][n] })), [f, ...more] = got;
       if (which === 'other') {
         a.otherDocs = a.otherDocs || [];
         got.forEach(x => { a.otherDocs.push(Object.assign({ name: 'Corrected document (resubmission)' }, x, { at: now })); names.push(x.fileName); }); return;
@@ -8452,6 +8717,8 @@ try {
     recomputeDeficiency(a);
     a.resubLastAt = now;
     saveApps(list);
+    await null;                                                   /* the answer is sent now (bridge.js) */
+    if ((find(id) || {}).resubLastAt !== now) return;             /* the portal did not take it: the bridge says why and shows the page again */
     closeAppDetail();
     try { renderMyApplications(); } catch (e) {}
     const msg = T(`Response submitted for ${id}. It is back with the reviewing authority, who has been notified.`, `${id} का उत्तर जमा हो गया। आवेदन समीक्षा प्राधिकारी के पास वापस है, जिन्हें सूचित कर दिया गया है।`);
@@ -11022,6 +11289,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (!lifeEl) return;
     /* Remove redundant section intro walls of text and formula dropdowns across all sub-components */
     $$('.r36-life__body > p.r36-sub', lifeEl).forEach(p => {
+      if (p.querySelector('.v3-fileopen')) return;      /* a paper to open, not a note */
       const t = (p.textContent || '').trim();
       if (t.length > 60 || /para \d|Clause \d|Sub-clause|prior approval|Completion documents|Annexure/i.test(t)) p.remove();
     });
@@ -11651,7 +11919,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         }
         var sig = curVal + '|' + (active.docs || []).map(function (d) {
           var hit = findDocInput(d.re);
-          var fname = hit ? window.v3Up.names(hit.inp).join('|') : '';
+          var fname = hit ? window.v3Up.shown(hit.inp) : '';
           return d.label + '=' + fname;
         }).join(',') + '|' + (active.note || '');
         if (!box) {
@@ -11987,7 +12255,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
           idx += 1;
           const isOther = !row.textContent.trim().startsWith('✓') && !row.textContent.trim().startsWith('-');
           const mainSpan = row.querySelector(':scope > span:first-child');
-          const rawTxt = (mainSpan ? mainSpan.textContent : row.textContent).replace(/^\s*[✓📎\-]+:?\s*/, '').trim();
+          const words = (mainSpan || row).cloneNode(true); words.querySelectorAll('.v3-sr, .v3-fileopen__tag').forEach(z => z.remove());   /* without what a link adds to a file's name */
+          const rawTxt = words.textContent.replace(/^\s*[✓📎\-]+:?\s*/, '').trim();
           const uploaded = /^\s*[✓📎]/.test(mainSpan ? mainSpan.textContent : row.textContent);
           const linkEl = [...row.querySelectorAll('a.v3-fileopen, a.v3-specimen, a[href]')].find(x => !x.closest('.v3-rs-ver'));   /* the link to an earlier version stays where it is */
           let reqTitle = rawTxt;
@@ -12017,6 +12286,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
           const titleSpan = document.createElement('span');
           titleSpan.className = 'v3-doc-name';
           titleSpan.textContent = reqTitle || rawTxt;
+          if (isOther && row.querySelector('[data-v3-verbatim]')) ['data-v3-typed', 'data-v3keep', 'data-v3-verbatim'].forEach(k => titleSpan.setAttribute(k, '1'));   /* the name of a file, not words of the portal */
           tdReq.append(statusDot, titleSpan);
           const tdMk = document.createElement('td');
           tdMk.className = 'v3-docstbl__mk';
@@ -12671,7 +12941,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     input = input.replace(/\s*\((?:Clause 12 zones|खंड 12 के क्षेत्र)\)/g, '').replace(/^(\s*)Clause 12 zones\b/, '$1Additional zones').replace(/\bClause 12 zones\b/g, 'additional zones')
       .replace(/(^|[\s(])खंड 12 (?:के )?क्षेत्र/g, '$1अतिरिक्त क्षेत्र').replace(/\s*\(खंड\s*\d+(?:\.\d+)*(?:\s*\([ivx\d]+\))*\)/g, '');
     var lead = preserveEdges && /^\s/.test(input) ? ' ' : '';
-    var trail = preserveEdges && /\s$/.test(input) ? ' ' : '';
+    var trail = !preserveEdges ? '' : /:\s+$/.test(input) ? ': ' : /\s$/.test(input) ? ' ' : '';      /* a colon at the end belongs to what follows */
     var s = input;
 
     /* "in the format given in Annexure I: Format of Undertaking": without the number the format would be named twice */
