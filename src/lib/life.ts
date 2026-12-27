@@ -395,7 +395,7 @@ export function checkLife(who: Who, desk: string | null, old: any, rec: any, lin
   boxesOk(L0, L1);
   return r;
 }
-function pickStep(c: Ctx, changed: string[]): Result {
+export function pickStep(c: Ctx, changed: string[]): Result {
   if (changed.length === 1 && changed[0] === 'letters' && Array.isArray(c.L0.letters) && Array.isArray(c.L1.letters) && c.L0.letters.length === c.L1.letters.length) return letterFile(c);
   const own = R(c.old).route;
   if (own) { const r = own(c, changed); if (r) return r; }
@@ -954,7 +954,7 @@ function recoveryStep(c: Ctx): Result {
   if (R1.length === R0.length + 1 && canon(R1.slice(0, -1)) === canon(R0)) {
     lettersDesk(c); sumPositive(c);
     const x = R1[R1.length - 1];
-    if (!keysAre(x, ['id', 'trigger', 'consequence', 'amount', 'by_date', 'note', 'at', 'by', 'status']) || x.id !== seq(R0, 'RC') || x.status !== 'raised') no(M.notStep);
+    if (!keysAre(x, ['id', 'trigger', 'consequence', 'amount', 'by_date', 'note', 'at', 'by', 'status', ...(old.code === '1.2' && x.base ? ['base'] : [])]) || x.id !== seq(R0, 'RC') || x.status !== 'raised') no(M.notStep);
     const k = H.recoveryKinds(old).find((r: any) => sameText(old, r.trigger, x.trigger));
     if (!k || !sameText(old, k.consequence, x.consequence)) no(M.notStep);
     if (!amountOk(x.amount)) no(M.amount);

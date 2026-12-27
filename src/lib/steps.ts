@@ -70,6 +70,7 @@ export const S = {
   marksAll: ['Enter marks for every criterion of the evaluation matrix.', 'मूल्यांकन मैट्रिक्स के हर मानदंड के अंक दर्ज करें।'],
   noAmount: ['No amount goes with a deferment or a rejection.', 'आस्थगन या अस्वीकृति के साथ कोई राशि नहीं जाती।'],
   callClosed: ['The Call for Proposals of this Sub-component is not open, so an application cannot be made now.', 'इस उप-घटक का प्रस्ताव आमंत्रण खुला नहीं है, इसलिए अभी आवेदन नहीं किया जा सकता।'],
+  zone: ['Select the designated zone where the project is located.', 'वह अधिसूचित क्षेत्र चुनें जहां परियोजना स्थित है।'],
   docsMissing: ['Upload every document before submitting.', 'जमा करने से पहले हर दस्तावेज़ अपलोड करें।'],
   amountZero: ['Enter an amount of zero or more.', 'शून्य या अधिक राशि दर्ज करें।'],
   positive: ['Enter an assistance amount greater than zero.', 'शून्य से अधिक सहायता राशि दर्ज करें।'],
@@ -682,10 +683,20 @@ function contentChecks(old: any, rec: any, step: string) {
 }
 
 /* ---------------- a new application ---------------- */
-/* the call of the Sub-component must be open: a call the Department has set, or, in the demonstration only, Version 3's
-   demonstration calls (when the Department has set none) */
-export function callOpen(call: any, demo: boolean) {
-  if (!call) return demo;
+/* the application windows (the owner, 7 December 2026), as the screens hold them (v2-layer: Calls for Proposals): they hold
+   for a call the Department has not set itself */
+const WINDOWS: Record<string, { opens: string; closes: string }> = {
+  '1.1': { opens: '2026-12-31', closes: '2027-01-31' }, '1.2': { opens: '2027-01-31', closes: '2027-03-15' },
+  '1.3': { opens: '2026-12-20', closes: '2027-02-28' }, '1.4': { opens: '2026-12-20', closes: '2027-01-31' },
+  '2.1': { opens: '2026-12-20', closes: '2027-01-31' }, '2.2': { opens: '2026-12-20', closes: '' },
+  '2.3': { opens: '2026-12-20', closes: '2027-01-31' }
+};
+/* the call of the Sub-component must be open. In the demonstration every call is open, whatever its dates, as the screens
+   say ("Open for testing"; the owner: "keep calls open for testing") */
+export function callOpen(code: string, set: any, demo: boolean) {
+  if (demo) return true;
+  const call = set || WINDOWS[code];
+  if (!call) return false;
   /* open on some computer's "today" (see latestToday): a day from the earliest to the latest today lies in the call */
   if (!call.opens) return false;
   const from = call.opens > earliestToday() ? call.opens : earliestToday();

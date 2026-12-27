@@ -1,11 +1,15 @@
 /* What the page is given when it opens: only what the person signed in may see.
    - not signed in: the Calls for Proposals (and their own registration once their OTP is checked);
-   - an applicant: their own applications and registration, the calls, the files they uploaded and the letters given to them;
+   - an applicant: their own applications, without what the offices keep for themselves (applicant-view.ts), and their
+     registration, the calls, the files they uploaded and the letters given to them, and the designated zones, by name, to
+     choose from (zones.ts);
    - an official: every application and registration, the calls and their log, and the files of those records. */
 import { asc, eq, inArray, isNotNull, or, sql, and, isNull } from 'drizzle-orm';
 import { db, schema } from './db';
 import { env } from './env';
 import { legacySession, type Who } from './auth';
+import { designatedZones } from './zones';
+import { applicantCopy } from './applicant-view';
 
 const T = schema;
 
@@ -29,11 +33,12 @@ export async function bootFor(who: Who) {
     regs = await db.select().from(T.registrations).where(or(acct!.registrationId ? eq(T.registrations.id, acct!.registrationId) : sql`false`, acct!.mobile ? eq(T.registrations.mobile, acct!.mobile) : sql`false`)).orderBy(asc(T.registrations.submittedAt));
     files = await db.select().from(T.files).where(or(eq(T.files.uploadedByAccount, acct!.id), sid ? and(eq(T.files.uploadedBySession, sid), isNull(T.files.uploadedByAccount)) : sql`false`, acct!.registrationId ? eq(T.files.registrationId, acct!.registrationId) : sql`false`, apps.length ? inArray(T.files.applicationId, apps.map(a => a.id)) : sql`false`));
     data.cipsIncubators = (await db.select().from(T.incubatorDecisions)).map(r => r.record);
+    data.cipsZones = await designatedZones(db, acct!.id);
   } else if (who.session) {
     if (who.session.pendingMobile) regs = await db.select().from(T.registrations).where(eq(T.registrations.mobile, who.session.pendingMobile)).orderBy(asc(T.registrations.submittedAt));
     files = await db.select().from(T.files).where(eq(T.files.uploadedBySession, who.session.id));
   }
-  data.cipsApplications = apps.map(a => { versions.apps[a.id] = a.version; return a.record; });
+  data.cipsApplications = apps.map(a => { versions.apps[a.id] = a.version; return who.kind === 'official' ? a.record : applicantCopy(a.record); });
   data.cipsV3Regs = regs.map(r => { versions.regs[r.id] = r.version; return r.record; });
   data.kv3FileIndex = files.sort((a, b) => +new Date(a.createdAt) - +new Date(b.createdAt))
     .map(f => ({ k: f.key, n: f.name, s: f.size, m: f.lastModified ? Number(f.lastModified) || f.lastModified : undefined, t: f.type, at: new Date(f.createdAt).toISOString(), a: f.applicationId || undefined }));

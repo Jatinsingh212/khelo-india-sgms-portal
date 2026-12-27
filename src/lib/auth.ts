@@ -95,6 +95,15 @@ export async function setDesk(who: Who, office: string, desk: string) {
   who.session.office = office; who.session.desk = desk;
 }
 
+/* the desk of the page on which a button was pressed. One sign-in can be open in two windows at two desks: a step counts for the
+   desk of its own page, if the account may use that desk */
+export function atDeskOf(who: Who, desk: unknown): Who {
+  const a = who.account, s = who.session, o = OFFICES[s?.office || ''];
+  if (who.kind !== 'official' || !a || !s || !o || a.office !== s.office || typeof desk !== 'string' || desk === s.desk) return who;
+  if (!(a.desks && a.desks.length ? a.desks : o.desks).includes(desk)) return who;
+  return { ...who, session: { ...s, desk } };
+}
+
 export async function accountByEmail(email: string) {
   const [a] = await db.select().from(schema.accounts).where(sql`lower(${schema.accounts.email}) = ${lower(email)}`).limit(1);
   return a || null;

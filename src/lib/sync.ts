@@ -18,6 +18,8 @@ import { appColumns, forgetApplication, projectApplication } from './project';
 import { audit } from './audit';
 import { checkNewRecord, checkStep, callOpen, kindProblem, centresToCount, centreCounts, S as STEP_MSG, type LastStep } from './steps';
 import { cleanText } from './clean';
+import { designatedZones } from './zones';
+import { withOffices } from './applicant-view';
 import { normalRecord, type LifeNeed } from './life-all';
 
 /* what an after-approval step needs from the rest of the database (life.ts says which): its files were sent to the
@@ -146,7 +148,7 @@ export async function saveApplications(who: Who, body: { upserts?: Up[]; deletes
 
   await guarded(who, 'save applications', target, async tx => {
     for (const u of ups) {
-      const rec = u && u.record;
+      let rec = u && u.record;
       if (!rec || typeof rec !== 'object' || Array.isArray(rec)) no(M.notAllowed, 400);
       const id = String(rec.id || ''), m = APP_ID.exec(id);
       if (!m || m[1] !== rec.code || !CODES.includes(rec.code) || !STAGES.includes(rec.stage)) no(M.notAllowed, 400);
@@ -168,10 +170,15 @@ export async function saveApplications(who: Who, body: { upserts?: Up[]; deletes
         /* the Guidelines' conditions the portal can check at application: the call is open, the registered kind of
            entity may apply, and the step and its documents are complete */
         const [call] = await tx.select().from(T.calls).where(eq(T.calls.code, rec.code));
-        if (!callOpen(call?.record, env.demo)) no(STEP_MSG.callClosed);
+        if (!callOpen(rec.code, call?.record, env.demo)) no(STEP_MSG.callClosed);
         if (rec.regId) {
           const [reg] = await tx.select().from(T.registrations).where(eq(T.registrations.id, String(rec.regId)));
           const kp = kindProblem(rec.code, String((reg?.record as any)?.type || '')); if (kp) no(kp);
+        }
+        if (rec.code === '1.2') {
+          /* a designated zone, under its own name */
+          const z = (await designatedZones(tx)).find(z => z.id === rec.zoneId), named = (n: unknown) => !!z && cleanText(String(n ?? '')) === cleanText(z.name);
+          if (!named(rec.zoneName) || !named((rec.values || {}).zone)) no(STEP_MSG.zone);
         }
         checkNewRecord(rec);
         await filesKept(tx, who, null, rec);
@@ -182,6 +189,8 @@ export async function saveApplications(who: Who, body: { upserts?: Up[]; deletes
         /* a change to an application kept already */
         if (u.version == null || +u.version !== row.version) conflict(id);
         const old: any = row.record;
+        /* an applicant's page holds the application without the offices' own part: it is taken from the kept record */
+        if (who.kind === 'applicant') { if (row.applicantAccount !== acct.id) no(M.notAllowed); rec = withOffices(old, rec); }
         if (rec.code !== old.code || !sameEmail(rec.applicantEmail, old.applicantEmail) || (rec.regId || null) !== (old.regId || null) || String(rec.submittedAt || '') !== String(old.submittedAt || '')) no(M.notAllowed);
         /* both sides as Version 3's page leaves a record once loaded: its own rewording of some history lines, and its
            repairs, are not a change (v3words.ts) */

@@ -94,9 +94,15 @@ CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://sgms:sgms@12
 - `public/sgms/bridge.js`: runs first in the page. The screens still read and write their records as before; the
   bridge gives them what the server sent for the person signed in, and sends every change to the server first.
   The few saves the screens make for one step are sent together. A change the server refuses is not kept, the
-  screen says why in English and Hindi, and the page loads again as the server holds it. Files chosen in the steps
-  after approval (evidence, claim documents, reports and the rest) are sent to the server as they are taken.
-- `src/app/route.ts`: serves the page with only the data the person signed in may see.
+  screen says why in English and Hindi, and the page loads again as the server holds it. A step after approval that is
+  refused, or does not get through, keeps its filled form and files on the screen with the reason above the button; one
+  that was saved although the answer was lost is recognised and not sent twice. A step counts for the desk of the page on
+  which the button was pressed, also when the same sign-in stands at another desk in a second window (`atDeskOf` in
+  `src/lib/auth.ts`). Files chosen in the steps after approval (evidence, claim documents, reports and the rest) are sent
+  to the server as they are taken.
+- `src/app/route.ts`: serves the page with only the data the person signed in may see. `src/lib/applicant-view.ts`: the
+  applicant's copy of an application, without the marks, reasons and remarks of the offices. `src/lib/zones.ts`: the
+  designated zones, which an applicant for 1.2 chooses from.
 - `src/app/api/`: sign-in (OTP, desks, official password, sign-out), saving records, files, health check.
 - `src/lib/sync.ts`: the server's checks on every save. `src/lib/steps.ts`: the steps of the workflow and Version 3's
   rules for each (stage 2). `src/lib/life.ts`: the steps after approval (stage 2, part 2), with 1.1; each other
@@ -134,7 +140,8 @@ Every save of an application must be one step of the workflow, taken by the righ
 stage, changing only what that step changes. The messages are Version 3's own, in English and Hindi.
 
 - Apply: the Call for Proposals of the Sub-component is open (with `DEMO_MODE=false`, a call the Department has set
-  is needed); the registered kind of entity may apply for it; every document is uploaded.
+  is needed; in the demonstration applications are taken whatever the dates, as the page says); the registered kind of
+  entity may apply for it; every document is uploaded; for 1.2, the zone is a designated one.
 - Scrutiny: admit, return for deficiency (with remarks), reject at preliminary scrutiny (with remarks), mark a
   document. Officials only mark documents; the applicant's files stay as they were.
 - Marking documents (the PMA's Scrutiny and Appraisal desks): a mark needs a comment and a resubmission left; it can
@@ -192,6 +199,13 @@ agreements, conditions, claim documents, chains and limits.
   the sanction; the required documents. Each desk of the chain (the PMA's verification desk, then the Letters and
   releases desk) acts only in turn. The amount admitted is more than zero, not more than claimed or the balance, with
   remarks if reduced. A returned claim is answered by the applicant without changing the amount.
+- 1.2, an Expansion Project: the Department records the net sales of the Base Year with the letter that communicates the
+  baseline, and can correct them. They are taken off the net sales of every claim. A figure corrected because it was
+  wrong counts for every year; one raised because a product was added counts from the financial year after the approval
+  of that product (8.13). What was paid before a correction stays. Too little is made up by the next claim. Too much is
+  named to the Department, which recovers it: the form asks what a recovery is for, and only one for the Base Year figure
+  (`base` on the recovery: how much of it) is left out of the next claim. The project can be closed only after that. An
+  approved claim on which nothing is due any more goes back from the Letters desk to the AMC.
 - Releases (the Letters and releases desk): only an admitted claim, with every letter issued and the conditions
   verified; a PFMS reference not used for any other release (spaces and capitals ignored); a date neither in the future
   nor before the claim; not more than the amount admitted or the balance.

@@ -3924,12 +3924,14 @@ try {
   const select = (id, list, v) => `<select id="${id}"><option value="">${T('Select', 'चुनें')}</option>${list.map(o => `<option value="${esc(o[0])}"${o[0] === v ? ' selected' : ''}>${esc(T(o[0], o[1]))}</option>`).join('')}</select>`;
   const input = (id, v, extra) => `<input id="${id}" value="${esc(v)}" ${extra || 'type="text" maxlength="200"'}>`;
 
+  /* no zone is designated yet: this notice stands in place of the form, so nothing is filled in that cannot be submitted */
+  const noZone = () => (zones().length ? '' : `<div class="v3-zone-block" role="alert"><strong>${T('Applications for Anchor Investment Support are paused', 'एंकर निवेश सहायता के आवेदन अभी रोके गए हैं')}</strong><p>${T('No Sports Goods Manufacturing Zone has been designated on this portal yet, so Anchor Investment Support applications cannot be submitted until a zone is notified.', 'इस पोर्टल पर अभी कोई खेल सामग्री विनिर्माण क्षेत्र अधिसूचित नहीं है, इसलिए क्षेत्र अधिसूचित होने तक यह आवेदन जमा नहीं हो सकता।')}</p></div>`);
+
   const fields = (st, reg) => {
     const a = st.an;
     if (!a.type && reg && FROM_REG[reg.type]) a.type = FROM_REG[reg.type];
     const z = zones();
-    const zWarn = z.length ? '' : `<div class="v3-zone-block" role="alert"><strong>${T('Applications for Anchor Investment Support are paused', 'एंकर निवेश सहायता के आवेदन अभी रोके गए हैं')}</strong><p>${T('No Sports Goods Manufacturing Zone has been designated on this portal yet, so Anchor Investment Support applications cannot be submitted until a zone is notified.', 'इस पोर्टल पर अभी कोई खेल सामग्री विनिर्माण क्षेत्र अधिसूचित नहीं है, इसलिए क्षेत्र अधिसूचित होने तक यह आवेदन जमा नहीं हो सकता।')}</p></div>`;
-    return `${zWarn}<section class="v3-apsec" aria-labelledby="v3AnH"><h3 id="v3AnH">${T('Your project', 'आपकी परियोजना')}</h3>
+    return `<section class="v3-apsec" aria-labelledby="v3AnH"><h3 id="v3AnH">${T('Your project', 'आपकी परियोजना')}</h3>
       ${field(st, 'v3AnType', T('Type of applicant', 'आवेदक का प्रकार'), select('v3AnType', TYPES, a.type))}
       ${field(st, 'v3AnCat', T('Category of application', 'आवेदन की श्रेणी'), select('v3AnCat', CATS, a.category), T('A Domestic Company is more than 50% owned by resident Indian citizens, directly or through Indian companies that they own and control. Any other company applies as a Global Company (7.4, 4.22, 4.23).', 'घरेलू कंपनी वह है जिसका 50% से अधिक स्वामित्व भारत के निवासी नागरिकों का हो, सीधे या उनके स्वामित्व और नियंत्रण वाली भारतीय कंपनियों के माध्यम से। अन्य कोई कंपनी वैश्विक कंपनी के रूप में आवेदन करती है (7.4, 4.22, 4.23)।'))}
       ${isMsme(a) ? field(st, 'v3AnUdyam', T('Udyam Registration number', 'उद्यम पंजीकरण संख्या'), input('v3AnUdyam', a.udyam, 'type="text" maxlength="19" autocapitalize="characters"'), T('As UDYAM-XX-00-0000000. Only the format is checked; the number is not verified.', 'UDYAM-XX-00-0000000 के रूप में। केवल प्रारूप जांचा जाता है; संख्या सत्यापित नहीं होती।')) : ''}
@@ -3937,7 +3939,7 @@ try {
       ${field(st, 'v3AnNature', T('Project', 'परियोजना'), select('v3AnNature', NATURE, a.nature))}
       ${field(st, 'v3AnInvest', T('Eligible capital investment (₹ crore)', 'पात्र पूंजी निवेश (₹ करोड़)'), input('v3AnInvest', a.invest, 'type="number" min="0" step="0.01" inputmode="decimal"'))}
       ${asks9506(a) ? field(st, 'v3AnHs9506', T('Is the project for sports equipment under HS Code 9506?', 'क्या परियोजना एचएस कोड 9506 के खेल उपकरण के लिए है?'), select('v3AnHs9506', YN, a.hs9506)) : ''}
-      ${field(st, 'v3AnZone', T('Designated Sports Goods Manufacturing Zone', 'अधिसूचित खेल सामग्री विनिर्माण क्षेत्र'), `<select id="v3AnZone"><option value="">${T('Select', 'चुनें')}</option>${z.map(x => `<option value="${esc(x.id)}"${x.id === a.zoneId ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`, z.length ? '' : T('No zone has been designated on this portal yet, so this application cannot be submitted.', 'इस पोर्टल पर अभी कोई क्षेत्र अधिसूचित नहीं है, इसलिए यह आवेदन जमा नहीं हो सकता।'))}
+      ${field(st, 'v3AnZone', T('Designated Sports Goods Manufacturing Zone', 'अधिसूचित खेल सामग्री विनिर्माण क्षेत्र'), `<select id="v3AnZone"><option value="">${T('Select', 'चुनें')}</option>${z.map(x => `<option value="${esc(x.id)}"${x.id === a.zoneId ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`)}
       ${field(st, 'v3AnProducts', T('Products to be manufactured', 'निर्मित किए जाने वाले उत्पाद'), `<textarea id="v3AnProducts" rows="2" maxlength="1000">${esc(a.product)}</textarea>`)}
       ${field(st, 'v3AnHs', T('HS codes of these products', 'इन उत्पादों के एचएस कोड'), input('v3AnHs', a.hs), T('For example 9506 62, 6404.', 'उदाहरण 9506 62, 6404।'))}
       ${field(st, 'v3AnVendors', isBrand(a) ? T('Is investment of Ancillary Units, Vendors or Suppliers in the same zone counted?', 'क्या उसी क्षेत्र की सहायक इकाइयों, विक्रेताओं या आपूर्तिकर्ताओं का निवेश गिना गया है?') : T('Is investment of Ancillary Units in the same zone counted?', 'क्या उसी क्षेत्र की सहायक इकाइयों का निवेश गिना जाता है?'), select('v3AnVendors', YN, a.vendors))}
@@ -3992,7 +3994,7 @@ try {
   const record = a => {
     const v = answers(a), flags = [];
     if (v.udyam || v.dpiit) flags.push('The Udyam or DPIIT number is not verified: check the certificate');
-    const Z = window.v3Zones; if (Z && Z.investorsIn(a.zoneId).length >= Z.MAX) flags.push(`The zone already has ${Z.MAX} approved Anchor Investors (para 8.2)`);
+    const Z = window.v3Zones; if (Z && Z.investorsIn(a.zoneId).length >= Z.MAX) flags.push(`The zone already has ${Z.MAX} approved Anchor Investors`);
     return {
       values: v, zoneId: a.zoneId, zoneName: v.zone,
       eligibility: { status: 'declared', title: 'Declared by the applicant on the short form; to be checked at scrutiny', flags },
@@ -4024,7 +4026,7 @@ try {
     (window.v3AnchorExtra || []).filter(e => e.after === d.name).forEach(e => L.push([e.key, e.text[0], e.text[1], e.text[2], e.text[3], !!e.text[4]]));
     return L;
   }, []);
-  window.v3Anchor = { blank, slots, check, read, fields, uploads, addFiles, removeFile, validate, answers, rowsOf, record, combine, docs, RERENDER, IDS, rows: app => rowsOf(app.values || {}) };
+  window.v3Anchor = { blank, slots, check, read, noZone, fields, uploads, addFiles, removeFile, validate, answers, rowsOf, record, combine, docs, RERENDER, IDS, rows: app => rowsOf(app.values || {}) };
 })();
 
 (() => {
@@ -4123,6 +4125,11 @@ try {
 
   const step2 = s => {
     const c = st.code, r = regOf(), og = ogOf(c);
+    const head = `<h2 id="v3ApH" tabindex="-1">${T('Step 2 of 3: Project details &amp; documents', 'चरण 3 में से 2: परियोजना विवरण और दस्तावेज़')}</h2>
+      <p class="v3-apsub" data-code="${c}">${esc(title(c))} <button type="button" class="v3-linkbtn" data-v3ap="goto" data-step="1">${T('Change', 'बदलें')}<span class="v3-sr"> ${T('the Sub-component', 'उप-घटक')}</span></button></p>`;
+    const back = `<button type="button" class="btn btn--outline" data-v3ap="goto" data-step="1">${T('Back', 'पीछे')}</button>`;
+    const paused = isAnchor(c) ? AN().noZone() : '';
+    if (paused) return `<form class="v3-apbox" id="v3ApS2" novalidate>${head}${paused}<p class="v3-row">${back}</p></form>`;
     const ap = (window.KV3_FACTS || {})[c], keep = (hasFm(c) ? FMS().annexKeep(c, st) : null) || (ap && ap.appAnnex ? (id => ap.appAnnex.includes(id) && !(isAnchor(c) && st.an && ((id === '8' && st.an.vendors !== 'Yes') || (id === '9' && st.an.nature !== 'Expansion project')))) : null); window.v3AnnexKeep = keep; window.v3AnnexKeepCode = c;
     const annex = keep ? annexOf(c).filter(x => keep(x.id)) : annexOf(c);
     if (!r && !st.entity && s) st.entity = lastEntity(s);
@@ -4134,8 +4141,7 @@ try {
          <details class="v3-det"><summary>${(ap || {}).noAppForm ? T(annex.length === 1 ? 'See the Annexure' : `See the ${annex.length} Annexures`, annex.length === 1 ? 'अनुलग्नक देखें' : `${annex.length} अनुलग्नक देखें`) : T(`See the ${annex.length} ${annex.length === 1 ? 'form' : 'forms'}`, `${annex.length} प्रपत्र देखें`)}</summary><ol class="v3-ol">${annex.map(x => `<li><a class="v3-pdf" href="${esc(encodeURI(x.file))}" target="_blank" rel="noopener">${esc((t => t ? T(t[0], t[1]) : (hi() && window.cipsHiTr ? window.cipsHiTr(x.title) : x.title))(((window.KV3_FACTS || {})[c] || {}).annexTitle && window.KV3_FACTS[c].annexTitle[x.id]))} <span class="v3-pdf__meta">(PDF${sizeOf(x.file) ? ', ' + sizeOf(x.file) : ''})</span><span class="v3-sr">, ${T('opens in a new tab', 'नए टैब में खुलता है')}</span></a></li>`).join('')}</ol></details>`
       : `<p>${T('They are in the Sub-component\'s chapter of the Operational Guidelines.', 'वे परिचालन दिशानिर्देशों में उप-घटक के अध्याय में हैं।')}</p>${og ? `<p><a class="v3-pdf" href="${esc(encodeURI(og).replace(/%23/g, '#'))}" target="_blank" rel="noopener">${T('Operational Guidelines of this Sub-component', 'इस उप-घटक के परिचालन दिशानिर्देश')} <span class="v3-pdf__meta">(PDF${sizeOf(og) ? ', ' + sizeOf(og) : ''})</span><span class="v3-sr">, ${T('opens in a new tab', 'नए टैब में खुलता है')}</span></a></p>` : ''}`;
     return `<form class="v3-apbox" id="v3ApS2" novalidate>
-      <h2 id="v3ApH" tabindex="-1">${T('Step 2 of 3: Project details &amp; documents', 'चरण 3 में से 2: परियोजना विवरण और दस्तावेज़')}</h2>
-      <p class="v3-apsub" data-code="${c}">${esc(title(c))} <button type="button" class="v3-linkbtn" data-v3ap="goto" data-step="1">${T('Change', 'बदलें')}<span class="v3-sr"> ${T('the Sub-component', 'उप-घटक')}</span></button></p>
+      ${head}
       ${errSummary()}
       <section class="v3-apsec" aria-labelledby="v3ApWho"><h3 id="v3ApWho">${T('Applicant', 'आवेदक')}</h3>${who}${r ? `<p class="v3-hint">${T('From your registration.', 'आपके पंजीकरण से।')}</p>` : ''}</section>
       ${isAnchor(c) ? AN().fields(st, r) : ''}${hasFm(c) ? FMS().html(st, c) : ''}
@@ -4718,6 +4724,7 @@ try {
     if (s && s.role) return app.deficiency ? 'Awaiting applicant response' : esc((typeof STAGE_LABEL !== 'undefined' && STAGE_LABEL[app.stage]) || app.stage);
     return app.deficiency ? T('Action needed from you', 'आपसे कार्रवाई अपेक्षित') : app.stage === 'sanctioned' ? T('Approved', 'अनुमोदित') : app.stage === 'rejected' ? T('Not approved', 'अनुमोदित नहीं') : T('Under review', 'समीक्षाधीन');
   };
+  const FLAGS_HI = { 'The zone already has 4 approved Anchor Investors': 'इस क्षेत्र में पहले से 4 एंकर निवेशक अनुमोदित हैं', 'The Udyam or DPIIT number is not verified: check the certificate': 'उद्यम या डीपीआईआईटी संख्या सत्यापित नहीं है: प्रमाणपत्र जांचें' };
   window.v3Answers = (app, c) => {
     const v = app.values || {}, s = sess();
     let rows = [];
@@ -4725,7 +4732,7 @@ try {
     else rows = ((c && c.fields) || []).filter(f => v[f.id] != null && v[f.id] !== '').map(f => [f.label, v[f.id]]);
     if (app.zoneName && app.code === '1.1') rows.push([T('Designated zone', 'अधिसूचित क्षेत्र'), app.zoneName]);
     if (s && s.role && app.eligibility && app.eligibility.title) rows.push([T('Eligibility', 'पात्रता'), app.eligibility.title]);
-    if (s && s.role && app.eligibility && app.eligibility.flags && app.eligibility.flags.length) rows.push([T('To check at scrutiny', 'जांच में देखें'), app.eligibility.flags.join('; ')]);
+    if (s && s.role && app.eligibility && app.eligibility.flags && app.eligibility.flags.length) rows.push([T('To check at scrutiny', 'जांच में देखें'), app.eligibility.flags.map(f => T(f, FLAGS_HI[f] || f)).join('; ')]);
     return rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1] == null || r[1] === '' ? '-' : r[1])}</dd>`).join('');
   };
 
@@ -4772,7 +4779,8 @@ try {
   /* the most that the figures on the application allow, in crore, where they are enough to say (for the prefilled box) */
   const ceiling = app => {
     const v = app.values || {};
-    if (app.code === '1.2') return Math.min((+(app.v3Appraisal || {}).eci || +v.invest || 0) * ((($('#v3CuttingEdge') || {}).checked) ? 0.25 : 0.2), ($('#v3CuttingEdge') || {}).checked ? 150 : 100);
+    /* the higher limit by the tick on the screen; before the tick is drawn, by what has been recommended on the record */
+    if (app.code === '1.2') { const t = $('#v3CuttingEdge'), cut = t ? t.checked : !!app.cuttingEdge; return Math.min((+(app.v3Appraisal || {}).eci || +v.invest || 0) * (cut ? 0.25 : 0.2), cut ? 150 : 100); }
     if (app.code === '1.3') return (+v.invest || 0) * 0.15;
     if (app.code === '2.1') return (+v.fee || 0) * (/^First-time/i.test(v.cert || '') ? 70 : 50) / 10000;
     if (app.code === '2.3') return Math.min(+v.ask || 0, 20) / 100;
@@ -4873,6 +4881,9 @@ try {
     const yearCap = app.code === '1.3' && +(app.values || {}).invest > 0 ? app.values.invest * 0.05 : null;
     const overYear = v => (yearCap != null && v > yearCap + EPS ? refuse(`An annual amount cannot be more than 5% of the eligible investment, here ${fmt(yearCap)} (paras 11.6 and 13.1).`, `वार्षिक राशि पात्र निवेश के 5%, यहां ${fmt(yearCap)}, से अधिक नहीं हो सकती (पैरा 11.6 और 13.1)।`) : null);
     const open = () => refuse('Claims, recoveries, requests and report reviews must be finished before the project is closed.', 'परियोजना बंद करने से पहले दावे, वसूली, अनुरोध और रिपोर्ट समीक्षा पूरी होनी चाहिए।');
+    /* 1.2: paid too much by today's Base Year figure, and not recovered yet */
+    const owing = () => !!(window.v3TooMuch && window.v3TooMuch(app) > 0);
+    const owes = () => refuse('An amount released too much is still to be recovered by the Department. The project can be closed after that.', 'अधिक जारी हुई राशि की वसूली विभाग द्वारा अभी बाकी है। परियोजना उसके बाद बंद की जा सकती है।');
     switch (name) {
       case 'issue': {
         /* the signed letter is uploaded by the AMC (the Decision desk) or by the Letters and releases desk (the owner, 23 December 2026) */
@@ -4888,6 +4899,12 @@ try {
           if (z) app.zoneName = z;
         }
         return true;
+      }
+      case 'base': {
+        /* the net sales of the Base Year (1.2, an Expansion Project), by the desks that upload the letter which communicates them */
+        if (!dept && !IS.amc(a)) return refuse("Only the Department's Decision desk or Letters and releases desk can record this figure.", 'यह आंकड़ा केवल विभाग का निर्णय डेस्क या पत्र और राशि जारी करने वाला डेस्क दर्ज कर सकता है।');
+        const i = app.code === '1.2' ? H.letters(app).findIndex(l => /Baseline/i.test(l.kind)) : -1;
+        return (i >= 0 && !!L.letters[i]) || no('state');
       }
       case 'accept': {
         if (!applicant()) return false;
@@ -4940,6 +4957,7 @@ try {
       }
       case 'cret': case 'crej': { const c = claim(k); if (!c || c.status !== 'review') return no('state'); return holds(c.chain[c.at]); }
       case 'cresp': { if (!applicant()) return false; return (claim(k) || {}).status === 'returned' || no('state'); }
+      case 'cback': { if (!letters()) return false; return !!(window.v3NoneDue && window.v3NoneDue(app, claim(k))) || no('state'); }
       case 'crel': {
         if (!letters() || !sanctioned()) return false;
         const c = claim(k); if (!c || c.status !== 'approved' || c.release) return refuse('This claim is not awaiting release.', 'यह दावा राशि जारी होने की प्रतीक्षा में नहीं है।');
@@ -4986,6 +5004,8 @@ try {
         if (!letters() || !sanctioned()) return false;
         const amt = sumIn('r36ra'); if (!(amt > 0)) return no('amount');
         const room = released - sumOf(L.recoveries, r => r.amount);
+        const why = document.getElementById('r36rbase');
+        if (why && !why.value) { refuse('Choose what this recovery is for.', 'चुनें कि यह वसूली किसलिए है।'); why.focus(); return false; }
         if (amt > room + EPS) return refuse(`A recovery cannot be more than the amount released and not already under recovery (${fmt(Math.max(0, room))}).`, `वसूली जारी की गई और अभी वसूली में न रखी गई राशि (${fmt(Math.max(0, room))}) से अधिक नहीं हो सकती।`);
         return isDay(val('r36rd')) || refuse('Enter the date by which the refund is due.', 'वापसी की अंतिम तिथि दर्ज करें।');
       }
@@ -4996,9 +5016,10 @@ try {
         if (apps().some(o => ((o.life || {}).recoveries || []).some(r => r.utr && norm(r.utr) === ref))) return refuse('This transaction reference is already recorded against another refund.', 'यह लेनदेन संदर्भ पहले से किसी अन्य वापसी पर दर्ज है।');
         const d = val('r36ud' + k); return (isDay(d) && d <= today()) || no('date');
       }
+      case 'rbase': { if (!letters()) return false; const x = (L.recoveries || []).find(r => r.id === k); return (!!x && !x.base && owing()) || no('state'); }
       case 'refok': { if (!letters()) return false; return ((L.recoveries || []).find(r => r.id === k) || {}).status === 'refunded' || no('state'); }
-      case 'closure': { if (!applicant()) return false; if (L.closure || !L.letters.length || !H.closable(app)) return no('state'); return !openItems() || open(); }
-      case 'close': { if (!letters()) return false; if (!L.closure) return no('state'); return !openItems() || open(); }
+      case 'closure': { if (!applicant()) return false; if (L.closure || !L.letters.length || !H.closable(app)) return no('state'); return openItems() ? open() : !owing() || owes(); }
+      case 'close': { if (!letters()) return false; if (!L.closure) return no('state'); return openItems() ? open() : !owing() || owes(); }
       default: return refuse('This action is not available.', 'यह कार्रवाई उपलब्ध नहीं है।');
     }
   };
@@ -5709,10 +5730,12 @@ try {
     const host = b.closest('.r36-life'), id = host && host.dataset.app, list = loadApps(), a = list.find(x => x.id === id), s = sess();
     if (!is11(a) || !a.life || !s) return;
     const stop = (en, hi) => { window.v3LastRefusal = en; K.say(T(en, hi)); };
-    const reopen = msg => { saveApps(list); openAppDetail(id); K.say(msg); if (typeof renderDashboard === 'function' && $('#view-dashboard.active')) renderDashboard(); };
+    const reopen = msg => { saveApps(list); if (window.SGMS && SGMS.sendNow && !SGMS.sendNow()) { window.CIPS36.notTaken(b); return; } openAppDetail(id); K.say(msg); if (typeof renderDashboard === 'function' && $('#view-dashboard.active')) renderDashboard(); };
     if (b.dataset.l36 === 'v3alter') {
       if (!(window.v3Owns && window.v3Owns(a)) || !needAlter(a)) return stop('This action is not available.', 'यह कार्रवाई उपलब्ध नहीं है।');
-      const files = ALTER.map((x, i) => (window.CIPS36 && window.CIPS36.fileOf ? window.CIPS36.fileOf(document.getElementById('v3alter' + i)) : null));
+      const files = window.CIPS36.whole(() => ALTER.map((x, i) => window.CIPS36.fileOf(document.getElementById('v3alter' + i))));
+      if (files === 'away') { window.CIPS36.notReached(b); return; }
+      if (!files) return;            /* the reason stands under its box */
       if (files.some(f => !f)) return stop('Upload all three revised statements.', 'तीनों संशोधित विवरण अपलोड करें।');
       a.life.alter14.files = files.map(f => Object.assign({}, f, { at: new Date().toISOString() }));
       if (typeof addHistory === 'function') addHistory(a, s.name, ALTER_DONE, '', 'applicant');
@@ -6026,9 +6049,9 @@ try {
     const excess = was(/^Excess shown/); if (excess) excess.para = '29.9; Ann 10.7 para 8';
     sp.recovery = [
       rec('False information, suppression of material facts, over-invoicing, double claiming or other misrepresentation', '30.2; Ann 10.6',
-        'Rejection of claims, recovery with interest, suspension of claims, cancellation of participation and other action permissible under law; interest at the 3-year SBI MCLR / base rate or the extant rate on the date of disbursement, compounded annually (Annexure 10.6)',
+        'Rejection of claims, recovery with interest, suspension of claims, cancellation of participation and other action permissible under law; interest at the 3-year SBI MCLR / base rate or the extant rate on the date of disbursement, compounded annually',
         'झूठी जानकारी, महत्वपूर्ण तथ्य छिपाना, बढ़ा-चढ़ाकर बीजक, दोहरा दावा या अन्य गलत प्रस्तुति',
-        'दावे अस्वीकार, ब्याज सहित वसूली, दावे निलंबित, भागीदारी रद्द और कानून के अनुसार अन्य कार्रवाई; ब्याज 3 वर्ष की एसबीआई एमसीएलआर / आधार दर या संवितरण की तिथि पर प्रचलित दर से, वार्षिक चक्रवृद्धि (अनुलग्नक 10.6)'),
+        'दावे अस्वीकार, ब्याज सहित वसूली, दावे निलंबित, भागीदारी रद्द और कानून के अनुसार अन्य कार्रवाई; ब्याज 3 वर्ष की एसबीआई एमसीएलआर / आधार दर या संवितरण की तिथि पर प्रचलित दर से, वार्षिक चक्रवृद्धि'),
       was(/^Failure to achieve/), was(/^Assets or recognised/),
       rec('Unutilised or excess amounts at financial closure', '32.2', 'Adjustment or recovery before financial closure', 'वित्तीय समापन पर अप्रयुक्त या अतिरिक्त राशि', 'वित्तीय समापन से पहले समायोजन या वसूली'),
       was(/^Integrity statement/), excess
@@ -6040,7 +6063,9 @@ try {
       const c = sp.claims;
       const ASK = ['al_ref', 'app_category', 'period_from', 'period_to', 'first_claim', 'dt_cod', 'net_sales_ep', 'baseline_sales', 'ep_period', 'cum_ep', 'po', 'released_to_date', 'claimed_now', 'imported', 'leased_assets', 'used_machinery', 'third_party_assets', 'tier1_claimed', 'tier1_supply', 'pre_filing', 'bank_ac', 'bank_ifsc'];
       c.fields = (c.fields || []).filter(f => ASK.includes(f.id));
-      c.fields.forEach(f => { if (f.id === 'po') f.para = '4.13'; });
+      c.fields.forEach(f => { if (f.id === 'po') f.para = '4.13'; if (f.id === 'baseline_sales') f.label = 'Less: net sales of the same months of the Base Year'; });
+      hiAdd('Less: net sales of the same months of the Base Year', 'घटाएं: आधार वर्ष के उन्हीं महीनों की शुद्ध बिक्री');
+      hiAdd('Less: net sales of the same months of the Base Year (Rs Cr)', 'घटाएं: आधार वर्ष के उन्हीं महीनों की शुद्ध बिक्री (₹ करोड़)');
       /* the line above the claim: the statement inside Annexure 10.1 is no longer typed, so it is not named */
       const line1 = form => `Annual claims on ${form}, para ${c.para}. ${c.window}`;
       const was1 = line1(c.form), now1 = line1('Annexure 10');
@@ -6088,27 +6113,71 @@ try {
   (window.v3Reasons = window.v3Reasons || []).push(['Investment to start within 12 months and Commercial Production within 18 months of the Approval Letter; Eligible Capital Investment complete within four years of the Approval Letter; Production Obligation within up to four years from the start of investment (8.6).', 'अनुमोदन पत्र से 12 माह में निवेश और 18 माह में वाणिज्यिक उत्पादन शुरू; अनुमोदन पत्र से चार वर्ष में पात्र पूंजी निवेश पूरा; निवेश शुरू होने से अधिकतम चार वर्ष में उत्पादन दायित्व (8.6)।']);   /* as it was filled in before 24 December 2026 */
 
   /* 29.3: approved assistance x cumulative eligible production / Production Obligation, at most all of it, less what is released */
-  const periodEP = c => +(c.v3ep != null ? c.v3ep : (c.fields || {}).ep_period) || 0;
-  const priorEP = (a, except) => (a.life.claims || []).filter(c => c.status !== 'rejected' && c.id !== except).reduce((s, c) => s + periodEP(c), 0);
+  /* An Expansion Project is paid for what it sells beyond its Base Year (4.27, 8.10, 12.13): the net sales of that year, which
+     the Department records with the letter that communicates them, are taken off each claim (the server: life-1.2.ts) */
+  const expands = a => (window.v3Life.letters(a) || []).some(l => /Baseline/i.test(l.kind));
+  /* for the claim of a financial year: the figure that counts for that year. A product added later raises it only from its year on
+     (8.13); the figure before is kept for the years before (`earlier`: { sales, until }) */
+  const yearSales = (a, fy) => { const b = (a.life || {}).baseline; if (!b || typeof b.sales !== 'number') return null; const e = fy ? (b.earlier || []).find(x => fy < x.until) : null; return e ? e.sales : b.sales; };
+  const wholeYear = (fy, from, to) => { const y = parseInt(fy, 10); return from === `${y}-04-01` && to === `${y + 1}-03-31`; };
+  /* the whole year's figure, or for a shorter period what the applicant gave for the same months. A claim filed before these
+     sales were asked for has the whole year's figure taken off */
+  const takenOff = (a, c) => {
+    const F = c.fields || {}, year = yearSales(a, c.fy) || 0;
+    return typeof F.baseline_sales === 'number' && !wholeYear(c.fy, F.period_from, F.period_to) ? Math.min(F.baseline_sales, year) : year;
+  };
+  const mostEP = (a, c) => floor4(Math.max(0, (+(c.fields || {}).net_sales_ep || 0) - takenOff(a, c)));
+  /* the production of a claim period: as a desk verified it, else as the claim works it out. Where the Base Year sales were
+     recorded or corrected after that, the claim counts with the figure of today (v3off: what was taken off when it was verified) */
+  const periodEP = (a, c) => {
+    if (!expands(a)) return c.v3ep != null ? +c.v3ep || 0 : +(c.fields || {}).ep_period || 0;
+    const most = mostEP(a, c); if (c.v3ep == null) return most;
+    return floor4(Math.min(most, Math.max(0, (+c.v3ep || 0) + (c.v3off == null ? 0 : +c.v3off - takenOff(a, c)))));
+  };
+  const priorEP = (a, except) => (a.life.claims || []).filter(c => c.status !== 'rejected' && c.id !== except).reduce((s, c) => s + periodEP(a, c), 0);
+  /* Where the Base Year sales were recorded or corrected after a release, too little is made up by the next claim. What was paid
+     beyond today's figure (`over`) is recovered by the Department under Recovery and refund, so it is not taken off here as well.
+     `held`: what was released, less what was recovered for this reason (`base`). `owed`: what is still to be recovered of it */
+  const paidClaims = a => (a.life.claims || []).filter(c => c.release);
   const admissible = (a, ep, except) => {
     const L = window.v3Life, A = +L.sanctioned(a) || 0, po = 3 * eciOf(a);
     if (!(po > 0)) return null;
-    const cum = priorEP(a, except) + (ep > 0 ? ep : 0);
-    return { A, po, cum, released: +L.released(a) || 0, now: floor4(Math.max(0, A * Math.min(1, cum / po) - (+L.released(a) || 0))) };
+    const at = p => A * Math.min(1, p / po), released = +L.released(a) || 0, cum = priorEP(a, except) + (ep > 0 ? ep : 0);
+    let over = 0, owed = 0;
+    if (expands(a)) {
+      const R = a.life.recoveries || [], sum = l => l.reduce((s, r) => s + (+r.amount || 0), 0), held = released - R.reduce((s, r) => s + (+r.base || 0), 0), right = at(paidClaims(a).reduce((s, c) => s + periodEP(a, c), 0));
+      over = floor4(Math.max(0, released - Math.min(held, right)));
+      owed = floor4(Math.max(0, Math.min(held - right, released - sum(R))));
+    }
+    const due = at(cum) - (released - over);
+    return { A, po, cum, released, over, owed, due: floor4(Math.max(0, due)), now: floor4(Math.max(0, Math.min(due, A - released))) };
   };
-  const sumText = x => T(`Admissible on this claim (29.3): ${money(x.A)} × ${money(x.cum)} ÷ ${money(x.po)}, less ${money(x.released)} released = ${money(x.now)}.`,
-    `इस दावे पर स्वीकार्य (29.3): ${money(x.A)} × ${money(x.cum)} ÷ ${money(x.po)}, जारी ${money(x.released)} घटाकर = ${money(x.now)}।`);
+  const sumText = x => T(`Admissible on this claim (29.3): ${money(x.A)} × ${money(x.cum)} ÷ ${money(x.po)}, less ${x.over > 0 ? `${money(x.released - x.over)} (${money(x.released)} was released; ${money(x.over)} of it is recovered separately)` : `${money(x.released)} released`} = ${money(x.due)}${x.now < x.due ? `, at most the balance of ${money(x.now)}` : ''}.`,
+    `इस दावे पर स्वीकार्य (29.3): ${money(x.A)} × ${money(x.cum)} ÷ ${money(x.po)}, ${x.over > 0 ? `${money(x.released - x.over)} घटाकर (${money(x.released)} जारी हुए; उनमें से ${money(x.over)} की वसूली अलग से होती है)` : `जारी ${money(x.released)} घटाकर`} = ${money(x.due)}${x.now < x.due ? `, अधिकतम शेष ${money(x.now)}` : ''}।`);
+  /* the figure was recorded or corrected after a desk verified this claim (v3off: what was taken off then) */
+  const offMoved = (a, c) => Math.abs((+c.v3off || 0) - takenOff(a, c)) > EPS;
+  /* a paid year that counts with another production than when it was verified: said beside the sum */
+  const sinceText = a => (expands(a) ? paidClaims(a).filter(c => offMoved(a, c) && Math.abs(periodEP(a, c) - (+c.v3ep || 0)) > EPS).map(c => T(` FY ${c.fy} now counts with ${money(periodEP(a, c))} instead of ${money(c.v3ep)}, because the Base Year figure was recorded or corrected after that claim.`,
+    ` वित्त वर्ष ${c.fy} अब ${money(c.v3ep)} के बजाय ${money(periodEP(a, c))} के साथ गिना जाता है, क्योंकि आधार वर्ष का आंकड़ा उस दावे के बाद दर्ज हुआ या सुधारा गया।`)).join('') : '');
+  /* what is still to be recovered of it */
+  const tooMuch = window.v3TooMuch = a => (a && a.code === '1.2' && a.life && !(a.life.closure || {}).closedAt && (admissible(a, 0) || {}).owed) || 0;
+  /* approved, and nothing is due on it any more */
+  window.v3NoneDue = (a, c) => { const x = a && a.code === '1.2' && c && c.status === 'approved' && !c.release && expands(a) && admissible(a, periodEP(a, c), c.id); return !!x && !(x.now > 0); };
   const refuse = (en, h) => { window.v3LastRefusal = en; K.say(T(en, h)); return false; };
 
   /* the claim as typed: its Eligible Production for the period */
   const typedEP = () => {
-    const net = parseFloat(($('#cl_net_sales_ep') || {}).value), base = parseFloat(($('#cl_baseline_sales') || {}).value);
-    return net >= 0 ? Math.max(0, net - (base > 0 ? base : 0)) : NaN;
+    const box = $('#cl_baseline_sales'), net = parseFloat(($('#cl_net_sales_ep') || {}).value), base = box ? parseFloat(box.value) : 0;
+    return net >= 0 && base >= 0 ? Math.max(0, net - base) : NaN;
   };
   const put = (id, v) => { const el = $('#cl_' + id); if (!el) return; el.value = v; el.readOnly = true; };
-  const expansion = a => /expansion|brownfield/i.test(String((a.values || {}).nature || (a.form || {}).project_type || (a.form || {}).project_nature || ''));
   const fillClaim = a => {
-    if (!expansion(a)) put('baseline_sales', 0);          /* nil for a Greenfield project (8.10) */
+    /* a claim for the whole financial year has the whole Base Year taken off; for a shorter period the applicant enters the same months */
+    const off = $('#cl_baseline_sales'), year = yearSales(a, ($('#r36fy') || {}).value);
+    if (off && year != null) {
+      if (wholeYear(($('#r36fy') || {}).value, ($('#cl_period_from') || {}).value, ($('#cl_period_to') || {}).value)) put('baseline_sales', year);
+      else if (off.readOnly) { off.value = ''; off.readOnly = false; }
+    }
     const ep = typedEP(), x = admissible(a, ep || 0), L = a.life, al = (L.letters || [])[0];
     put('al_ref', al ? `${al.no}, ${new Date(al.date ? al.date + 'T12:00' : al.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : '');
     put('app_category', (a.values || {}).category || (a.form || {}).category || '');
@@ -6120,10 +6189,29 @@ try {
     return x;
   };
 
+  const describe = (box, id) => box.setAttribute('aria-describedby', `${box.getAttribute('aria-describedby') || ''} ${id}`.trim());      /* a hint added to a box is read out with it */
+
+  /* "Is this the first claim?": the portal knows it from the claims on the record, so it gives the answer itself. The papers
+     that go with the first claim follow it (v3DocNeeded, below; the server: life-1.2.ts) */
+  const firstClaim = a => {
+    const f = $('#cl_first_claim'); if (!f) return;
+    const right = (a.life.claims || []).some(c => c.status !== 'rejected') ? 'No' : 'Yes';
+    $$('input', f).forEach(i => { i.checked = i.value === right; i.disabled = i.value !== right; });
+    if (!$('#cl_first_claim_n', f)) { f.insertAdjacentHTML('beforeend', `<span class="r36-hint" id="cl_first_claim_n">${T('Filled in from the claims already filed.', 'पहले से दाखिल दावों के आधार पर भरा गया।')}</span>`); describe(f, 'cl_first_claim_n'); }
+    const on = $('input:checked', f); if (on) on.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
   /* ---------- checks on each action after approval ---------- */
   if (window.v3Policy) {
     const life = window.v3Policy.life;
     window.v3Policy.life = function (name, app, k) {
+      /* an Expansion Project: what its amount waits for is said first */
+      if (name === 'claim' && is12(app) && app.life && $('#cl_baseline_sales') && parseFloat(($('#cl_net_sales_ep') || {}).value) >= 0) {
+        const year = yearSales(app, ($('#r36fy') || {}).value), off = parseFloat($('#cl_baseline_sales').value);
+        if (year == null) return refuse('A claim can be filed after the Department of Sports records the Base Year sales of the project.', 'खेल विभाग द्वारा परियोजना की आधार वर्ष की बिक्री दर्ज करने के बाद ही दावा दाखिल किया जा सकता है।');
+        if (!(off >= 0)) return refuse('Enter the net sales of the same months of the Base Year.', 'आधार वर्ष के उन्हीं महीनों की शुद्ध बिक्री दर्ज करें।');
+        if (off > year + EPS) return refuse(`The sales of these months of the Base Year cannot be more than ₹${year} crore, the figure for the whole year.`, `आधार वर्ष के इन महीनों की बिक्री ₹${year} करोड़ से अधिक नहीं हो सकती, जो पूरे वर्ष का आंकड़ा है।`);
+      }
       if (!life.apply(this, arguments)) return false;
       if (!is12(app)) return true;
       /* 29.6: the Department examines a claim and may return it or withhold it; it cannot reject it */
@@ -6142,15 +6230,18 @@ try {
       }
       if (name === 'cver') {
         const c = (app.life.claims || []).find(y => y.id === k), box = document.getElementById('v3ep' + k);
+        if (c && expands(app) && yearSales(app) == null) return refuse('This claim can be verified after the Base Year sales of the project are recorded under Letters.', 'पत्र भाग में परियोजना की आधार वर्ष की बिक्री दर्ज होने के बाद ही इस दावे का सत्यापन हो सकता है।');
         if (!c || !box) return true;
-        const v = parseFloat(box.value);
+        const v = parseFloat(box.value), top = expands(app) ? mostEP(app, c) : Infinity;
         if (!(v >= 0)) return refuse('Enter the verified Eligible Production for this claim period.', 'इस दावा अवधि का सत्यापित पात्र उत्पादन दर्ज करें।');
+        if (v > top + EPS) return refuse(`The Eligible Production cannot be more than ₹${top} crore, the net sales less the Base Year sales.`, `पात्र उत्पादन ₹${top} करोड़ से अधिक नहीं हो सकता, जो शुद्ध बिक्री में से आधार वर्ष की बिक्री घटाकर आता है।`);
         const x = admissible(app, v, c.id);
         if (c.at === c.chain.length - 1) {
           const a = parseFloat((document.getElementById('r36ap' + k) || {}).value);
           if (!x || a > x.now + EPS) return refuse(`The amount admitted cannot be more than ₹${x ? x.now : 0} crore, the admissible amount (para 29.3).`, `स्वीकार्य राशि ₹${x ? x.now : 0} करोड़ से अधिक नहीं हो सकती (पैरा 29.3)।`);
         }
         c.v3ep = v;
+        if (expands(app)) c.v3off = takenOff(app, c);
         return true;
       }
       return true;
@@ -6300,32 +6391,68 @@ try {
       decide.insertAdjacentHTML('beforebegin', `<section class="v3-recd"><h5>${T('Recommended (24.2)', 'अनुशंसित (24.2)')}</h5><dl class="r36-dl">${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></section>`);
     }
 
+    /* paid with a Base Year figure that was too low: the Department reads how much is to be recovered, beside the figure and in the form for it */
+    const much = a.life && /^(department|amc)$/.test(s.role || '') && expands(a) ? tooMuch(a) : 0;
+    if (much > 0 && !$('.v3-over', act)) {
+      const p = $('[data-sec="letters"] .r36-base', act), h = $('[data-act-for="recovery"] h5', act);
+      if (p) p.insertAdjacentHTML('afterend', `<p class="r36-bad v3-over">${T(`By this figure, too much was released so far: ${money(much)} is still to be recovered. The Letters and releases desk does this under Recovery and refund.`, `इस आंकड़े के अनुसार अब तक अधिक राशि जारी हुई है: ${money(much)} की वसूली बाकी है। यह पत्र और राशि जारी करने वाला डेस्क "वसूली और वापसी" में करता है।`)}</p>`);
+      if (h) {
+        h.insertAdjacentHTML('afterend', `<p class="r36-bad v3-over">${T(`By the Base Year figure on record, too much was released so far: ${money(much)} is still to be recovered.`, `आधार वर्ष के दर्ज आंकड़े के अनुसार अब तक अधिक राशि जारी हुई है: ${money(much)} की वसूली बाकी है।`)}${(a.life.recoveries || []).some(r => !r.base) ? T(' If an earlier recovery below was for this, say so there.', ' यदि नीचे की कोई पिछली वसूली इसी के लिए थी, तो वहीं बताएं।') : ''}</p>
+          <div class="fields"><div class="field field--full"><label for="r36rbase">${T('What is this recovery for?', 'यह वसूली किसलिए है?')} <span class="r36-req">${T('(required)', '(आवश्यक)')}</span></label><select id="r36rbase" aria-required="true"><option value="">${T('Select', 'चुनें')}</option><option value="yes">${T(`The Base Year figure: ${money(much)}`, `आधार वर्ष का आंकड़ा: ${money(much)}`)}</option><option value="no">${T('Another reason', 'कोई अन्य कारण')}</option></select></div></div>`);
+        /* for the Base Year figure the ground and the amount are filled in; both can still be changed */
+        $('#r36rbase', act).addEventListener('change', e => {
+          const amt = $('#r36ra', act), rt = $('#r36rt', act), g = rt && [...rt.options].find(o => /^Excess shown|संवितरण-पश्चात/.test(o.textContent));
+          if (e.target.value === 'yes') { amt.value = much; if (g) rt.value = g.value; } else if (+amt.value === much) amt.value = '';
+        });
+      }
+    }
+    /* approved, and the figure was corrected before the release: what is due by today's figure */
+    if (expands(a)) $$('[data-act-for="release"]', act).forEach(box => {
+      const b = $('[data-l36="crel"]', box), c = b && (a.life.claims || []).find(y => y.id === b.dataset.k), x = c && admissible(a, periodEP(a, c), c.id), amt = c && document.getElementById('r36pa' + c.id);
+      if (!x || !(x.now > 0) || !(+c.approved > x.now + EPS) || ![...paidClaims(a), c].some(y => offMoved(a, y)) || $('.v3-over', box)) return;
+      box.insertAdjacentHTML('afterbegin', `<p class="r36-bad v3-over">${T(`The Base Year figure was recorded or corrected after this claim was approved. By today's figure ${money(x.now)} is due on it, not ${money(c.approved)}: release no more than that.`, `इस दावे के अनुमोदन के बाद आधार वर्ष का आंकड़ा दर्ज हुआ या सुधारा गया। आज के आंकड़े के अनुसार इस पर ${money(c.approved)} नहीं, ${money(x.now)} देय हैं: इससे अधिक जारी न करें।`)}</p>`);
+      if (amt) amt.value = x.now;
+    });
+
     /* the claim: the portal fills its own boxes and shows what can be claimed */
     const claim = $('.r36-claimform', act);
     if (claim && !s.role) {
       const amt = $('#r36amt', claim); let typed = false;
       const hint = $('#r36amth', claim);
       const lab = $('label[for="r36amt"]', claim); if (lab) lab.firstChild.textContent = T('Amount claimed, in ₹ crore ', 'दावा राशि, ₹ करोड़ में ');
+      const baseHint = () => { const h = $('#v3BaseH', claim), y = h && money(yearSales(a, ($('#r36fy') || {}).value)); if (h) h.textContent = T(`For the whole year: ${y}, filled in by itself. For a shorter period, enter the sales of the same months.`, `पूरे वर्ष के लिए: ${y}, यह स्वतः भर जाता है। छोटी अवधि के लिए उन्हीं महीनों की बिक्री दर्ज करें।`); };
       const update = () => {
+        baseHint();
         const x = fillClaim(a); if (!x) return;
         const ok = typedEP() >= 0;
         if (!typed) amt.value = ok && x.now > 0 ? x.now : '';
         put('claimed_now', amt.value);
-        if (hint) hint.textContent = ok ? sumText(x) : T('Worked out from the net sales you enter below (29.3).', 'नीचे दर्ज शुद्ध बिक्री से गणना होगी (29.3)।');
+        if (hint) hint.textContent = ok ? sumText(x) + sinceText(a) : T('Worked out from the net sales you enter below (29.3).', 'नीचे दर्ज शुद्ध बिक्री से गणना होगी (29.3)।');
       };
       amt.addEventListener('input', () => { typed = true; put('claimed_now', amt.value); });
+      const off = $('#cl_baseline_sales', claim), year = yearSales(a);
+      if (off && year != null && !$('#v3BaseH', claim)) describe(off, 'v3BaseH');
+      if (off && year != null && !$('#v3BaseH', claim)) off.closest('.field').insertAdjacentHTML('beforeend', '<span class="r36-hint" id="v3BaseH"></span>');
       ['cl_net_sales_ep', 'cl_baseline_sales'].forEach(i => { const el = $('#' + i, claim); if (el) el.addEventListener('input', update); });
+      if (off) ['r36fy', 'cl_period_from', 'cl_period_to'].forEach(i => { const el = $('#' + i, claim); if (el) ['input', 'change'].forEach(ev => el.addEventListener(ev, update)); });
       update();
+      firstClaim(a);
     }
     /* each desk records the production it verified, and sees what that admits */
     $$('[data-act-for="verify"]', act).forEach(box => {
       const b = $('[data-l36="cver"]', box); if (!b || $('input[id^="v3ep"]', box)) return;
       const c = (a.life.claims || []).find(y => y.id === b.dataset.k); if (!c) return;
-      box.insertAdjacentHTML('afterbegin', `<div class="field"><label for="v3ep${c.id}">${T('Verified Eligible Production for this claim period (₹ crore)', 'इस दावा अवधि का सत्यापित पात्र उत्पादन (₹ करोड़)')}</label><input type="number" id="v3ep${c.id}" min="0" step="any" inputmode="decimal" value="${esc(periodEP(c))}"></div><p class="r36-sub v3-adm" aria-live="polite"></p>`);
+      /* an Expansion Project: what the claim comes to once the Base Year is taken off */
+      const plus = expands(a), year = yearSales(a, c.fy), F = c.fields || {};
+      if (plus && year == null) { box.insertAdjacentHTML('afterbegin', `<p class="r36-bad">${T('This claim can be verified after the Base Year sales of the project are recorded under Letters.', 'पत्र भाग में परियोजना की आधार वर्ष की बिक्री दर्ज होने के बाद ही इस दावे का सत्यापन हो सकता है।')}</p>`); return; }
+      const less = plus ? takenOff(a, c) : 0, own = plus && typeof F.baseline_sales === 'number' && !wholeYear(c.fy, F.period_from, F.period_to);
+      const net = plus ? `<p class="r36-sub v3-base">${T(`Net sales in the claim ${money(+F.net_sales_ep || 0)}, less Base Year sales ${money(less)}`, `दावे की शुद्ध बिक्री ${money(+F.net_sales_ep || 0)}, घटाएं आधार वर्ष की बिक्री ${money(less)}`)}${own && less === F.baseline_sales ? T(` as the applicant gave them for the same months (whole Base Year: ${money(year)})`, `, जो आवेदक ने उन्हीं महीनों के लिए बताई (पूरा आधार वर्ष: ${money(year)})`) : own ? T(`, the whole Base Year (the applicant gave ${money(F.baseline_sales)} for the same months)`, `, जो पूरे आधार वर्ष की है (आवेदक ने उन्हीं महीनों के लिए ${money(F.baseline_sales)} बताई)`) : ''}${T('.', '।')}</p>` : '';
+      const ep0 = plus ? Math.min(periodEP(a, c), mostEP(a, c)) : periodEP(a, c);
+      box.insertAdjacentHTML('afterbegin', net + `<div class="field"><label for="v3ep${c.id}">${T('Verified Eligible Production for this claim period (₹ crore)', 'इस दावा अवधि का सत्यापित पात्र उत्पादन (₹ करोड़)')}</label><input type="number" id="v3ep${c.id}" min="0" step="any" inputmode="decimal" value="${esc(ep0)}"></div><p class="r36-sub v3-adm" aria-live="polite"></p>`);
       const ep = $('#v3ep' + c.id, box), line = $('.v3-adm', box), admit = document.getElementById('r36ap' + c.id);
       const update = () => {
         const x = admissible(a, parseFloat(ep.value), c.id); if (!x) return;
-        line.textContent = sumText(x);
+        line.textContent = sumText(x) + sinceText(a);
         if (admit) admit.value = Math.min(+c.amount, x.now);
       };
       ep.addEventListener('input', update); update();
@@ -7374,7 +7501,11 @@ try {
       <div class="actions"><button type="button" class="btn btn--outline btn--sm" id="v3TexSave">${esc(T('Record the referral', 'भेजना दर्ज करें'))}</button></div></div>`}</fieldset>`);
     const yes = $('#v3TexYes'); if (!yes) return;
     yes.addEventListener('change', () => { $('#v3TexBox').hidden = !yes.checked; });
-    $('#v3TexSave').addEventListener('click', () => { if (window.v3Rsd22Textile && window.v3Rsd22Textile(a.id)) window.openAppDetail(a.id); });
+    $('#v3TexSave').addEventListener('click', e => {
+      if (!window.v3Rsd22Textile || !window.v3Rsd22Textile(a.id)) return;
+      if (window.SGMS && SGMS.sendNow && !SGMS.sendNow()) { window.CIPS36.notTaken(e.currentTarget); return; }      /* shown as referred only once it is saved */
+      window.openAppDetail(a.id);
+    });
   };
 
   /* ---------- the application screen ---------- */
@@ -7698,8 +7829,8 @@ try {
   const wrap = (name, fn) => { const f = window[name]; if (typeof f !== 'function') return; window[name] = function () { return fn.call(this, f, ...arguments); }; };
   /* technical textiles (21.2): the scrutiny desk records that the proposal has gone to the Ministry of Textiles.
      It is a record, not a gate on the outcome, and the applicant's history does not show it. */
-  const REFERRED = 'Referred to the Ministry of Textiles (21.2)';
-  try { if (window.CIPS_HI && !window.CIPS_HI[REFERRED]) window.CIPS_HI[REFERRED] = 'वस्त्र मंत्रालय को भेजा गया (21.2)'; } catch (e) {}
+  const REFERRED = 'Referred to the Ministry of Textiles';
+  try { if (window.CIPS_HI) { if (!window.CIPS_HI[REFERRED]) window.CIPS_HI[REFERRED] = 'वस्त्र मंत्रालय को भेजा गया'; window.CIPS_HI[REFERRED + ' (21.2)'] = 'वस्त्र मंत्रालय को भेजा गया (21.2)'; } } catch (e) {}
   const todayIso = () => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   window.v3Rsd22Textile = id => {
     const a = find(id), s = K.sess();
@@ -8758,7 +8889,7 @@ try {
     [/^Record execution: (.+)$/, m => `निष्पादन दर्ज करें: ${inHi(m[1])}`], [/^Evidence for: (.+)$/, m => `साक्ष्य दें: ${inHi(m[1])}`], [/^Verify evidence: (.+)$/, m => `साक्ष्य सत्यापित करें: ${inHi(m[1])}`],
     [/^Respond on (.+)$/, m => `उत्तर दें: ${inHi(m[1])}`], [/^Verify completion and close/, () => 'समापन सत्यापित करें और परियोजना बंद करें'], [/^Verify (.+)$/, m => `सत्यापित करें: ${inHi(m[1])}`],
     [/^Record PFMS release: (.+)$/, m => `पीएफएमएस से जारी राशि दर्ज करें: ${inHi(m[1])}`], [/^Decide: (.+)$/, m => `निर्णय लें: ${inHi(m[1])}`], [/^Refund (.+)$/, m => `राशि वापस करें: ${inRs(m[1])}`],
-    [/^Confirm refund of (.+)$/, m => `राशि वापसी की पुष्टि करें: ${inRs(m[1])}`], [/^Review: (.+), (.+)$/, m => `समीक्षा करें: ${inHi(m[1])}, ${inHi(m[2])}`],
+    [/^Confirm refund of (.+)$/, m => `राशि वापसी की पुष्टि करें: ${inRs(m[1])}`], [/^Recover (.+) paid too much$/, m => `अधिक दी गई राशि की वसूली करें: ${inRs(m[1])}`], [/^Review: (.+), (.+)$/, m => `समीक्षा करें: ${inHi(m[1])}, ${inHi(m[2])}`],
     [/^Submit the completion documents$/, () => 'समापन दस्तावेज़ जमा करें'], [/^Submit the revised statements/, () => 'स्वीकृति आदेश से पहले संशोधित विवरण जमा करें']
   ];
   window.v3Step = s => {
@@ -9699,8 +9830,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     sp.recovery = [
       RC('Excess claim made or excess incentive paid', 'अधिक दावा किया गया या अधिक प्रोत्साहन दिया गया', H('Demand or adjustment against future claims; refund within 30 days, failing which interest at the rate in the Approval Letter; the Annexure 8.6 undertaking and Annexure 8.5 Board Resolution are enforceable', 'आगे के दावों से मांग या समायोजन; 30 दिन के भीतर वापसी, अन्यथा अनुमोदन पत्र की दर से ब्याज; अनुलग्नक 8.6 का वचन-पत्र और अनुलग्नक 8.5 का निदेशक मंडल संकल्प लागू कराए जा सकते हैं'), '28.2, 28.4'),
       RC('False information, suppression of material facts, over-invoicing, double claiming, inclusion of ineligible turnover or other misrepresentation', 'गलत जानकारी, महत्वपूर्ण तथ्य छिपाना, अधिक बीजक, दोहरा दावा, अपात्र टर्नओवर जोड़ना या अन्य गलतबयानी', H('Rejection of claims, recovery with interest, suspension of claims, cancellation of participation and other action permissible under law', 'दावों की अस्वीकृति, ब्याज सहित वसूली, दावों का निलंबन, भागीदारी रद्द करना और विधि के अनुसार अन्य कार्रवाई'), '28.3'),
-      RC('Excess incentive shown by the Post Disbursement Certificate (Annexure 8.7)', 'वितरण-पश्चात प्रमाणपत्र (अनुलग्नक 8.7) में अधिक प्रोत्साहन', H('Recovered or adjusted', 'वसूल या समायोजित'), '27.6, 28.2'),
-      RC('Incorrect statement in the Integrity Compliance undertaking (Annexure 5, para 4)', 'सत्यनिष्ठा अनुपालन वचन-पत्र में गलत कथन (अनुलग्नक 5, पैरा 4)', H('Application closed or rejected; incentive disbursed recoverable with interest; other action at the Department’s discretion', 'आवेदन बंद या अस्वीकृत; दिया गया प्रोत्साहन ब्याज सहित वसूली योग्य; विभाग के विवेक से अन्य कार्रवाई'), ''),
+      RC('Excess incentive shown by the Post Disbursement Certificate', 'वितरण-पश्चात प्रमाणपत्र में अधिक प्रोत्साहन', H('Recovered or adjusted', 'वसूल या समायोजित'), '27.6, 28.2'),
+      RC('Incorrect statement in the Integrity Compliance undertaking', 'सत्यनिष्ठा अनुपालन वचन-पत्र में गलत कथन', H('Application closed or rejected; incentive disbursed recoverable with interest; other action at the Department’s discretion', 'आवेदन बंद या अस्वीकृत; दिया गया प्रोत्साहन ब्याज सहित वसूली योग्य; विभाग के विवेक से अन्य कार्रवाई'), ''),
       RC('Unutilised or excess amounts at financial closure', 'वित्तीय समापन पर अप्रयुक्त या अधिक राशि', H('Adjusted or recovered before the project is closed', 'परियोजना बंद होने से पहले समायोजित या वसूल'), '30.1')
     ];
 
@@ -9788,7 +9919,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (app && app.code === '1.2') {
       const n = String((d && d.name) || '');
       const ans12 = id => { const f = document.getElementById('cl_' + id), r = f && f.querySelector('input:checked'); return r ? r.value : ''; };
-      const isFirst = ans12('first_claim');
+      const isFirst = ans12('first_claim');                       /* answered by the portal from the record (firstClaim, above) */
       if (/^Bill of Entry/i.test(n)) return ans12('imported') === 'Yes';
       if (/^Lease or hire-purchase agreement/i.test(n)) return ans12('leased_assets') === 'Yes';
       if (/^Undertaking that no assets are at a third-party/i.test(n)) return ans12('third_party_assets') === 'No';
@@ -9844,7 +9975,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
           if (!box || !box.checked) return refuse('Record that the baseline has been verified before the first claim is processed (12.9).', 'पहले दावे पर कार्रवाई से पहले आधार का सत्यापन दर्ज करें (12.9)।');
           if (!life0.apply(this, arguments)) return false;
           L.baseline = { by: s.name, at: new Date().toISOString() };
-          if (typeof addHistory === 'function') addHistory(app, s.name, 'Brownfield baseline verified by the PMA (12.9)', '', s.role);
+          if (typeof addHistory === 'function') addHistory(app, s.name, 'Brownfield baseline verified by the PMA', '', s.role);
           return true;
         }
       }
@@ -9882,6 +10013,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     });
     if (changed) saveApps(list);
   };
+  window.v3OwnLines = migrate;       /* also before a step is sent (v2-layer): its line is stored in these words at once */
 
   /* ---------- the screens ---------- */
   const lastText = (el, s) => { const n = [...el.childNodes].reverse().find(x => x.nodeType === 3); if (n) n.textContent = ' ' + s; };
@@ -9907,7 +10039,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   /* what the Hindi translator cannot read, because the portal joins it from pieces or adds a name and a date */
   const PHRASE = {
     'Approved': 'अनुमोदित', 'Approval Letter': 'अनुमोदन पत्र', 'Approval Letter issued': 'अनुमोदन पत्र जारी','Application submitted': 'आवेदन जमा किया गया', 'Evidence uploaded for a condition precedent': 'पूर्व-शर्त के लिए साक्ष्य अपलोड किया गया', 'Condition precedent verified': 'पूर्व-शर्त सत्यापित', 'Evidence returned to the applicant': 'साक्ष्य आवेदक को लौटाया गया',
-    'Approval Letter issued by the Department': 'विभाग ने अनुमोदन पत्र जारी किया', 'Approval Letter accepted by the applicant': 'आवेदक ने अनुमोदन पत्र स्वीकार किया', 'Brownfield baseline verified by the PMA (12.9)': 'पीएमए ने ब्राउनफ़ील्ड का आधार सत्यापित किया (12.9)',
+    'Approval Letter issued by the Department': 'विभाग ने अनुमोदन पत्र जारी किया', 'Approval Letter accepted by the applicant': 'आवेदक ने अनुमोदन पत्र स्वीकार किया', 'Brownfield baseline verified by the PMA': 'पीएमए ने ब्राउनफ़ील्ड का आधार सत्यापित किया', 'Brownfield baseline verified by the PMA (12.9)': 'पीएमए ने ब्राउनफ़ील्ड का आधार सत्यापित किया (12.9)',
     'Scrutiny complete': 'जांच पूरी', 'forwarded to Appraisal': 'अनुशंसा के लिए भेजा गया', 'Appraisal complete': 'अनुशंसा पूर्ण', 'AMC approved': 'एएमसी ने अनुमोदित किया', 'the Department to issue the Approval Letter': 'विभाग अनुमोदन पत्र जारी करेगा',
     'Verified; forwarded to the Department': 'सत्यापित; विभाग को भेजा गया', 'Verified; forwarded to the AMC': 'सत्यापित; एएमसी को भेजा गया',
     'Filed by the claimant': 'दावेदार ने दाखिल किया', 'Resubmitted by the claimant': 'दावेदार ने फिर जमा किया', 'Completion verified; project closed': 'पूर्णता सत्यापित; परियोजना बंद', 'Submitted by the applicant': 'आवेदक ने जमा किया',
@@ -10733,6 +10865,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     }));
     if (n) saveApps(all);
   };
+  const lines0 = window.v3OwnLines; window.v3OwnLines = id => { if (lines0) lines0(id); fixHistory(id); };      /* also before a step is sent */
 
   /* ---------- claim, release and recovery boxes in ₹ lakh ---------- */
   const MONEY = '#r36amt, #r36util, [id^="r36apCL"], [id^="r36paCL"], #r36ra';
@@ -10971,7 +11104,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         boxes.forEach(b => { b.i.value = String(round(+b.v / 100, 1e9)); });
         const back = () => boxes.forEach(b => { if (b.i.isConnected) b.i.value = b.v; });
         const ok = life.apply(this, arguments);
-        if (!ok) back(); else if (boxes.length) setTimeout(back, 0);
+        if (!ok) back(); else if (boxes.length) Promise.resolve().then(back);      /* right after the step is read, before a second press can be */
         if (ok && until) {
           const d = until.value || '', now = new Date(), local = t => new Date(t.getTime() - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), today = local(now);
           /* corrected 18 Dec 2026: an extension runs past the present last day (the Sanction Order's, or an earlier extension's) */
@@ -10981,7 +11114,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         }
         if (ok && lead) {
           /* the letter goes to the portal like the signed acceptance, so it can be opened later (8.2) */
-          const f = window.CIPS36.fileOf($('#v3LeadAcc'));
+          const f = window.CIPS36.whole(() => window.CIPS36.fileOf($('#v3LeadAcc')));
+          if (f === 'away') { window.CIPS36.notReached($('#appDetailAction [data-l36="accept"]')); return false; }
           if (!f) return false;
           app.life.leadAcceptance = f;
           if (typeof addHistory === 'function') addHistory(app, (sess() || {}).name, 'Project Lead\'s letter of acceptance of the terms uploaded', f.name, 'applicant');
@@ -11330,7 +11464,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       [/^Is this the final claim\?$/i, T('Final claim?', 'अंतिम दावा?')],
       [/^Date of commencement of Commercial Production.*$/i, T('Commercial production start date', 'वाणिज्यिक उत्पादन प्रारंभ तिथि')],
       [/^Net sales of Eligible Products manufactured within the approved project, claim period$/i, T('Net sales of eligible products', 'पात्र उत्पादों की शुद्ध बिक्री')],
-      [/^Less: baseline sales for the corresponding period of the Base Year.*$/i, T('Baseline sales (base year)', 'आधार वर्ष की बिक्री')],
+      [/^Less: net sales of the same months of the Base Year$/i, T('Less: Base Year sales, same months', 'घटाएं: आधार वर्ष की बिक्री, वही महीने')],
       [/^Eligible Production for the claim period$/i, T('Eligible production this period', 'इस अवधि का पात्र उत्पादन')],
       [/^Cumulative Eligible Production$/i, T('Cumulative eligible production', 'संचयी पात्र उत्पादन')],
       [/^Production Obligation$/i, T('Production obligation', 'उत्पादन दायित्व')],
@@ -11420,7 +11554,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 
     const REF_IDS = /_(al_ref|soNo|app_category|projectNature|project|po|released|released_to_date|annualCap|cumCap|investMet|ucGrantSanctioned|ucReleased|ucUnutilised)$/;
     const COMP_IDS = /_(ep_period|cum_ep)$/;
-    const DUP_IDS = /_(claimed_now|baseline_sales)$/;
+    const DUP_IDS = /_claimed_now$/;
     const STEP1_IDS = /^(r36fy)$|_(period_from|period_to|first_claim|final_claim|dt_cod|py|pyFy|instType|instNo|instalment_no|preReceiptNo|preReceiptDate|acceptConditions)$/;
     const BANK_IDS = /_(bank_ac|bank_ifsc)$/;
 
@@ -11823,11 +11957,13 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       };
       /* 1.2 dynamic visibility & required enforcement */
       if (is12Form) {
+        /* the rules go by the English names of the papers; on the Hindi page the label is Hindi */
+        var papers12 = (((window.CIPS_SPEC || {})['1.2'] || {}).claims || {}).documents || [];
         step3DocEls.forEach(function (f) {
           var inp = f.querySelector('input[type="file"]');
           var lbl = f.querySelector('label');
           if (!inp || !lbl) return;
-          var nm = lbl.textContent || '';
+          var nm = (papers12[inp.id.replace('r36cd', '')] || {}).name || lbl.textContent || '';
           var show = true, need = true;
           if (/^Bill of Entry/i.test(nm)) { show = ansOf('imported') === 'Yes'; need = show; }
           else if (/^Lease or hire-purchase agreement/i.test(nm)) { show = ansOf('leased_assets') === 'Yes'; need = show; }
@@ -12672,7 +12808,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
      Only the texts that the change would alter are kept, so the list stays short. A typed text that is itself wording of
      the portal ("Appraisal", or anything under eight characters) is left to the third way alone: a remark that says just
      "Appraisal" must not stop that step from being called Recommendation on every page. */
-  var STORES = ['cipsApplications', 'cipsV3Regs', 'cipsIncubators', 'cipsOfficials', 'cipsCalls', 'cipsCallsLog', 'kv3FileIndex', 'cipsDraft'];
+  var STORES = ['cipsApplications', 'cipsV3Regs', 'cipsIncubators', 'cipsOfficials', 'cipsCalls', 'cipsCallsLog', 'cipsZones', 'kv3FileIndex', 'cipsDraft'];
   var OWN = { title: 1, action: 1, kind: 1, label: 1, trigger: 1, consequence: 1, eligibility: 1, spec: 1, options: 1, ruleDraft: 1, chain: 1,
     code: 1, stage: 1, status: 1, role: 1, assistUnit: 1, unit: 1, id: 1, key: 1, k: 1, type: 1, para: 1, desk: 1, desks: 1, office: 1 };
   var LETTER = /[0-9A-Za-z\u0900-\u097F]/, MARKS = /[\uE000\uE001]/, HINDI = /[\u0900-\u097F]/;

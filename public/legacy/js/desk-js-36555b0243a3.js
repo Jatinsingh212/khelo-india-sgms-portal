@@ -77,11 +77,13 @@
   /* what a step is about, the small line under it, and the word on its button; k is used to count steps of one kind */
   const STEP = [
     [/^Upload the (.+)$/, m => ['let', inHi(bare(m[1])), T('To be uploaded', 'अपलोड होना है'), /Order/.test(m[1]) ? T('Upload order', 'आदेश अपलोड करें') : T('Upload letter', 'पत्र अपलोड करें')]],
+    [/^Record the Base Year sales$/, () => ['bas', T('Base Year sales', 'आधार वर्ष की बिक्री'), T('To be recorded', 'दर्ज होनी है'), T('Record sales', 'बिक्री दर्ज करें')]],
     [/^Acceptance period over/, () => ['lps', T('Acceptance', 'पत्र स्वीकार करना'), T('The period is over', 'अवधि समाप्त'), T('Record lapse', 'व्यपगमन दर्ज करें')]],
     [/^Record (?:execution|the copy received): (.+)$/, m => ['agr', T('Agreement', 'समझौता'), inHi(m[1]), T('Record agreement', 'समझौता दर्ज करें')]],
     [/^Verify evidence: (.+)$/, m => ['cps', T('Conditions', 'शर्तें'), noRef(inHi(m[1])), T('Verify evidence', 'साक्ष्य सत्यापित करें')]],
     [/^Verify completion and close/, () => ['cls', T('Completion', 'समापन'), T('Documents received', 'दस्तावेज़ प्राप्त'), T('Close project', 'परियोजना बंद करें')]],
     [/^Record PFMS release: (.+)$/, m => ['rel', T('Release', 'राशि जारी करना'), claim(m[1]), T('Record release', 'जारी राशि दर्ज करें')]],
+    [/^Recover (.+) paid too much$/, m => ['rcv', T('Recovery', 'वसूली'), amt(m[1]), T('Raise recovery', 'वसूली शुरू करें')]],
     [/^Confirm refund of (.+)$/, m => ['ref', T('Refund', 'राशि वापसी'), amt(m[1]), T('Confirm refund', 'वापसी की पुष्टि करें')]],
     [/^Review: (.+), (.+)$/, m => ['rep', T('Report', 'रिपोर्ट'), `${shortRep(inHi(m[1]))}, ${per(m[2])}`, T('Review', 'समीक्षा करें')]],
     [/^Decide: (.+)$/, (m, t) => ['req', T('Request', 'अनुरोध'), noRef(inHi(m[1])), t.role === 'amc' ? T('Decide', 'निर्णय लें') : T('Examine', 'जांचें')]],
@@ -129,11 +131,15 @@
     [/^Evidence uploaded for a condition precedent$/, m => T(m[0], 'पूर्ववर्ती शर्त का साक्ष्य अपलोड हुआ')],
     [/^Condition precedent verified$/, m => T(m[0], 'पूर्ववर्ती शर्त सत्यापित')],
     [/^Evidence returned to the applicant$/, m => T(m[0], 'साक्ष्य आवेदक को लौटाया गया')],
+    [/^Base Year sales recorded: (₹.+)$/, m => T(m[0], `आधार वर्ष की बिक्री दर्ज: ${amt(m[1])}`)],
+    [/^Base Year sales corrected: (₹.+) to (₹.+)$/, m => T(m[0], `आधार वर्ष की बिक्री सुधारी गई: ${amt(m[1]).replace(/ and /g, ' और ')} से ${amt(m[2])}`)],
+    [/^Base Year sales from FY (\d{4}-\d{2}): (₹.+), a product was added$/, m => T(m[0], `आधार वर्ष की बिक्री, वित्त वर्ष ${m[1]} से: ${amt(m[2])}, उत्पाद जोड़ा गया`)],
     [/^Brownfield baseline verified by the PMA/, () => T('Brownfield baseline verified', 'ब्राउनफील्ड आधार रेखा सत्यापित')],
     [/^(.+) filed: (₹.+)$/, m => T(`${claim(m[1])} filed: ${m[2]}`, `${claim(m[1])} दाखिल: ${amt(m[2])}`)],
     [/^(.+) approved for (₹.+)$/, m => T(`${claim(m[1])} approved for ${m[2]}`, `${claim(m[1])} अनुमोदित: ${amt(m[2])}`)],
     [/^(.+): (₹.+) released through PFMS$/, m => T(`${claim(m[1])}: ${m[2]} released through PFMS`, `${claim(m[1])}: पीएफएमएस से ${amt(m[2])} जारी`)],
     [/^(.+) returned to the claimant$/, m => T(`${claim(m[1])} returned for correction`, `सुधार के लिए वापस: ${claim(m[1])}`)],
+    [/^(.+) sent back to the AMC$/, m => T(`${claim(m[1])} sent back to the AMC`, `एएमसी को वापस: ${claim(m[1])}`)],
     [/^(.+) resubmitted$/, m => T(`${claim(m[1])} submitted again`, `दोबारा जमा: ${claim(m[1])}`)],
     [/^(.+) submitted for (.+)$/, m => T(m[0], `${nameHi(m[1])} जमा: ${inHi(m[2])}`)],
     [/^(.+), (.+): reviewed$/, m => T(`${m[1]} reviewed: ${m[2]}`, `${nameHi(m[1])}, ${inHi(m[2])}: समीक्षा पूरी`)],
@@ -143,6 +149,7 @@
     [/^Request returned: (.+)$/, m => T(`Request returned: ${bare(m[1])}`, `अनुरोध लौटाया गया: ${nameHi(m[1])}`)],
     [/^Request declined: (.+)$/, m => T(`Request not approved: ${bare(m[1])}`, `अनुरोध अनुमोदित नहीं: ${nameHi(m[1])}`)],
     [/^Recovery of (₹.+?) raised: (.+)$/, m => T(m[0], `${amt(m[1])} की वसूली शुरू: ${nameHi(m[2])}`)],
+    [/^Recovery of (₹.+?) counted for the Base Year figure$/, m => T(m[0], `${amt(m[1])} की वसूली आधार वर्ष के आंकड़े के लिए गिनी गई`)],
     [/^Refund of (₹.+) made$/, m => T(m[0], `${amt(m[1])} वापस किए गए`)],
     [/^Refund of (₹.+) received$/, m => T(m[0], `${amt(m[1])} की वापसी प्राप्त`)],
     [/^Completion documents submitted$/, m => T(m[0], 'समापन दस्तावेज़ जमा')],
@@ -356,8 +363,8 @@
   /* "2 decisions of the AMC and 2 releases, oldest first" */
   const NOUN = {
     scr: ['application to check', 'applications to check', 'जांच'], rec: ['application to recommend', 'applications to recommend', 'अनुशंसा'], dec: ['decision of the AMC', 'decisions of the AMC', 'एएमसी निर्णय'], reg: ['registration', 'registrations', 'पंजीकरण'],
-    let: ['letter to upload', 'letters to upload', 'पत्र'], agr: ['agreement', 'agreements', 'समझौता'], cps: ['condition to verify', 'conditions to verify', 'शर्तें'], rel: ['release', 'releases', 'राशि जारी करना'], clm: ['claim', 'claims', 'दावा'],
-    req: ['request', 'requests', 'अनुरोध'], rep: ['report', 'reports', 'रिपोर्ट'], ref: ['refund', 'refunds', 'राशि वापसी'], cls: ['completion', 'completions', 'समापन'], lps: ['lapse', 'lapses', 'व्यपगमन'], oth: ['other step', 'other steps', 'अन्य']
+    let: ['letter to upload', 'letters to upload', 'पत्र'], bas: ['Base Year figure', 'Base Year figures', 'आधार वर्ष के आंकड़े'], agr: ['agreement', 'agreements', 'समझौता'], cps: ['condition to verify', 'conditions to verify', 'शर्तें'], rel: ['release', 'releases', 'राशि जारी करना'], clm: ['claim', 'claims', 'दावा'],
+    req: ['request', 'requests', 'अनुरोध'], rep: ['report', 'reports', 'रिपोर्ट'], ref: ['refund', 'refunds', 'राशि वापसी'], rcv: ['recovery', 'recoveries', 'वसूली'], cls: ['completion', 'completions', 'समापन'], lps: ['lapse', 'lapses', 'व्यपगमन'], oth: ['other step', 'other steps', 'अन्य']
   };
   const summary = list => {
     const by = {}; list.forEach(x => { const k = x.k === 'req' && x.a && DESK.department('amc') === x.desk ? 'dec' : x.k; by[k] = (by[k] || 0) + 1; });
@@ -560,7 +567,7 @@
      What to do stands on top. The steps follow in their order, with a number; what may come up at any time stands below them.
      Each heading says what the part is for and with whom it is. The forms inside are those of the older screens */
   const STEPS = ['letters', 'agreements', 'cps', 'claims', 'closure'], ANYTIME = ['reports', 'requests', 'monitoring', 'recovery'];
-  const ALWAYS = ['claim', 'report', 'insp', 'request', 'recovery'].map(k => `[data-act-for="${k}"]`).join();      /* forms that belong to no pending step */
+  const ALWAYS = ['claim', 'report', 'insp', 'request', 'recovery', 'rebase'].map(k => `[data-act-for="${k}"]`).join();      /* forms that belong to no pending step */
   const NEWEST = /^(claims|reports|requests|recovery)$/;          /* these lists show the newest entry first, the steps are counted from the oldest */
   const partIn = (act, k) => $(`details[data-sec="${k}"]`, act);
   /* the form of a pending step: the i-th of its part, or the one that is always there ("new") */
@@ -626,6 +633,7 @@
   const after1 = (a, k) => {
     const V = window.v3Life, p = phase(a) || {}, l = p.key === 'issue' || p.key === 'accept' ? bare((V.letters(a)[p.letter || 0] || {}).kind || 'Sanction Order') : '';
     if (l && k !== 'closure') return p.key === 'accept' ? T(`the ${l} is accepted`, `${inHi(l)} स्वीकार होने`) : T(`the ${l} is uploaded`, `${inHi(l)} अपलोड होने`);
+    if (k === 'claims' && V.baseWaits(a)) return T('the Base Year sales are recorded', 'आधार वर्ष की बिक्री दर्ज होने');
     if (k === 'claims' || k === 'letters') return [!V.agrDone(a) && T('the agreements are executed', 'समझौते निष्पादित होने'), !V.cpsDone(a) && T('the conditions precedent are verified', 'पूर्ववर्ती शर्तें सत्यापित होने')].filter(Boolean).join(T(' and ', ' और '));
     return a.code === '1.1' ? T('the whole sanctioned amount is released', 'पूरी स्वीकृत राशि जारी होने') : (V.claimsSpec(a) || {}).kind === 'annual' ? T('the last claim is released', 'अंतिम दावे की राशि जारी होने') : T('the final instalment is released', 'अंतिम किस्त जारी होने');
   };
@@ -680,7 +688,7 @@
       const recs = $(':scope > .r36-list', body), any = recs && recs.children.length, forms = $$('.r36-act', body);
       let t = null;
       if (k === 'claims') {
-        const busy = (a.life.claims || []).some(c => ['review', 'returned', 'approved'].includes(c.status)), go = !V.agrDone(a) ? 'agreements' : 'cps', w = held(a) && (busy || V.claimWaits(a)) ? after1(a, k) : '';
+        const busy = (a.life.claims || []).some(c => ['review', 'returned', 'approved'].includes(c.status)), go = !V.agrDone(a) ? 'agreements' : 'cps', w = held(a) && !V.baseWaits(a) && (busy || V.claimWaits(a)) ? after1(a, k) : '';
         if (w) t = `${busy ? T(`The money can be released only after ${w}.`, `राशि ${w} के बाद ही जारी हो सकती है।`) : o ? T(`The applicant can request the first instalment after ${w}.`, `${w} के बाद आवेदक पहली किस्त का अनुरोध कर सकता है।`) : T(`You can request the first instalment after ${w}.`, `${w} के बाद आप पहली किस्त का अनुरोध कर सकते हैं।`)} <button type="button" class="ks-link" data-kstask="${go}|0|">${go === 'cps' ? T('Go to the conditions', 'शर्तों पर जाएं') : T('Go to the agreements', 'समझौतों पर जाएं')}</button>`;
         else if (st.later && opens) t = `${T('No claim can be made yet.', 'अभी दावा नहीं किया जा सकता।')} ${opens}`;
       } else if (!forms.length && !any) {

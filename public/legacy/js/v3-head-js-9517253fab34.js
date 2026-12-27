@@ -22,7 +22,7 @@
   window.v3Clean = clean;
   window.v3CleanText = text;
   /* records that hold text typed by applicants or officers */
-  const KEYS = /^(cipsApplications|cipsV3Regs|cipsIncubators|cipsCalls|cipsCallsLog|cipsDraft|cipsRecent|cipsOfficials|cipsV2Signin)$/;
+  const KEYS = /^(cipsApplications|cipsV3Regs|cipsIncubators|cipsCalls|cipsCallsLog|cipsDraft|cipsRecent|cipsOfficials|cipsZones|cipsV2Signin)$/;
   /* also used by the portal's in-memory storage, where the browser has none */
   const stored = (key, raw) => {
     if (raw == null || !KEYS.test(String(key))) return raw;
@@ -62,7 +62,9 @@
          investment is counted. Papers about third-party assets, leases and technology are claim evidence. */
       const agreements = (sp.agreements || []).filter(a => tier1 && /Tier-1/i.test(a.name));
       const conditionsPrecedent = (sp.conditionsPrecedent || []).filter(c => expansion || !/Baseline/i.test(c.text));
-      const claims = sp.claims && Object.assign({}, sp.claims, { documents: (sp.claims.documents || []).map(optional) });
+      /* the sales of the Base Year are asked of an Expansion Project only; a Greenfield Project has none (8.10) */
+      const fields = ((sp.claims || {}).fields || []).filter(f => expansion || f.id !== 'baseline_sales').map(f => (f.id === 'baseline_sales' ? Object.assign({}, f, { showIf: null }) : f));
+      const claims = sp.claims && Object.assign({}, sp.claims, { documents: (sp.claims.documents || []).map(optional), fields });
       return Object.assign({}, sp, { letters, agreements, conditionsPrecedent, claims });
     }
     return sp;
@@ -87,12 +89,15 @@
 
   /* ---------- the register of designated Sports Goods Manufacturing Zones ----------
      A zone is on the register once its SGMZ application (1.1) is approved and the designation Approval Letter issued.
-     The Department records the zone's name when it issues that letter. */
-  const zones = () => apps().filter(a => a.code === '1.1' && a.stage === 'sanctioned' && a.life && a.life.letters && a.life.letters[0] && !a.life.lapsed)
+     The Department records the zone's name when it issues that letter. An official's browser holds every application, so the
+     register is read from them; an applicant's holds only their own, so the server gives it the register (zones.ts). */
+  const given = () => { try { const l = JSON.parse(localStorage.getItem('cipsZones') || 'null'); return Array.isArray(l) ? l : null; } catch (e) { return null; } };
+  const zones = () => given() || apps().filter(a => a.code === '1.1' && a.stage === 'sanctioned' && a.life && a.life.letters && a.life.letters[0] && !a.life.lapsed)
     .map(a => ({ id: a.id, name: a.zoneName || `${a.entityName} zone`, ref: window.cipsRefOf ? window.cipsRefOf(a.id) : a.id }));
   const investor = a => a.regId || String(a.applicantEmail || '').toLowerCase();
   /* Anchor Investors already approved in a zone, other than the one asking (8.2, 23.2: not more than 4) */
-  const investorsIn = (zoneId, except) => [...new Set(apps().filter(a => a.code === '1.2' && a.zoneId === zoneId && a.stage === 'sanctioned' && !(a.life && a.life.lapsed)).map(investor).filter(k => k !== except))];
+  const investorsIn = (zoneId, except) => { const g = given(); return g ? Array.from({ length: (g.find(z => z.id === zoneId) || {}).investors || 0 }) : approvedIn(zoneId, except); };
+  const approvedIn = (zoneId, except) => [...new Set(apps().filter(a => a.code === '1.2' && a.zoneId === zoneId && a.stage === 'sanctioned' && !(a.life && a.life.lapsed)).map(investor).filter(k => k !== except))];
   window.v3Zones = { list: zones, investor, investorsIn, MAX: 4 };
 
   /* ---------- sample data: give the designated demo zone a name and the demo Anchor cases a zone ---------- */

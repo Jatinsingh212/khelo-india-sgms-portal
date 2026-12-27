@@ -2624,6 +2624,7 @@
     if (letter) return Object.assign(base, { action: `${letter[1]} issued` });
     if (/approved/i.test(a) && !/recommended/i.test(a)) return Object.assign(base, { action: 'Approved' });
     if (/rejected/i.test(a)) return Object.assign(base, { action: 'Not approved' });
+    if (/^Base Year sales (recorded|corrected|from FY)\b/.test(a)) return base;      /* the applicant's claims are worked out with it */
     return null;
   };
 
@@ -3277,7 +3278,8 @@ window.CIPS_GUIDE = {
     Object.keys(comps()).forEach(c => { out[c] = { opens: (W[c] || [])[0] || shift(-45), closes: W[c] ? W[c][1] : fyEnd(), ref: '' }; });   /* a reference shows only when the Department enters the real one */
     return out;
   };
-  const load = () => { try { const v = JSON.parse(localStorage.getItem('cipsCalls') || 'null'); if (v && typeof v === 'object') return Object.assign(defaults(), v); } catch (e) {} return defaults(); };
+  const stored = () => { try { const v = JSON.parse(localStorage.getItem('cipsCalls') || 'null'); if (v && typeof v === 'object') return v; } catch (e) {} return {}; };      /* the calls the Department has set */
+  const load = () => Object.assign(defaults(), stored());
   const save = all => { try { localStorage.setItem('cipsCalls', JSON.stringify(all)); } catch (e) {} };
   const loadLog = () => { try { return JSON.parse(localStorage.getItem('cipsCallsLog') || '[]'); } catch (e) { return []; } };
   const stateOf = call => {
@@ -3412,7 +3414,7 @@ window.CIPS_GUIDE = {
       Object.assign(call, { opens: o, closes: cl, ref });
       what = `call set: opens ${long(o)}, ${cl ? 'closes ' + long(cl) : 'no closing date'}`;
     }
-    all[c] = call; save(all);
+    save(Object.assign({}, stored(), { [c]: call }));      /* this call alone: nothing is stored for the others */
     const log = loadLog(); log.push({ at: new Date().toISOString(), code: c, what, by: session && session.name || 'Department' }); try { localStorage.setItem('cipsCallsLog', JSON.stringify(log.slice(-50))); } catch (e2) {}
     say(`${comps()[c].title}: ${callText(c)}.`);
     back(); refresh();
@@ -3990,17 +3992,28 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   };
   /* a file chosen in an <input type=file>: only its name and size are kept (the file goes into the bundle) */
   /* the file of a box; when the box holds more than one, the others are in its `more` (the owner, 24 December 2026) */
-  let lost = false;
+  let lost = false, taking = false, away = false;
+  const tell = m => { if (!away) say(m); };      /* what is missing is not said when only the connection is missing */
   const fileOf = el => {
-    const got = []; for (const f of (el && el.files) || []) { const x = window.SGMS ? SGMS.uploadNow(f) : { name: f.name, size: f.size, at: now() }; if (x.no) { lost = true; window.v3Files.out(f, x.no); return null; } got.push(x); }
+    const got = [];
+    for (const f of (el && el.files) || []) {
+      if (away) return null;
+      const x = window.SGMS ? SGMS.uploadNow(f) : { name: f.name, size: f.size, at: now() };
+      if (x.no) { lost = true; if (taking && x.away) away = true; else window.v3Files.out(f, x.no); return null; }
+      got.push(x);
+    }
     if (!got.length) return null;
     if (got.length > 1) got[0].more = got.slice(1);
     return got[0];
   };
-  /* a step is not taken when a file chosen for it did not reach the portal: the reason stands under its box */
-  const whole = step => { lost = false; const r = step(); return lost ? false : r; };
+  /* a step is not taken when a file chosen for it did not reach the portal: the reason stands under its box. When the portal
+     cannot be reached at all, no other file is tried and all of them stay in their boxes: the answer is 'away' */
+  const whole = step => {
+    lost = false; away = false; taking = true;
+    try { const r = step(); return away ? 'away' : lost ? false : r; } finally { taking = false; away = false; }
+  };
 
-  window.CIPS36 = { $, $$, esc, SPEC, COMMON, specFor, strandOf, official, role, who, say, now, day, addDays, iso, toCr, rs, fyOf, ROLE_LABEL, roleOf, PATTERNS, fieldHtml, renderFields, readFields, errorSummary, showValue, byHand, sample, fileOf, whole };
+  window.CIPS36 = { $, $$, esc, SPEC, COMMON, specFor, strandOf, official, role, who, say: tell, now, day, addDays, iso, toCr, rs, fyOf, ROLE_LABEL, roleOf, PATTERNS, fieldHtml, renderFields, readFields, errorSummary, showValue, byHand, sample, fileOf, whole };
 })();
 
 (() => {
@@ -4342,12 +4355,27 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   /* corrected 18 Dec 2026 (23.2): once the period is extended, the screens show the extended last day (to its end) */
   const dueShown = app => { const u = app.life && app.life.acceptUntil; return u && /^\d{4}-\d{2}-\d{2}$/.test(u.date || '') ? u.date + 'T23:59:59' : due(app); };
 
+  /* An Expansion Project (1.2) is paid for what it sells beyond its Base Year. The Department of Sports records the net sales
+     of that year with the letter that communicates them; until then no claim can be filed */
+  const baseLetter = app => (app.code === '1.2' ? letters(app).findIndex(l => /Baseline/i.test(l.kind)) : -1);
+  const baseSales = app => { const b = (app.life || {}).baseline; return b && typeof b.sales === 'number' ? b.sales : null; };
+  /* A product added with the Department's approval counts from the financial year after the approval, and so do its sales in the
+     Base Year (8.13). The figure before then stays with the new one, for the claims of the years before: `earlier`, { sales, until } */
+  const baseEarlier = app => ((app.life || {}).baseline || {}).earlier || [];
+  /* the financial years from which a figure raised for a product may count */
+  const baseYears = app => {
+    const last = baseEarlier(app).slice(-1)[0], after = t => { const d = new Date(t); return fyOf(new Date(d.getFullYear() + 1, d.getMonth(), 1)); };
+    return [...new Set(((app.life || {}).requests || []).filter(q => q.status === 'approved' && /additional Eligible Products/i.test(q.kind || '')).map(q => after(q.trail[q.trail.length - 1].at)))].filter(y => !last || y >= last.until).sort();
+  };
+  const baseWaits = app => { const i = baseLetter(app); return i >= 0 && !!((app.life || {}).letters || [])[i] && baseSales(app) == null; };
+
   /* every pending action, with the role that takes it */
   const tasks = app => {
     const L = app.life, out = []; if (!L) return out;
     const ph = phase(app); if (!ph || ph.key === 'closed' || ph.key === 'lapsed') return out;
     const ls = letters(app);
     if (ph.key === 'issue') out.push({ role: 'department', sec: 'letters', text: `Upload the ${ls[ph.letter].kind}` });
+    if (baseWaits(app)) out.push({ role: 'department', sec: 'letters', text: 'Record the Base Year sales' });
     if (ph.key === 'accept') { out.push({ role: 'applicant', sec: 'letters', text: `Accept the ${ls[0].kind}` + (dueShown(app) ? ` by ${day(dueShown(app))}` : '') }); if (dueShown(app) && new Date(dueShown(app)) < new Date()) out.push({ role: 'department', sec: 'letters', text: 'Acceptance period over: record the lapse' }); }
     if (L.letters.length && ph.key !== 'accept') {
       agreements(app).forEach((a, i) => { const s = L.agreements[i] || {}; if (!s.signed) out.push({ role: 'applicant', sec: 'agreements', text: `Sign and upload: ${a.name}` }); else if (!s.executed) out.push({ role: 'department', sec: 'agreements', text: `Record execution: ${a.name}` }); });
@@ -4360,6 +4388,8 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     });
     (L.requests || []).forEach(r => { if (r.status === 'review') out.push({ role: r.chain[r.at], sec: 'requests', text: `Decide: ${short(r.kind)}` }); });
     (L.recoveries || []).forEach(r => { if (r.status === 'raised') out.push({ role: 'applicant', sec: 'recovery', text: `Refund ${rs(r.amount)}` }); if (r.status === 'refunded') out.push({ role: 'department', sec: 'recovery', text: `Confirm refund of ${rs(r.amount)}` }); });
+    const much = window.v3TooMuch ? window.v3TooMuch(app) : 0;      /* 1.2: paid too much by today's Base Year figure */
+    if (much > 0) out.push({ role: 'department', sec: 'recovery', text: `Recover ${rs(much)} paid too much` });
     L.reports.forEach(r => { if (!r.review) out.push({ role: reviewerOf(app), sec: 'reports', text: `Review: ${r.name}, ${r.period}` }); });
     if (L.closure && !L.closure.closedAt) out.push({ role: 'department', sec: 'closure', text: 'Verify completion and close' });
     if (ph.key === 'impl' && closable(app) && !L.closure) out.push({ role: 'applicant', sec: 'closure', text: 'Submit the completion documents' });
@@ -4388,7 +4418,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   };
   /* the first instalment is asked for once the agreements are executed and the conditions precedent verified (1.4: 18.4, 27.4(i);
      2.3: 30.1, 30.3(i); 1.1: 14.2; the owner, 24 December 2026). Until then there is no form, and the server refuses the request */
-  const claimWaits = app => { const c = claimsSpec(app), nx = c && c.kind === 'instalment' && app.life ? nextClaim(app) : null; return !!nx && !nx.n && !(agrDone(app) && cpsDone(app)); };
+  const claimWaits = app => { if (baseWaits(app)) return true; const c = claimsSpec(app), nx = c && c.kind === 'instalment' && app.life ? nextClaim(app) : null; return !!nx && !nx.n && !(agrDone(app) && cpsDone(app)); };
   const closable = app => {
     const c = claimsSpec(app), L = app.life; if (!L || L.closure) return false;
     if (noMoney(app) || (c && c.closesOnRelease)) return false;
@@ -4438,11 +4468,34 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   }));
   /* every letter that has its file, the Approval Letter or Sanction Order first, as buttons beside the figures of an application and on Track */
   window.cipsLetterLink = app => { const l = ((app && app.life || {}).letters || []).filter(hasFile); return l.length ? `<div class="r36-openrow">${l.map((q, i) => openLink(q, i ? '' : 'btn--solid')).join('')}</div>` : ''; };
+  /* the net sales of the Base Year: a box of the letter that communicates them, or a small form when the letter is already there */
+  const th = (en, h) => (inHindi() ? h : en);
+  const inCrore = v => `₹${(Math.round(v * 1e4) / 1e4).toLocaleString('en-IN', { maximumFractionDigits: 4 })} crore`;       /* as the history keeps it, on a Hindi page too */
+  const baseBox = (v, paid) => `<div class="field"><label for="r36base">${th('Net sales of the Base Year (₹ crore)', 'आधार वर्ष की शुद्ध बिक्री (₹ करोड़)')} <span class="r36-req">(required)</span></label><input type="number" id="r36base" min="0" step="any" inputmode="decimal" value="${v == null ? '' : esc(v)}" aria-describedby="r36baseh" aria-required="true"><span class="r36-hint" id="r36baseh">${th("For the whole year, as the letter states them. They are taken off each year's sales when a claim is worked out.", 'पूरे वर्ष के लिए, जैसी पत्र में लिखी है। दावे की गणना में यह हर वर्ष की बिक्री से घटाई जाती है।')}${paid ? th(' What was paid before stays. If it was too little, the next claim makes it up. If it was too much, the amount to recover is shown here.', ' पहले हुआ भुगतान बना रहता है। कम हुआ हो तो अगले दावे में पूरा होता है। अधिक हुआ हो तो वसूली की राशि यहां दिखाई जाती है।') : ''}</span></div>`;
+  /* figures from later years are on the record: "Every year" replaces them too */
+  const baseLater = app => {
+    const e = baseEarlier(app), l = e.map((x, i) => [x.until, e[i + 1] ? e[i + 1].sales : baseSales(app)]); if (!e.length) return '';
+    const en = l.map(([y, v]) => `FY ${y} (${inCrore(v)})`).join(' and '), hi = l.map(([y, v]) => `वित्त वर्ष ${y} (${inCrore(v).replace('crore', 'करोड़')})`).join(' और ');
+    return `<span class="r36-hint" id="r36basefromh">${l.length > 1 ? th(`"Every year" also replaces the figures from ${en}. Record them again afterwards, the earlier year first, if the added products still count.`, `"हर वर्ष" चुनने पर ${hi} से दर्ज आंकड़े भी बदल जाते हैं। जोड़े गए उत्पाद अब भी गिने जाने हों तो उसके बाद वे आंकड़े फिर से दर्ज करें, पहले वाला वर्ष पहले।`)
+      : th(`"Every year" also replaces the figure from ${en}. Record that one again afterwards if the added product still counts.`, `"हर वर्ष" चुनने पर ${hi} से दर्ज आंकड़ा भी बदल जाता है। जोड़ा गया उत्पाद अब भी गिना जाना हो तो उसके बाद वह आंकड़ा फिर से दर्ज करें।`)}</span>`;
+  };
+  const baseFrom = (years, app) => (years && years.length ? `<div class="field"><label for="r36basefrom">${th('This figure counts for', 'यह आंकड़ा किन वर्षों के लिए है')} <span class="r36-req">(required)</span></label><select id="r36basefrom" aria-required="true"${baseEarlier(app).length ? ' aria-describedby="r36basefromh"' : ''}><option value="">${th('Select', 'चुनें')}</option><option value="all">${th('Every year: the earlier figure was wrong', 'हर वर्ष: पहले का आंकड़ा गलत था')}</option>${years.map(y => `<option value="${y}">${th(`From FY ${y}: a product was added`, `वित्त वर्ष ${y} से: उत्पाद जोड़ा गया`)}</option>`).join('')}</select>${baseLater(app)}</div>` : '');
+  const baseForm = (v, paid, years, app) => `<div class="r36-act" data-act-for="${v == null ? 'base' : 'rebase'}"><div class="fields">${baseBox(v, paid)}${baseFrom(years, app)}</div><div class="actions">${btn('base', v == null ? th('Record the Base Year sales', 'आधार वर्ष की बिक्री दर्ज करें') : th('Save the corrected figure', 'सुधारा गया आंकड़ा सहेजें'), null, v == null)}</div></div>`;
+  const baseLine = (app, uploads) => {
+    const v = baseSales(app), paid = (app.life.claims || []).some(c => c.status === 'released'), over = /^(closed|lapsed)$/.test((phase(app) || {}).key);
+    if (v == null) return uploads && !over ? baseForm(null, paid) : '';
+    const list = h => { const e = baseEarlier(app), f = x => `<b>${h ? inCrore(x).replace('crore', 'करोड़') : inCrore(x)}</b>`; return [f(e.length ? e[0].sales : v), ...e.map((x, i) => (h ? `वित्त वर्ष ${x.until} से ` : `from FY ${x.until} `) + f(e[i + 1] ? e[i + 1].sales : v))].join(', '); };
+    /* a claim paid for a part of a year had the sales taken off that the applicant gave for its months, whatever the figure of the year is */
+    const part = (app.life.claims || []).filter(c => { const F = c.fields || {}, y = parseInt(c.fy, 10); return c.release && typeof F.baseline_sales === 'number' && !(F.period_from === `${y}-04-01` && F.period_to === `${y + 1}-03-31`); }).map(c => { const gave = c.fields.baseline_sales, off = typeof c.v3off === 'number' ? c.v3off : gave, same = off === gave, hc = v => inCrore(v).replace('crore', 'करोड़'); return `<p class="r36-sub">${th(`The claim for FY ${esc(c.fy)} is for a part of the year. ${inCrore(off)} was taken off it${same ? ', the figure the applicant gave for these months' : `; the applicant gave ${inCrore(gave)} for these months`}. If that was wrong too, recover the excess under Recovery and refund.`, `वित्त वर्ष ${esc(c.fy)} का दावा वर्ष के एक भाग का है। उसमें ${hc(off)} घटाए गए${same ? ', जो आवेदक ने उन्हीं महीनों के लिए बताए थे' : `; आवेदक ने उन्हीं महीनों के लिए ${hc(gave)} बताए थे`}। वह भी गलत हो तो अधिक राशि की वसूली "वसूली और वापसी" में करें।`)}</p>`; }).join('');
+    /* a product was added and nothing is recorded for it yet (8.13) */
+    const next = baseYears(app).find(y => !baseEarlier(app).some(e => e.until === y)), added = next ? `<p class="r36-sub">${th(`A product was added to the project. If it was already made in the Base Year, its sales then are part of the figure from FY ${next}: correct the figure.`, `परियोजना में एक उत्पाद जोड़ा गया है। यदि वह आधार वर्ष में भी बनता था, तो उसकी तब की बिक्री वित्त वर्ष ${next} से आंकड़े में जुड़ती है: आंकड़ा सुधारें।`)}</p>` : '';
+    return `<p class="r36-base">${th(`Net sales of the Base Year: ${list()}. They are taken off each year's sales when a claim is worked out.`, `आधार वर्ष की शुद्ध बिक्री: ${list(true)}। दावे की गणना में यह हर वर्ष की बिक्री से घटाई जाती है।`)}</p>${uploads && !over ? added + `<details class="r36-mini"><summary>${th('Correct the figure', 'आंकड़ा सुधारें')}</summary>${part}${baseForm(v, paid, baseYears(app), app)}</details>` : ''}`;
+  };
   const letterForm = (app, l, i) => {
     const name = shortName(l.kind), w = /Order/.test(name) ? 'order' : 'letter', W = w === 'order' ? 'Order' : 'Letter', req = ' <span class="r36-req">(required)</span>';
     return `<div class="r36-act" data-act-for="issue" data-w="${w}"><p>Upload the signed ${esc(name)}. The applicant can open it here as soon as it is uploaded.</p>
       <div class="fields"><div class="field"><label for="r36lno${i}">${W} number${req}</label><input type="text" id="r36lno${i}" maxlength="80" autocomplete="off" spellcheck="false" aria-required="true"></div>
-      <div class="field"><label for="r36ldt${i}">Date on the ${w}${req}</label><input type="date" id="r36ldt${i}" max="${iso(new Date())}" data-r36sent="${dayIn(app)}" aria-describedby="r36ldt${i}n" aria-required="true"><div role="status"><p class="r36-sub" id="r36ldt${i}n" hidden>The date on the ${w} is before the day the application was submitted. Check the year.</p></div></div></div>
+      <div class="field"><label for="r36ldt${i}">Date on the ${w}${req}</label><input type="date" id="r36ldt${i}" max="${iso(new Date())}" data-r36sent="${dayIn(app)}" aria-describedby="r36ldt${i}n" aria-required="true"><div role="status"><p class="r36-sub" id="r36ldt${i}n" hidden>The date on the ${w} is before the day the application was submitted. Check the year.</p></div></div>${i === baseLetter(app) && baseSales(app) == null ? baseBox(null) : ''}</div>
       ${fileRow('r36lf' + i, `Signed ${w} (PDF)`, true)}<div class="actions">${btn('issue', `Upload ${name}`, i, true)}</div></div>`;
   };
   const lettersSec = (app, r) => {
@@ -4455,7 +4508,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
         : file ? [no, done.date ? `<span>${inHindi() ? `दिनांक ${esc(dayHi(done.date))}` : `dated ${esc(day(done.date))}`}</span>` : ''].filter(Boolean).join(', ')
         : `<span>Issued on ${esc(day(done.at))}.</span> <span>The signed ${/Order/.test(l.kind) ? 'order' : 'letter'} has not been uploaded yet.</span>`;
       return `<li class="${done ? 'is-done' : ''}"><strong>${esc(l.kind)}</strong><br>
-        <span class="r36-sub">${line}</span>${file ? `<div class="r36-openrow">${openLink(done)}</div>` : ''}${act}</li>`;
+        <span class="r36-sub">${line}</span>${file ? `<div class="r36-openrow">${openLink(done)}</div>` : ''}${act}${done && !act && i === baseLetter(app) ? baseLine(app, uploads) : ''}</li>`;
     }).join('');
     let acc = '';
     const a = acceptance(app);
@@ -4536,7 +4589,9 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
         ${remarksBox('r36vr' + cl.id, 'Remarks (required to return, reduce or reject)')}<div class="actions">${btn('cver', last ? 'Approve' : `Verified · forward to the ${RL(cl.chain[cl.at + 1])}`, cl.id, true)}${btn('cret', 'Return to the claimant', cl.id)}${btn('crej', 'Reject', cl.id)}</div></div>`;
     }
     if (cl.status === 'returned' && r === 'applicant') act = `<div class="r36-act">${remarksBox('r36cresp' + cl.id, 'Your response', true)}${fileRow('r36cf' + cl.id, 'Corrected or additional document', false)}<div class="actions">${btn('cresp', 'Resubmit the claim', cl.id, true)}</div></div>`;
-    if (cl.status === 'approved' && r === 'department') {
+    /* approved, and nothing is due on it by a Base Year figure corrected since then: back to the AMC, which can reject it */
+    if (cl.status === 'approved' && r === 'department' && window.v3NoneDue && window.v3NoneDue(app, cl)) act = `<div class="r36-act" data-act-for="release"><p class="r36-bad v3-over">${th("The Base Year figure was recorded or corrected after this claim was approved. By today's figure nothing is due on it. Send it back to the AMC, which can reject it.", 'इस दावे के अनुमोदन के बाद आधार वर्ष का आंकड़ा दर्ज हुआ या सुधारा गया। आज के आंकड़े के अनुसार इस पर कोई राशि देय नहीं है। इसे एएमसी को वापस भेजें: एएमसी इसे अस्वीकार कर सकती है।')}</p>${remarksBox('r36vr' + cl.id, 'Remarks', true)}<div class="actions">${btn('cback', th('Send back to the AMC', 'एएमसी को वापस भेजें'), cl.id, true)}</div></div>`;
+    else if (cl.status === 'approved' && r === 'department') {
       const blockers = [!agrDone(app) && 'the agreements are not all executed', !cpsDone(app) && 'the conditions precedent are not all verified'].filter(Boolean);
       act = `<div class="r36-act" data-act-for="release">${blockers.length && !cl.n ? `<p class="r36-bad">Release cannot be recorded yet: ${esc(blockers.join('; '))}.</p>` : `<div class="fields"><div class="field"><label for="r36pf${cl.id}">PFMS transaction reference <span class="r36-req">(required)</span></label><input type="text" id="r36pf${cl.id}" maxlength="40" spellcheck="false"></div>
         <div class="field"><label for="r36pd${cl.id}">Date of release <span class="r36-req">(required)</span></label><input type="date" id="r36pd${cl.id}" value="${iso(new Date())}"></div>
@@ -4601,7 +4656,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     return sec('requests', 'Changes and approvals', `${(L.requests || []).length} made`, `<p class="r36-sub">${app.code === '1.2' ? `A change to the approved project needs the prior approval of the ${r === 'applicant' ? 'Department' : 'AMC'}, on a request with justification (para 26.1).` : 'Any change to the approved project needs the prior approval of the AMC (para 9.5.1); a change of ownership is intimated within 30 days (9.5.2).'}</p>${form}<ol class="r36-list">${list}</ol>`, tasks(app).some(t => t.sec === 'requests' && t.role === r));
   };
   const recSec = (app, r) => {
-    const L = app.life, kinds = recoveryKinds(app);
+    const L = app.life, kinds = recoveryKinds(app), owing = !!window.v3TooMuch && window.v3TooMuch(app) > 0;
     const form = r === 'department' && L.claims.some(c => c.release) ? `<div class="r36-act" data-act-for="recovery"><h5>Raise a recovery</h5><div class="fields"><div class="field field--full"><label for="r36rt">Ground</label><select id="r36rt">${kinds.map((k, i) => `<option value="${i}">${esc(k.trigger)}</option>`).join('')}</select></div>
       <div class="field"><label for="r36ra">Amount (₹ crore) <span class="r36-req">(required)</span></label><input type="number" id="r36ra" step="any" min="0"></div><div class="field"><label for="r36rd">Refund by <span class="r36-req">(required)</span></label><input type="date" id="r36rd" value="${iso(new Date(Date.now() + 30 * 864e5))}"></div>
       ${remarksBox('r36rn', 'Details, including interest as the Guidelines provide', true)}</div><div class="actions">${btn('recover', 'Raise the recovery', null, true)}</div></div>` : '';
@@ -4609,7 +4664,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
       let act = '';
       if (x.status === 'raised' && r === 'applicant') act = `<div class="r36-act"><div class="fields"><div class="field"><label for="r36u${x.id}">Transaction reference (UTR) <span class="r36-req">(required)</span></label><input type="text" id="r36u${x.id}" maxlength="30" spellcheck="false"></div><div class="field"><label for="r36ud${x.id}">Date paid</label><input type="date" id="r36ud${x.id}" value="${iso(new Date())}"></div></div><div class="actions">${btn('refund', 'Record the refund', x.id, true)}</div></div>`;
       if (x.status === 'refunded' && r === 'department') act = `<div class="r36-act"><div class="actions">${btn('refok', 'Confirm the refund is received', x.id, true)}</div></div>`;
-      return `<li class="${x.status === 'confirmed' ? 'is-done' : ''}"><strong>${esc(rs(x.amount))}: ${esc(x.trigger)}</strong> <span class="r36-sub">raised ${esc(day(x.at))} by ${esc(x.by)}; refund by ${esc(day(x.by_date))}; ${esc(x.status)}</span><br>${byHand(x.note)}${x.utr ? `<br>UTR ${esc(x.utr)}, ${esc(day(x.paid))}` : ''}${x.consequence ? `<br><span class="r36-sub">${esc(x.consequence)}</span>` : ''}${act}</li>`;
+      return `<li class="${x.status === 'confirmed' ? 'is-done' : ''}"><strong>${esc(rs(x.amount))}: ${esc(x.trigger)}</strong> <span class="r36-sub">raised ${esc(day(x.at))} by ${esc(x.by)}; refund by ${esc(day(x.by_date))}; ${esc(x.status)}</span><br>${byHand(x.note)}${x.utr ? `<br>UTR ${esc(x.utr)}, ${esc(day(x.paid))}` : ''}${x.consequence ? `<br><span class="r36-sub">${esc(x.consequence)}</span>` : ''}${x.base ? `<br><span class="r36-sub">${th('For the Base Year figure', 'आधार वर्ष के आंकड़े के लिए')}${x.base < x.amount ? ': ' + esc(rs(x.base)) : ''}</span>` : r === 'department' && owing ? `<div class="actions">${btn('rbase', th('This was for the Base Year figure', 'यह आधार वर्ष के आंकड़े के लिए थी'), x.id)}</div>` : ''}${act}</li>`;
     }).join('');
     if (!form && !list) return '';
     return sec('recovery', 'Recovery and refund', `${(L.recoveries || []).length} raised`, `${form}<ol class="r36-list">${list}</ol>`, tasks(app).some(t => t.sec === 'recovery' && t.role === r));
@@ -4636,7 +4691,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   const forYou = list => { const by = {}; list.forEach(t => { (by[t.sec] = by[t.sec] || []).push(t); }); return Object.entries(by).map(([sec, l]) => `<li><a href="#" data-l36go="${esc(sec)}">${esc(l.length === 1 ? l[0].text : (SECN[sec] ? SECN[sec](l.length) : l.length + ' tasks'))}</a></li>`).join(''); };
   const panel = app => {
     const r = me(app); ensure(app);
-    const ph = phase(app), mine = tasks(app).filter(t => t.role === r || (r === 'amc' && /^Upload the /.test(t.text)));   /* a letter may be uploaded by either desk */
+    const ph = phase(app), mine = tasks(app).filter(t => t.role === r || (r === 'amc' && /^(?:Upload the |Record the Base Year)/.test(t.text)));   /* a letter may be uploaded by either desk */
     return `<section class="r36-life" aria-labelledby="r36LifeH" data-app="${esc(app.id)}"><h4 id="r36LifeH">After approval: ${esc(ph.label)}</h4>${stepsBar(app)}
       ${app.life.lapsed ? `<p class="r36-bad">Lapsed on ${esc(day(app.life.lapsed.at))}: ${byHand(app.life.lapsed.remarks)}</p>` : ''}
       ${mine.length ? `<div class="r36-todo" role="status"><strong>For you:</strong><ul>${forYou(mine)}</ul></div>` : ''}
@@ -4665,17 +4720,44 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   const hist = (app, what, remarks) => { if (typeof addHistory === 'function') addHistory(app, who(), what, remarks || '', session.role || 'applicant'); };
   const tr = (what, remarks) => ({ what, remarks: remarks || '', by: who(), role: session.role || 'applicant', at: now() });
   const seq = (list, p) => `${p}-${String(list.length + 1).padStart(2, '0')}`;
+  /* the figure typed in the box of the Base Year, or null with the reason on the screen */
+  const baseTyped = () => {
+    const el = document.getElementById('r36base'), v = parseFloat(el.value);
+    if (v >= 0 && v <= 1e5) return v;
+    say(v > 1e5 ? th('Enter the figure in crore: for ₹40 crore, enter 40.', 'आंकड़ा करोड़ में दर्ज करें: ₹40 करोड़ के लिए 40।') : th('Enter the net sales of the Base Year as the letter states them. Enter 0 if there were none.', 'आधार वर्ष की शुद्ध बिक्री दर्ज करें, जैसी पत्र में लिखी है। बिक्री न हुई हो तो 0 दर्ज करें।')); el.focus(); return null;
+  };
   const ACT = {
+    base(app) {
+      const v = baseTyped(), was = baseSales(app); if (v == null) return false;
+      const box = document.getElementById('r36base'), sel = document.getElementById('r36basefrom'), from = sel ? sel.value : 'all', kept = baseEarlier(app), last = kept[kept.length - 1];
+      if (!from) { say(th('Choose for which years this figure counts.', 'चुनें कि यह आंकड़ा किन वर्षों के लिए है।')); sel.focus(); return false; }
+      if (v === was && (from === 'all' ? !last : last && last.until === from)) { say(th('This is the figure already on the record.', 'यही आंकड़ा पहले से दर्ज है।')); box.focus(); return false; }
+      if (from !== 'all') {
+        const earlier = last && last.until === from ? kept : kept.concat({ sales: was, until: from }), before = earlier[earlier.length - 1].sales;
+        if (v <= before) { say(th(`With a product added, the Base Year sales are more than before (${inCrore(before)}).`, `उत्पाद जोड़ने पर आधार वर्ष की बिक्री पहले से अधिक होती है (${inCrore(before).replace('crore', 'करोड़')})।`)); box.focus(); return false; }
+        app.life.baseline = { sales: v, by: who(), at: now(), earlier };
+        hist(app, `Base Year sales from FY ${from}: ${inCrore(v)}, a product was added`);
+        return th(`Base Year sales recorded from FY ${from}.`, `वित्त वर्ष ${from} से आधार वर्ष की बिक्री दर्ज की गई।`);
+      }
+      app.life.baseline = { sales: v, by: who(), at: now() };
+      hist(app, was == null ? `Base Year sales recorded: ${inCrore(v)}` : `Base Year sales corrected: ${kept.map(e => e.sales).concat(was).map(inCrore).join(' and ')} to ${inCrore(v)}`);
+      if (kept.length > 1) return th(`Base Year sales corrected for every year. Record the figures from FY ${kept.map(e => e.until).join(' and ')} again, the earlier year first, if the added products still count.`, `हर वर्ष के लिए आधार वर्ष की बिक्री सुधारी गई। जोड़े गए उत्पाद अब भी गिने जाने हों तो वित्त वर्ष ${kept.map(e => e.until).join(' और ')} से आंकड़े फिर से दर्ज करें, पहले वाला वर्ष पहले।`);
+      if (last) return th(`Base Year sales corrected for every year. Record the figure from FY ${last.until} again if the added product still counts.`, `हर वर्ष के लिए आधार वर्ष की बिक्री सुधारी गई। जोड़ा गया उत्पाद अब भी गिना जाना हो तो वित्त वर्ष ${last.until} से आंकड़ा फिर से दर्ज करें।`);
+      return was == null ? th('Base Year sales recorded.', 'आधार वर्ष की बिक्री दर्ज की गई।') : th('Base Year sales corrected.', 'आधार वर्ष की बिक्री सुधारी गई।');
+    },
     issue(app, k) {
       const l = letters(app)[k], w = /Order/.test(l.kind) ? 'order' : 'letter', el = document.getElementById('r36lf' + k), was = app.life.letters[k];
       if (need('r36lno' + k, `Enter the ${w} number.`)) return false;
       const date = val('r36ldt' + k);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > iso(new Date())) { say(`Enter the date on the ${w}. It cannot be in the future.`); document.getElementById('r36ldt' + k).focus(); return false; }
+      const withBase = k === baseLetter(app) && baseSales(app) == null && !!document.getElementById('r36base'), sales = withBase ? baseTyped() : null;
+      if (withBase && sales == null) return false;
       const chosen = el && el.files && el.files[0];
       if (!chosen || !(/pdf$/i.test(chosen.type || '') || /\.pdf$/i.test(chosen.name))) { say(`Choose the signed ${w} as a PDF file.`); if (el) el.focus(); return false; }
       const f = fileOf(el); if (!f) return false;   /* the reason is already on the screen */
       const no = val('r36lno' + k);
       app.life.letters[k] = { kind: l.kind, no, date, at: was ? was.at : now(), by: who(), file: f, note: '' };
+      if (withBase) app.life.baseline = { sales, by: who(), at: now() };
       if (was) { hist(app, `${l.kind} issued by the Department, for and on behalf of the President of India`, no); return `${shortName(l.kind)} uploaded.`; }
       if (k === 0) app.life.started = now();
       hist(app, `${l.kind} issued by the Department, for and on behalf of the President of India`, no);
@@ -4716,6 +4798,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     },
     cret(app, id) { const cl = app.life.claims.find(c => c.id === id); if (need('r36vr' + id, 'Add remarks saying what is needed.')) return false; cl.status = 'returned'; cl.trail.push(tr('Returned to the claimant', val('r36vr' + id))); hist(app, `${cl.label} returned to the claimant`, val('r36vr' + id)); return 'Returned.'; },
     crej(app, id) { const cl = app.life.claims.find(c => c.id === id); if (need('r36vr' + id, 'Add the reasons.')) return false; cl.status = 'rejected'; cl.trail.push(tr('Rejected', val('r36vr' + id))); hist(app, `${cl.label} rejected`, val('r36vr' + id)); return 'Rejected.'; },
+    cback(app, id) { const cl = app.life.claims.find(c => c.id === id); if (need('r36vr' + id, th('Add the reasons.', 'कारण लिखें।'))) return false; cl.status = 'review'; delete cl.approved; cl.trail.push(tr('Sent back to the AMC', val('r36vr' + id))); hist(app, `${cl.label} sent back to the AMC`, val('r36vr' + id)); return th('Sent back to the AMC.', 'एएमसी को वापस भेजा गया।'); },
     cresp(app, id) { const cl = app.life.claims.find(c => c.id === id); if (need('r36cresp' + id, 'Add your response.')) return false; const f = fileOf(document.getElementById('r36cf' + id)); if (f) cl.docs.push(Object.assign(f, { label: 'Response' })); cl.status = 'review'; cl.at = 0; cl.trail.push(tr('Resubmitted by the claimant', val('r36cresp' + id))); hist(app, `${cl.label} resubmitted`); return 'Resubmitted.'; },
     crel(app, id) {
       const cl = app.life.claims.find(c => c.id === id);
@@ -4743,7 +4826,9 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
       if (last && isC25(q.kind)) { const a = parseFloat(val('r36q25' + id)); if (!(a > 0)) { say('Enter the financial assistance approved (₹ crore).'); return false; } app.life.assist25 = { at: now(), by: who(), amount: a }; app.life.amount = a; app.assist = a; app.assistUnit = 'Cr'; }
       q.trail.push(tr(last ? 'Approved' : `Examined; forwarded to the ${RL(q.chain[q.at + 1])}`, val('r36qr' + id))); if (last) { q.status = 'approved'; hist(app, `Request approved: ${q.kind}`, val('r36qr' + id)); } else q.at++; return last ? 'Approved.' : 'Forwarded.'; },
     qno(app, id) { const q = app.life.requests.find(x => x.id === id), last = q.at === q.chain.length - 1; if (need('r36qr' + id, 'Add the reasons.')) return false; q.status = last ? 'declined' : 'returned'; q.trail.push(tr(last ? 'Declined' : 'Returned to the applicant', val('r36qr' + id))); hist(app, `Request ${q.status}: ${q.kind}`, val('r36qr' + id)); return 'Done.'; },
-    recover(app) { const a = parseFloat(val('r36ra')); if (!(a > 0)) { say('Enter the amount.'); return false; } if (need('r36rd', 'Enter the date.') || need('r36rn', 'Add the details.')) return false; const k = recoveryKinds(app)[+val('r36rt')]; app.life.recoveries = app.life.recoveries || []; app.life.recoveries.push({ id: seq(app.life.recoveries, 'RC'), trigger: k.trigger, consequence: k.consequence, amount: a, by_date: val('r36rd'), note: val('r36rn'), at: now(), by: who(), status: 'raised' }); hist(app, `Recovery of ${rs(a)} raised: ${k.trigger}`, val('r36rn')); return 'Recovery raised.'; },
+    recover(app) { const a = parseFloat(val('r36ra')); if (!(a > 0)) { say('Enter the amount.'); return false; } if (need('r36rd', 'Enter the date.') || need('r36rn', 'Add the details.')) return false; const k = recoveryKinds(app)[+val('r36rt')]; app.life.recoveries = app.life.recoveries || []; app.life.recoveries.push({ id: seq(app.life.recoveries, 'RC'), trigger: k.trigger, consequence: k.consequence, amount: a, by_date: val('r36rd'), note: val('r36rn'), at: now(), by: who(), status: 'raised', ...(val('r36rbase') === 'yes' ? { base: Math.min(a, window.v3TooMuch(app)) } : {}) }); hist(app, `Recovery of ${rs(a)} raised: ${k.trigger}`, val('r36rn')); return 'Recovery raised.'; },
+    /* raised before the Base Year figure was corrected, and for that reason: it is not asked for twice */
+    rbase(app, id) { const x = app.life.recoveries.find(r => r.id === id); x.base = Math.min(+x.amount, window.v3TooMuch(app)); hist(app, `Recovery of ${rs(x.amount)} counted for the Base Year figure`); return th('Counted for the Base Year figure.', 'आधार वर्ष के आंकड़े के लिए गिनी गई।'); },
     refund(app, id) { const x = app.life.recoveries.find(r => r.id === id); if (need('r36u' + id, 'Enter the UTR.')) return false; x.utr = val('r36u' + id); x.paid = val('r36ud' + id); x.status = 'refunded'; hist(app, `Refund of ${rs(x.amount)} made`, x.utr); return 'Refund recorded.'; },
     refok(app, id) { const x = app.life.recoveries.find(r => r.id === id); x.status = 'confirmed'; x.confirmed = { by: who(), at: now() }; hist(app, `Refund of ${rs(x.amount)} received`); return 'Confirmed.'; },
     closure(app) { const inputs = $$('#appDetailAction [id^="r36cl"][type="file"]'); const docs = inputs.map(i => { const f = fileOf(i); return f ? Object.assign(f, { label: nameOf(i.closest('.field').querySelector('label').textContent) }) : null; }); if (docs.some((d, i) => !d && (app.code !== '1.2' || inputs[i].getAttribute('aria-required') === 'true'))) { say('Upload every completion document.'); return false; } app.life.closure = { docs: docs.filter(Boolean), at: now(), by: who() }; hist(app, 'Completion documents submitted'); return 'Submitted.'; },
@@ -4755,21 +4840,38 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     const no = () => { if (!el.files || el.files[0] !== f) return; el.value = ''; say(`Choose the signed ${(el.closest('[data-w]') || { dataset: {} }).dataset.w || 'letter'} as a PDF file.`); el.focus(); };
     if (!/\.pdf$/i.test(f.name)) no(); else f.slice(0, 5).text().then(t => { if (t !== '%PDF-') no(); }, () => {});
   });
+  /* a step the server did not take: the form stays as it is, with its figures and files, and the reason stands above the button */
+  const notTaken = window.CIPS36.notTaken = b => {
+    $$('#appDetailAction .r36-nottaken').forEach(x => x.remove());
+    const row = b.closest('.actions'), r = window.v3LastRefusal || {}, t = (inHindi() && r.hi) || r.en; if (!row || !t) return;
+    row.insertAdjacentHTML('beforebegin', '<p class="r36-bad r36-nottaken"></p>');
+    row.previousElementSibling.textContent = r.unsure ? t : `${inHindi() ? 'सहेजा नहीं गया' : 'Not saved'}: ${t}`;
+  };
+  /* the portal could not be reached while the files of a step were sent: nothing was sent now, everything stays on the page. The same step can have been saved before */
+  const notReached = window.CIPS36.notReached = b => {
+    const u = window.SGMS && SGMS.unsure && SGMS.unsure((b.closest('.r36-life') || { dataset: {} }).dataset.app);
+    window.v3LastRefusal = u ? { en: u[0], hi: u[1], at: Date.now(), status: 0, unsure: true } : { en: 'The portal could not be reached. Check the connection and press the button again. Your entries and files stay on this page.', hi: 'पोर्टल से संपर्क नहीं हो सका। कनेक्शन जांचें और बटन फिर से दबाएं। आपकी प्रविष्टियां और फ़ाइलें इस पृष्ठ पर बनी रहेंगी।', at: Date.now(), status: 0 };
+    say(th(window.v3LastRefusal.en, window.v3LastRefusal.hi)); notTaken(b);
+  };
   document.addEventListener('click', e => {
     const go = e.target.closest && e.target.closest('[data-l36go]');
     if (go) { e.preventDefault(); const d = document.querySelector(`#appDetailAction details[data-sec="${go.dataset.l36go}"]`); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); const f = $('.r36-act input, .r36-act select, .r36-act textarea, .r36-act button', d); if (f) f.focus(); } return; }
     const b = e.target.closest && e.target.closest('#appDetailAction [data-l36]'); if (!b) return;
+    $$('#appDetailAction .r36-nottaken').forEach(x => x.remove());
     const id = b.closest('.r36-life').dataset.app, apps = loadApps(), app = apps.find(a => a.id === id); if (!app || !app.life) return;
     const fn = ACT[b.dataset.l36]; if (!fn) return;
     const k = b.dataset.k == null ? null : (/^\d+$/.test(b.dataset.k) ? +b.dataset.k : b.dataset.k);
     if (!window.v3Policy || !window.v3Policy.life(b.dataset.l36, app, k)) return;
     const open = $$('#appDetailAction details[open]').map(d => d.dataset.sec);
     const msg = whole(() => fn(app, k)); if (msg === false || msg === null) return;
+    if (msg === 'away') { notReached(b); return; }
     saveApps(apps);
+    if (window.v3OwnLines) window.v3OwnLines(id);
+    if (window.SGMS && SGMS.sendNow && !SGMS.sendNow()) { notTaken(b); return; }
     if (typeof openAppDetail === 'function') openAppDetail(id);
     open.forEach(s => { const d = document.querySelector(`#appDetailAction details[data-sec="${s}"]`); if (d) d.open = true; });
     const h = document.getElementById('r36LifeH'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
-    say(msg);
+    say(window.SGMS && SGMS.earlier ? th('This was already saved when you pressed the button before.', 'यह पिछली बार बटन दबाने पर ही सहेजा जा चुका था।') : msg);
     if (typeof renderDashboard === 'function' && document.getElementById('view-dashboard').classList.contains('active')) renderDashboard();
   });
 
@@ -4842,7 +4944,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   if (window.loadDemoData) { const _ld = window.loadDemoData; window.loadDemoData = function () { const r = _ld.apply(this, arguments); seedAll(); return r; }; }
   seedAll();
   window.cipsLifeSeed = seedAll;
-  window.v3Life = { letters, phase, sanctioned, released, agreements, cps, cpsDone, agrDone, nextClaim, acceptance, due, isC25, closable, claimsSpec, claimWaits, reportsDue, c25Pending };
+  window.v3Life = { letters, phase, sanctioned, released, agreements, cps, cpsDone, agrDone, nextClaim, acceptance, due, isC25, closable, claimsSpec, claimWaits, baseWaits, reportsDue, c25Pending };
 })();
 
 (() => {
@@ -5028,7 +5130,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     'Decline': 'अस्वीकार करें', 'Submit': 'जमा करें', 'Record': 'दर्ज करें', 'Record execution': 'निष्पादन दर्ज करें',
     'Upload signed agreement': 'हस्ताक्षरित समझौता अपलोड करें', 'Upload evidence': 'साक्ष्य अपलोड करें', 'Record the release': 'रिलीज दर्ज करें',
     'Resubmit the claim': 'दावा दोबारा जमा करें', 'Submit the report': 'रिपोर्ट जमा करें', 'Mark as reviewed': 'समीक्षित के रूप में चिह्नित करें',
-    'Submit the request': 'अनुरोध जमा करें', 'Raise the recovery': 'वसूली शुरू करें', 'Record the refund': 'वापसी दर्ज करें',
+    'Record the Base Year sales': 'आधार वर्ष की बिक्री दर्ज करें', 'Submit the request': 'अनुरोध जमा करें', 'Raise the recovery': 'वसूली शुरू करें', 'Record the refund': 'वापसी दर्ज करें',
     'Confirm the refund is received': 'वापसी प्राप्त होने की पुष्टि करें', 'Submit for closure': 'बंदी के लिए जमा करें',
     'Verified · close the project': 'सत्यापित · परियोजना बंद करें', 'Sanctioned': 'स्वीकृत राशि', 'Released': 'जारी राशि', 'Balance': 'शेष',
     'Instalments': 'किस्तें', 'Instalment': 'किस्त', 'Share': 'हिस्सा', 'Condition': 'शर्त', 'Status': 'स्थिति', 'Not requested': 'अनुरोध नहीं किया गया',
@@ -5038,7 +5140,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     'Report': 'रिपोर्ट', 'Request': 'अनुरोध', 'Ground': 'आधार', 'Date': 'तिथि', 'Findings': 'निष्कर्ष', 'Remarks': 'टिप्पणी',
     'Your response': 'आपका उत्तर', 'Summary of progress': 'प्रगति का सारांश', 'Signed acceptance': 'हस्ताक्षरित स्वीकृति', 'Signed agreement': 'हस्ताक्षरित समझौता',
     'Inspection report': 'निरीक्षण रिपोर्ट', 'Supporting document': 'सहायक दस्तावेज़', 'Corrected or additional document': 'सुधारा या अतिरिक्त दस्तावेज़',
-    'Under verification': 'सत्यापन के अधीन', 'Returned to the claimant': 'दावेदार को लौटाया गया', 'Rejected': 'अस्वीकृत', 'Awaiting review': 'समीक्षा की प्रतीक्षा',
+    'Under verification': 'सत्यापन के अधीन', 'Returned to the claimant': 'दावेदार को लौटाया गया', 'Sent back to the AMC': 'एएमसी को वापस भेजा गया', 'Rejected': 'अस्वीकृत', 'Awaiting review': 'समीक्षा की प्रतीक्षा',
     'Not yet confirmed': 'अभी पुष्टि नहीं हुई', 'Checked': 'जांचा गया', 'Not given': 'नहीं दिया गया', 'Demonstration values': 'प्रदर्शन मान',
     'Submitted as an upload': 'अपलोड के रूप में जमा', 'Application Form': 'आवेदन प्रपत्र', 'Score the proposal': 'प्रस्ताव को अंक दें',
     'No.': 'क्र.', 'Criterion': 'मानदंड', 'Maximum': 'अधिकतम', 'Marks': 'अंक', 'Total': 'कुल', 'Rank': 'क्रम', 'Entity': 'संस्था', 'Minimum': 'न्यूनतम',

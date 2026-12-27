@@ -26,7 +26,7 @@
   const fmtAmt = (n, unit) => n == null ? '-' : `₹${Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${unit}`;
   function indicativeRaw(app) {
     const v = app.values || {};
-    if (app.code === '1.2') return { amount: Math.min((+v.invest || 0) * 0.2, 100), max: Math.min((+v.invest || 0) * 0.25, 150), unit: 'Cr', basis: '20% of investment at the standard rate, ceiling ₹100 Cr (25% and ₹150 Cr for cutting-edge projects). Released against production of 3 times the investment.' };
+    if (app.code === '1.2') return { amount: app.cuttingEdge ? Math.min((+v.invest || 0) * 0.25, 150) : Math.min((+v.invest || 0) * 0.2, 100), max: Math.min((+v.invest || 0) * 0.25, 150), unit: 'Cr', basis: '20% of investment at the standard rate, ceiling ₹100 Cr (25% and ₹150 Cr for cutting-edge projects). Released against production of 3 times the investment.' };
     if (app.code === '1.3') return { amount: (+v.invest || 0) * 0.15, unit: 'Cr', basis: 'Cumulative cap of 15% of investment. Paid year by year against turnover growth, with an annual cap of 5% of investment.' };
     if (app.code === '2.1') { const rate = /^First-time/i.test(v.cert || '') ? 70 : 50; return { amount: (+v.fee || 0) * rate / 100, unit: 'lakh', basis: `${rate}% of the ₹${v.fee} lakh certification charges paid (${rate === 70 ? 'first-time' : 'renewal'}).` }; }
     if (app.code === '2.2' && window.v3Support22) return window.v3Support22(app);

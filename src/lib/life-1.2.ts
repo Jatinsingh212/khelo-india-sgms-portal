@@ -22,6 +22,10 @@
      (5136-5174, 5187-5195); the portal fills the claim boxes it can work out itself;
    - each desk that verifies a claim records the Eligible Production it verified (`v3ep` on the claim), and the AMC
      cannot admit more than the formula allows on it (5196-5208, 5399-5411);
+   - an Expansion Project is paid for what it sells beyond its Base Year (4.27, 8.10, 12.13): the net sales of that year
+     are recorded with the letter that communicates them (`life.baseline`), and every claim takes them off its net sales,
+     the whole figure for a full financial year, the sales of the same months for a shorter period; nothing is claimed or
+     verified until the figure is on the record;
    - the Department may return a claim, but rejection is for the AMC (29.6; 5182-5186, 5248-5254);
    - the completion papers are due once the final claim, or the whole approved assistance, is released (7349-7359);
      the Post Disbursement Certificate among them is optional (5259-5263).
@@ -31,8 +35,8 @@ import { canon } from './canon';
 import { clean } from './clean';
 import { Refused } from './http';
 import {
-  register, M, no, h, S, COMMON, keysAre, sameText, txt, isApplicant, atDesk, only, lettersDesk, holds, sumPositive,
-  amountOk, approvedRequest, WITHDRAWN, EPS, fmt, sumOf, isDay, latestToday, fyOf, changedIndex, changedKey, rsBoth,
+  register, pickStep, M, no, h, S, COMMON, keysAre, sameText, txt, isApplicant, atDesk, only, lettersDesk, letterDesk, holds, trailOk, sumPositive,
+  amountOk, approvedRequest, WITHDRAWN, EPS, fmt, sumOf, isDay, latestToday, fyOf, dayAt, someZone, changedIndex, changedKey, rsBoth, myName, fresh, expect, lineIs, clone,
   type Ctx, type Action, type Result, type Pair
 } from './life';
 
@@ -41,8 +45,19 @@ const NO_REJECT: Pair = ['The Department may return a claim for rectification or
 const NO_ECI: Pair = ['The Eligible Capital Investment is not recorded, so the admissible amount cannot be worked out.', 'पात्र पूंजी निवेश दर्ज नहीं है, इसलिए स्वीकार्य राशि की गणना नहीं हो सकती।'];
 const NET: Pair = ['Enter the net sales of Eligible Products for the claim period.', 'दावा अवधि में पात्र उत्पादों की शुद्ध बिक्री दर्ज करें।'];
 const MOST = (now: number): Pair => [`The most that can be claimed on these figures is ₹${now} crore.`, `इन आंकड़ों पर अधिकतम ₹${now} करोड़ का दावा हो सकता है।`];
+const IS_FIRST: Pair = ['This is the first claim of this project. Choose Yes for "Is this the first claim?".', 'यह इस परियोजना का पहला दावा है। "क्या यह पहला दावा है?" के लिए हां चुनें।'];
 const EP: Pair = ['Enter the verified Eligible Production for this claim period.', 'इस दावा अवधि का सत्यापित पात्र उत्पादन दर्ज करें।'];
 const ADMIT = (now: number): Pair => [`The amount admitted cannot be more than ₹${now} crore, the admissible amount.`, `स्वीकार्य राशि ₹${now} करोड़ से अधिक नहीं हो सकती।`];
+/* the sales of the Base Year (the same words as on the page: v2-layer, ACT.base; v3-layer, the checks on each action) */
+const BASE_NUM: Pair = ['Enter the net sales of the Base Year as the letter states them. Enter 0 if there were none.', 'आधार वर्ष की शुद्ध बिक्री दर्ज करें, जैसी पत्र में लिखी है। बिक्री न हुई हो तो 0 दर्ज करें।'];
+const BASE_BIG: Pair = ['Enter the figure in crore: for ₹40 crore, enter 40.', 'आंकड़ा करोड़ में दर्ज करें: ₹40 करोड़ के लिए 40।'];
+const BASE_MORE = (v: number): Pair => [`With a product added, the Base Year sales are more than before (${inCrore(v)}).`, `उत्पाद जोड़ने पर आधार वर्ष की बिक्री पहले से अधिक होती है (${inCrore(v).replace('crore', 'करोड़')})।`];
+const BASE_LATER: Pair = ['A claim can be filed after the Department of Sports records the Base Year sales of the project.', 'खेल विभाग द्वारा परियोजना की आधार वर्ष की बिक्री दर्ज करने के बाद ही दावा दाखिल किया जा सकता है।'];
+const BASE_DESK: Pair = ['This claim can be verified after the Base Year sales of the project are recorded under Letters.', 'पत्र भाग में परियोजना की आधार वर्ष की बिक्री दर्ज होने के बाद ही इस दावे का सत्यापन हो सकता है।'];
+const BASE_ASK: Pair = ['Enter the net sales of the same months of the Base Year.', 'आधार वर्ष के उन्हीं महीनों की शुद्ध बिक्री दर्ज करें।'];
+const BASE_OVER = (y: number): Pair => [`The sales of these months of the Base Year cannot be more than ₹${y} crore, the figure for the whole year.`, `आधार वर्ष के इन महीनों की बिक्री ₹${y} करोड़ से अधिक नहीं हो सकती, जो पूरे वर्ष का आंकड़ा है।`];
+const BASE_WHOLE = (y: number): Pair => [`This claim is for the whole financial year, so the Base Year sales to be taken off are ₹${y} crore. Open the application again and file the claim.`, `यह दावा पूरे वित्त वर्ष का है, इसलिए घटाई जाने वाली आधार वर्ष की बिक्री ₹${y} करोड़ है। आवेदन फिर से खोलकर दावा दाखिल करें।`];
+const EP_MOST = (y: number): Pair => [`The Eligible Production cannot be more than ₹${y} crore, the net sales less the Base Year sales.`, `पात्र उत्पादन ₹${y} करोड़ से अधिक नहीं हो सकता, जो शुद्ध बिक्री में से आधार वर्ष की बिक्री घटाकर आता है।`];
 /* What v2's screens say when a box is left empty or wrong (v2-layer, ACT). Only the last four have Hindi in Version 3:
    the field messages in v2's own table (v2-layer 5111-5113) and the IFSC hint in its dictionary (6088). The others,
    agrRef to completion, are in English only in Version 3 (v2-layer 4663-4722), so their Hindi here is new (the same
@@ -77,6 +92,8 @@ const formErrors = (title: Pair, errs: FormError[]): Pair =>
   [`${title[0]}: ${errs.map(e => `${e.label}: ${e.en}`).join(' ')}`, `${title[1]}: ${errs.map(e => `${e.label}: ${e.hi}`).join(' ')}`];
 const CLAIM_FORM: Pair = ['The claim form has errors', 'दावा प्रपत्र में त्रुटियां हैं'];
 const REQUEST_FORM: Pair = ['The request has errors', 'अनुरोध में त्रुटियां हैं'];
+/* the box for what an Expansion Project sold in the same months of its Base Year */
+const BASE_BOX = 'Less: net sales of the same months of the Base Year';
 /* the box v3 adds to the claim form (7340) */
 const FINAL = 'Is this the final claim? (the Production Obligation is achieved, or the period under Sub-clause 8.6 has ended, 14.2)';
 
@@ -129,7 +146,7 @@ function loaded(sp: any) {
   const c = sp.claims;
   if (c) {
     c.fields = (c.fields || []).filter((f: any) => ASKED.includes(f.id));
-    c.fields.forEach((f: any) => { if (f.id === 'po') f.para = '4.13'; });
+    c.fields.forEach((f: any) => { if (f.id === 'po') f.para = '4.13'; if (f.id === 'baseline_sales') f.label = BASE_BOX; });
     c.form = 'Annexure 10';
     c.documents = (c.documents || []).reduce((out: any[], d: any) => {
       const s = SPLIT.find(x => x[0].test(d.name));
@@ -160,29 +177,71 @@ function forApp(sp: any, app: any) {
   /* no agreement with the Department; the Tier-1 contract only where that investment is counted */
   const agreements = (sp.agreements || []).filter((a: any) => tier1 && /Tier-1/i.test(a.name));
   const conditionsPrecedent = (sp.conditionsPrecedent || []).filter((c: any) => expansion || !/Baseline/i.test(c.text));
-  const claims = sp.claims && Object.assign({}, sp.claims, { documents: (sp.claims.documents || []).map(optional) });
+  /* the sales of the Base Year are asked of an Expansion Project only; a Greenfield Project has none (8.10) */
+  const fields = ((sp.claims || {}).fields || []).filter((f: any) => expansion || f.id !== 'baseline_sales').map((f: any) => (f.id === 'baseline_sales' ? Object.assign({}, f, { showIf: null }) : f));
+  const claims = sp.claims && Object.assign({}, sp.claims, { documents: (sp.claims.documents || []).map(optional), fields });
   return Object.assign({}, sp, { letters, agreements, conditionsPrecedent, claims });
 }
 
 /* ---------------- the figures (v3-layer 4873, 5136, 5144-5151) ---------------- */
+const isObj = (x: any) => !!x && typeof x === 'object' && !Array.isArray(x);
 const floor4 = (n: number) => Math.floor(n * 1e4 + 1e-4) / 1e4;
 /* the Eligible Capital Investment: as recommended (24.2), else as applied for */
 const eciOf = (a: any) => +((a.v3Appraisal || {}).eci || (a.values || {}).invest || (a.form || {}).eci_total || 0);
-/* the Eligible Production of a claim period: as last verified by a desk, else as the claim worked it out */
-const periodEP = (c: any) => +(c.v3ep != null ? c.v3ep : (c.fields || {}).ep_period) || 0;
-const priorEP = (a: any, except?: string) => (a.life.claims || []).filter((c: any) => c.status !== 'rejected' && c.id !== except).reduce((s: number, c: any) => s + periodEP(c), 0);
-type Adm = { A: number; po: number; cum: number; released: number; now: number };
+/* An Expansion Project: the letter that communicates its baseline, and the net sales of the Base Year on the record */
+const baseLetter = (a: any): number => h(a).letters(a).findIndex((l: any) => /Baseline/i.test(l.kind));
+const expands = (a: any) => baseLetter(a) >= 0;
+/* the net sales of the Base Year on the record; for the claim of a financial year, the figure that counts for that year: a product added
+   later raises it only from its year on (8.13), and the figure before is kept for the years before (`earlier`: { sales, until }) */
+const yearSales = (L: any, fy?: any): number | null => {
+  const b = (L || {}).baseline; if (!isObj(b) || typeof b.sales !== 'number') return null;
+  const e = fy ? (b.earlier || []).find((x: any) => String(fy) < x.until) : null; return e ? e.sales : b.sales;
+};
+const wholeYear = (fy: any, from: any, to: any) => { const y = parseInt(fy, 10); return from === `${y}-04-01` && to === `${y + 1}-03-31`; };
+/* what is taken off the net sales of one claim: the whole year's figure, or for a shorter period what the applicant gave
+   for the same months. A claim filed before these sales were asked for has the whole year's figure taken off */
+const takenOff = (a: any, c: any) => {
+  const F = c.fields || {}, year = yearSales(a.life, c.fy) || 0;
+  return typeof F.baseline_sales === 'number' && !wholeYear(c.fy, F.period_from, F.period_to) ? Math.min(F.baseline_sales, year) : year;
+};
+const mostEP = (a: any, c: any) => floor4(Math.max(0, (+(c.fields || {}).net_sales_ep || 0) - takenOff(a, c)));
+/* the Eligible Production of a claim period: as last verified by a desk, else as the claim works it out. Where the Base Year
+   sales were recorded or corrected after that, the claim counts with the figure of today (`v3off`: what was taken off when it
+   was verified) */
+const periodEP = (a: any, c: any) => {
+  if (!expands(a)) return c.v3ep != null ? +c.v3ep || 0 : +(c.fields || {}).ep_period || 0;
+  const most = mostEP(a, c); if (c.v3ep == null) return most;
+  return floor4(Math.min(most, Math.max(0, (+c.v3ep || 0) + (c.v3off == null ? 0 : +c.v3off - takenOff(a, c)))));
+};
+const priorEP = (a: any, except?: string) => (a.life.claims || []).filter((c: any) => c.status !== 'rejected' && c.id !== except).reduce((s: number, c: any) => s + periodEP(a, c), 0);
+type Adm = { A: number; po: number; cum: number; released: number; owed: number; now: number };
 /* 29.3: approved assistance x cumulative Eligible Production / Production Obligation, at most all of it, less what is
-   released; nothing can be worked out without the investment */
+   released; nothing can be worked out without the investment. Where the Base Year sales were recorded or corrected after a
+   release, too little is made up by the next claim. What was paid beyond today's figure (`over`) is recovered by the Department
+   under Recovery and refund, so it is not taken off the next claim as well. `held`: what was released, less what was recovered
+   for this reason (`base`). `owed`: what is still to be recovered of it, at most what is not under recovery yet */
 const admissible = (a: any, ep: number, except?: string): Adm | null => {
   const H = h(a), A = +(H.sanctioned(a) as number) || 0, po = 3 * eciOf(a);
   if (!(po > 0)) return null;
-  const released = +H.released(a) || 0, cum = priorEP(a, except) + (ep > 0 ? ep : 0);
-  return { A, po, cum, released, now: floor4(Math.max(0, A * Math.min(1, cum / po) - released)) };
+  const at = (p: number) => A * Math.min(1, p / po), released = +H.released(a) || 0, cum = priorEP(a, except) + (ep > 0 ? ep : 0);
+  let over = 0, owed = 0;
+  if (expands(a)) {
+    const R = a.life.recoveries || [], held = released - sumOf(R, (r: any) => r.base);
+    const right = at((a.life.claims || []).filter((c: any) => c.release).reduce((s: number, c: any) => s + periodEP(a, c), 0));
+    over = floor4(Math.max(0, released - Math.min(held, right)));
+    owed = floor4(Math.max(0, Math.min(held - right, released - sumOf(R, (r: any) => r.amount))));
+  }
+  return { A, po, cum, released, owed, now: floor4(Math.max(0, Math.min(at(cum) - (released - over), A - released))) };
 };
 
+const owedOf = (a: any) => (admissible(a, 0) || { owed: 0 }).owed;
+const FIRST_RECOVER: Pair = ['An amount released too much is still to be recovered by the Department. The project can be closed after that.', 'अधिक जारी हुई राशि की वसूली विभाग द्वारा अभी बाकी है। परियोजना उसके बाद बंद की जा सकती है।'];
+
+/* the first claim: no earlier claim on the record, but for rejected ones */
+const firstClaim = (L: any) => !((L || {}).claims || []).some((c: any) => c.status !== 'rejected');
+const FIRST_ONLY = /^Certificate from MD\/Director\/CEO/i;
+
 /* ---------------- small helpers ---------------- */
-const isObj = (x: any) => !!x && typeof x === 'object' && !Array.isArray(x);
 const near = (v: any, w: number) => typeof v === 'number' && isFinite(v) && Math.abs(v - w) <= 1e-9;
 /* the keys v2 writes on an entry of a claim's or request's trail (v2-layer 4644) */
 const TRAIL = ['what', 'remarks', 'by', 'role', 'at'];
@@ -294,16 +353,15 @@ function claimFields(c: Ctx, cl: any, x: Adm) {
   const { old, L0 } = c, spec: any[] = (h(old).claimsSpec(old) || {}).fields || [], F = cl.fields;
   if (!isObj(F)) no(M.notStep);
   const ids = spec.map(f => f.id);
-  /* v2-layer 3939-3945: a box with showIf is shown when the box it names holds one of its answers (the baseline box
-     names "nature", which is not on the claim form, so it is never shown) */
+  /* v2-layer 3939-3945: a box with showIf is shown when the box it names holds one of its answers */
   const shown = spec.filter(f => !f.showIf || (ids.includes(f.showIf.field) && (f.showIf.in || []).includes(typeof F[f.showIf.field] === 'string' ? F[f.showIf.field] : '')));
   if (!keysAre(F, shown.map(f => f.id))) no(M.notStep);
-  const refs = alRefs(L0.letters[0]), net = +F.net_sales_ep;
+  const refs = alRefs(L0.letters[0]), ep = Math.max(0, +F.net_sales_ep - (+F.baseline_sales || 0));
   const portal: Record<string, (v: any) => boolean> = {
     al_ref: v => refs.has(v),
     po: v => near(v, x.po),
     released_to_date: v => near(v, floor4(x.released)),
-    ep_period: v => near(v, floor4(net)),
+    ep_period: v => near(v, floor4(ep)),
     cum_ep: v => near(v, floor4(x.cum)),
     claimed_now: v => near(v, cl.amount)
   };
@@ -333,18 +391,79 @@ function claimFields(c: Ctx, cl: any, x: Adm) {
 /* ---------------- the one claim a save changes, and its Eligible Production ---------------- */
 /* v3-layer 5199-5200: the desk's box of verified Eligible Production holds a number, 0 or more */
 const epOf = (cl: any) => { const v = cl.v3ep; if (!(typeof v === 'number' && isFinite(v) && v >= 0)) no(EP); return v as number; };
-/* the shared step compares the whole claim, so it is given the claim with the Eligible Production as it was: the
-   only change v3 adds to a forward or an approval (5206) */
+/* an Expansion Project: only what is sold beyond the Base Year counts, and nothing is verified before that figure is there (12.13 (iv)) */
+const epChecked = (c: Ctx, c0: any, c1: any) => {
+  const plus = expands(c.old);
+  if (plus && yearSales(c.L0) == null) no(BASE_DESK);
+  const v = epOf(c1), top = plus ? mostEP(c.old, c0) : Infinity;
+  if (v > top + EPS) no(EP_MOST(top));
+  if (plus ? !near(c1.v3off, takenOff(c.old, c0)) : c1.v3off !== undefined) no(M.notStep);
+  return v;
+};
+/* the shared step compares the whole claim, so it is given the claim with the Eligible Production, and what was taken off
+   for it, as they were: the only change v3 adds to a forward or an approval (5206) */
 const epKept = (c: Ctx, i: number, c0: any): Ctx => {
   const x = { ...c.L1.claims[i] };
-  if (c0.v3ep === undefined) delete x.v3ep; else x.v3ep = c0.v3ep;
+  for (const k of ['v3ep', 'v3off']) if (c0[k] === undefined) delete x[k]; else x[k] = c0[k];
   const claims = c.L1.claims.slice(); claims[i] = x;
   return { ...c, L1: { ...c.L1, claims } };
+};
+
+/* The net sales of the Base Year (12.13): the PMA works them out and the Department communicates them, so the desk that
+   uploads the letter records them with it. For a letter uploaded before that was asked, or to correct the figure, they are
+   recorded by themselves, with a line in the history that names the figure (and the one before). A claim already approved
+   keeps its amount (admissible, above). A figure corrected because it was wrong counts for
+   every year. One raised because a product was added counts from the financial year after the approval of that product
+   (8.13): the figure before stays with it, for the claims of the years before. */
+const inCrore = (v: number) => `₹${(Math.round(v * 1e4) / 1e4).toLocaleString('en-IN', { maximumFractionDigits: 4 })} crore`;
+const isBase = (c: Ctx, x: any) => {
+  if (!isObj(x) || !(typeof x.sales === 'number' && x.sales >= 0)) no(BASE_NUM);
+  if (x.sales > 1e5) no(BASE_BIG);
+  if (!keysAre(x, ['sales', 'by', 'at', ...(x.earlier === undefined ? [] : ['earlier'])]) || x.by !== myName(c)) no(M.notStep);
+  fresh(x.at);
+};
+/* the financial year after the approval of a product added on request, wherever the desk's computer stands */
+const productYear = (L: any, from: string) => (L.requests || []).some((q: any) => q.status === 'approved' && /additional Eligible Products/i.test(q.kind || '') && someZone(o => {
+  const d = dayAt(((q.trail || [])[(q.trail || []).length - 1] || {}).at, o), y = d ? fyOf(d) + 1 : 0; return !!d && from === `${y}-${String(y + 1).slice(2)}`;
+}));
+const baseStep = (c: Ctx): Result => {
+  const { old, L0, L1 } = c, x = L1.baseline, was = yearSales(L0), kept: any[] = (L0.baseline || {}).earlier || [], last = kept[kept.length - 1];
+  letterDesk(c);
+  if (!expands(old) || !L0.letters[baseLetter(old)]) no(M.state);
+  isBase(c, x);
+  let line: string;
+  if (x.earlier === undefined) {
+    if (x.sales === was && !last) no(M.state);
+    line = was == null ? `Base Year sales recorded: ${inCrore(x.sales)}` : `Base Year sales corrected: ${[...kept.map(e => e.sales), was].map(inCrore).join(' and ')} to ${inCrore(x.sales)}`;
+  } else {
+    const from = Array.isArray(x.earlier) && x.earlier.length ? String((x.earlier[x.earlier.length - 1] || {}).until) : '', again = !!last && last.until === from;
+    const E = again ? kept : [...kept, { sales: was, until: from }], before = E[E.length - 1].sales;
+    if (was == null || canon(x.earlier) !== canon(E) || (last && from < last.until) || !productYear(L0, from)) no(M.notStep);
+    if (!(x.sales > before)) no(BASE_MORE(before));
+    if (again && x.sales === was) no(M.state);
+    line = `Base Year sales from FY ${from}: ${inCrore(x.sales)}, a product was added`;
+  }
+  expect(c, { ...clone(L0), baseline: x });
+  lineIs(c, [line], '');
+  return { name: 'baseline', top: [] };
 };
 
 register('1.2', {
   loaded,
   forApp,
+
+  route(c, changed) {
+    if (!changed.includes('baseline')) return;
+    if (changed.length === 1) return baseStep(c);
+    /* with its letter: the letter is then the shared step */
+    const { old, L0, L1 } = c, i = baseLetter(old);
+    if (changed.length !== 2 || !changed.includes('letters') || i < 0 || yearSales(L0) != null || !Array.isArray(L1.letters) || canon((L0.letters || [])[i]) === canon(L1.letters[i])) no(M.notStep);
+    letterDesk(c);
+    isBase(c, L1.baseline);
+    if (L1.baseline.earlier !== undefined) no(M.notStep);
+    const { baseline, ...rest } = L1;
+    return pickStep({ ...c, L1: L0.baseline === undefined ? rest : { ...rest, baseline: L0.baseline } }, ['letters']);
+  },
 
   helpers: {
     /* v3-layer 7349-7359 (window.v3Closable): the completion papers are due once a released claim says it is the final
@@ -358,7 +477,10 @@ register('1.2', {
       if (!rel.length) return false;
       const amt = h(app).sanctioned(app), paid = h(app).released(app);
       return rel.some((x: any) => (x.fields || {}).final_claim === 'Yes') || (amt != null && amt > 0 && paid >= amt - 1e-9);
-    }
+    },
+    /* the certificate on clearances and approvals is given once, with the first claim (29.2 (iii)): once a claim that was
+       not rejected is on the record, the form does not ask for it (v3-layer, v3DocNeeded) */
+    docNeeded: base => (app, d, cl, L0) => base(app, d, cl, L0) && !(FIRST_ONLY.test(d.name) && !firstClaim(L0))
   },
 
   actions: {
@@ -400,18 +522,29 @@ register('1.2', {
       if (nx.annual) {
         /* the financial year of today on the applicant's computer (3974): at most that of the latest "today" anywhere */
         const y = parseInt(cl.fy, 10), current = fyOf(latestToday());
+        if (typeof cl.fy !== 'string') no(M.notStep);
         if (!(y <= current)) no(M.futureFy);
         if (L0.claims.some((x: any) => x.status !== 'rejected' && x.fy === cl.fy)) no(M.fyTaken);
       }
-      /* 5188-5193: the portal works the claim out from the net sales typed (with no baseline: the baseline box is never
-         shown, 8.10), and the claim cannot be more than the formula allows */
-      const F = isObj(cl.fields) ? cl.fields : {}, net = F.net_sales_ep, typed = typeof net === 'number' && isFinite(net) && net >= 0;
-      const x = admissible(old, typed ? net : 0) || no(NO_ECI);
-      if (!typed) no(NET);
+      /* 5188-5193: the portal works the claim out from the net sales typed, less those of the Base Year for an Expansion
+         Project (8.10), and the claim cannot be more than the formula allows */
+      const F = isObj(cl.fields) ? cl.fields : {}, num = (v: any) => typeof v === 'number' && isFinite(v) && v >= 0;
+      if (!admissible(old, 0)) no(NO_ECI);
+      const year = expands(old) ? yearSales(L0, cl.fy) : 0;
+      if (year == null) no(BASE_LATER);
+      if (!num(F.net_sales_ep)) no(NET);
+      if (expands(old)) {
+        const off = F.baseline_sales;
+        if (!num(off)) no(BASE_ASK);
+        if (off > (year as number) + EPS) no(BASE_OVER(year as number));
+        if (wholeYear(cl.fy, F.period_from, F.period_to) && off !== year) no(BASE_WHOLE(year as number));
+      }
+      const x = admissible(old, Math.max(0, F.net_sales_ep - (expands(old) ? F.baseline_sales : 0))) as Adm;
       if (amt > x.now + EPS) no(MOST(x.now));
       /* v2-layer 4670-4671 */
       if (amt > s - released + 1e-9) no(OVER_BALANCE(s - released));
       claimFields(c, cl, x);
+      if (firstClaim(L0) && cl.fields.first_claim === 'No') no(IS_FIRST);
       if (nx.annual && !fyOffered(L0, cl.fy)) no(M.notStep);
       let r: Result;
       try { r = base(c); } catch (e) {
@@ -437,6 +570,18 @@ register('1.2', {
       /* a release of a claim not awaiting one, or a release changed once made: the Letters desk, then "not awaiting
          release" (3996-3997) */
       if (releasing && !(c0.status === 'approved' && !c0.release)) { lettersDesk(c); sumPositive(c); no(M.notAwaiting); }
+      /* approved, and by a Base Year figure corrected since then nothing is due on it: the Letters desk sends it back to the
+         AMC, which decided the amount and can reject the claim */
+      if (c0.status === 'approved' && c1.status === 'review') {
+        lettersDesk(c);
+        const x = expands(old) ? admissible(old, periodEP(old, c0), c0.id) : null;
+        if (!x || x.now > 0) no(M.state);
+        const E = clone(L0), e = E.claims[i], t = Array.isArray(c1.trail) && c1.trail.length === c0.trail.length + 1 ? c1.trail[c0.trail.length] : no(M.notStep);
+        trailKeys(t); trailOk(c, t, 'Sent back to the AMC', ASK.reasons); boxed(t.remarks, BOX.remarks);
+        e.status = 'review'; delete e.approved; e.trail.push(t); expect(c, E);
+        lineIs(c, [`${c0.label} sent back to the AMC`], String(t.remarks));
+        return { name: 'claim sent back', top: [] };
+      }
       /* a verifying desk's button on a claim not under verification, or the applicant's answer to a claim not
          returned: nothing is due (3982, 3993, 3994) */
       if (!releasing && c1.status !== c0.status) {
@@ -448,7 +593,7 @@ register('1.2', {
         /* verified and forwarded: the desk records the Eligible Production it verified (5206) */
         holds(c, c0.chain[c0.at]); sumPositive(c);
         if (c0.at >= c0.chain.length - 1) no(M.state);
-        epOf(c1);
+        epChecked(c, c0, c1);
         ctx = epKept(c, i, c0);
       } else if (c0.status === 'review' && c1.status === 'approved') {
         /* admitted by the AMC: v3's checks of the amount (3984-3990), then the Eligible Production and 29.3 (5199-5205) */
@@ -459,7 +604,7 @@ register('1.2', {
         if (a > +c0.amount + EPS) no(M.admitOver);
         const waiting = sumOf(L0.claims.filter((x: any) => x.status === 'approved' && !x.release && x.id !== c0.id), (x: any) => x.approved);
         if (a > s - H.released(old) - waiting + EPS) no(['The amount admitted is more than the balance of the approved assistance.', 'स्वीकार्य राशि अनुमोदित सहायता के शेष से अधिक है।']);
-        const x = admissible(old, epOf(c1), c0.id);
+        const x = admissible(old, epChecked(c, c0, c1), c0.id);
         if (!x || a > x.now + EPS) no(ADMIT(x ? x.now : 0));
         ctx = epKept(c, i, c0);
       } else if (c0.status === 'review' && c1.status === 'rejected') {
@@ -563,6 +708,19 @@ register('1.2', {
     /* A recovery: v2's step asks for the details in its own words (4719); the receipt of a refund has no remarks (4721).
        The refund's date is judged by the applicant's computer (4049): the engine accepts what is right in some time zone. */
     recoveryStep: (c, base) => {
+      /* how much of a recovery is for the Base Year figure (`base`): all of it, up to what is still to be recovered. It is said
+         when the recovery is raised, or later for one raised before the figure was corrected */
+      const R0: any[] = c.L0.recoveries || [], N: any[] = Array.isArray(c.L1.recoveries) ? c.L1.recoveries : [], more = adds(R0, N), i = more ? R0.length : N.length === R0.length ? changedIndex(R0, N) : -1, x = N[i];
+      if (isObj(x) && x.base !== undefined && (R0[i] || {}).base === undefined) {
+        lettersDesk(c);
+        const n = owedOf(c.old);
+        if (!(n > 0) || !near(x.base, Math.min(+x.amount, n))) no(M.notStep);
+        if (!more) {
+          const E = clone(c.L0); E.recoveries[i].base = x.base;
+          expect(c, E); lineIs(c, h(c.old).withRs(x.amount, r => `Recovery of ${r} counted for the Base Year figure`), '');
+          return { name: 'recovery counted', top: [] };
+        }
+      }
       const r = remarksAs(c => (adds(c.L0.recoveries, c.L1.recoveries) ? ASK.details : null), c, base);
       const R1 = c.L1.recoveries;
       if (r.name === 'refund received') bare(c);
@@ -581,6 +739,7 @@ register('1.2', {
         isApplicant(c);
         if (!L0.letters.length || !H.closable(old)) no(M.state);
         if (H.openItems(L0)) no(M.open);
+        if (owedOf(old) > 0) no(FIRST_RECOVER);
         const boxes = closureDocs(old), least = boxes.filter((d: any) => !/Post Disbursement Certificate/.test(d.name)).length;
         if (isObj(x) && Array.isArray(x.docs)) {
           /* too few files, or the optional certificate given while a required box is empty */
@@ -595,6 +754,7 @@ register('1.2', {
       }
       /* once the papers are in, the applicant's button is gone; v3 finds that nothing is due for the applicant (4052) */
       if (c.who.kind === 'applicant' && !(isObj(x) && x.closedAt)) no(M.state);
+      if (c.who.kind !== 'applicant' && !L0.closure.closedAt && owedOf(old) > 0) no(FIRST_RECOVER);
       const r = base(c);
       boxed(x.remarks, BOX.remarks);
       return r;
