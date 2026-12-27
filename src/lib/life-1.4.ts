@@ -26,7 +26,7 @@ import { canon } from './canon';
 import { clean } from './clean';
 import { Refused } from './http';
 import {
-  register, firstFile, M, no, h, S, clone, keysAre, sameText, txt, fresh, expect, lineIs, isApplicant, atDesk, only, lettersDesk,
+  register, firstFile, M, no, h, S, clone, keysAre, sameText, txt, fresh, expect, lineIs, isApplicant, atDesk, only, lettersDesk, returnsAgreement,
   accepted, changedKey, changedIndex, sumPositive, latestToday, isDay, rsBoth, sumOf, EPS, type Ctx, type Action, type Result, type Pair,
   type ActionName, type CodeRules
 } from './life';
@@ -255,6 +255,7 @@ function written(c: Ctx, r: Result): Result {
       const e = L1.agreements[changedKey(L0.agreements, L1.agreements)].executed;
       bad(!typed(e.ref, 80)); named(e.by); break;
     }
+    case 'agreement returned': { const v = L1.agreements[changedKey(L0.agreements, L1.agreements)].returned; bad(!typed(v.remarks)); named(v.by); break; }
     case 'condition evidence': upload(L1.cps[changedKey(L0.cps, L1.cps)].evidence); break;                            /* 4664 */
     case 'condition verified': case 'condition returned': {                                                          /* 4665-4666 */
       const x = L1.cps[changedKey(L0.cps, L1.cps)], v = r.name === 'condition verified' ? x.verified : x.returned;
@@ -344,7 +345,7 @@ register('1.4', {
 
   actions: writes({
     /* The Tripartite Agreement (18.4): the applicant uploads it signed (agrsign), the Letters desk records its
-       execution (agrexec). Which button was pressed shows in what the save writes. v3's checks come first (3959;
+       execution (agrexec) or returns it (agrret). Which button was pressed shows in what the save writes. v3's checks come first (3959;
        3960, the date before anything the screen asks), then v2's screen (4662; 4663). */
     agreementStep: (c, base) => {
       const { old, L0, L1 } = c;
@@ -352,7 +353,8 @@ register('1.4', {
       const signs = !!x1.signed && canon(x1.signed) !== canon(x0.signed), executes = !!x1.executed && canon(x1.executed) !== canon(x0.executed);
       if (executes || (!signs && c.who.kind !== 'applicant')) {
         lettersDesk(c);
-        if (!g || !x0.signed || x0.executed) no(M.state);
+        if (!g || !x0.signed || x0.returned || x0.executed) no(M.state);
+        if (returnsAgreement(x0, x1)) return base(c);
         const e = x1.executed;
         if (e && typeof e === 'object' && !Array.isArray(e)) {
           if (!isDay(e.date) || e.date > latestToday()) no(M.date);
@@ -361,7 +363,7 @@ register('1.4', {
         return base(c);
       }
       isApplicant(c);
-      if (!(g && accepted(old) && !x0.signed)) no(M.state);
+      if (!(g && accepted(old) && (!x0.signed || x0.returned))) no(M.state);
       if (!x1.signed) no(ASK.agreement);
       return base(c);
     },

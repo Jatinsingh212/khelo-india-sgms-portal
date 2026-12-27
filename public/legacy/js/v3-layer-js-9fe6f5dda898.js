@@ -2308,10 +2308,12 @@ try {
       { id: 'cert', en: 'Certification', hi: 'प्रमाणन', kind: 'select', options: [['First-time Certification', 'पहली बार का प्रमाणन'], ['Renewal of Certification', 'प्रमाणन का नवीनीकरण']] },
       { id: 'fee', en: 'Testing and certification charges paid, net of taxes, duties and cess (₹ lakh)', hi: 'चुकाया गया परीक्षण और प्रमाणन शुल्क, कर, शुल्क और उपकर छोड़कर (₹ लाख)', kind: 'number', step: '0.01' }],
       check: (v, E) => {
-        const d = v.issued ? new Date(v.issued + 'T00:00:00') : null, now = new Date(), lim = new Date(); lim.setMonth(lim.getMonth() - 3);
+        const d = v.issued ? new Date(v.issued + 'T00:00:00') : null, now = new Date();
+        /* the last day for the claim: the same day of the month three months later, or the last day of that month where it is shorter (10.4); all of that day counts */
+        const last = d && new Date(d.getFullYear(), d.getMonth() + 4, 0); if (last && last.getDate() > d.getDate()) last.setDate(d.getDate());
         if (!d || isNaN(d)) E.issued = T('Enter the date of issue.', 'जारी होने की तिथि दर्ज करें।');
         else if (d > now) E.issued = T('The date of issue cannot be in the future.', 'जारी होने की तिथि भविष्य की नहीं हो सकती।');
-        else if (d < lim) E.issued = T('A claim must be submitted within three months of the date the certificate was issued.', 'दावा प्रमाणपत्र जारी होने के तीन महीने के भीतर जमा होना चाहिए।');
+        else if (last < new Date(now.getFullYear(), now.getMonth(), now.getDate())) E.issued = T('A claim must be submitted within three months of the date the certificate was issued.', 'दावा प्रमाणपत्र जारी होने के तीन महीने के भीतर जमा होना चाहिए।');
         if (!v.cert) E.cert = T('Choose first-time certification or renewal.', 'पहली बार का प्रमाणन या नवीनीकरण चुनें।');
         if (!(num(v.fee) > 0)) E.fee = T('Enter the charges paid in ₹ lakh.', 'चुकाया गया शुल्क ₹ लाख में दर्ज करें।');
       },
@@ -4737,7 +4739,8 @@ try {
   };
 
   /* ---------- amounts ---------- */
-  const hs9506 = v => (v.hs9506 ? /^yes$/i.test(v.hs9506) : /9506/.test(`${v.hs || ''} ${v.product || ''}`));
+  const hs9506 = v => (v.hs9506 ? /^yes$/i.test(v.hs9506) : /9506/.test(`${v.hs || ''} ${v.product || ''}`) || /(^|\D)95[\s.-]06/.test(v.hs || ''));      /* the code is also written 95.06 or 95 06 62 (steps.ts the same) */
+  window.v3Hs9506 = hs9506;
   const money = (app, inputId) => {
     const el = $('#' + inputId); if (!el) return ['The amount box is missing.', 'राशि का खाना नहीं मिला।', null];
     const raw = el.value.trim(), unit = ($('#' + inputId + 'Unit') || {}).value || 'Cr';
@@ -4852,6 +4855,8 @@ try {
   /* an amount in crore of at least one rupee; anything smaller is treated as no amount */
   const sumIn = id => { const v = num(id); return v >= 1e-7 && isFinite(v) ? v : NaN; };
   const approvedRequest = (L, re) => (L.requests || []).some(q => q.status === 'approved' && re.test(q.kind || ''));
+  /* what must be finished before a project is closed (the server: openItems in life.ts) */
+  const unfinished = window.v3Unfinished = L => (L.claims || []).some(c => ['review', 'returned', 'approved'].includes(c.status)) || (L.recoveries || []).some(r => r.status !== 'confirmed') || (L.requests || []).some(q => q.status === 'review') || (L.reports || []).some(r => !r.review);
   const WITHDRAWN = /^Withdrawal of approval/i, CLAIM_BACK = /^Withdrawal of a filed claim/i, MORE_TIME = /Extension of the .*acceptance period/i;
   const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
   const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
@@ -4875,7 +4880,7 @@ try {
     const claim = id => (L.claims || []).find(c => c.id === id);
     const waiting = except => sumOf(L.claims.filter(c => c.status === 'approved' && !c.release && c.id !== except), c => c.approved);
     const accepted = () => { const ph = H.phase(app); return L.letters.length > 0 && ph && ph.key !== 'accept'; };
-    const openItems = () => L.claims.some(c => ['review', 'returned', 'approved'].includes(c.status)) || (L.recoveries || []).some(r => r.status !== 'confirmed') || (L.requests || []).some(q => q.status === 'review') || (L.reports || []).some(r => !r.review);
+    const openItems = () => unfinished(L);
     if (['claim', 'cresp', 'cver', 'crel'].includes(name) && approvedRequest(L, WITHDRAWN)) return refuse('The approval has been withdrawn. No claim can be filed, verified or released.', 'अनुमोदन वापस लिया जा चुका है। कोई दावा दाखिल, सत्यापित या जारी नहीं किया जा सकता।');
     /* the most one annual claim of Turnover Linked Support may be: 5% of the eligible investment (11.6, 13.1) */
     const yearCap = app.code === '1.3' && +(app.values || {}).invest > 0 ? app.values.invest * 0.05 : null;
@@ -4921,8 +4926,9 @@ try {
         const due = H.due(app);
         return (H.acceptance(app) && !L.accepted && L.letters[0] && (ext ? ext < today() : due && localDay(due) < today())) || refuse('A lapse can be recorded only after the acceptance period has passed without acceptance.', 'स्वीकृति के बिना अवधि बीतने के बाद ही व्यपगत होना दर्ज हो सकता है।');
       }
-      case 'agrsign': { if (!applicant()) return false; const g = H.agreements(app)[k]; return (g && accepted() && !(L.agreements[k] || {}).signed) || no('state'); }
-      case 'agrexec': { if (!letters()) return false; const x = L.agreements[k] || {}; if (!H.agreements(app)[k] || !x.signed || x.executed) return no('state'); const d = val('r36agdt' + k); return (isDay(d) && d <= today()) || no('date'); }
+      case 'agrsign': { if (!applicant()) return false; const g = H.agreements(app)[k], x = L.agreements[k] || {}; return (g && accepted() && (!x.signed || x.returned)) || no('state'); }
+      case 'agrexec': { if (!letters()) return false; const x = L.agreements[k] || {}; if (!H.agreements(app)[k] || !x.signed || x.returned || x.executed) return no('state'); const d = val('r36agdt' + k); return (isDay(d) && d <= today()) || no('date'); }
+      case 'agrret': { if (!letters()) return false; const x = L.agreements[k] || {}; return (H.agreements(app)[k] && x.signed && !x.returned && !x.executed) || no('state'); }
       case 'cpup': { if (!applicant()) return false; const c = H.cps(app)[k], x = L.cps[k] || {}; return (c && accepted() && (!x.evidence || x.returned)) || no('state'); }
       case 'cpok': case 'cpret': { if (!letters()) return false; const x = L.cps[k] || {}; return (H.cps(app)[k] && x.evidence && !x.returned && !x.verified) || no('state'); }
       case 'claim': {
@@ -5408,7 +5414,6 @@ try {
         $$('button', act).forEach(b => {
           const on = b.getAttribute('onclick') || '';
           if (/deptAct\([^)]*'forward'\)/.test(on)) b.textContent = T('Verified · Place before the AMC', 'सत्यापित · AMC के समक्ष रखें');
-          if (/amcAct\([^)]*'return'\)/.test(on)) b.remove();
         });
         $$('.brief__row', m).forEach(r => { if (!r.children.length) r.remove(); });
         /* an additional zone's brief has no figures left to show */
@@ -5722,7 +5727,7 @@ try {
       .replace(/AMC के अनुमोदन के बाद/g, 'अनुमोदन के बाद').replace(/AMC अनुमोदन के बाद/g, 'अनुमोदन के बाद'));
     setTimeout(() => hiPass(m), 80);
   };
-  const closableNow = a => !!(a.life && !a.life.closure && window.v3Life && window.v3Life.closable(a));
+  const closableNow = a => !!(a.life && !a.life.closure && window.v3Life && window.v3Life.closable(a) && !window.v3Unfinished(a.life));   /* offered only when it can be done */
 
   /* the two actions this layer adds; the portal's own handler ignores names it does not know */
   document.addEventListener('click', e => {
@@ -5741,7 +5746,7 @@ try {
       if (typeof addHistory === 'function') addHistory(a, s.name, ALTER_DONE, '', 'applicant');
       reopen(T('Revised statements submitted.', 'संशोधित विवरण जमा हो गए।'));
     } else {
-      if (s.role !== 'department' || !closableNow(a)) return stop('This action is not available.', 'यह कार्रवाई उपलब्ध नहीं है।');
+      if (s.role !== 'department' || !window.v3Life.closable(a)) return stop('This action is not available.', 'यह कार्रवाई उपलब्ध नहीं है।');
       const text = (($('#v3Close') || {}).value || '').trim();
       if (!text) return stop('Add the verification remarks.', 'सत्यापन टिप्पणी जोड़ें।');
       a.life.closure = { at: new Date().toISOString(), by: s.name, docs: [] };
@@ -5805,9 +5810,19 @@ try {
       if (closableNow(a)) list = list.concat({ role: 'department', sec: 'closure', text: 'Verify completion and close the project' });
       return list;
     };
+    /* an additional zone has no recommendation of the PMA (12.2): the Department sends it back to the desk that verified it, the PMA's Scrutiny */
     wrap('amcAct', function (f, id, action) {
-      if (action === 'return' && additional(find(id))) { window.v3LastRefusal = 'An additional zone needs no recommendation from the PMA, so there is nothing to return it to.'; K.say(T(window.v3LastRefusal, 'अतिरिक्त क्षेत्र के लिए पीएमए की अनुशंसा नहीं चाहिए, इसलिए उसे लौटाने का कोई चरण नहीं है।')); return false; }
-      return f.apply(this, [...arguments].slice(1));
+      const back = action === 'return' && additional(find(id)), r = f.apply(this, [...arguments].slice(1));
+      if (back) {
+        const list = loadApps(), a = list.find(x => x.id === id);
+        if (a && a.stage === 'sec_appraisal') {
+          a.stage = 'department_scrutiny';
+          const h = a.history[a.history.length - 1]; if (h) h.action = 'Returned to PMA Scrutiny by AMC';
+          saveApps(list);
+          if (typeof renderDashboard === 'function') renderDashboard();
+        }
+      }
+      return r;
     });
     /* the dashboard's cards: an additional zone goes to the AMC, not to appraisal */
     after('renderDashboard', () => {
@@ -6107,7 +6122,7 @@ try {
   const eciOf = a => +((a.v3Appraisal || {}).eci || (a.values || {}).invest || (a.form || {}).eci_total || 0);
   const partOf = a => ((a.v3Appraisal || {}).part != null ? +a.v3Appraisal.part : +((a.form || {}).eci_tier1 || 0));
   const rate = cutting => (cutting ? { pc: 25, max: 150 } : { pc: 20, max: 100 });
-  const threshold = a => ((a.values || {}).hs9506 === 'Yes' || (+(a.values || {}).invest > 0 && +(a.values || {}).invest < 100) || !(a.values || {}).invest ? 50 : 100);
+  const threshold = a => (window.v3Hs9506(a.values || {}) ? 50 : 100);   /* 8.3: by what is made, whatever amount was applied for (the server: leastEci in steps.ts) */
   const TIMES = () => T('Investment to start within 12 months and Commercial Production within 18 months of the Approval Letter; Eligible Capital Investment complete within four years of the Approval Letter; Production Obligation within up to four years from the start of investment.',
     'अनुमोदन पत्र से 12 माह में निवेश और 18 माह में वाणिज्यिक उत्पादन शुरू; अनुमोदन पत्र से चार वर्ष में पात्र पूंजी निवेश पूरा; निवेश शुरू होने से अधिकतम चार वर्ष में उत्पादन दायित्व।');
   (window.v3Reasons = window.v3Reasons || []).push(['Investment to start within 12 months and Commercial Production within 18 months of the Approval Letter; Eligible Capital Investment complete within four years of the Approval Letter; Production Obligation within up to four years from the start of investment (8.6).', 'अनुमोदन पत्र से 12 माह में निवेश और 18 माह में वाणिज्यिक उत्पादन शुरू; अनुमोदन पत्र से चार वर्ष में पात्र पूंजी निवेश पूरा; निवेश शुरू होने से अधिकतम चार वर्ष में उत्पादन दायित्व (8.6)।']);   /* as it was filled in before 24 December 2026 */
@@ -8922,7 +8937,7 @@ try {
   /* ---------- notifications: a desk sees "Resubmitted" on an application that came back; the applicant sees that the
      response was sent until the desk acts on it */
   /* the Department of Sports sent it back to the PMA, and nothing has happened to it since (the owner, 16 December 2026) */
-  const sentBack = a => { const h = (a.history || []).slice(-1)[0] || {}; return a.stage === 'sec_appraisal' && h.role === 'amc' && /^Returned to/.test(h.action || ''); };
+  const sentBack = a => { const h = (a.history || []).slice(-1)[0] || {}; return /^(sec_appraisal|department_scrutiny)$/.test(a.stage) && h.role === 'amc' && /^Returned to/.test(h.action || ''); };
   const lastIsApplicant = a => { const h = a.history || []; return h.length && h[h.length - 1].role === 'applicant' && /resubmitted/i.test(h[h.length - 1].action || ''); };
   let busy = false, mo = null;
   const bell = () => {
@@ -9174,7 +9189,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     ['The date on the order is before the day the application was submitted. Check the year.', 'आदेश की तिथि आवेदन जमा होने के दिन से पहले की है। वर्ष जांचें।'],
     ['Choose the signed letter as a PDF file.', 'हस्ताक्षरित पत्र की PDF फ़ाइल चुनें।'],
     ['Choose the signed order as a PDF file.', 'हस्ताक्षरित आदेश की PDF फ़ाइल चुनें।'],
-    ['Choose the signed agreement.', 'हस्ताक्षरित समझौता चुनें।'],
+    ['Choose the signed agreement.', 'हस्ताक्षरित समझौता चुनें।'], ['Add remarks saying what is wrong with the agreement.', 'टिप्पणी में बताएं कि समझौते में क्या ठीक नहीं है।'],
+    ['Remarks are sent only with a return. Clear them, or return the agreement to the applicant.', 'टिप्पणी केवल लौटाने के साथ भेजी जाती है। इसे हटाएं, या समझौता आवेदक को लौटाएं।'],
     ['Choose the evidence file.', 'साक्ष्य की फ़ाइल चुनें।'],
     ['Enter the amount claimed.', 'दावे की राशि दर्ज करें।'],
     ['Enter the amount utilised from earlier releases.', 'पहले जारी राशि में से उपयोग की गई राशि दर्ज करें।'],
@@ -9313,7 +9329,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
      - Only the PMA asks the applicant for corrections. At Scrutiny or Appraisal it marks one or more documents, each with
        its reason, and sends them together with "Return to applicant": one round of the applicant's two.
      - The Department of Sports decides itself (no separate AMC step on the screens): Approve, Approve with conditions,
-       Reject, or Send back to PMA with a comment, which lands at PMA Appraisal. "Defer for Information" is gone, and so
+       Reject, or Send back to PMA with a comment, which lands at PMA Appraisal (an additional zone: at PMA Scrutiny). "Defer for Information" is gone, and so
        is the PMA's "Deferment pending information" recommendation; the Department no longer marks documents.
      - The history names who acted. The stored lines stay as they were, because other parts of the portal read them;
        only what is shown changes. Rules, conditions and letters that quote the Guidelines keep "AMC". */
@@ -9446,7 +9462,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         if (!t) { say(T('Write why the application goes back to the PMA.', 'लिखें कि आवेदन पीएमए को वापस क्यों भेजा जा रहा है।')); if (box) box.focus(); return; }
         const r = f.apply(this, rest);
         const list = loadApps(), b = list.find(x => x.id === id);
-        if (b && b.stage === 'sec_appraisal') { b.sentBack = { by: who(), at: now(), comment: t }; saveApps(list); say(T('Sent back to the PMA (Recommendation).', 'पीएमए (अनुशंसा) को वापस भेजा गया।')); }
+        if (b && /^(sec_appraisal|department_scrutiny)$/.test(b.stage)) {   /* an additional zone goes back to Scrutiny */
+          b.sentBack = { by: who(), at: now(), comment: t }; saveApps(list);
+          say(b.stage === 'sec_appraisal' ? T('Sent back to the PMA (Recommendation).', 'पीएमए (अनुशंसा) को वापस भेजा गया।') : T('Sent back to the PMA (Scrutiny).', 'पीएमए (जांच) को वापस भेजा गया।'));
+        }
         return r;
       }
       const before = a.stage, r = f.apply(this, rest); decided(id, before, action); return r;
@@ -9516,7 +9535,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       if (defer) { defer.setAttribute('onclick', `amcAct('${a.id}','return')`); defer.textContent = T('Send back to PMA', 'पीएमए को वापस भेजें'); }
     }
     /* the Department's comment is for the PMA only: the applicant sees just Under review (the owner, 17 December 2026) */
-    if (a.stage === 'sec_appraisal' && act && a.sentBack && (sess() || {}).role && !$('.v3-fl-back', act)) {
+    if (/^(sec_appraisal|department_scrutiny)$/.test(a.stage) && act && a.sentBack && (sess() || {}).role && !$('.v3-fl-back', act)) {
       const h = (a.history || []).slice(-1)[0] || {};
       if (h.role === 'amc') act.insertAdjacentHTML('afterbegin', `<div class="v3-fl-back" role="note"><b>${esc(T('Sent back by the Department of Sports', 'खेल विभाग ने वापस भेजा'))}</b> <span class="r36-sub">(${esc(a.sentBack.by)}, ${esc(day(a.sentBack.at))})</span><p data-v3-typed="1">${esc(a.sentBack.comment)}</p></div>`);
     }

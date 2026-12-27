@@ -27,7 +27,7 @@ import { canon } from './canon';
 import { clean } from './clean';
 import { Refused } from './http';
 import {
-  register, firstFile, M, no, h, S, COMMON, clone, keysAre, sameText, txt, fresh, file, expect, isApplicant, atDesk, only, lettersDesk,
+  register, firstFile, M, no, h, S, COMMON, clone, keysAre, sameText, txt, fresh, file, expect, isApplicant, atDesk, only, lettersDesk, signsAgreement, returnsAgreement,
   changedKey, changedIndex, latestToday, passedEverywhere, extendedTo, dayOverEverywhere, isDay, approvedRequest, MORE_TIME, rsBoth, type Ctx, type Action, type Result, type Pair,
   type ActionName, type CodeRules
 } from './life';
@@ -217,6 +217,7 @@ function written(c: Ctx, r: Result): Result {
       const e = L1.agreements[changedKey(L0.agreements, L1.agreements)].executed;
       bad(!typed(e.ref, 80)); named(e.by); break;
     }
+    case 'agreement returned': { const v = L1.agreements[changedKey(L0.agreements, L1.agreements)].returned; bad(!typed(v.remarks)); named(v.by); break; }
     case 'claim filed': {                                                                                             /* 4676-4682 */
       const cl = last(L1.claims);
       cl.docs.forEach((f: any) => { if (f !== null) upload(f, true); });
@@ -321,9 +322,9 @@ register('2.3', {
     agreementStep: (c, base) => {
       const { old, L0, L1 } = c;
       const k = changedKey(L0.agreements, L1.agreements), x0 = (L0.agreements || {})[k] || {}, x1 = (L1.agreements || {})[k] || {};
-      if (!(!x0.signed && x1.signed)) {
+      if (!signsAgreement(x0, x1) && !returnsAgreement(x0, x1)) {
         lettersDesk(c);
-        if (!h(old).agreements(old)[+k] || !x0.signed || x0.executed || !x1.executed) no(M.state);
+        if (!h(old).agreements(old)[+k] || !x0.signed || x0.returned || x0.executed || !x1.executed) no(M.state);
         const e = x1.executed;
         if (e && typeof e === 'object' && !Array.isArray(e)) {
           if (!isDay(e.date) || e.date > latestToday()) no(M.date);

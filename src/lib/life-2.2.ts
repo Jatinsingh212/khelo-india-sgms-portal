@@ -26,7 +26,7 @@
 import { canon } from './canon';
 import { clean } from './clean';
 import {
-  register, firstFile, M, no, h, S, COMMON, clone, keysAre, sameText, txt, fresh, expect, lineIs, trailOk, isApplicant, atDesk, only,
+  register, firstFile, M, no, h, S, COMMON, clone, keysAre, sameText, txt, fresh, expect, lineIs, trailOk, isApplicant, atDesk, only, signsAgreement, returnsAgreement,
   lettersDesk, changedKey, changedIndex, latestToday, isDay, approvedRequest, WITHDRAWN, sumPositive, sumOf, amountOk, seq,
   claimDocsOk, fieldsOk, overYear, rsBoth, EPS, type Ctx, type Action, type ActionName, type CodeRules, type Result, type Pair, firstInstalment
 } from './life';
@@ -247,6 +247,7 @@ function written(c: Ctx, r: Result): Result {
   switch (r.name) {
     case 'issue': named(L1.letters[L0.letters.length].by); break;                                                      /* 4652 */
     case 'agreement signed': upload(L1.agreements[changedKey(L0.agreements, L1.agreements)].signed); bareLine(); break; /* 4662 */
+    case 'agreement returned': named(L1.agreements[changedKey(L0.agreements, L1.agreements)].returned.by); break;
     case 'agreement executed': named(L1.agreements[changedKey(L0.agreements, L1.agreements)].executed.by); break;      /* 4663 */
     case 'claim filed': {                                                                                             /* 4676-4682 */
       const cl = last(L1.claims);
@@ -416,10 +417,10 @@ register('2.2', {
       const { old, L0, L1 } = c;
       const k = changedKey(L0.agreements, L1.agreements), x0 = (L0.agreements || {})[k] || {}, x1 = (L1.agreements || {})[k] || {};
       const signs = !!x1.signed && canon(x1.signed) !== canon(x0.signed), executes = canon(x1.executed) !== canon(x0.executed);
-      if (signs && !executes && x0.signed) { isApplicant(c); no(M.state); }
-      if (!(!x0.signed && x1.signed)) {
+      if (signs && !executes && x0.signed && !x0.returned) { isApplicant(c); no(M.state); }
+      if (!signsAgreement(x0, x1) && !returnsAgreement(x0, x1)) {
         lettersDesk(c);
-        if (!h(old).agreements(old)[+k] || !x0.signed || x0.executed || !x1.executed) no(M.state);
+        if (!h(old).agreements(old)[+k] || !x0.signed || x0.returned || x0.executed || !x1.executed) no(M.state);
         const e = x1.executed;
         if (e && typeof e === 'object' && !Array.isArray(e)) {
           if (!isDay(e.date) || e.date > latestToday()) no(M.date);

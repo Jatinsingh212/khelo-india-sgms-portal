@@ -18,9 +18,9 @@ const SHOWN = new Set(['id', 'refNo', 'code', 'title', 'group', 'applicantEmail'
 const TERMS = new Set(['assist', 'assistUnit', 'eligibleCost', 'eligibleCost25', 'cuttingEdge', 'v3Appraisal', 'v3Rsd', 'v3Su']);
 const shown = (rec: any, k: string) => SHOWN.has(k) || (TERMS.has(k) && rec.stage === 'sanctioned');
 
-/* the offices' lines that the applicant's pages show, with their remarks (v2-layer, cipsPublicEntry): a return, a document
+/* the offices' lines that the applicant's pages show, with their remarks (v2-layer, cipsPublicEntry): a return (also of a signed agreement), a document
    to be sent again, a letter issued, the decision */
-const told = (a: string) => /^(Returned for deficiency|Document marked for resubmission:)/i.test(a) || /^(Approval Letter|Sanction Order|Sanction Letter)\b.*\bissued\b/i.test(a)
+const told = (a: string) => /^(Returned for deficiency|Document marked for resubmission:|Signed agreement returned to the applicant:)/i.test(a) || /^(Approval Letter|Sanction Order|Sanction Letter)\b.*\bissued\b/i.test(a)
   || (/approved/i.test(a) && !/recommended/i.test(a)) || /rejected/i.test(a);
 const line = (h: any) => {
   if (!isObj(h) || h.role === 'applicant') return h;

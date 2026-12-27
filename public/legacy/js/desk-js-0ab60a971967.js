@@ -89,7 +89,7 @@
     [/^Decide: (.+)$/, (m, t) => ['req', T('Request', 'अनुरोध'), noRef(inHi(m[1])), t.role === 'amc' ? T('Decide', 'निर्णय लें') : T('Examine', 'जांचें')]],
     [/^Verify (.+)$/, (m, t) => ['clm', T('Claim', 'दावा'), claim(m[1]), t.role === 'amc' ? T('Decide', 'निर्णय लें') : T('Verify claim', 'दावा सत्यापित करें')]],
     [/^Accept the (.+?)(?: by .+)?$/, m => ['acc', T('Acceptance', 'पत्र स्वीकार करना'), inHi(bare(m[1])), /Order/.test(m[1]) ? T('Accept order', 'आदेश स्वीकार करें') : T('Accept letter', 'पत्र स्वीकार करें')]],
-    [/^Sign and upload: (.+)$/, m => ['agr', T('Agreement', 'समझौता'), inHi(m[1]), T('Upload agreement', 'समझौता अपलोड करें')]],
+    [/^Sign and upload: (.+)$/, (m, t) => ['agr', T('Agreement', 'समझौता'), (t.back ? T('Returned for correction: ', 'सुधार के लिए लौटाया गया: ') : '') + inHi(m[1]), T('Upload agreement', 'समझौता अपलोड करें')]],
     [/^Evidence for: (.+)$/, m => ['cps', T('Conditions', 'शर्तें'), noRef(inHi(m[1])), T('Submit evidence', 'साक्ष्य जमा करें')]],
     [/^Respond on (.+)$/, m => ['clm', T('Claim', 'दावा'), T('Returned for correction', 'सुधार के लिए लौटाया गया'), T('Respond', 'उत्तर दें')]],
     [/^Refund (.+)$/, m => ['ref', T('Refund', 'राशि वापसी'), amt(m[1]), T('Record refund', 'वापसी दर्ज करें')]],
@@ -126,6 +126,7 @@
     [/^(.+?) lapsed: not accepted within the period$/, m => T(`${bare(m[1])} lapsed: not accepted within the period`, `${inHi(bare(m[1]))} व्यपगत: अवधि के भीतर स्वीकार नहीं किया गया`)],
     [/^Project Lead[’']s letter of acceptance of the terms uploaded$/, m => T(m[0], 'शर्तों की स्वीकृति का प्रोजेक्ट लीड का पत्र अपलोड हुआ')],
     [/^Signed agreement uploaded: (.+)$/, m => T(m[0], `हस्ताक्षरित समझौता अपलोड हुआ: ${nameHi(m[1])}`)],
+    [/^Signed agreement returned to the applicant: (.+)$/, m => T(m[0], `हस्ताक्षरित समझौता आवेदक को लौटाया गया: ${nameHi(m[1])}`)],
     [/^Agreement executed: (.+)$/, m => T(m[0], `समझौता निष्पादित: ${nameHi(m[1])}`)],
     [/^Copy received: (.+)$/, m => T(m[0], `प्रति प्राप्त: ${nameHi(m[1])}`)],
     [/^Evidence uploaded for a condition precedent$/, m => T(m[0], 'पूर्ववर्ती शर्त का साक्ष्य अपलोड हुआ')],
@@ -266,10 +267,10 @@
       return { need: true, typed: !!said, text: said || (marked.length ? T('Upload corrected file: ', 'संशोधित फ़ाइल अपलोड करें: ') + inHi(marked[0].name) : T('Correct the application and submit it again.', 'आवेदन सुधारें और दोबारा जमा करें।')),
         more: said ? 0 : marked.length - 1, unit: 'doc', btn: T('Respond', 'उत्तर दें') };
     }
-    const t = tasks(a).filter(x => x.role === 'applicant'), rep = openings(a, '').find(x => x.must);      /* a report whose period is over */
+    const t = tasks(a).filter(x => x.role === 'applicant').sort((x, y) => !!y.back - !!x.back), rep = openings(a, '').find(x => x.must);      /* a report whose period is over */
     if (!t.length) return rep ? { need: true, text: `${rep.btn}: ${rep.sub}`, btn: rep.btn } : { need: false };
     const s = stepOf(t[0]), l = ((a.life || {}).letters || [])[0] || {}, on = l.at ? fmtDay(l.at) : '', up = l.file && l.file.at && fmtDay(l.file.at) === on;   /* the period counts from the upload; the letter has a date of its own */
-    return { need: true, text: say(t[0].text), more: t.length - (rep ? 0 : 1), unit: 'step', btn: s.btn, small: s.k !== 'acc' || !on ? '' : up ? T(`Uploaded on ${on}`, `${on} को अपलोड`) : T(`Issued on ${on}`, `${on} को जारी`) };
+    return { need: true, text: t[0].back ? s.sub : say(t[0].text), more: t.length - (rep ? 0 : 1), unit: 'step', btn: s.btn, small: s.k !== 'acc' || !on ? '' : up ? T(`Uploaded on ${on}`, `${on} को अपलोड`) : T(`Issued on ${on}`, `${on} को जारी`) };
   };
   /* the newest letter, as long as nothing has happened since it was uploaded */
   const newLetter = a => { const l = ((a.life || {}).letters || []).filter(x => x && x.file && x.file.k).pop(); return l && /issued by the Department/.test(lastIs(a).action || '') ? { n: bare(l.kind), on: fmtDay(l.file.at) } : null; };
@@ -342,7 +343,7 @@
   const DESK = { pma: r => (/^sec_/.test(r) ? 'appraisal' : r === 'pma' ? 'verify' : ''), department: r => (r === 'amc' ? 'decision' : r === 'department' ? 'letters' : '') };
   const STAGE_DESK = { pma: { department_scrutiny: 'scrutiny', sec_appraisal: 'appraisal' }, department: { amc_review: 'decision' } };
   const lastIs = a => (a.history || [])[(a.history || []).length - 1] || {};
-  const cameBack = a => { const h = lastIs(a); return /resubmitted/i.test(h.action || '') ? T(`Resubmitted (${a.resubmitCount || 1} of 2)`, `दोबारा जमा (2 में से ${a.resubmitCount || 1})`) : a.stage === 'sec_appraisal' && h.role === 'amc' && /^Returned to/.test(h.action || '') ? T('Sent back by the Department', 'विभाग ने वापस भेजा') : ''; };
+  const cameBack = a => { const h = lastIs(a); return /resubmitted/i.test(h.action || '') ? T(`Resubmitted (${a.resubmitCount || 1} of 2)`, `दोबारा जमा (2 में से ${a.resubmitCount || 1})`) : /^(sec_appraisal|department_scrutiny)$/.test(a.stage) && h.role === 'amc' && /^Returned to/.test(h.action || '') ? T('Sent back by the Department', 'विभाग ने वापस भेजा') : ''; };
   /* where an open application stands, as a step: { k, n, sub, btn } */
   const openStep = a => {
     const k = whereOf(a), n = T(...{ scr: ['Scrutiny', 'जांच'], rec: ['Recommendation', 'अनुशंसा'], dec: ['Decision', 'निर्णय'] }[k]);
@@ -525,6 +526,7 @@
   /* the button named the step: after an approval the page opens at the form of that step, as the button under "What you need to do" does */
   const toForm = (id, sec, i) => {
     const a = K.apps().find(x => x.id === id), act = el('appDetailAction'); if (!a || !act || openId() !== id || CASE().dataset.ks !== 'life') return;
+    if (!sec && !who()) { const n = tasks(a).filter(x => x.role === 'applicant' && x.sec === 'agreements').findIndex(x => x.back); if (n > 0) { sec = 'agreements'; i = n; } }      /* the lists name a returned agreement first: the page opens at its box */
     const o = who(), d = o && (window.v3Desk() || {}).id, k = sec || (tasks(a).find(x => x.sec && (o ? DESK[o](x.role) === d : x.role === 'applicant')) || (o ? '' : openings(a, '').find(x => x.must)) || {}).sec, s = k && partIn(act, k); if (!s) return;
     s.open = true;
     const box = formOf(s, i) || (i == null ? $('.r36-act', s) : null), f = (box && $$('input:not([type="hidden"]), select, textarea, button', box).find(x => x.getClientRects().length)) || $('summary', s);
@@ -635,7 +637,7 @@
     if (l && k !== 'closure') return p.key === 'accept' ? T(`the ${l} is accepted`, `${inHi(l)} स्वीकार होने`) : T(`the ${l} is uploaded`, `${inHi(l)} अपलोड होने`);
     if (k === 'claims' && V.baseWaits(a)) return T('the Base Year sales are recorded', 'आधार वर्ष की बिक्री दर्ज होने');
     if (k === 'claims' || k === 'letters') return [!V.agrDone(a) && T('the agreements are executed', 'समझौते निष्पादित होने'), !V.cpsDone(a) && T('the conditions precedent are verified', 'पूर्ववर्ती शर्तें सत्यापित होने')].filter(Boolean).join(T(' and ', ' और '));
-    return a.code === '1.1' ? T('the whole sanctioned amount is released', 'पूरी स्वीकृत राशि जारी होने') : (V.claimsSpec(a) || {}).kind === 'annual' ? T('the last claim is released', 'अंतिम दावे की राशि जारी होने') : T('the final instalment is released', 'अंतिम किस्त जारी होने');
+    return a.code === '1.1' ? (V.closable(a) ? T('all pending requests, refunds and report reviews are finished', 'सभी लंबित अनुरोध, वापसी और रिपोर्ट समीक्षा पूरी होने') : T('the whole sanctioned amount is released', 'पूरी स्वीकृत राशि जारी होने')) : (V.claimsSpec(a) || {}).kind === 'annual' ? T('the last claim is released', 'अंतिम दावे की राशि जारी होने') : T('the final instalment is released', 'अंतिम किस्त जारी होने');
   };
   /* how a part stands: the colour and the words of its tag, a count, whether the step is done, and what it waits for */
   const partState = (a, o, k, list) => {

@@ -96,7 +96,7 @@ const APP_ID = /^KISM-(\d\.\d)-(\d{4,6})$/;
 const MOVES: Record<string, Record<string, string[]>> = {
   scrutiny: { department_scrutiny: ['sec_appraisal', 'amc_review', 'rejected'] },
   appraisal: { sec_appraisal: ['amc_review'] },
-  decision: { amc_review: ['sanctioned', 'rejected', 'sec_appraisal'] }
+  decision: { amc_review: ['sanctioned', 'rejected', 'sec_appraisal', 'department_scrutiny'] }      /* back to Scrutiny: only an additional zone (steps.ts) */
 };
 
 /* what only officials record on an application, and what only the applicant gives */

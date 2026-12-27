@@ -74,17 +74,23 @@ export const S = {
   docsMissing: ['Upload every document before submitting.', 'जमा करने से पहले हर दस्तावेज़ अपलोड करें।'],
   amountZero: ['Enter an amount of zero or more.', 'शून्य या अधिक राशि दर्ज करें।'],
   positive: ['Enter an assistance amount greater than zero.', 'शून्य से अधिक सहायता राशि दर्ज करें।'],
+  eciLow: ['The proposed Eligible Capital Investment is below the minimum threshold prescribed in the Operational Guidelines.', 'प्रस्तावित पात्र पूंजी निवेश परिचालन दिशानिर्देशों में निर्धारित न्यूनतम सीमा से कम है।'],
   costNeeded: ['Enter the approved eligible project cost (₹ crore).', 'अनुमोदित पात्र परियोजना लागत (₹ करोड़) दर्ज करें।'],
   marksDesk: ['Only the PMA marks documents for resubmission.', 'केवल पीएमए दस्तावेज़ों को दोबारा जमा करने के लिए चिह्नित करती है।'],
   marksUsed: ['Both resubmissions are used, so a document cannot be asked again.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं, इसलिए दस्तावेज़ दोबारा नहीं मांगा जा सकता।'],
   marksWhat: ['Write what is wrong with this document.', 'लिखें कि इस दस्तावेज़ में क्या कमी है।'],
   marksPending: ['Documents are marked for resubmission. Return the application to the applicant, or remove the marks.', 'दस्तावेज़ दोबारा जमा करने के लिए चिह्नित हैं। आवेदन आवेदक को लौटाएं, या चिह्न हटाएं।'],
+  issuedDate: ['Enter the date of issue.', 'जारी होने की तिथि दर्ज करें।'],
+  issuedAhead: ['The date of issue cannot be in the future.', 'जारी होने की तिथि भविष्य की नहीं हो सकती।'],
+  issuedOver: ['A claim must be submitted within three months of the date the certificate was issued.', 'दावा प्रमाणपत्र जारी होने के तीन महीने के भीतर जमा होना चाहिए।'],
   noApplication: ['Support under this Sub-component is not sanctioned through an application.', 'इस उप-घटक की सहायता आवेदन से स्वीकृत नहीं होती।']
 } as const;
 
 /* ---------------- amounts: Version 3's money() check, on the figures saved with the application ---------------- */
 const COST_SHARE: Record<string, number> = { '1.1': 0.6, '1.4': 0.5 };
-const hs9506 = (v: any) => (v.hs9506 ? /^yes$/i.test(v.hs9506) : /9506/.test(`${v.hs || ''} ${v.product || ''}`));
+const hs9506 = (v: any) => (v.hs9506 ? /^yes$/i.test(v.hs9506) : /9506/.test(`${v.hs || ''} ${v.product || ''}`) || /(^|\D)95[\s.-]06/.test(v.hs || ''));      // the code is also written 95.06 or 95 06 62
+/* 1.2, 8.3: the least Eligible Capital Investment, in crore: by what is made, whatever amount was applied for (the page: threshold) */
+const leastEci = (v: any) => (hs9506(v) ? 50 : 100);
 const SUPPORT22: Record<string, (c: number) => number> = { coe: c => Math.min(c, 35), res: c => c * 0.7, lab: c => Math.min(c * 0.5, 10), skill: c => c * 0.6 };
 const strand22 = (a: any) => { if (!a || a.code !== '2.2') return ''; const s = String((a.values || {}).support || ''); return /Excellence/i.test(s) ? 'coe' : /ANRF/i.test(s) ? 'res' : /Laborator/i.test(s) ? 'lab' : /Skill/i.test(s) ? 'skill' : ''; };
 
@@ -105,7 +111,7 @@ export function moneyProblem(a: any): Pair | null {
   switch (a.code) {
     case '1.1': return null;
     case '1.2': {
-      const inv = +v.invest || 0, min = hs9506(v) ? 50 : 100;
+      const inv = +v.invest || 0, min = leastEci(v);
       if (!inv) return missing('the eligible capital investment', 'पात्र पूंजी निवेश');
       if (inv < min) return [`The eligible capital investment of ${fmt(inv)} is below the minimum of ₹${min} crore.`, `पात्र पूंजी निवेश ${fmt(inv)} न्यूनतम ₹${min} करोड़ से कम है।`];
       return positive() || (a.cuttingEdge ? over(Math.min(inv * 0.25, 150), '25% of the investment for a cutting-edge product, at most ₹150 crore', 'अत्याधुनिक उत्पाद के लिए निवेश के 25%, अधिकतम ₹150 करोड़,')
@@ -499,7 +505,10 @@ const STEPS: Step[] = [
     check: c => { if (c.old.deficiency) no(S.notWaitingDec); if (c.rec.stage !== 'rejected') no(S.notStep); if (!remarks(c)) no(S.remarksDec); } },
   { name: 'send back', by: 'decision', at: ['amc_review'], re: /^Returned to .+ by AMC$/, fields: ['stage', 'coi'], follow: ['coi'],
     /* the Department's Decision desk asks why before anything else (v3-layer) */
-    check: c => { if (c.old.deficiency) no(S.notWaitingDec); if (!remarks(c)) no(S.remarksBack); if (c.rec.stage !== 'sec_appraisal') no(S.notStep); } },
+    check: c => { if (c.old.deficiency) no(S.notWaitingDec); if (!remarks(c)) no(S.remarksBack);
+      /* to the PMA's Recommendation; 1.1's additional zone, which has none (12.2), to the PMA's Scrutiny, which verified it */
+      const direct = additionalZone(c.old);
+      if (c.rec.stage !== (direct ? 'department_scrutiny' : 'sec_appraisal') || (c.line.action === 'Returned to PMA Scrutiny by AMC') !== direct) no(S.notStep); } },
   { name: 'defer', by: 'decision', at: ['amc_review'], re: /^AMC deferred the decision pending information$/, fields: [], check: () => no(S.noDefer) }
 ];
 
@@ -679,6 +688,9 @@ function contentChecks(old: any, rec: any, step: string) {
     if (step === 'recommend' && (rec.recKind === 'defer' || rec.recKind === 'reject')) no(S.noAmount);
     const p = moneyProblem(rec); if (p) no(p);
   }
+  /* 1.2: the investment the PMA accepts reaches the minimum, as the page asks */
+  if (rec.code === '1.2' && rec.v3Appraisal != null && canon(old.v3Appraisal) !== canon(rec.v3Appraisal)
+    && !(isObj(rec.v3Appraisal) && typeof rec.v3Appraisal.eci === 'number' && rec.v3Appraisal.eci >= leastEci(rec.values || {}))) no(S.eciLow);
   if (canon(old.score) !== canon(rec.score) || canon(old.recKind) !== canon(rec.recKind)) { const p = scoreProblem(rec); if (p) no(p); }
 }
 
@@ -716,6 +728,14 @@ export function kindProblem(code: string, regType: string): Pair | null {
   return [`This Sub-component is for: ${names(false)}. Your registered kind of entity is not among them.`, `यह उप-घटक इनके लिए है: ${names(true)}। आपकी पंजीकृत संस्था का प्रकार इनमें नहीं है।`];
 }
 
+/* 2.1: the last day on which a claim may be made for a certificate issued on this day (10.4): the same day of the month three
+   months later, or the last day of that month where it is shorter */
+export function lastClaimDay(issued: string) {
+  const [y, m, d] = issued.split('-').map(Number), end = new Date(Date.UTC(y, m + 3, 0));
+  if (end.getUTCDate() > d) end.setUTCDate(d);
+  return end.toISOString().slice(0, 10);
+}
+
 /* what a new application must hold: the step "Application submitted", nothing that officials record, every document */
 export function checkNewRecord(rec: any) {
   const h = Array.isArray(rec.history) ? rec.history : [];
@@ -725,6 +745,12 @@ export function checkNewRecord(rec: any) {
   if (!docs.length && !(Array.isArray(rec.otherDocs) && rec.otherDocs.length) && !rec.combinedFile) no(S.docsMissing);
   if (docs.some((d: any) => !d || !d.uploaded || !d.fileName)) no(S.docsMissing);
   docs.forEach(moreOk);
+  if (rec.code === '2.1') {
+    const issued = (rec.values || {}).issued;
+    if (!isDay(issued)) no(S.issuedDate);
+    if (issued > latestToday()) no(S.issuedAhead);
+    if (lastClaimDay(issued) < earliestToday()) no(S.issuedOver);
+  }
 }
 /* a document uploaded as more than one file (the owner, 24 December 2026): the others are in its `more`, each with its name and size */
 function moreOk(d: any) {

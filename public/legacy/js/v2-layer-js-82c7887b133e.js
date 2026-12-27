@@ -2625,6 +2625,7 @@
     if (/approved/i.test(a) && !/recommended/i.test(a)) return Object.assign(base, { action: 'Approved' });
     if (/rejected/i.test(a)) return Object.assign(base, { action: 'Not approved' });
     if (/^Base Year sales (recorded|corrected|from FY)\b/.test(a)) return base;      /* the applicant's claims are worked out with it */
+    if (/^Signed agreement returned to the applicant: /.test(a)) return base;      /* the applicant uploads another one */
     return null;
   };
 
@@ -4186,7 +4187,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     };
   }
   const needCoi = () => { const c = document.getElementById('r36Coi'); if (c && !c.checked) { say('First declare that you have no conflict of interest in this proposal (para ' + coiPara() + ').'); c.focus(); return true; } return false; };
-  const recordCoi = id => { const c = document.getElementById('r36Coi'); if (!c) return; const apps = loadApps(), a = apps.find(x => x.id === id); if (!a) return; a.coi = a.coi || {}; a.coi[session.email] = { name: who(), at: now() }; saveApps(apps); };
+  const recordCoi = id => { const apps = loadApps(), a = apps.find(x => x.id === id); if (!a || a.stage === 'amc_review') return; a.coi = a.coi || {}; a.coi[session.email] = { name: who(), at: now() }; saveApps(apps); };
   if (window.secAct) {
     const _sa = window.secAct;
     window.secAct = function (id, action) {
@@ -4220,8 +4221,9 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
         const bad = window.cipsRuleResults(app).find(r => r.problem && /anchor/i.test(r.text));
         if (bad) { say(bad.problem + '.'); return; }
       }
-      if (mine) recordCoi(id);
-      return _aa.apply(this, arguments);
+      /* the declaration is saved together with the decision. While the decision still lacks something, such as its remarks, nothing is sent and all that was entered stays */
+      const declared = mine && !!document.getElementById('r36Coi');      /* read first: the decision closes the window */
+      try { return _aa.apply(this, arguments); } finally { if (declared) recordCoi(id); }
     };
   }
   if (window.deptAct) {
@@ -4378,7 +4380,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     if (baseWaits(app)) out.push({ role: 'department', sec: 'letters', text: 'Record the Base Year sales' });
     if (ph.key === 'accept') { out.push({ role: 'applicant', sec: 'letters', text: `Accept the ${ls[0].kind}` + (dueShown(app) ? ` by ${day(dueShown(app))}` : '') }); if (dueShown(app) && new Date(dueShown(app)) < new Date()) out.push({ role: 'department', sec: 'letters', text: 'Acceptance period over: record the lapse' }); }
     if (L.letters.length && ph.key !== 'accept') {
-      agreements(app).forEach((a, i) => { const s = L.agreements[i] || {}; if (!s.signed) out.push({ role: 'applicant', sec: 'agreements', text: `Sign and upload: ${a.name}` }); else if (!s.executed) out.push({ role: 'department', sec: 'agreements', text: `Record execution: ${a.name}` }); });
+      agreements(app).forEach((a, i) => { const s = L.agreements[i] || {}; if (!s.signed || s.returned) out.push({ role: 'applicant', sec: 'agreements', text: `Sign and upload: ${a.name}`, ...(s.returned ? { back: true } : {}) }); else if (!s.executed) out.push({ role: 'department', sec: 'agreements', text: `Record execution: ${a.name}` }); });
       cps(app).forEach((c, i) => { const s = L.cps[i] || {}; if (!s.evidence || s.returned) out.push({ role: 'applicant', sec: 'cps', text: `Evidence for: ${short(c.text)}` }); else if (!s.verified) out.push({ role: 'department', sec: 'cps', text: `Verify evidence: ${short(c.text)}` }); });
     }
     L.claims.forEach(c => {
@@ -4426,7 +4428,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     if (c25Pending(app)) return false;
     const own = c && window.v3Closable ? window.v3Closable(app) : null; if (own != null) return own;
     if (!c) return true;
-    if (c.kind === 'instalment') { const list = instalments(app); if (!list.length) return false; const fin = list.findIndex(x => /final/i.test(x.label)); const rel = L.claims.filter(x => x.status === 'released'); const all = sanctioned(app) != null && rel.length > 0 && released(app) >= sanctioned(app) - 1e-9; /* round 44: the whole sanctioned amount released */ return all || (fin >= 0 ? rel.some(x => x.n === fin) : rel.length >= list.length); }
+    if (c.kind === 'instalment') { const list = instalments(app); if (!list.length) return false; const fin = list.findIndex(x => /final/i.test(x.label)); const rel = L.claims.filter(x => x.status === 'released'); const all = sanctioned(app) != null && rel.length > 0 && released(app) >= sanctioned(app) - 1e-9; /* round 44: the whole sanctioned amount released */ return all || (fin >= 0 && rel.some(x => x.n === fin)); /* no final instalment is named for a zone: it can be closed once the whole amount is released, as on the server */ }
     return L.claims.some(x => x.status === 'released');
   };
   const docRequired = n => !/where applicable|if applicable|if any|where relevant|in case of|for an Expansion|optional/i.test(n);
@@ -4523,15 +4525,16 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   };
   const agrSec = (app, r) => {
     const L = app.life, list = agreements(app); if (!list.length) return '';
+    const back = r => { const d = esc(day(r.at)); return `${th(`Returned on ${d}`, `${d} को लौटाया गया`)}: ${byHand(r.remarks)}`; };
     const body = list.map((a, i) => {
       const s = L.agreements[i] || {};
       let act = '';
       if (L.letters.length && phase(app).key !== 'accept') {
-        if (!s.signed && r === 'applicant') act = `<div class="r36-act">${fileRow('r36ag' + i, 'Signed agreement', true)}<div class="actions">${btn('agrsign', 'Upload signed agreement', i, true)}</div></div>`;
-        if (s.signed && !s.executed && r === 'department') act = `<div class="r36-act"><div class="fields"><div class="field"><label for="r36agref${i}">Agreement reference <span class="r36-req">(required)</span></label><input type="text" id="r36agref${i}" maxlength="80"></div><div class="field"><label for="r36agdt${i}">Date of execution <span class="r36-req">(required)</span></label><input type="date" id="r36agdt${i}" value="${iso(new Date())}"></div></div><div class="actions">${btn('agrexec', 'Record execution', i, true)}</div></div>`;
+        if ((!s.signed || s.returned) && r === 'applicant') act = `<div class="r36-act">${fileRow('r36ag' + i, 'Signed agreement', true)}<div class="actions">${btn('agrsign', 'Upload signed agreement', i, true)}</div></div>`;
+        if (s.signed && !s.returned && !s.executed && r === 'department') act = `<div class="r36-act"><div class="fields"><div class="field"><label for="r36agref${i}">Agreement reference <span class="r36-req">(required)</span></label><input type="text" id="r36agref${i}" maxlength="80"></div><div class="field"><label for="r36agdt${i}">Date of execution <span class="r36-req">(required)</span></label><input type="date" id="r36agdt${i}" value="${iso(new Date())}"></div></div>${remarksBox('r36agr' + i, th('Remarks (required to return)', 'टिप्पणी (लौटाने के लिए आवश्यक)'))}<div class="actions">${btn('agrexec', 'Record execution', i, true)}${btn('agrret', 'Return to the applicant', i)}</div></div>`;
       }
       return `<li class="${s.executed ? 'is-done' : ''}"><strong>${esc(a.name)}</strong><br><span class="r36-sub">${esc((a.parties || []).join(', '))}${a.when ? '; ' + esc(a.when) : ''}</span>
-        ${s.signed ? `<br><span>${inHindi() ? 'हस्ताक्षरित प्रति' : 'Signed copy'}: ${namesOf(s.signed)}, ${esc(day(s.signed.at))}</span>` : ''}${s.executed ? `<br><span class="r36-ok">Executed: ${esc(s.executed.ref)}, ${esc(day(s.executed.date))} (${esc(s.executed.by)})</span>` : ''}${act}</li>`;
+        ${s.signed ? `<br><span>${inHindi() ? 'हस्ताक्षरित प्रति' : 'Signed copy'}: ${namesOf(s.signed)}, ${esc(day(s.signed.at))}</span>` : ''}${s.returned ? `<p class="r36-bad">${back(s.returned)}</p>` : ''}${(s.earlier || []).slice().reverse().map(e => `<p class="r36-sub">${th('Earlier copy', 'पहले की प्रति')}: ${namesOf(e.signed)}, ${esc(day(e.signed.at))}<br>${back(e.returned)}</p>`).join('')}${s.executed ? `<br><span class="r36-ok">Executed: ${esc(s.executed.ref)}, ${esc(day(s.executed.date))} (${esc(s.executed.by)})</span>` : ''}${act}</li>`;
     }).join('');
     const n = list.filter((a, i) => (L.agreements[i] || {}).executed).length;
     return sec('agreements', 'Agreements', `${n} of ${list.length} executed`, `<ol class="r36-list">${body}</ol>`, tasks(app).some(t => t.sec === 'agreements' && t.role === r));
@@ -4768,8 +4771,11 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     },
     accept(app) { if (!document.getElementById('r36acc').checked) { say('Tick the box to accept.'); return false; } app.life.accepted = { at: now(), by: who(), file: fileOf(document.getElementById('r36accf')) }; hist(app, `${letters(app)[0].kind} accepted by the applicant`); return 'Accepted.'; },
     lapse(app) { if (need('r36lapse', 'Add remarks.')) return false; app.life.lapsed = { at: now(), by: who(), remarks: val('r36lapse') }; hist(app, `${letters(app)[0].kind} lapsed: not accepted within the period`, val('r36lapse')); return 'Lapse recorded.'; },
-    agrsign(app, k) { const f = fileOf(document.getElementById('r36ag' + k)); if (!f) { say('Choose the signed agreement.'); return false; } app.life.agreements[k] = Object.assign(app.life.agreements[k] || {}, { signed: f }); hist(app, `Signed agreement uploaded: ${agreements(app)[k].name}`); return 'Uploaded.'; },
-    agrexec(app, k) { if (need('r36agref' + k, 'Enter the agreement reference.') || need('r36agdt' + k, 'Enter the date.')) return false; app.life.agreements[k].executed = { ref: val('r36agref' + k), date: val('r36agdt' + k), by: who() }; hist(app, `Agreement executed: ${agreements(app)[k].name}`, val('r36agref' + k)); return 'Execution recorded.'; },
+    agrsign(app, k) { const f = fileOf(document.getElementById('r36ag' + k)); if (!f) { say('Choose the signed agreement.'); return false; } const x = app.life.agreements[k] || {}; app.life.agreements[k] = x.returned ? { signed: f, earlier: (x.earlier || []).concat({ signed: x.signed, returned: x.returned }) } : Object.assign(x, { signed: f }); hist(app, `Signed agreement uploaded: ${agreements(app)[k].name}`); return 'Uploaded.'; },
+    agrexec(app, k) { if (val('r36agr' + k)) { say('Remarks are sent only with a return. Clear them, or return the agreement to the applicant.'); document.getElementById('r36agr' + k).focus(); return false; }      /* a remark never vanishes without a word */
+      if (need('r36agref' + k, 'Enter the agreement reference.') || need('r36agdt' + k, 'Enter the date.')) return false; app.life.agreements[k].executed = { ref: val('r36agref' + k), date: val('r36agdt' + k), by: who() }; hist(app, `Agreement executed: ${agreements(app)[k].name}`, val('r36agref' + k)); return 'Execution recorded.'; },
+    /* the signed copy is not the right one: it goes back with a remark, and the applicant uploads another */
+    agrret(app, k) { if (need('r36agr' + k, 'Add remarks saying what is wrong with the agreement.')) return false; app.life.agreements[k].returned = { by: who(), at: now(), remarks: val('r36agr' + k) }; hist(app, `Signed agreement returned to the applicant: ${agreements(app)[k].name}`, val('r36agr' + k)); return 'Returned.'; },
     cpup(app, k) { const f = fileOf(document.getElementById('r36cp' + k)); if (!f) { say('Choose the evidence file.'); return false; } app.life.cps[k] = { evidence: f }; hist(app, `Evidence uploaded for a condition precedent`, cps(app)[k].text); return 'Uploaded.'; },
     cpok(app, k) { app.life.cps[k].verified = { by: who(), at: now(), remarks: val('r36cpr' + k) }; hist(app, 'Condition precedent verified', cps(app)[k].text); return 'Verified.'; },
     cpret(app, k) { if (need('r36cpr' + k, 'Add remarks saying what is missing.')) return false; app.life.cps[k].returned = { by: who(), at: now(), remarks: val('r36cpr' + k) }; hist(app, 'Evidence returned to the applicant', val('r36cpr' + k)); return 'Returned.'; },
@@ -6383,6 +6389,7 @@ window.CIPS_HI = {"Resubmitted ({0} of {1}).":"दोबारा जमा ({1}
     [new RegExp(`^(Verified|Examined)(?: ·|:) forward to ${DESK}$`), m => `${m[1] === 'Verified' ? 'सत्यापित' : 'जांच की गई'}: ${toDesk(m[2])}`],
     [/^(\d+) refunds$/, m => `राशि वापसी के ${m[1]} मामले`], [/^(\d+) requests to decide$/, m => `${m[1]} अनुरोधों पर निर्णय लेना है`], [/^(\d+) reports to submit or review$/, m => `${m[1]} रिपोर्ट जमा करनी या जांचनी हैं`],
     [/^(\d+) claims to act on$/, m => `${m[1]} दावों पर कार्रवाई करनी है`], [/^(\d+) letters$/, m => `${m[1]} पत्र`], [/^(\d+) completion steps$/, m => `पूर्णता के ${m[1]} चरण`],
+    [/^Signed agreement returned to the applicant: (.+)$/, m => `हस्ताक्षरित समझौता आवेदक को लौटाया गया: ${named(m[1])}`],
     [/^Sign and upload (\d+) agreements$/, m => `${m[1]} समझौतों पर हस्ताक्षर करके अपलोड करें`], [/^Upload evidence for (\d+) conditions precedent$/, m => `${m[1]} पूर्ववर्ती शर्तों के साक्ष्य अपलोड करें`],
     [/^Respond on (.+)$/, m => { const h = known(m[1]); return h ? `उत्तर दें: ${h}` : ''; }], [/^Decide: (.+)$/, m => { const h = known(m[1]); return h ? `निर्णय लें: ${h}` : ''; }], [/^Review: (.+)$/, m => { const h = known(m[1]); return h ? `समीक्षा करें: ${h}` : ''; }],
     [/^(.+), FY (\d{4}-\d{2})$/, m => { const h = known(m[1]) || (/^[^A-Za-z]+$/.test(m[1]) ? m[1] : ''); return h ? `${h}, वित्त वर्ष ${m[2]}` : ''; }],

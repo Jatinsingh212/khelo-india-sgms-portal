@@ -119,7 +119,7 @@ CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://sgms:sgms@12
 - Application numbers and registration numbers are given out by the server, one after another.
 - The reference number, Sub-component, applicant and registration of an application never change.
 - Scrutiny moves an application only to Appraisal, the Department's Decision desk or rejection; Appraisal only to
-  Decision; Decision only to sanction, rejection or back to Appraisal.
+  Decision; Decision only to sanction, rejection or back to Appraisal (an additional zone of 1.1: back to Scrutiny).
 - An applicant answers a return at most twice and cannot move the application or change what officials record
   (score, rule checks). Officials cannot change what the applicant gave.
 - The history is only added to (the newest line may gain the amount the screens add to it at once). Version 3's own
@@ -141,7 +141,9 @@ stage, changing only what that step changes. The messages are Version 3's own, i
 
 - Apply: the Call for Proposals of the Sub-component is open (with `DEMO_MODE=false`, a call the Department has set
   is needed; in the demonstration applications are taken whatever the dates, as the page says); the registered kind of
-  entity may apply for it; every document is uploaded; for 1.2, the zone is a designated one.
+  entity may apply for it; every document is uploaded; for 1.2, the zone is a designated one; for 2.1, the claim comes
+  within three months of the certificate's date of issue, the last day included (the same day three months later, or the
+  last day of a shorter month).
 - Scrutiny: admit, return for deficiency (with remarks), reject at preliminary scrutiny (with remarks), mark a
   document. Officials only mark documents; the applicant's files stay as they were.
 - Marking documents (the PMA's Scrutiny and Appraisal desks): a mark needs a comment and a resubmission left; it can
@@ -151,8 +153,8 @@ stage, changing only what that step changes. The messages are Version 3's own, i
   document's versions.
 - Appraisal: a return needs a resubmission left ("Both resubmissions are used"); the marks of the evaluation matrix
   are all given, within their maximum, with the minimum reached unless rejection is recommended; the amount is within
-  the Guidelines (for example, 1.4: at most half the approved eligible project cost); no amount with a deferment or
-  rejection.
+  the Guidelines (for example, 1.4: at most half the approved eligible project cost); the investment accepted for 1.2
+  reaches the minimum (lower for products under HS 9506); no amount with a deferment or rejection.
 - Decision: no deferment; no approval after a recommendation of rejection or below the minimum score; the amount
   again within the Guidelines; remarks for conditions, rejection or sending back.
 - One step per save. The screens' follow-up saves for that step (amount, marks, checks, after-approval record) are
@@ -164,7 +166,7 @@ stage, changing only what that step changes. The messages are Version 3's own, i
   the period for acceptance is over, when a lapse may be recorded, and the year in a letter's number.
 - After approval, only the after-approval record changes, one step at a time (part 2, below).
 - 1.1: an additional zone (Clause 12) goes from the Department's verification straight to the decision (12.2), and
-  is decided without marks.
+  is decided without marks. Sent back, it returns to the desk that verified it.
 - 2.2: the strands' own rules (Centre of Excellence, Research with ANRF, Testing Laboratory, Skill Development): the
   marks where the strand has them, the referral to the Ministry of Textiles (21.2), the amounts of each strand, and
   at most two Centres of Excellence approved (15.2).
@@ -195,6 +197,9 @@ agreements, conditions, claim documents, chains and limits.
 - Revised statements: the applicant uploads all three, only when asked for.
 - Conditions precedent: the applicant uploads evidence only after the Sanction Order (14.2); the Letters and releases
   desk verifies it or returns it with remarks.
+- Agreements (1.2, 1.4, 2.2, 2.3): the applicant uploads the signed copy; the Letters and releases desk records its
+  execution, or returns it with remarks, and the applicant uploads another. A returned copy stays on the record
+  (`earlier`) with its remarks. Nothing changes once the execution is recorded, and nothing is released before that.
 - Claims: filed by the applicant only once the letters are issued and the instalment is due; within the balance of
   the sanction; the required documents. Each desk of the chain (the PMA's verification desk, then the Letters and
   releases desk) acts only in turn. The amount admitted is more than zero, not more than claimed or the balance, with

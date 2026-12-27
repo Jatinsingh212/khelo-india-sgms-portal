@@ -65,6 +65,7 @@ export const M = {
   remarks: ['Add remarks.', 'टिप्पणी जोड़ें।'],
   /* v2's own words for an empty box, step by step (v2-layer 4666, 4687, 4690, 4691, 4692, 4718, 4719) */
   missing: ['Add remarks saying what is missing.', 'टिप्पणी में बताएं कि क्या कमी है।'],
+  agrWrong: ['Add remarks saying what is wrong with the agreement.', 'टिप्पणी में बताएं कि समझौते में क्या ठीक नहीं है।'],
   reduced: ['Add remarks: why the amount is reduced.', 'टिप्पणी जोड़ें: राशि क्यों घटाई गई है।'],
   needed: ['Add remarks saying what is needed.', 'टिप्पणी में बताएं कि क्या चाहिए।'],
   reasons: ['Add the reasons.', 'कारण जोड़ें।'],
@@ -426,7 +427,7 @@ function boxesOk(L0: any, L1: any) {
   const list = (x: any) => (Array.isArray(x) ? x : []), map = (x: any) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
   list(L1.letters).forEach((x: any, i: number) => { if (x && changedOnly(list(L0.letters)[i], x)) boxed(x.note, BOX.remarks); });
   if (L1.lapsed && changedOnly(L0.lapsed, L1.lapsed)) boxed(L1.lapsed.remarks, BOX.remarks);
-  for (const [k, x] of Object.entries(map(L1.agreements)) as [string, any][]) if (x && changedOnly(map(L0.agreements)[k], x) && x.executed) boxed(x.executed.ref, BOX.ref);
+  for (const [k, x] of Object.entries(map(L1.agreements)) as [string, any][]) if (x && changedOnly(map(L0.agreements)[k], x)) { boxed((x.returned || {}).remarks, BOX.remarks); boxed((x.executed || {}).ref, BOX.ref); }
   for (const [k, x] of Object.entries(map(L1.cps)) as [string, any][]) if (x && changedOnly(map(L0.cps)[k], x)) { boxed((x.returned || {}).remarks, BOX.remarks); boxed((x.verified || {}).remarks, BOX.remarks); }
   list(L1.claims).forEach((x: any, i: number) => {
     const x0 = list(L0.claims)[i]; if (!x || !changedOnly(x0, x)) return;
@@ -447,6 +448,10 @@ function boxesOk(L0: any, L1: any) {
   });
   if (L1.closure && changedOnly(L0.closure, L1.closure)) boxed(L1.closure.remarks, BOX.remarks);
 }
+
+/* which step on an agreement a save takes: the signed copy given (the first, or a new one after a return), or the copy returned */
+export const signsAgreement = (x0: any, x1: any) => !!x1.signed && (!x0.signed || (!!x0.returned && canon(x1.signed) !== canon(x0.signed)));
+export const returnsAgreement = (x0: any, x1: any) => !!x1.returned && !x0.returned && !x1.executed;
 
 /* one step, as this Sub-component checks it */
 export function act(c: Ctx, name: ActionName): Result {
@@ -588,20 +593,30 @@ function lapse(c: Ctx): Result {
   lineIs(c, [`${H.letters(old)[0].kind} lapsed: not accepted within the period`], x.remarks);
   return { name: 'lapse', top: [] };
 }
+/* The applicant uploads the signed copy; the Letters desk records its execution, or returns the copy with a remark. After a
+   return the applicant uploads another one, and the returned copy stays on the record with its remark, in `earlier`. Once
+   the execution is recorded nothing changes any more. */
 function agreementStep(c: Ctx): Result {
   const { old, L0, L1 } = c, H = h(old);
   const k = changedKey(L0.agreements, L1.agreements), g = H.agreements(old)[+k], x0 = (L0.agreements || {})[k] || {}, x1 = (L1.agreements || {})[k] || {};
   const E = clone(L0);
-  if (!x0.signed && x1.signed) {
+  if (signsAgreement(x0, x1)) {
     isApplicant(c);
     if (!(g && accepted(old))) no(M.state);
     file(c, x1.signed);
-    E.agreements[k] = { ...x0, signed: x1.signed };
+    E.agreements[k] = x0.returned ? { signed: x1.signed, earlier: [...(x0.earlier || []), { signed: x0.signed, returned: x0.returned }] } : { ...x0, signed: x1.signed };
     expect(c, E); lineIs(c, [`Signed agreement uploaded: ${g.name}`]);
     return { name: 'agreement signed', top: [] };
   }
   lettersDesk(c);
-  if (!g || !x0.signed || x0.executed || !x1.executed) no(M.state);
+  if (!g || !x0.signed || x0.returned || x0.executed) no(M.state);
+  if (returnsAgreement(x0, x1)) {
+    const r = x1.returned; if (!keysAre(r, ['by', 'at', 'remarks']) || r.by !== myName(c)) no(M.notStep); if (!txt(r.remarks)) no(M.agrWrong); fresh(r.at);
+    E.agreements[k] = { ...x0, returned: r };
+    expect(c, E); lineIs(c, [`Signed agreement returned to the applicant: ${g.name}`], r.remarks);
+    return { name: 'agreement returned', top: [] };
+  }
+  if (!x1.executed) no(M.state);
   const e = x1.executed;
   if (!keysAre(e, ['ref', 'date', 'by']) || !txt(e.ref)) no(M.notStep);
   if (!isDay(e.date) || e.date > latestToday()) no(M.date);

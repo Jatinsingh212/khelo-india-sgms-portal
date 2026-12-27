@@ -35,7 +35,7 @@ import { canon } from './canon';
 import { clean } from './clean';
 import { Refused } from './http';
 import {
-  register, pickStep, M, no, h, S, COMMON, keysAre, sameText, txt, isApplicant, atDesk, only, lettersDesk, letterDesk, holds, trailOk, sumPositive,
+  register, pickStep, M, no, h, S, COMMON, keysAre, sameText, txt, isApplicant, atDesk, only, lettersDesk, letterDesk, holds, trailOk, sumPositive, signsAgreement, returnsAgreement,
   amountOk, approvedRequest, WITHDRAWN, EPS, fmt, sumOf, isDay, latestToday, fyOf, dayAt, someZone, changedIndex, changedKey, rsBoth, myName, fresh, expect, lineIs, clone,
   type Ctx, type Action, type Result, type Pair
 } from './life';
@@ -484,16 +484,16 @@ register('1.2', {
   },
 
   actions: {
-    /* The Tier-1 contract: the applicant uploads it signed once (v3-layer 3959); the Department records it executed,
+    /* The Tier-1 contract: the applicant uploads it signed (v3-layer 3959), once more after a return; the Department records it executed,
        its date checked before v2's step asks for the reference (3960, then v2-layer 4663). "Today" is the
        day on the officer's computer (3896-3897): the engine accepts what is right in some time zone. */
     agreementStep: (c, base) => {
       const { old, L0, L1 } = c;
       const k = changedKey(L0.agreements, L1.agreements), x0 = (L0.agreements || {})[k] || {}, x1 = (L1.agreements || {})[k] || {};
-      if (c.who.kind === 'applicant' && x0.signed && canon(x0.executed) === canon(x1.executed)) no(M.state);
-      if (!(!x0.signed && x1.signed)) {
+      if (c.who.kind === 'applicant' && x0.signed && !x0.returned && canon(x0.executed) === canon(x1.executed)) no(M.state);
+      if (!signsAgreement(x0, x1) && !returnsAgreement(x0, x1)) {
         lettersDesk(c);
-        if (!h(old).agreements(old)[+k] || !x0.signed || x0.executed || !x1.executed) no(M.state);
+        if (!h(old).agreements(old)[+k] || !x0.signed || x0.returned || x0.executed || !x1.executed) no(M.state);
         const e = x1.executed;
         if (isObj(e)) {
           if (!isDay(e.date) || e.date > latestToday()) no(M.date);
@@ -502,6 +502,7 @@ register('1.2', {
       }
       const r = base(c);
       if (r.name === 'agreement signed') bare(c);
+      else if (r.name === 'agreement returned') boxed(x1.returned.remarks, BOX.remarks);
       else boxed(x1.executed.ref, BOX.agrRef);
       return r;
     },
