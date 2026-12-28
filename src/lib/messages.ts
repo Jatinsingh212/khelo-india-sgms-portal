@@ -10,8 +10,6 @@ export const M = {
   regTaken: ['This registration cannot sign in: its email address is also used by another account.', 'यह पंजीकरण साइन इन नहीं कर सकता: इसका ईमेल पता किसी अन्य खाते में भी उपयोग हो रहा है।'],
   entity: ['Enter the name of the entity.', 'संस्था का नाम दर्ज करें।'],
   type: ['Select the type of entity.', 'संस्था का प्रकार चुनें।'],
-  pan: ['Enter a valid PAN: 5 letters, 4 digits and a letter.', 'मान्य पैन दर्ज करें: 5 अक्षर, 4 अंक और एक अक्षर।'],
-  cin: ['Enter a valid 21-character CIN or an LLPIN such as AAB-1234, or leave it blank.', 'मान्य 21 अक्षरों का सीआईएन या AAB-1234 जैसा एलएलपीआईएन दर्ज करें, या खाली छोड़ें।'],
   state: ['Select the State or Union Territory.', 'राज्य या केंद्र शासित प्रदेश चुनें।'],
   nodal: ['Enter the name of the Authorised Signatory.', 'अधिकृत हस्ताक्षरकर्ता का नाम दर्ज करें।'],
   desig: ['Enter the designation of the Authorised Signatory.', 'अधिकृत हस्ताक्षरकर्ता का पदनाम दर्ज करें।'],

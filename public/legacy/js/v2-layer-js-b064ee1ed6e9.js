@@ -1965,6 +1965,7 @@
     'view-track': v => {
       const card = $('.track-card', v);
       if (!card) return ['This page shows where an application has reached. Enter your application number, or pick one of yours, and choose Track.'];
+      if (card.classList.contains('ks-trk')) return [`Here is the status of ${speak(txt($('.ks-trk__n', card)).replace(txt($('.ks-trk__n span', card)), '').trim())}, for ${txt($('h2', card))}.`, ...$$('.ks-tl li', card).filter(l => !l.classList.contains('is-next')).map(l => `${txt($('b', l))}${$('.ks-when', l) ? ': ' + txt($('.ks-when', l)) : ''}.`)];
       const out = [`Here is the status of ${speak(txt($('.track-card__id', card)))}, for ${txt($('h2', card))}.`];
       const st = txt($('.stage-badge', card)); if (st) out.push(`Its current status is: ${st.toLowerCase()}.`);
       const done = $$('.progress__step.done', card).length, all = $$('.progress__step', card).length;
@@ -6976,12 +6977,6 @@ window.CIPS_OUTLAY = { '1.2': 460, '1.1': 200, '1.3': 670 };
         are removed (the Hindi audio player was removed in an earlier round). */
   const $ = (s, r) => (r || document).querySelector(s);
   const reduce = () => document.documentElement.classList.contains('v2-calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-  /* ---------- 2. the feature bar ---------- */
-  $$f();
-  function $$f() {
-    document.querySelectorAll('.rv-features .rv-f').forEach(f => { if (f.classList.contains('rv-f--saffron') || f.classList.contains('rv-f--navy')) f.remove(); });
-  }
 
   /* ---------- 1. scrolling turns the ball ---------- */
   const N = 8, STEP = 0.55;   // each Sub-component takes 55% of a screen height of scrolling

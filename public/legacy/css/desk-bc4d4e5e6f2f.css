@@ -129,7 +129,20 @@
   .ks-tl .is-now.is-stop { background: #fbe9e7 !important; box-shadow: inset 0 -3px 0 #b3261e !important; }
   .ks-tl .is-now.is-stop .ks-dot { border-color: #b3261e !important; background: #b3261e !important; }
   .ks-tl .is-now.is-stop b { color: #b3261e !important; }
-  .ks-tl--track { margin: 18px 0 16px !important; }
+  /* Track: the three steps of an application, each a third of the row (the owner, 28 December 2026) */
+  #view-track .track-card.ks-trk { padding: 22px 24px 24px !important; border: 1px solid #d9e0eb !important; border-radius: 4px !important; background: #fff !important; box-shadow: none !important; }
+  #view-track .track-card.ks-trk::before, #view-track .track-card.ks-trk::after { content: none !important; }
+  .ks-trk__h { margin: 0 !important; font-size: 19px !important; line-height: 26px !important; font-weight: 700 !important; color: #162f6a !important; }
+  .ks-trk__n { display: flex !important; flex-wrap: wrap !important; gap: 2px 16px !important; margin: 4px 0 18px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 600 !important; color: #1a1d21 !important; }
+  .ks-trk__n span { font-weight: 400 !important; color: #4d5661 !important; }
+  .ks-tl.ks-tl--three li:nth-child(n) { flex: 1 1 0 !important; padding: 14px 14px 16px !important; text-align: center !important; }
+  .ks-tl--three li::before, .ks-tl--three li::after { top: 32px !important; }
+  .ks-tl--three li::before { right: calc(50% + 26px) !important; }
+  .ks-tl--three li::after { left: calc(50% + 26px) !important; }
+  .ks-tl--three .ks-dot { width: 38px !important; height: 38px !important; margin-bottom: 10px !important; font-size: 16px !important; font-weight: 600 !important; }
+  .ks-tl--three .ks-dot svg { width: 18px !important; height: 18px !important; }
+  .ks-tl--three b { font-size: 16px !important; line-height: 22px !important; }
+  .ks-tl--three .ks-when { margin-top: 2px !important; font-size: 14px !important; line-height: 20px !important; }
   @media screen and (max-width: 1180px) { .ks-tl li { padding-left: 4px !important; padding-right: 4px !important; } }
   .ks-way { margin: 12px 0 16px !important; }
   .ks-nth { display: none !important; font-style: normal !important; font-weight: 400 !important; color: #4d5661 !important; }
@@ -270,6 +283,8 @@
   #appDetailModal .v3-docstbl :is(.v3-docstbl__no, .v3-docstbl__file) { display: none !important; }
   #appDetailModal .v3-docstbl .v3-docstbl__req, #appDetailModal .v3-docstbl thead th:nth-child(2) { width: auto !important; padding-left: 16px !important; }
   #appDetailModal:not([data-mark]) .v3-docstbl .v3-docstbl__mk { display: none !important; }
+  #appDetailModal .v3-docstbl tbody tr.v3-docstbl__grp { background: #162f6a !important; }      /* Certification and Testing: the claim under a blue heading of its own */
+  #appDetailModal .v3-docstbl .v3-docstbl__grp > th.v3-docstbl__req { font-size: 15px !important; font-weight: 700 !important; color: #fff !important; }
   #appDetailModal .v3-docstbl .v3-docstbl__act { width: 116px !important; padding-right: 16px !important; text-align: right !important; }
   #appDetailModal .v3-docstbl .v3-docstbl__mk { width: 196px !important; padding-right: 16px !important; text-align: right !important; }
   #appDetailModal .v3-docstbl .v3-doc-st { display: none !important; }
@@ -710,6 +725,10 @@
     .ks-tl .ks-dot { grid-column: 1 !important; grid-row: 1 / span 2 !important; margin: 0 !important; }
     .ks-tl b, .ks-tl .ks-when { grid-column: 2 !important; }
     .ks-tl b:last-child { grid-row: 1 / span 2 !important; }
+    .ks-tl.ks-tl--three li:nth-child(n) { grid-template-columns: 38px minmax(0, 1fr) !important; padding: 11px 10px !important; text-align: left !important; }
+    .ks-tl--three li::before, .ks-tl--three li::after { left: 28px !important; }
+    .ks-tl--three li::before { bottom: calc(50% + 21px) !important; right: auto !important; }
+    .ks-tl--three li::after { top: calc(50% + 21px) !important; }
     .ks-tl .is-now { box-shadow: inset 3px 0 0 #e8963a !important; }
     .ks-tl .is-now.is-stop { box-shadow: inset 3px 0 0 #b3261e !important; }
     .ks-way { position: relative !important; }

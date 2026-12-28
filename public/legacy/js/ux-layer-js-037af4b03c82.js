@@ -1462,16 +1462,6 @@
   const VIEW_ART = { about: 'hero', faqs: 'help', help: 'help', grievance: 'help', grievances: 'help', contact: 'contact', feedback: 'contact', guidelines: 'docs', terms: 'docs', privacy: 'docs', copyright: 'docs', hyperlinking: 'docs', policies: 'docs', sitemap: 'docs', accessibility: 'docs', apply: 'apply', track: 'track', myapps: 'track', dashboard: 'dash' };
   const pageArt = kind => kind === 'hero' ? HERO.replace('class="rv-hero"', 'class="rv-page-art rv-page-art--hero"') : svg('rv-page-art', '0 0 300 200', `<circle cx="150" cy="100" r="96" fill="#fff" opacity=".07"/>` + depth(PAGE[kind], 300, 200, true));
 
-  /* ---------- the feature strip under the home banner ---------- */
-  const ICO = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
-  const FEATURES = [
-    [ICO('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8 10l3 3 5-5"/>'), 'Apply Online', 'ऑनलाइन आवेदन', 'rv-f--blue', 'apply'],
-    [ICO('<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>'), 'Track Application', 'आवेदन ट्रैक करें', 'rv-f--green', 'track'],
-    [ICO('<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 4-3 8-6 9"/><path d="M13 21l4-9 4 9M14.5 18h5"/>'), 'In English and Hindi, with Hindi audio', 'हिन्दी और अंग्रेज़ी में, हिन्दी ऑडियो सहित', 'rv-f--saffron', ''],
-    [ICO('<circle cx="12" cy="4.5" r="2"/><path d="M5 8l7 1.5L19 8M12 9.5V14l-3.5 7M12 14l3.5 7"/>'), 'Works with screen readers and keyboards', 'स्क्रीन रीडर और कीबोर्ड से उपयोग योग्य', 'rv-f--navy', '']
-  ];
-  const strip = `<div class="rv-features" data-rv="features"><div class="container"><ul class="rv-features__list">${FEATURES.map(([i, en, hi, c, go]) => go ? `<li class="rv-f rv-f--has-link ${c}"><a class="rv-f__link" href="#/${go}" data-v3go="${go}"><span class="rv-f__ico">${i}</span><span class="rv-f__txt"><span class="rv-en" lang="en">${en}</span><span class="rv-hi" lang="hi">${hi}</span></span></a></li>` : `<li class="rv-f ${c}"><span class="rv-f__ico">${i}</span><span class="rv-f__txt"><span class="rv-en" lang="en">${en}</span><span class="rv-hi" lang="hi">${hi}</span></span></li>`).join('')}</ul></div></div>`;
-
   /* ---------- the call to action ---------- */
   const CTA = svg('rv-cta-art', '0 0 260 170', `<circle cx="140" cy="90" r="80" fill="#fff" opacity=".07"/>
     <rect x="44" y="22" width="172" height="112" rx="10" fill="#fff"/><rect x="56" y="34" width="148" height="88" rx="4" fill="${C.pale}"/>
@@ -1485,7 +1475,6 @@
     if (!top) return;
     const hero = top.querySelector('.home-hero');
     if (hero && !hero.querySelector('.rv-hero')) { hero.insertAdjacentHTML('beforeend', `<div class="rv-hero-wrap">${HERO}</div>`); top.classList.add('rv-has-hero'); }
-    if (!document.querySelector('[data-rv="features"]')) top.insertAdjacentHTML('afterend', strip);
     const cta = document.querySelector('.home-cta__box');
     if (cta && !cta.querySelector('.rv-cta-art')) { cta.insertAdjacentHTML('beforeend', CTA); cta.classList.add('rv-has-art'); }
   }

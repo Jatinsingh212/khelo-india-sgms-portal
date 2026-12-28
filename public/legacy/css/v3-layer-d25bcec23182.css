@@ -837,21 +837,6 @@ html:not(.v2-work) body .page-head.rv-has-art .container > * {
   max-width: 780px;
 }
 
-/* 4. Feature strip under Home hero: crisp flat institutional box */
-html body .rv-features .rv-features__list {
-  border-radius: 3px !important;
-  border: 1px solid #d3dbe6 !important;
-  box-shadow: 0 2px 6px rgba(10, 31, 68, .08) !important;
-  background: #ffffff !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-html body .rv-f__ico {
-  border-radius: 3px !important;
-  box-shadow: none !important;
-  border: 1px solid #d3dbe6 !important;
-}
-
 /* 5. Home Introduction, Scheme Snapshot & Sub-components cards: plain canvas, crisp institutional cards */
 html body .v3-dash {
   background: #f4f6f9 !important;
@@ -1201,7 +1186,7 @@ html body #view-home .home-top .spin-hero {
 }
 html body #view-home .home-top.spin-on {
   padding-top: 46px !important;
-  padding-bottom: 66px !important;
+  padding-bottom: 46px !important;
 }
 html body #view-home .home-top .home-hero {
   display: block !important;
@@ -1219,7 +1204,7 @@ html body #view-home .home-top .hero-card .hero-card__sub {
 @media (max-width: 960px) {
   html body #view-home .home-top.spin-on {
     padding-top: 32px !important;
-    padding-bottom: 52px !important;
+    padding-bottom: 32px !important;
   }
 }
 
@@ -3778,51 +3763,6 @@ html body #appDetailModal .v3-cw.v3-cw--life .r36-claimform.v3-cacc fieldset.v3-
 html body #view-contact .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 @media (max-width: 720px) { html body #view-contact .contact-grid { grid-template-columns: 1fr !important; } }
 
-/* Home hero Apply Online / Track Application clickable action links + crisp straight divider */
-html body .rv-features .rv-features__list {
-  overflow: hidden !important;
-  padding: 0 !important;
-  gap: 0 !important;
-}
-html body .rv-features .rv-f.rv-f--has-link {
-  padding: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-html body .rv-features .rv-f + .rv-f {
-  box-shadow: none !important;
-  border-left: 1px solid #d3dbe6 !important;
-  border-radius: 0 !important;
-}
-html body .rv-features .rv-f__link {
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  width: 100% !important;
-  height: 100% !important;
-  padding: 14px 20px !important;
-  color: inherit !important;
-  text-decoration: none !important;
-  cursor: pointer !important;
-  box-sizing: border-box !important;
-}
-html body .rv-features .rv-f--blue .rv-f__link:hover {
-  background: #f2f6fd !important;
-}
-html body .rv-features .rv-f--green .rv-f__link:hover {
-  background: #f1f8f3 !important;
-}
-html body .rv-features .rv-f__link:focus-visible {
-  outline: 2px solid #0e2859 !important;
-  outline-offset: -2px !important;
-}
-@media (max-width: 640px) {
-  html body .rv-features .rv-f__link {
-    padding: 12px 10px !important;
-    gap: 9px !important;
-  }
-}
-
 /* Sub-component details: keep the blue title panel fixed while scrolling */
 html body #view-info[data-v3sub="1"] .page-head.v3-head {
   position: sticky !important;
@@ -4058,3 +3998,84 @@ html body .v3-rvd__f li + li { margin-top: 4px; }
 .v3-rvd__s { flex: none; color: var(--v3-muted); font-size: 13px; white-space: nowrap; }
 .v3-rvd__none { color: var(--v3-muted); }
 @media (max-width: 600px) { html body .v3-rvd ol > li { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- the owner's list of 28 December 2026 ---------- */
+/* Home: the Incentives and the Interventions, straight after the introduction; names only, nothing to press */
+html body .v3-pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; background: #fff; border: 1px solid #d3dbe6; border-radius: 4px; }
+html body .v3-pillars > section { min-width: 0; padding: 20px 28px 22px; }
+html body .v3-pillars > section + section { border-left: 1px solid #e2e8f0; }
+html body .v3-pillars .v3-pillars__h { margin: 0 0 4px !important; padding: 0 0 8px !important; font-size: 19px !important; line-height: 1.35 !important; font-weight: 700 !important; color: #0e2859 !important; border-bottom: 1px solid #b8c4d4 !important; }
+html body .v3-pillars ul { margin: 0; padding: 0; list-style: none; }
+html body .v3-pillars li { margin: 0; padding: 11px 0; font-size: 16px; line-height: 1.45; color: #1a1d21; border-bottom: 1px solid #edf1f6; }
+html body .v3-pillars li:last-child { padding-bottom: 0; border-bottom: 0; }
+@media (max-width: 760px) {
+  html body .v3-pillars { grid-template-columns: minmax(0, 1fr); }
+  html body .v3-pillars > section { padding: 16px 16px 18px; }
+  html body .v3-pillars > section + section { border-left: 0; border-top: 1px solid #d3dbe6; }
+}
+/* Home: the leadership and the Secretary's message, in the measures of kheloindia.gov.in */
+html body .v3-leads { padding: 48px 0 56px; background: #fff; }
+html body .v3-lead__k { margin: 0; text-align: center; text-transform: uppercase; font-size: 16px; line-height: 1.5; font-weight: 600; color: #ff6600; }
+html body .v3-leads h2.v3-lead__h { margin: 4px 0 0 !important; padding: 0 !important; border: 0 !important; text-align: center; font-size: 40px !important; line-height: 1.2 !important; font-weight: 600 !important; letter-spacing: 0; color: #212121 !important; }
+html body .v3-lead { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 44px 0 0; padding: 0; list-style: none; }
+html body .v3-lead__c { position: relative; margin: 0; aspect-ratio: 397 / 504; overflow: hidden; border: 1px solid #e3e3e8; border-radius: 12px; background: #fff; }
+html body .v3-lead__c::before { content: ""; position: absolute; left: 0; right: 0; bottom: 21.4%; top: 17.3%; background: #fff0e5; }
+html body .v3-lead__c--um::before { top: 30.6%; background: #e5f0ff; }
+html body .v3-lead__c--ms::before { top: 44.8%; background: #f6e2fd; }
+html body .v3-lead__c > img { position: absolute; left: 50%; bottom: 21.4%; width: 90%; height: auto; max-width: none; max-height: 80%; transform: translateX(-50%); object-fit: contain; object-position: bottom; }
+html body .v3-lead__c--um > img { width: 66%; }
+html body .v3-lead__c--ms > img { width: 54%; }
+html body .v3-lead__t { position: absolute; left: 0; right: 0; bottom: 0; height: 21.4%; box-sizing: border-box; padding: 12px 12px 0; text-align: center; background: #fff; }
+html body .v3-lead__t h3 { margin: 0; font-size: 18px; line-height: 28px; font-weight: 600; text-transform: uppercase; color: #ff6600; }
+html body .v3-lead__t p { margin: 0; font-size: 14px; line-height: 20px; text-transform: uppercase; color: #2f2f37; }
+html body .v3-sec { position: relative; display: flex; align-items: center; gap: 64px; box-sizing: border-box; min-height: 172px; margin: 44px 0 0; padding: 12px 280px 12px 56px; overflow: hidden; border-radius: 12px; background: #fffbe6; }
+html body .v3-sec__l { position: absolute; right: 0; top: 75px; width: 247px; height: 226px; max-width: none; object-fit: contain; object-position: top; pointer-events: none; }
+html body .v3-sec__p { position: absolute; right: 40px; bottom: 0; width: auto; height: 150px; max-width: none; object-fit: contain; object-position: bottom; }
+html body .v3-sec__m { display: flex; align-items: flex-start; gap: 16px; flex: 0 1 auto; min-width: 0; }
+html body .v3-sec__q { flex: none; width: 40px; height: 40px; opacity: .3; }
+html body .v3-sec h3 { margin: 0 0 8px; font-size: 24px; line-height: 32px; font-weight: 600; color: #ad6800; }
+html body .v3-sec blockquote { max-width: 400px; margin: 0; padding: 0; border: 0; background: none; font-size: 14px; line-height: 1.5; font-style: italic; color: #2f2f37; }
+html[lang="hi"] body .v3-sec blockquote { font-style: normal; }
+html body .v3-sec__w { position: relative; flex: none; padding-left: 64px; }
+html body .v3-sec__w::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 125px; transform: translateY(-50%); background: #e7d9a8; }
+html body .v3-sec__w p { margin: 0; font-size: 16px; line-height: 24px; color: #2f2f37; }
+html body .v3-sec__w .v3-sec__n { margin: 0 0 4px; font-size: 20px; line-height: 28px; font-weight: 600; color: #ad6800; }
+@media (max-width: 1180px) { html body .v3-sec { gap: 32px; padding-left: 32px; } html body .v3-sec__w { padding-left: 32px; } }
+@media (max-width: 1023px) {
+  html body .v3-leads h2.v3-lead__h { font-size: 36px !important; }
+  html body .v3-sec { display: grid; grid-template-columns: 75px minmax(0, 1fr); gap: 0 14px; min-height: 0; padding: 16px; }
+  html body .v3-sec__l { display: none; }
+  html body .v3-sec__m { grid-column: 1 / -1; gap: 10px; margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid #e7d9a8; }
+  html body .v3-sec__q { width: 24px; height: 24px; opacity: .6; }
+  html body .v3-sec h3 { margin: 0 0 6px; font-size: 16px; line-height: 24px; }
+  html body .v3-sec blockquote { max-width: none; }
+  html body .v3-sec__p { position: static; grid-column: 1; grid-row: 2; width: 75px; height: 75px; border-radius: 50%; object-fit: cover; object-position: center; }
+  html body .v3-sec__w { grid-column: 2; grid-row: 2; align-self: center; padding: 0; }
+  html body .v3-sec__w::before { content: none; }
+  html body .v3-sec__w p { font-size: 13px; line-height: 19px; }
+  html body .v3-sec__w .v3-sec__n { margin: 0 0 2px; font-size: 15px; line-height: 22px; }
+}
+@media (max-width: 860px) { html body .v3-lead { gap: 16px; } html body .v3-lead__t { padding: 8px 6px 0; } html body .v3-lead__t h3 { font-size: 15px; line-height: 22px; } html body .v3-lead__t p { font-size: 12px; line-height: 16px; } }
+@media (max-width: 639px) {
+  html body .v3-leads { padding: 36px 0 40px; }
+  html body .v3-lead__k { font-size: 14px; }
+  html body .v3-leads h2.v3-lead__h { font-size: 30px !important; }
+  html body .v3-lead { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 28px; }
+  html body .v3-lead__t { padding: 12px 12px 0; }
+  html body .v3-lead__t h3 { font-size: 16px; line-height: 28px; }
+  html body .v3-lead__t p { font-size: 13px; line-height: 20px; }
+  html body .v3-sec { margin-top: 28px; }
+}
+/* Certification and Testing: the claim, in a panel of its own with a blue heading, wherever the applicant or an official meets it */
+html body .v3-apsec.v3-apsec--claim { padding: 0; overflow: hidden; border-color: #162f6a; }
+html body .v3-apsec.v3-apsec--claim > h3 { margin: 0; padding: 12px 16px; background: #162f6a; color: #fff !important; }
+html body .v3-apsec.v3-apsec--claim > div { padding: 14px 16px 2px; }
+html body .v3-apsec.v3-apsec--claim > div > p { margin: 0 0 10px; }
+html body .v3-rvd.v3-rvd--claim { overflow: hidden; border-color: #162f6a; }
+html body .v3-rvd--claim .v3-rvd__h { background: #162f6a; }
+html body .v3-rvd--claim .v3-rvd__h h3, html body .v3-rvd--claim .v3-rvd__h .v3-linkbtn { color: #fff !important; }
+/* Scheme Guidelines: name, what it supports, the Guidelines and Details in one compact table */
+@media (min-width: 761px) {
+  html body .v3-gl th:first-child { width: 27%; }
+  html body .v3-gl .v3-gl__pdf, html body .v3-gl .v3-actions { white-space: nowrap; }
+}

@@ -10,7 +10,7 @@ import { audit } from './audit';
 import { clean } from './clean';
 
 const T = schema;
-const DOCS: [string, string, string][] = [['pan', 'PAN of the entity', 'संस्था का पैन'], ['auth', 'Board Resolution or Authorisation Letter', 'बोर्ड संकल्प या प्राधिकार पत्र'], ['inc', 'Certificate of Incorporation or Registration', 'निगमन या पंजीकरण प्रमाणपत्र']];
+const DOCS: [string, string, string][] = [['auth', 'Board Resolution or Authorisation Letter', 'बोर्ड संकल्प या प्राधिकार पत्र']];
 const MAXMB = 5, MAXFILES = 10;
 const lower = (s: unknown) => String(s || '').trim().toLowerCase();
 const fy = () => { const d = new Date(), y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-${String(y + 1).slice(2)}`; };
@@ -26,7 +26,7 @@ async function emailTaken(email: string, regId: string | null) {
 
 export async function submitRegistration(who: Who, b: any) {
   const f = {
-    entity: String(b.entity || '').trim(), type: String(b.type || ''), pan: String(b.pan || '').trim().toUpperCase(), cin: String(b.cin || '').trim().toUpperCase(),
+    entity: String(b.entity || '').trim(), type: String(b.type || ''),
     state: String(b.state || ''), nodal: String(b.nodal || '').trim(), desig: String(b.desig || '').trim(), email: String(b.email || '').trim(), mobile: String(b.mobile || '').trim(), decl: b.decl === true
   };
   const id0: string | null = b.id ? String(b.id) : null;
@@ -40,8 +40,6 @@ export async function submitRegistration(who: Who, b: any) {
   const E: Record<string, Msg> = {};
   if (f.entity.length < 3) E.v3rEntity = M.entity;
   if (!REG_TYPES.some(t => t[1] === f.type)) E.v3rType = M.type;
-  if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(f.pan)) E.v3rPan = M.pan;
-  if (f.cin && !/^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/.test(f.cin) && !/^[A-Z]{3}-[0-9]{4}$/.test(f.cin)) E.v3rCin = M.cin;
   if (!STATES.includes(f.state)) E.v3rState = M.state;
   if (f.nodal.length < 3) E.v3rNodal = M.nodal;
   if (!f.desig) E.v3rDesig = M.desig;
@@ -55,7 +53,7 @@ export async function submitRegistration(who: Who, b: any) {
     else if (id0 && f.mobile !== existing.mobile) E.v3rMob = M.regExists;
   }
 
-  /* the three PDFs: each must have reached the portal from this visitor, be a PDF and at most 5 MB */
+  /* the document asked for: it must have reached the portal from this visitor, be a PDF and at most 5 MB */
   const given: any[] = Array.isArray(b.docs) ? b.docs : [];
   const docs: any[] = [], fileKeys: string[] = [];
   /* a document may be more than one file (the owner, 24 December 2026): the others are in its `more`, checked in the same way */
@@ -90,7 +88,9 @@ export async function submitRegistration(who: Who, b: any) {
     let rec: any;
     if (existing) {
       const [row] = await tx.select().from(T.registrations).where(eq(T.registrations.id, existing.id)).for('update');
-      rec = { ...(row.record as any), entity: f.entity, type: f.type, pan: f.pan, cin: f.cin, state: f.state, nodal: f.nodal, desig: f.desig, email: f.email, mobile: f.mobile, docs, status: 'pending', remarks: '' };
+      /* PAN, CIN and the documents asked for before 28 December 2026 stay with a registration that has them */
+      const before = ((row.record as any).docs || []).filter((o: any) => !DOCS.some(d => d[0] === o.key));
+      rec = { ...(row.record as any), entity: f.entity, type: f.type, state: f.state, nodal: f.nodal, desig: f.desig, email: f.email, mobile: f.mobile, docs: [...docs, ...before], status: 'pending', remarks: '' };
       rec.history = [...((row.record as any).history || []), { at: now, by: f.nodal, action: 'Resubmitted after correction' }];
       rec = clean(rec);                                  /* kept as the screens read it (lib/clean.ts) */
       await tx.update(T.registrations).set({ ...columns(rec), version: row.version + 1 }).where(eq(T.registrations.id, rec.id));
@@ -99,7 +99,7 @@ export async function submitRegistration(who: Who, b: any) {
       const key = 'REG/' + fy();
       const res = await tx.execute(sql`insert into counters (key, value) values (${key}, 1) on conflict (key) do update set value = counters.value + 1 returning value`);
       const id = `KISGMS/REG/${fy()}/${String(Number((res as any).rows[0].value)).padStart(4, '0')}`;
-      rec = clean({ id, entity: f.entity, type: f.type, pan: f.pan, cin: f.cin, state: f.state, nodal: f.nodal, desig: f.desig, email: f.email, mobile: f.mobile, docs, status: 'pending', remarks: '', submittedAt: now, history: [{ at: now, by: f.nodal, action: 'Registration submitted' }] });
+      rec = clean({ id, entity: f.entity, type: f.type, state: f.state, nodal: f.nodal, desig: f.desig, email: f.email, mobile: f.mobile, docs, status: 'pending', remarks: '', submittedAt: now, history: [{ at: now, by: f.nodal, action: 'Registration submitted' }] });
       await tx.insert(T.registrations).values({ id, ...columns(rec), submittedAt: new Date(now) });
     }
     for (const k of fileKeys) await tx.update(T.files).set({ registrationId: rec.id }).where(eq(T.files.key, k));
@@ -110,7 +110,7 @@ export async function submitRegistration(who: Who, b: any) {
 }
 
 const columns = (r: any) => ({
-  entity: r.entity, kind: r.type, pan: r.pan, cin: r.cin || null, state: r.state, signatory: r.nodal, designation: r.desig,
+  entity: r.entity, kind: r.type, pan: r.pan || '', cin: r.cin || null, state: r.state, signatory: r.nodal, designation: r.desig,
   email: r.email, mobile: r.mobile, status: r.status, remarks: r.remarks || '', record: r, updatedAt: new Date()
 });
 

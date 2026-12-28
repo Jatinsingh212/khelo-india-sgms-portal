@@ -871,8 +871,26 @@
     m.classList.add('open');
   };
 
-  /* Track gives an application the same status and the same stages as My Applications */
-  const tracked = () => { const box = el('trackResult'), c = box && $('.track-card__id', box), b = c && $('.track-card__head > .stage-badge, .track-card__head > .ks-tag', box), a = b && K.apps().find(x => x.id === idOf(c.textContent.trim())); if (!a) return; b.outerHTML = tag(a); const p = $('.progress, .ks-tl', box); if (p) p.outerHTML = stageList(a, 'ks-tl--track'); };
+  /* Track shows an applicant one row of three steps and nothing else (the owner, 28 December 2026): submitted, under process
+     with the date of the last action, approved or rejected. The full stages stand in My Applications. */
+  const three = a => {
+    const h = (a.history || []).filter(x => x.at), shut = a.stage === 'rejected', yes = a.stage === 'sanctioned', dec = yes ? (stagesOf(a).find(s => s.k === 'dec') || {}).at || '' : shut ? lastAt(a) : '';
+    const work = h.slice(1).filter(x => !dec || new Date(x.at) < new Date(dec)).pop(), lap = (a.life || {}).lapsed;
+    return [
+      { s: 'done', n: T('Application Submitted', 'आवेदन जमा किया गया'), d: fmtDay(a.submittedAt) },
+      { s: yes || shut ? 'done' : 'now', tone: a.deficiency ? 'back' : '', n: T('Application Under Process', 'आवेदन प्रक्रिया में'),
+        d: yes || shut ? fmtDay(work ? work.at : a.submittedAt) : a.deficiency ? T(`Returned to you on ${fmtDay(lastAt(a))}. Correct it in My Applications.`, `${fmtDay(lastAt(a))} को आपको लौटाया गया। मेरे आवेदन में सुधार करें।`)
+          : work ? T(`Updated on ${fmtDay(work.at)}`, `${fmtDay(work.at)} को अद्यतन`) : T(`Since ${fmtDay(a.submittedAt)}`, `${fmtDay(a.submittedAt)} से`) },
+      { s: yes ? 'done' : shut ? 'now' : '', tone: shut ? 'stop' : '', n: yes ? T('Application Approved', 'आवेदन अनुमोदित') : shut ? T('Application Rejected', 'आवेदन अस्वीकृत') : T('Application Approved / Rejected', 'आवेदन अनुमोदित / अस्वीकृत'),
+        d: yes && lap ? T(`${fmtDay(dec)}. The approval lapsed on ${fmtDay(lap.at)}.`, `${fmtDay(dec)}। अनुमोदन ${fmtDay(lap.at)} को व्यपगत हुआ।`) : dec ? fmtDay(dec) : '' }
+    ];
+  };
+  const tracked = () => {
+    const c = $('#trackResult .track-card'), i = c && $('.track-card__id', c), a = i && K.apps().find(x => x.id === idOf(i.textContent.trim())); if (!a) return;
+    c.className = 'track-card ks-trk';
+    c.innerHTML = `<h2 class="ks-trk__h">${nameOf(a.code)}</h2><p class="ks-trk__n">${esc(refOf(a.id))}<span>${typed(a.entityName)}</span></p>
+      <ol class="ks-tl ks-tl--three" aria-label="${T('Status of this application', 'इस आवेदन की स्थिति')}">${three(a).map((s, n) => `<li class="${s.s ? 'is-' + s.s : 'is-next'}${s.tone ? ' is-' + s.tone : ''}"${s.s === 'now' ? ' aria-current="step"' : ''}><i class="ks-dot" aria-hidden="true">${DOT[s.tone || s.s] || n + 1}</i><b>${s.n}</b>${s.d ? `<span class="ks-when">${s.d}</span>` : ''}</li>`).join('')}</ol>`;
+  };
 
   /* ================= clicks and fields ================= */
   document.addEventListener('click', e => {

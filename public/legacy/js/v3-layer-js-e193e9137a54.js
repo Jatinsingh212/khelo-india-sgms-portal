@@ -659,14 +659,6 @@ try {
   const SHOW_ABBR = false;
   const LETTERS = { '1.1': 'SGMZ', '1.2': 'AIS', '1.3': 'TLI', '1.4': 'ECS', '2.1': 'TCS', '2.2': 'RSD', '2.3': 'SSU', '2.4': 'BOS' };
   const ABBR = {}; CODES.forEach(c => { ABBR[c] = SHOW_ABBR ? LETTERS[c] : ''; });
-  /* the short names: a Sub-component page's heading, the path above it and the row of the other Sub-components */
-  const SHORT = {
-    '1.1': ['Manufacturing Zones', 'विनिर्माण क्षेत्र'], '1.2': ['Anchor Investment', 'एंकर निवेश'],
-    '1.3': ['Turnover Linked Support', 'टर्नओवर से जुड़ी सहायता'], '1.4': ['Existing Clusters', 'मौजूदा क्लस्टर'],
-    '2.1': ['Certification and Testing', 'प्रमाणन और परीक्षण'], '2.2': ['Research and Skill Development', 'अनुसंधान और कौशल विकास'],
-    '2.3': ['Start-ups', 'स्टार्ट-अप'], '2.4': ['Branding and Outreach', 'ब्रांडिंग और आउटरीच']
-  };
-  const short = code => (SHORT[code] ? T(SHORT[code][0], SHORT[code][1]) + (ABBR[code] ? ' (' + ABBR[code] + ')' : '') : String(code || ''));
   /* readable page addresses, for example #/scheme/existing-clusters. The older ones with a number still open. */
   const SLUG = { '1.1': 'manufacturing-zones', '1.2': 'anchor-investment', '1.3': 'turnover-linked-support', '1.4': 'existing-clusters',
     '2.1': 'certification-and-testing', '2.2': 'research-and-skill-development', '2.3': 'start-ups', '2.4': 'branding-and-outreach' };
@@ -696,10 +688,8 @@ try {
   const CALLS = ['Calls for Proposals', 'प्रस्ताव आमंत्रण'];
   /* the Scheme Information pages, in the order of the menu ("Support by Sub-component" removed by the owner, 22 December 2026) */
   const INFO = [
+    /* one page for the eight Sub-components and their Operational Guidelines; '#/info/components' opens it too (the owner, 28 December 2026) */
     { slug: 'guidelines', en: 'Scheme Guidelines', hi: 'स्कीम दिशानिर्देश',
-      den: 'The Operational Guidelines of each Sub-component, with their Annexures.',
-      dhi: 'प्रत्येक उप-घटक के परिचालन दिशानिर्देश, उनके अनुलग्नकों सहित।' },
-    { slug: 'components', en: 'Sub-components', hi: 'उप-घटक',
       den: 'The two Components and eight Sub-components through which the Scheme gives support.',
       dhi: 'वे दो घटक और आठ उप-घटक जिनके माध्यम से स्कीम सहायता देती है।' },
     { slug: 'process', en: 'Registration and Application Process', hi: 'पंजीकरण और आवेदन प्रक्रिया',
@@ -770,14 +760,15 @@ try {
   /* sample data saved before the codes were swapped is made again, once */
   ready(() => { try { if (localStorage.getItem('cipsV3Codes') !== 'sgmz-first') { if (localStorage.getItem('cipsDemo') === '1' && window.loadDemoData) window.loadDemoData(true); localStorage.setItem('cipsV3Codes', 'sgmz-first'); } } catch (e) {} });
 
-  window.KV3 = { $, $$, esc, hi, T, B, say, after, ready, sess, comps, CODES, apps, spec, fmtDay, ABBR, title, short, codeOf, SUPPORT, INFO, NEWS, go, href, cardTables, errLink };
+  window.KV3 = { $, $$, esc, hi, T, B, say, after, ready, sess, comps, CODES, apps, spec, fmtDay, ABBR, title, codeOf, SUPPORT, INFO, NEWS, go, href, cardTables, errLink };
 })();
 
 (() => {
   /* Version 3: the texts of the public pages, each as [English, Hindi]:
      - about, what: what each Sub-component does, in our own words;
-     - features, benefits, who: its features, its benefits and who may apply;
-     - cond: five main conditions of each Sub-component, in plain words, from its latest Operational Guidelines.
+     - features, benefits: word for word as in the Department's presentation of the Scheme (the owner, 28 December 2026): not to be
+       reworded, and shown exactly as they stand here;
+     - who: who may apply.
      No numbers of the Sub-components, no amounts and no paragraph numbers. */
   window.KV3_TEXT = {
     '1.1': {
@@ -786,22 +777,22 @@ try {
       what: ['Developing zones where sports goods units, suppliers and common facilities work side by side, mainly in industrial parks that already exist.',
         'ऐसे क्षेत्रों का विकास जहां खेल सामग्री इकाइयां, आपूर्तिकर्ता और साझा सुविधाएं साथ-साथ काम करें, मुख्यतः पहले से मौजूद औद्योगिक पार्कों में।'],
       features: [
-        ['Brings sports goods manufacturers and their suppliers together in one place, so that the industry grows as a cluster.',
-          'खेल सामग्री निर्माताओं और उनके आपूर्तिकर्ताओं को एक ही स्थान पर लाता है, ताकि उद्योग एक क्लस्टर के रूप में बढ़े।'],
-        ['Shared facilities for testing, design, tooling and training, alongside the ready sheds, utilities and worker housing of the industrial park.',
-          'परीक्षण, डिज़ाइन, टूलिंग और प्रशिक्षण की साझा सुविधाएं, साथ में औद्योगिक पार्क के तैयार शेड, उपयोगिताएं और कामगारों के आवास।'],
-        ['Covers sports equipment under HS Code 9506 and other sports goods, such as sports footwear and wearables.',
-          'एचएस कोड 9506 के खेल उपकरण और अन्य खेल सामग्री, जैसे खेल के जूते और पहनने योग्य उपकरण, शामिल हैं।']
+        ['Encourages cluster-based industrial growth for sports goods through co-location of manufacturers and allied units.',
+          'निर्माताओं और सहायक इकाइयों को एक साथ स्थापित कर खेल सामग्री के लिए क्लस्टर आधारित औद्योगिक विकास को प्रोत्साहित करता है।'],
+        ['Supports investment in trunk infrastructure, plug-and-play industrial sheds, worker accommodation, common service facilities and other shared utilities.',
+          'ट्रंक अवसंरचना, प्लग-एंड-प्ले औद्योगिक शेड, कामगार आवास, सामान्य सुविधा सेवाओं और अन्य साझा उपयोगिताओं में निवेश को सहायता देता है।'],
+        ['Covers all eligible products under ITC (HS) Code 9506 and other goods like sports footwear, wearables, etc.',
+          'आईटीसी (एचएस) कोड 9506 के सभी पात्र उत्पाद तथा खेल के जूते, पहनने योग्य उपकरण आदि अन्य सामग्री शामिल हैं।']
       ],
       benefits: [
-        ['Infrastructure that is ready to use lowers the initial cost and lets production start sooner.',
-          'उपयोग के लिए तैयार अवसंरचना से शुरुआती लागत घटती है और उत्पादन जल्दी शुरू होता है।'],
-        ['Having suppliers close by cuts transport costs and builds local supply chains.',
-          'आपूर्तिकर्ता पास होने से परिवहन की लागत घटती है और स्थानीय आपूर्ति श्रृंखला बनती है।'],
-        ['Shared utilities, common facilities and worker housing raise productivity and make it easier to do business.',
-          'साझा उपयोगिताओं, सामान्य सुविधाओं और कामगारों के आवास से उत्पादकता बढ़ती है और कारोबार करना आसान होता है।'],
-        ['Large integrated zones attract Indian and foreign investors and create jobs.',
-          'बड़े एकीकृत क्षेत्र भारतीय और विदेशी निवेशकों को आकर्षित करते हैं और रोज़गार पैदा करते हैं।']
+        ['Plug-and-play infrastructure lowers upfront capital costs and shortens the time to start production.',
+          'प्लग-एंड-प्ले अवसंरचना से शुरुआती पूंजीगत लागत घटती है और उत्पादन शुरू होने का समय कम होता है।'],
+        ['Co-location with suppliers and allied units cuts logistics costs and builds local supply chains.',
+          'आपूर्तिकर्ताओं और सहायक इकाइयों के साथ होने से लॉजिस्टिक्स लागत घटती है और स्थानीय आपूर्ति श्रृंखला बनती है।'],
+        ['Shared utilities, common facilities and worker housing raise productivity and ease of doing business.',
+          'साझा उपयोगिताओं, सामान्य सुविधाओं और कामगार आवास से उत्पादकता और कारोबार की सुगमता बढ़ती है।'],
+        ['Large integrated zones attract domestic and global investors and create jobs at scale.',
+          'बड़े एकीकृत क्षेत्र घरेलू और वैश्विक निवेशकों को आकर्षित करते हैं और बड़े पैमाने पर रोज़गार पैदा करते हैं।']
       ],
       who: [
         ['State Industrial Development Corporations', 'राज्य औद्योगिक विकास निगम'],
@@ -809,18 +800,6 @@ try {
         ['Private Industrial Estate Developers', 'निजी औद्योगिक एस्टेट डेवलपर'],
         ['Consortiums and Joint Ventures registered in India', 'भारत में पंजीकृत कंसोर्टियम और संयुक्त उद्यम'],
         ['Special Purpose Vehicles and Project Companies', 'विशेष प्रयोजन वाहन और परियोजना कंपनियां']
-      ],
-      cond: [
-        ['The applicant has the technical, managerial, operational and financial capacity to develop and run the zone.',
-          'आवेदक के पास क्षेत्र को विकसित करने और चलाने की तकनीकी, प्रबंधकीय, परिचालन और वित्तीय क्षमता हो।'],
-        ['The land is at least 300 acres, under the BHAVYA Scheme, the National Industrial Corridor Development Programme or another existing industrial framework of the Central or a State Government.',
-          'भूमि कम से कम 300 एकड़ हो, और भव्य स्कीम, राष्ट्रीय औद्योगिक गलियारा विकास कार्यक्रम या केंद्र या राज्य सरकार के किसी अन्य मौजूदा औद्योगिक ढांचे के अंतर्गत हो।'],
-        ['At least 60% of the land is set aside for sports goods manufacturing and the other main activities of the zone.',
-          'भूमि का कम से कम 60% भाग खेल सामग्री विनिर्माण और क्षेत्र की अन्य मुख्य गतिविधियों के लिए रखा गया हो।'],
-        ['A private developer, and every member of a consortium or joint venture, is registered in India. A consortium names a Lead Member, and a Chartered Accountant certifies the required net worth.',
-          'निजी डेवलपर, और कंसोर्टियम या संयुक्त उद्यम का हर सदस्य, भारत में पंजीकृत हो। कंसोर्टियम एक लीड सदस्य नामित करे, और आवश्यक नेट वर्थ चार्टर्ड अकाउंटेंट द्वारा प्रमाणित हो।'],
-        ['A zone can also be proposed without financial assistance, in any existing industrial estate or park. The land rights are clear, and the applicant has not been debarred or blacklisted in the last three years.',
-          'वित्तीय सहायता के बिना भी, किसी मौजूदा औद्योगिक एस्टेट या पार्क में, क्षेत्र का प्रस्ताव दिया जा सकता है। भूमि के अधिकार स्पष्ट हों, और आवेदक पिछले तीन वर्षों में विवर्जित या काली सूची में न डाला गया हो।']
       ]
     },
     '1.2': {
@@ -829,22 +808,22 @@ try {
       what: ['New factories and expansion by lead investors inside the zones, together with the smaller units that supply them.',
         'क्षेत्रों के भीतर अग्रणी निवेशकों के नए कारखाने और विस्तार, और उन्हें आपूर्ति करने वाली छोटी इकाइयां।'],
       features: [
-        ['Encourages lead investments that bring wider industrial growth to the zones.',
-          'ऐसे अग्रणी निवेश को प्रोत्साहन, जिससे क्षेत्रों में व्यापक औद्योगिक विकास हो।'],
-        ['Helps complete supply chains grow around the main investor.',
-          'मुख्य निवेशक के आसपास पूरी आपूर्ति श्रृंखला विकसित होने में सहायता।'],
-        ['The minimum investment can be met by the investor alone, or together with its ancillary units.',
-          'न्यूनतम निवेश निवेशक अकेले, या अपनी सहायक इकाइयों के साथ मिलकर पूरा कर सकता है।']
+        ['Promotes anchor investments that can catalyze broader industrial growth within designated zones.',
+          'ऐसे एंकर निवेश को बढ़ावा देता है जो निर्धारित क्षेत्रों में व्यापक औद्योगिक विकास को गति दे सके।'],
+        ['Supports the emergence of integrated supply chains and stronger ecosystem development around anchor units.',
+          'एंकर इकाइयों के आसपास एकीकृत आपूर्ति श्रृंखलाओं और मज़बूत पारिस्थितिकी तंत्र के विकास में सहायता करता है।'],
+        ['The minimum investment requirement may be met either by the investor independently or through the combined investment of the investor and its ancillary units.',
+          'न्यूनतम निवेश की आवश्यकता निवेशक स्वयं, या निवेशक और उसकी सहायक इकाइयों के संयुक्त निवेश से पूरी की जा सकती है।']
       ],
       benefits: [
-        ['Support for capital investment lowers the cost of setting up a large unit and makes the project more viable.',
-          'पूंजी निवेश पर सहायता से बड़ी इकाई लगाने की लागत घटती है और परियोजना अधिक व्यवहार्य बनती है।'],
-        ['Lead investors bring smaller suppliers with them, which builds a complete industry in each zone.',
-          'अग्रणी निवेशक अपने साथ छोटे आपूर्तिकर्ताओं को लाते हैं, जिससे हर क्षेत्र में एक पूरा उद्योग बनता है।'],
-        ['The flexible investment condition lets more investors take part.',
-          'निवेश की लचीली शर्त से अधिक निवेशक भाग ले सकते हैं।'],
-        ['Early commitments give confidence to later investors and speed up the creation of jobs.',
-          'शुरुआती प्रतिबद्धताओं से बाद के निवेशकों का भरोसा बढ़ता है और रोज़गार जल्दी पैदा होते हैं।']
+        ['Capex support lowers the cost of setting up large units and improves project viability.',
+          'पूंजीगत व्यय सहायता से बड़ी इकाइयां स्थापित करने की लागत घटती है और परियोजना की व्यवहार्यता बढ़ती है।'],
+        ['Anchor units pull in ancillary MSMEs and suppliers, building an integrated ecosystem in each zone.',
+          'एंकर इकाइयां सहायक एमएसएमई और आपूर्तिकर्ताओं को साथ लाती हैं, जिससे हर क्षेत्र में एकीकृत पारिस्थितिकी तंत्र बनता है।'],
+        ['Flexible investment threshold, met alone or with ancillary units, widens investor participation.',
+          'निवेश की लचीली सीमा, जिसे अकेले या सहायक इकाइयों के साथ पूरा किया जा सकता है, निवेशकों की भागीदारी बढ़ाती है।'],
+        ['Early anchor commitments de-risk the zones for follow-on investors and accelerate job creation.',
+          'एंकर निवेश की शुरुआती प्रतिबद्धता से बाद के निवेशकों का जोखिम घटता है और रोज़गार सृजन तेज़ होता है।']
       ],
       who: [
         ['Companies', 'कंपनियां'],
@@ -854,18 +833,6 @@ try {
         ['National and Global Brands', 'राष्ट्रीय और वैश्विक ब्रांड'],
         ['Renowned Retail Chains', 'प्रसिद्ध खुदरा श्रृंखलाएं'],
         ['Other Approved Legal Entities', 'अनुमोदित अन्य कानूनी संस्थाएं']
-      ],
-      cond: [
-        ['The applicant has the financial, technical and managerial capacity to carry out and run the project.',
-          'आवेदक के पास परियोजना को लागू करने और चलाने की वित्तीय, तकनीकी और प्रबंधकीय क्षमता हो।'],
-        ['The project is a new factory, or an expansion, inside a designated Sports Goods Manufacturing Zone.',
-          'परियोजना किसी अधिसूचित खेल सामग्री विनिर्माण क्षेत्र के भीतर नया कारखाना या विस्तार हो।'],
-        ['The minimum investment set in the Guidelines is met, by the applicant alone or together with ancillary units in the same zone.',
-          'दिशानिर्देशों में निर्धारित न्यूनतम निवेश पूरा हो, आवेदक अकेले करे या उसी क्षेत्र की सहायक इकाइयों के साथ मिलकर।'],
-        ['Investment starts within 12 months, and production within 18 months, of the Approval Letter. Production continues for at least three years.',
-          'निवेश अनुमोदन पत्र के 12 महीनों के भीतर और उत्पादन 18 महीनों के भीतर शुरू हो। उत्पादन कम से कम तीन वर्ष तक जारी रहे।'],
-        ['The same project or production does not also receive Turnover Linked Support, or a Production Linked Incentive or similar scheme of the Government of India.',
-          'उसी परियोजना या उत्पादन के लिए टर्नओवर से जुड़ी सहायता, या भारत सरकार की उत्पादन से जुड़ी प्रोत्साहन या ऐसी ही कोई स्कीम, न ली जाए।']
       ]
     },
     '1.3': {
@@ -874,20 +841,20 @@ try {
       what: ['Growth in the turnover of eligible sports goods, so that support follows actual production.',
         'पात्र खेल सामग्री के टर्नओवर में वृद्धि, ताकि सहायता वास्तविक उत्पादन के अनुसार मिले।'],
       features: [
-        ['Support is linked to turnover, so that manufacturers grow in scale and compete better.',
-          'सहायता टर्नओवर से जुड़ी है, ताकि निर्माता बड़े पैमाने पर उत्पादन करें और बेहतर प्रतिस्पर्धा करें।'],
-        ['Rewards the increase in turnover over a base year, during a fixed period.',
-          'एक आधार वर्ष की तुलना में, निर्धारित अवधि में, टर्नओवर की वृद्धि पर प्रोत्साहन।'],
-        ['Covers all eligible products under HS Code 9506 for units outside a zone. More sports goods qualify inside a zone.',
-          'क्षेत्र के बाहर की इकाइयों के लिए एचएस कोड 9506 के सभी पात्र उत्पाद शामिल हैं। क्षेत्र के भीतर और भी खेल सामग्री पात्र है।']
+        ['Enables turnover-linked support to drive scale and competitiveness in domestic manufacturing.',
+          'घरेलू विनिर्माण का पैमाना और प्रतिस्पर्धात्मकता बढ़ाने के लिए टर्नओवर से जुड़ी सहायता देता है।'],
+        ['Incentivizes incremental turnover over a defined base year and implementation period.',
+          'निर्धारित आधार वर्ष और कार्यान्वयन अवधि में बढ़े हुए टर्नओवर पर प्रोत्साहन देता है।'],
+        ['Covers all eligible products under ITC (HS) Code 9506, if outside SGMZ',
+          'आईटीसी (एचएस) कोड 9506 के सभी पात्र उत्पाद शामिल हैं, यदि इकाई SGMZ के बाहर हो']
       ],
       benefits: [
-        ['Support rewards actual growth in production and sales.',
-          'सहायता उत्पादन और बिक्री की वास्तविक वृद्धि पर मिलती है।'],
-        ['Indian sports goods compete better on cost, against imports and in export markets.',
-          'भारतीय खेल सामग्री लागत के मामले में, आयात के मुकाबले और निर्यात बाज़ारों में, बेहतर प्रतिस्पर्धा कर पाती है।'],
-        ['Open to both new and existing units.',
-          'नई और मौजूदा, दोनों इकाइयों के लिए खुला है।']
+        ['Support linked to incremental turnover rewards actual growth in production and sales.',
+          'बढ़े हुए टर्नओवर से जुड़ी सहायता उत्पादन और बिक्री की वास्तविक वृद्धि को पुरस्कृत करती है।'],
+        ['Improves cost competitiveness of Indian sports goods against imports and in export markets.',
+          'आयात के मुकाबले और निर्यात बाज़ारों में भारतीय खेल सामग्री की लागत प्रतिस्पर्धात्मकता बढ़ाती है।'],
+        ['Open to greenfield and brownfield units, benefitting both new entrants and existing manufacturers.',
+          'ग्रीनफील्ड और ब्राउनफील्ड दोनों इकाइयों के लिए खुली है, जिससे नए उद्यमियों और मौजूदा निर्माताओं दोनों को लाभ होता है।']
       ],
       who: [
         ['Companies', 'कंपनियां'],
@@ -897,18 +864,6 @@ try {
         ['National and Global Brands', 'राष्ट्रीय और वैश्विक ब्रांड'],
         ['DPIIT-recognised Start-ups', 'डीपीआईआईटी से मान्यता प्राप्त स्टार्ट-अप'],
         ['Other Approved Legal Entities', 'अनुमोदित अन्य कानूनी संस्थाएं']
-      ],
-      cond: [
-        ['The applicant makes the minimum investment set in the Guidelines. Land and administrative buildings are not counted.',
-          'आवेदक दिशानिर्देशों में निर्धारित न्यूनतम निवेश करे। भूमि और प्रशासनिक भवन इसमें नहीं गिने जाते।'],
-        ['The applicant and its group companies are not bankrupt, not wilful defaulters and not reported for fraud.',
-          'आवेदक और उसकी समूह कंपनियां दिवालिया या जानबूझकर चूककर्ता घोषित न हों, और धोखाधड़ी के लिए रिपोर्ट न की गई हों।'],
-        ['Sales are made on GST invoices. For a unit outside a Sports Goods Manufacturing Zone, the products fall under HS Code 9506.',
-          'बिक्री जीएसटी चालान पर हो। खेल सामग्री विनिर्माण क्षेत्र के बाहर की इकाई के उत्पाद एचएस कोड 9506 के अंतर्गत हों।'],
-        ['The turnover of the approved products grows every year as set in the Guidelines.',
-          'अनुमोदित उत्पादों का टर्नओवर हर वर्ष दिशानिर्देशों के अनुसार बढ़े।'],
-        ['Investment starts within 12 months, and production within 18 months, of the Approval Letter.',
-          'निवेश अनुमोदन पत्र के 12 महीनों के भीतर और उत्पादन 18 महीनों के भीतर शुरू हो।']
       ]
     },
     '1.4': {
@@ -917,20 +872,20 @@ try {
       what: ['Better common infrastructure, technology and logistics in the clusters where sports goods are already made.',
         'जिन क्लस्टरों में खेल सामग्री पहले से बनती है, वहां बेहतर साझा अवसंरचना, प्रौद्योगिकी और लॉजिस्टिक्स।'],
       features: [
-        ['Strengthens long-standing clusters, such as Meerut and Jalandhar, by upgrading their infrastructure.',
-          'मेरठ और जालंधर जैसे पुराने क्लस्टरों की अवसंरचना का उन्नयन करके उन्हें मज़बूत करता है।'],
-        ['Supports common facilities that improve productivity and efficiency.',
-          'ऐसी साझा सुविधाओं को सहायता देता है जिनसे उत्पादकता और कार्यकुशलता बढ़ती है।'],
-        ['Helps units gain from larger scale and better quality by working as a cluster.',
-          'क्लस्टर के रूप में काम करने से इकाइयों को बड़े पैमाने और बेहतर गुणवत्ता का लाभ मिलता है।']
+        ['Strengthens legacy manufacturing clusters (like Meerut, Jalandhar) through targeted infrastructure upgradation.',
+          'लक्षित अवसंरचना उन्नयन से पुराने विनिर्माण क्लस्टरों (जैसे मेरठ, जालंधर) को मज़बूत करता है।'],
+        ['Enables common facilities and ecosystem support, improving productivity and operational efficiency.',
+          'सामान्य सुविधाओं और पारिस्थितिकी तंत्र की सहायता से उत्पादकता और परिचालन दक्षता बढ़ाता है।'],
+        ['Unlocks economies of scale and quality enhancement through cluster-level interventions.',
+          'क्लस्टर स्तर के हस्तक्षेपों से बड़े पैमाने की किफ़ायत और गुणवत्ता में सुधार संभव करता है।']
       ],
       benefits: [
-        ['Better infrastructure helps the existing small enterprises to modernise.',
-          'बेहतर अवसंरचना से मौजूदा छोटे उद्यमों को आधुनिक बनने में मदद मिलती है।'],
-        ['Shared testing, warehousing and training facilities cut costs that small units cannot bear alone.',
-          'साझा परीक्षण, भंडारण और प्रशिक्षण सुविधाओं से वे खर्च घटते हैं जो छोटी इकाइयां अकेले नहीं उठा सकतीं।'],
-        ['Easier access to common facilities helps small enterprises meet global standards and reach more markets.',
-          'साझा सुविधाएं आसानी से मिलने पर छोटे उद्यम वैश्विक मानक पूरे कर पाते हैं और अधिक बाज़ारों तक पहुंचते हैं।']
+        ['Upgraded infrastructure in legacy hubs helps existing MSMEs modernize.',
+          'पुराने केंद्रों में उन्नत अवसंरचना मौजूदा एमएसएमई को आधुनिक बनाने में मदद करती है।'],
+        ['Shared testing, warehousing and skilling facilities cut costs that small units cannot bear alone.',
+          'साझा परीक्षण, भंडारण और कौशल सुविधाओं से वह लागत घटती है जिसे छोटी इकाइयां अकेले नहीं उठा सकतीं।'],
+        ['Better access to common facilities helps MSMEs meet global standards and expand market access..',
+          'सामान्य सुविधाओं तक बेहतर पहुंच से एमएसएमई वैश्विक मानक पूरे कर पाते हैं और बाज़ार का विस्तार कर पाते हैं।']
       ],
       who: [
         ['State Industrial Development Corporations', 'राज्य औद्योगिक विकास निगम'],
@@ -938,18 +893,6 @@ try {
         ['State Government Undertakings', 'राज्य सरकार के उपक्रम'],
         ['Special Purpose Vehicles promoted by a State Government', 'राज्य सरकार द्वारा प्रवर्तित विशेष प्रयोजन वाहन'],
         ['Other State Government Corporations and Authorities', 'राज्य सरकार के अन्य निगम और प्राधिकरण']
-      ],
-      cond: [
-        ['A State Government corporation, agency or authority submits the proposal. Private bodies, industry associations and others take part through it.',
-          'प्रस्ताव राज्य सरकार का निगम, एजेंसी या प्राधिकरण जमा करे। निजी संस्थाएं, उद्योग संघ और अन्य संस्थाएं उसी के माध्यम से भाग लेती हैं।'],
-        ['The cluster has at least 10 working sports goods units and at least 10 years of manufacturing activity.',
-          'क्लस्टर में कम से कम 10 चालू खेल सामग्री इकाइयां हों और कम से कम 10 वर्ष से विनिर्माण हो रहा हो।'],
-        ['The State Government confirms that it will take part and pay its share of the cost.',
-          'राज्य सरकार अपनी भागीदारी और लागत में अपने हिस्से की पुष्टि करे।'],
-        ['The land or building has a clear title, or is held on a long lease.',
-          'भूमि या भवन का स्वामित्व स्पष्ट हो, या वह लंबी अवधि के पट्टे पर हो।'],
-        ['The facilities are shared by the units of the cluster and are not meant for a single enterprise.',
-          'सुविधाएं क्लस्टर की इकाइयों के साझा उपयोग के लिए हों, किसी एक उद्यम के लिए नहीं।']
       ]
     },
     '2.1': {
@@ -958,40 +901,28 @@ try {
       what: ['Testing and certification of sports goods to the standards of international sports federations.',
         'अंतरराष्ट्रीय खेल महासंघों के मानकों के अनुसार खेल सामग्री का परीक्षण और प्रमाणन।'],
       features: [
-        ['Helps sports goods manufacturers, particularly small enterprises, obtain and renew international certificates.',
-          'खेल सामग्री निर्माताओं, विशेषकर छोटे उद्यमों, को अंतरराष्ट्रीय प्रमाणपत्र पाने और उनका नवीनीकरण कराने में सहायता।'],
-        ['Reduces the cost of global standards, testing and accreditation.',
-          'वैश्विक मानकों, परीक्षण और प्रत्यायन का खर्च घटाता है।'],
-        ['Helps Indian manufacturers meet international quality requirements.',
-          'भारतीय निर्माताओं को अंतरराष्ट्रीय गुणवत्ता की आवश्यकताएं पूरी करने में मदद करता है।']
+        ['Supports sports goods manufacturers, particularly MSMEs in securing and renewing international certifications.',
+          'खेल सामग्री निर्माताओं, विशेषकर एमएसएमई, को अंतर्राष्ट्रीय प्रमाणन प्राप्त करने और उसका नवीनीकरण कराने में सहायता देता है।'],
+        ['Helps reduce the cost burden associated with global standards, testing and accreditation requirements.',
+          'वैश्विक मानकों, परीक्षण और मान्यता की आवश्यकताओं से जुड़ी लागत का बोझ घटाने में मदद करता है।'],
+        ['Enhances the ability of Indian manufacturers to meet international quality and compliance benchmarks.',
+          'अंतर्राष्ट्रीय गुणवत्ता और अनुपालन मानक पूरे करने की भारतीय निर्माताओं की क्षमता बढ़ाता है।']
       ],
       benefits: [
-        ['International certification becomes affordable, especially for small enterprises.',
-          'अंतरराष्ट्रीय प्रमाणन कम खर्च में मिल पाता है, विशेषकर छोटे उद्यमों को।'],
-        ['Opens export markets and global buyers that ask for certified products.',
-          'ऐसे निर्यात बाज़ार और वैश्विक खरीदार खुलते हैं जो प्रमाणित उत्पाद मांगते हैं।'],
-        ['Better quality and the confidence of buyers strengthen Indian brands.',
-          'बेहतर गुणवत्ता और खरीदारों के भरोसे से भारतीय ब्रांड मज़बूत होते हैं।'],
-        ['Support for renewal helps manufacturers keep their certificates valid.',
-          'नवीनीकरण पर सहायता से निर्माता अपने प्रमाणपत्र वैध बनाए रख पाते हैं।']
+        ['Lower compliance costs making international certification affordable, especially for MSMEs.',
+          'अनुपालन की लागत घटने से अंतर्राष्ट्रीय प्रमाणन किफ़ायती बनता है, विशेषकर एमएसएमई के लिए।'],
+        ['Opens access to export markets and global buyers that require internationally certified products.',
+          'उन निर्यात बाज़ारों और वैश्विक खरीदारों तक पहुंच खुलती है जिन्हें अंतर्राष्ट्रीय स्तर पर प्रमाणित उत्पाद चाहिए।'],
+        ['Higher product quality and buyer confidence strengthen the credibility of Indian brands.',
+          'उत्पाद की बेहतर गुणवत्ता और खरीदार का भरोसा भारतीय ब्रांडों की विश्वसनीयता मज़बूत करते हैं।'],
+        ['Support for certification renewals helps manufacturers retain certifications and stay compliant over time.',
+          'प्रमाणन के नवीनीकरण की सहायता से निर्माता अपने प्रमाणन बनाए रखते हैं और समय के साथ अनुपालन में रहते हैं।']
       ],
       who: [
         ['Companies', 'कंपनियां'],
         ['Limited Liability Partnerships', 'सीमित देयता भागीदारी'],
         ['Micro, Small and Medium Enterprises with Udyam Registration', 'उद्यम पंजीकरण वाले सूक्ष्म, लघु और मध्यम उद्यम'],
         ['DPIIT-recognised Start-ups', 'डीपीआईआईटी से मान्यता प्राप्त स्टार्ट-अप']
-      ],
-      cond: [
-        ['The applicant makes sports goods, is not under insolvency or winding-up proceedings and is not a wilful defaulter.',
-          'आवेदक खेल सामग्री बनाता हो, दिवालियापन या समापन की कार्यवाही में न हो और जानबूझकर चूककर्ता घोषित न हो।'],
-        ['The certificate is from a recognised International Sports Federation or a body accredited by it.',
-          'प्रमाणपत्र किसी मान्यता प्राप्त अंतरराष्ट्रीय खेल महासंघ या उसके द्वारा प्रत्यायित निकाय का हो।'],
-        ['The certificate has already been issued. Completing the tests alone is not enough.',
-          'प्रमाणपत्र जारी हो चुका हो। केवल परीक्षण पूरा होना पर्याप्त नहीं है।'],
-        ['The claim is made within three months of the date of the certificate.',
-          'दावा प्रमाणपत्र की तिथि से तीन महीने के भीतर किया जाए।'],
-        ['No similar support has been taken for the same certification from another Government scheme.',
-          'उसी प्रमाणन के लिए किसी अन्य सरकारी स्कीम से समान सहायता न ली गई हो।']
       ]
     },
     '2.2': {
@@ -1000,24 +931,24 @@ try {
       what: ['Research, new materials and product design, testing laboratories, and training of workers.',
         'अनुसंधान, नई सामग्री और उत्पाद डिज़ाइन, परीक्षण प्रयोगशालाएं, और कामगारों का प्रशिक्षण।'],
       features: [
-        ['Sets up Centres of Excellence for research and innovation in sports goods manufacturing.',
-          'खेल सामग्री विनिर्माण में अनुसंधान और नवाचार के लिए उत्कृष्टता केंद्र स्थापित करता है।'],
-        ['Funds sports research together with the Anusandhan National Research Foundation.',
-          'अनुसंधान नेशनल रिसर्च फाउंडेशन के साथ मिलकर खेल अनुसंधान को धन देता है।'],
-        ['Supports internationally accredited testing laboratories in India, so that fewer products are tested abroad.',
-          'भारत में अंतरराष्ट्रीय मान्यता वाली परीक्षण प्रयोगशालाओं को सहायता देता है, ताकि कम उत्पादों का परीक्षण विदेश में कराना पड़े।'],
-        ['Builds skills through structured training programmes.',
-          'व्यवस्थित प्रशिक्षण कार्यक्रमों से कौशल विकसित करता है।']
+        ['Promotes establishment of Centres of Excellence (CoEs) to drive R&D and innovation in sports goods manufacturing.',
+          'खेल सामग्री विनिर्माण में अनुसंधान एवं विकास और नवाचार को गति देने के लिए उत्कृष्टता केंद्रों (CoE) की स्थापना को बढ़ावा देता है।'],
+        ['Enables co-funding of sports sector specific research under ANRF program.',
+          'ANRF कार्यक्रम के अंतर्गत खेल क्षेत्र के विशिष्ट अनुसंधान का सह-वित्तपोषण संभव करता है।'],
+        ['Facilitates Viability Gap Funding (VGF) for internationally accredited testing laboratories, reducing reliance on overseas labs.',
+          'अंतर्राष्ट्रीय मान्यता प्राप्त परीक्षण प्रयोगशालाओं के लिए व्यवहार्यता अंतर निधि (VGF) उपलब्ध कराता है, जिससे विदेशी प्रयोगशालाओं पर निर्भरता घटती है।'],
+        ['Supports skill development initiatives through structured training programs.',
+          'सुव्यवस्थित प्रशिक्षण कार्यक्रमों से कौशल विकास की पहलों को सहायता देता है।']
       ],
       benefits: [
-        ['India builds its own capability in advanced materials and design.',
-          'उन्नत सामग्री और डिज़ाइन में भारत की अपनी क्षमता बनती है।'],
-        ['Accredited laboratories in India save the time and cost of testing abroad.',
-          'भारत में मान्यता प्राप्त प्रयोगशालाएं होने से विदेश में परीक्षण का समय और खर्च बचता है।'],
-        ['Training creates a workforce that is ready for modern manufacturing.',
-          'प्रशिक्षण से आधुनिक विनिर्माण के लिए तैयार कार्यबल बनता है।'],
-        ['Industry and institutions working together turn research into globally competitive products.',
-          'उद्योग और संस्थान मिलकर अनुसंधान को विश्व स्तर पर प्रतिस्पर्धी उत्पादों में बदलते हैं।']
+        ['CoEs and ANRF-backed research build home-grown capability in advanced materials and design.',
+          'उत्कृष्टता केंद्र और ANRF समर्थित अनुसंधान उन्नत सामग्री और डिज़ाइन में देश की अपनी क्षमता बनाते हैं।'],
+        ['Accredited testing labs in India cut the time and cost of sending products abroad for testing.',
+          'भारत में मान्यता प्राप्त परीक्षण प्रयोगशालाओं से उत्पादों को परीक्षण के लिए विदेश भेजने का समय और लागत घटती है।'],
+        ['New-age skilling programs create an industry-ready workforce for modern manufacturing.',
+          'नए युग के कौशल कार्यक्रम आधुनिक विनिर्माण के लिए उद्योग के योग्य कार्यबल तैयार करते हैं।'],
+        ['Industry–academia collaboration turns research into globally competitive products.',
+          'उद्योग और शिक्षा जगत का सहयोग अनुसंधान को वैश्विक स्तर पर प्रतिस्पर्धी उत्पादों में बदलता है।']
       ],
       /* four kinds of support, each with its own applicants */
       whoGroups: [
@@ -1047,18 +978,6 @@ try {
           ['Industry Associations', 'उद्योग संघ'],
           ['Companies and Research Institutions', 'कंपनियां और अनुसंधान संस्थान']
         ]]
-      ],
-      cond: [
-        ['The same activity or expense is not supported by any other scheme of the Central or a State Government.',
-          'उसी गतिविधि या खर्च के लिए केंद्र या राज्य सरकार की किसी अन्य स्कीम से सहायता न मिल रही हो।'],
-        ['Centre of Excellence: the institution has qualified faculty and staff, and has the laboratories needed or a plan to set them up.',
-          'उत्कृष्टता केंद्र: संस्थान के पास योग्य संकाय और कर्मचारी हों, और आवश्यक प्रयोगशालाएं या उन्हें स्थापित करने की योजना हो।'],
-        ['Research co-funding: the project has first been selected under a research programme of the Anusandhan National Research Foundation.',
-          'अनुसंधान सह-वित्तपोषण: परियोजना पहले अनुसंधान नेशनल रिसर्च फाउंडेशन के किसी अनुसंधान कार्यक्रम में चुनी गई हो।'],
-        ['Testing laboratory: it is, or will be, accredited by International Sports Federations or their bodies, and the applicant can pay its share of the cost.',
-          'परीक्षण प्रयोगशाला: वह अंतरराष्ट्रीय खेल महासंघों या उनके निकायों से प्रत्यायित हो या होने वाली हो, और आवेदक लागत का अपना हिस्सा दे सके।'],
-        ['Skill development: the applicant has experience in training, and certified trainers give training that is linked to jobs.',
-          'कौशल विकास: आवेदक के पास प्रशिक्षण का अनुभव हो, और प्रमाणित प्रशिक्षक रोज़गार से जुड़ा प्रशिक्षण दें।']
       ]
     },
     '2.3': {
@@ -1067,38 +986,26 @@ try {
       what: ['New ideas of recognised start-ups, from design and prototype to testing, through existing start-up support institutions.',
         'मान्यता प्राप्त स्टार्ट-अप के नए विचार, डिज़ाइन और प्रोटोटाइप से लेकर परीक्षण तक, मौजूदा स्टार्ट-अप सहायता संस्थाओं के माध्यम से।'],
       features: [
-        ['Gives financial support to innovative start-ups in sports goods manufacturing.',
-          'खेल सामग्री विनिर्माण के नवाचारी स्टार्ट-अप को वित्तीय सहायता देता है।'],
-        ['Covers product development, prototypes, testing and validation.',
-          'उत्पाद विकास, प्रोटोटाइप, परीक्षण और सत्यापन शामिल हैं।'],
-        ['Encourages promising DPIIT-recognised start-ups and new ideas in the sector.',
-          'डीपीआईआईटी से मान्यता प्राप्त होनहार स्टार्ट-अप और इस क्षेत्र के नए विचारों को प्रोत्साहन देता है।']
+        ['Promotes innovation-driven start-ups in sports goods manufacturing through targeted financial support.',
+          'लक्षित वित्तीय सहायता से खेल सामग्री विनिर्माण में नवाचार आधारित स्टार्ट-अप को बढ़ावा देता है।'],
+        ['Supports product development, prototyping, testing and validation, enabling technology-led solutions.',
+          'उत्पाद विकास, प्रोटोटाइप, परीक्षण और सत्यापन में सहायता देकर प्रौद्योगिकी आधारित समाधान संभव करता है।'],
+        ['Encourages high-impact, DPIIT-recognized start-ups, strengthening innovation pipeline.',
+          'उच्च प्रभाव वाले, DPIIT मान्यता प्राप्त स्टार्ट-अप को प्रोत्साहित कर नवाचार की श्रृंखला मज़बूत करता है।']
       ],
       benefits: [
-        ['A grant reduces the risk of developing a new product at an early stage.',
-          'अनुदान से शुरुआती चरण में नया उत्पाद विकसित करने का जोखिम घटता है।'],
-        ['Support for testing and validation shortens the path from an idea to a product ready for the market.',
-          'परीक्षण और सत्यापन पर सहायता से विचार को बाज़ार के लिए तैयार उत्पाद बनने में कम समय लगता है।'],
-        ['Builds new Indian sports technology brands and creates skilled jobs.',
-          'नए भारतीय खेल प्रौद्योगिकी ब्रांड बनते हैं और कुशल रोज़गार पैदा होते हैं।']
+        ['Grant support de-risks early-stage innovation, from product development to prototyping.',
+          'अनुदान सहायता उत्पाद विकास से प्रोटोटाइप तक, शुरुआती चरण के नवाचार का जोखिम घटाती है।'],
+        ['Support for testing and validation shortens the path from idea to market-ready product.',
+          'परीक्षण और सत्यापन की सहायता विचार से बाज़ार के लिए तैयार उत्पाद तक का रास्ता छोटा करती है।'],
+        ['Builds a pipeline of Indian sports-tech brands and creates high-skill jobs.',
+          'भारतीय स्पोर्ट्स-टेक ब्रांडों की श्रृंखला बनाता है और उच्च कौशल वाले रोज़गार पैदा करता है।']
       ],
       who: [
         ['Incubators supported by the Department of Science and Technology', 'विज्ञान और प्रौद्योगिकी विभाग से सहायता प्राप्त इन्क्यूबेटर'],
         ['Atal Incubation Centres', 'अटल इन्क्यूबेशन सेंटर'],
         ['Central and State Government Incubators', 'केंद्र और राज्य सरकार के इन्क्यूबेटर'],
         ['Incubators of Educational and Research Institutions', 'शैक्षणिक और अनुसंधान संस्थानों के इन्क्यूबेटर']
-      ],
-      cond: [
-        ['The Incubator applies for the start-up. A start-up cannot apply directly.',
-          'स्टार्ट-अप के लिए इन्क्यूबेटर आवेदन करता है। स्टार्ट-अप सीधे आवेदन नहीं कर सकता।'],
-        ['The start-up has a valid recognition certificate of the Department for Promotion of Industry and Internal Trade (DPIIT) on the date of application.',
-          'आवेदन की तिथि पर स्टार्ट-अप के पास उद्योग संवर्धन और आंतरिक व्यापार विभाग (डीपीआईआईटी) का वैध मान्यता प्रमाणपत्र हो।'],
-        ['At least 51% of the start-up is held by resident Indian citizens, directly or through Indian companies that they own and control.',
-          'स्टार्ट-अप का कम से कम 51% स्वामित्व भारत के निवासी नागरिकों के पास हो, सीधे या उनके स्वामित्व और नियंत्रण वाली भारतीय कंपनियों के माध्यम से।'],
-        ['The idea has reached at least the proof-of-concept stage and is clearly linked to sports goods manufacturing.',
-          'विचार कम से कम प्रूफ ऑफ कॉन्सेप्ट चरण तक पहुंच चुका हो और खेल सामग्री विनिर्माण से स्पष्ट रूप से जुड़ा हो।'],
-        ['A start-up can be in only one proposal in a call, and is ordinarily supported only once.',
-          'एक आमंत्रण में स्टार्ट-अप केवल एक प्रस्ताव में हो सकता है, और उसे सामान्यतः एक ही बार सहायता मिलती है।']
       ]
     },
     '2.4': {
@@ -1107,39 +1014,20 @@ try {
       what: ['Market links, investment promotion and the visibility of Indian sports goods in India and abroad.',
         'बाज़ार से जुड़ाव, निवेश प्रोत्साहन, और देश-विदेश में भारतीय खेल सामग्री की पहचान।'],
       features: [
-        ['Makes Indian sports goods better known around the world through outreach and branding.',
-          'आउटरीच और ब्रांडिंग से दुनिया भर में भारतीय खेल सामग्री की पहचान बढ़ाता है।'],
-        ['Reaches new markets through international trade fairs and meetings with investors.',
-          'अंतरराष्ट्रीय व्यापार मेलों और निवेशकों के साथ बैठकों से नए बाज़ारों तक पहुंच बनाता है।'],
-        ['Promotes Brand India for sports goods.',
-          'खेल सामग्री के लिए ब्रांड इंडिया को बढ़ावा देता है।']
+        ['Promotes global visibility of Indian sports goods through outreach and branding initiatives.',
+          'प्रचार-प्रसार और ब्रांडिंग की पहलों से भारतीय खेल सामग्री की वैश्विक पहचान बढ़ाता है।'],
+        ['Supports participation in international trade fairs and investor outreach platforms, enhancing market access.',
+          'अंतर्राष्ट्रीय व्यापार मेलों और निवेशक संपर्क मंचों में भागीदारी को सहायता देकर बाज़ार तक पहुंच बढ़ाता है।'],
+        ['Enables ‘Brand India’ positioning, strengthening global credibility and perception.',
+          '‘ब्रांड इंडिया’ की पहचान बनाकर वैश्विक विश्वसनीयता और छवि मज़बूत करता है।']
       ],
       benefits: [
-        ['The Global Sports Goods Expo gives Indian manufacturers a showcase before the world.',
-          'वैश्विक खेल सामान एक्सपो भारतीय निर्माताओं को विश्व के सामने अपने उत्पाद दिखाने का मंच देता है।'],
-        ['Brand India builds recognition of, and trust in, Indian sports goods.',
-          'ब्रांड इंडिया से भारतीय खेल सामग्री की पहचान और उस पर भरोसा बढ़ता है।'],
-        ['Investors from around the world learn about opportunities in the zones and clusters.',
-          'दुनिया भर के निवेशकों को क्षेत्रों और क्लस्टरों में मौजूद अवसरों की जानकारी मिलती है।']
-      ],
-      who: [
-        ['Exhibitors', 'प्रदर्शक'],
-        ['International participants', 'अंतरराष्ट्रीय प्रतिभागी'],
-        ['Buyers, investors and visitors', 'खरीदार, निवेशक और आगंतुक'],
-        ['Speakers', 'वक्ता'],
-        ['Design, innovation and institutional partners', 'डिज़ाइन, नवाचार और संस्थागत भागीदार']
-      ],
-      cond: [
-        ['Genuine organisations that work in sports goods, or have a business interest in them, can take part.',
-          'खेल सामग्री के क्षेत्र में काम करने वाली, या उसमें व्यावसायिक रुचि रखने वाली, वास्तविक संस्थाएं भाग ले सकती हैं।'],
-        ['Everyone who takes part registers on the Expo Portal.',
-          'भाग लेने वाला हर व्यक्ति या संस्था एक्सपो पोर्टल पर पंजीकरण करे।'],
-        ['The Department of Sports confirms each participation.',
-          'हर भागीदारी की पुष्टि खेल विभाग करता है।'],
-        ['When space is given in the India Pavilion, care is taken to include small enterprises, cluster units, start-ups and first-time exhibitors.',
-          'इंडिया पवेलियन में स्थान देते समय छोटे उद्यमों, क्लस्टर इकाइयों, स्टार्ट-अप और पहली बार आने वाले प्रदर्शकों का ध्यान रखा जाता है।'],
-        ['Exhibitors, buyers and investors from other countries can also take part.',
-          'अन्य देशों के प्रदर्शक, खरीदार और निवेशक भी भाग ले सकते हैं।']
+        ['An International-level Sports Goods Fair gives Indian manufacturers a dedicated global showcase.',
+          'अंतर्राष्ट्रीय स्तर का खेल सामग्री मेला भारतीय निर्माताओं को एक समर्पित वैश्विक मंच देता है।'],
+        ['‘Brand India’ positioning builds global recognition and trust in Indian sports goods.',
+          '‘ब्रांड इंडिया’ की पहचान भारतीय खेल सामग्री की वैश्विक पहचान और भरोसा बनाती है।'],
+        ['Investor outreach connects global investors with opportunities in the zones and clusters.',
+          'निवेशक संपर्क वैश्विक निवेशकों को क्षेत्रों और क्लस्टरों के अवसरों से जोड़ता है।']
       ]
     }
   };
@@ -1717,8 +1605,6 @@ try {
           'यह उप-घटक वित्त वर्ष 2026-27 से 2033-34 तक चलता है (2.5)।']
       ],
       formsName: ['Proposal Form, Detailed Project Report and Undertaking', 'प्रस्ताव प्रपत्र, विस्तृत परियोजना रिपोर्ट और वचन-पत्र'],
-      moreSteps: [['If the proposal is approved, the Department designates the zone by an Approval Letter. Designation alone gives no right to assistance: assistance for common facilities is sought afterwards and is sanctioned by a Sanction Order (13.2, 13.3, 14.1).',
-        'प्रस्ताव अनुमोदित होने पर विभाग अनुमोदन पत्र द्वारा क्षेत्र को अधिसूचित करता है। केवल अधिसूचना से सहायता का कोई अधिकार नहीं मिलता: सामान्य सुविधाओं के लिए सहायता बाद में मांगी जाती है और स्वीकृति आदेश से मंज़ूर होती है (13.2, 13.3, 14.1)।']],
       annexTitle: { II: ['Detailed Project Report', 'विस्तृत परियोजना रिपोर्ट'] },
       claims: {
         when: ['As set in the Sanction Order. Each later instalment follows use of the earlier ones and the milestones.',
@@ -2028,7 +1914,8 @@ try {
         ['The Federations are listed in Annexure II. The list is not exhaustive (4.6, Annexure II).', 'महासंघ अनुलग्नक II में दिए गए हैं। सूची संपूर्ण नहीं है (4.6, अनुलग्नक II)।'],
         ['Support is available till Financial Year 2030-31 or until the funds are used up, whichever is earlier, and depends on the funds available (10.6, 11.1).', 'सहायता वित्तीय वर्ष 2030-31 तक या निधि समाप्त होने तक, जो पहले हो, उपलब्ध है और उपलब्ध निधि पर निर्भर है (10.6, 11.1)।']
       ],
-      appNote: { II: ['For reference only: nothing to fill in', 'केवल संदर्भ के लिए: कुछ भरना नहीं है'] }
+      appNote: { II: ['For reference only: nothing to fill in', 'केवल संदर्भ के लिए: कुछ भरना नहीं है'] },
+      claimAnnex: ['III'], claimSlot: 'claim'      /* the claim form, and its box on the Apply page: a panel of its own */
     },
     '2.3': {
       who: [
@@ -2255,10 +2142,11 @@ try {
     ['Project', 'परियोजना'], ['Location of the facility', 'सुविधा का स्थान'], ['First year of the Investment Period', 'निवेश अवधि का पहला वर्ष'], ['Eligible Products', 'पात्र उत्पाद'], ['HS codes', 'एचएस कोड']].forEach(t => { if (!window.CIPS_HI[t[0]]) window.CIPS_HI[t[0]] = t[1]; }); } catch (e) {}
   const FM = {
     '1.1': { fields: [
-      { id: 'route', en: 'Kind of proposal', hi: 'प्रस्ताव का प्रकार', kind: 'select', options: [[ROUTE_SUP, 'वित्तीय सहायता सहित क्षेत्र'], [ROUTE_ADD, 'वित्तीय सहायता के बिना अतिरिक्त क्षेत्र (खंड 12)']] }],
-      check: (v, E) => { if (!v.route) E.route = T('Choose the kind of proposal.', 'प्रस्ताव का प्रकार चुनें।'); },
+      /* the words shown are the owner's (28 December 2026); what is kept with an application stays as it was, since the later steps read it */
+      { id: 'route', en: 'Proposal', hi: 'प्रस्ताव', kind: 'select', options: [[ROUTE_SUP, 'वित्तीय सहायता सहित क्षेत्र'], [ROUTE_ADD, 'वित्तीय सहायता के बिना क्षेत्र', 'Zone without financial support']] }],
+      check: (v, E) => { if (!v.route) E.route = T('Choose the proposal.', 'प्रस्ताव चुनें।'); },
       flags: () => [], values: v => ({ route: v.route }),
-      rows: [['route', 'Kind of proposal', 'प्रस्ताव का प्रकार']] },
+      rows: [['route', 'Proposal', 'प्रस्ताव']] },
     '1.3': { fields: [
       { id: 'nature', en: 'Project', hi: 'परियोजना', kind: 'select', options: [[GREEN, 'ग्रीनफ़ील्ड परियोजना'], [BROWN, 'ब्राउनफ़ील्ड परियोजना']],
         hint: ['A brownfield project also files the Independent Auditors’ Certificate on its Base Turnover and fixed assets (Annexure 7) (12.9).', 'ब्राउनफ़ील्ड परियोजना अपने आधार टर्नओवर और स्थायी परिसंपत्तियों पर स्वतंत्र लेखा परीक्षकों का प्रमाणपत्र (अनुलग्नक 7) भी जमा करती है (12.9)।'] },
@@ -2347,7 +2235,7 @@ try {
   const html = (st, code) => {
     const f = FM[code]; if (!f) return '';
     const v = (st.fm = st.fm || {});
-    return `<section class="v3-apsec" aria-labelledby="v3FmH"><h3 id="v3FmH">${code === '2.1' ? T('Your certificate', 'आपका प्रमाणपत्र') : T('Your project', 'आपकी परियोजना')}</h3>${f.fields.map(x => {
+    return `<section class="v3-apsec" aria-labelledby="v3FmH"><h3 id="v3FmH">${code === '2.1' ? T('Your certificate', 'आपका प्रमाणपत्र') : code === '1.1' ? T('Project type', 'परियोजना का प्रकार') : T('Your project', 'आपकी परियोजना')}</h3>${f.fields.map(x => {
       const id = fid(code, x.id), err = st.errors[id], d = err ? ` aria-invalid="true" aria-describedby="${id}-e"` : '';
       const val = v[x.id] == null ? '' : v[x.id];
       const ctl = x.kind === 'select'
@@ -2361,8 +2249,8 @@ try {
   const read = (st, code) => { const f = FM[code]; if (!f) return; st.fm = st.fm || {}; f.fields.forEach(x => { const e = document.getElementById(fid(code, x.id)); if (e) st.fm[x.id] = e.value.trim(); }); };
   const validate = (st, code, E) => { const f = FM[code]; if (!f) return; const raw = {}, errs = {}; f.fields.forEach(x => { raw[x.id] = (st.fm || {})[x.id] == null ? '' : (st.fm || {})[x.id]; }); f.check(raw, errs); Object.keys(errs).forEach(k => { E[fid(code, k)] = errs[k]; }); };
   const record = (st, code) => { const f = FM[code]; const raw = {}; f.fields.forEach(x => { raw[x.id] = (st.fm || {})[x.id] == null ? '' : (st.fm || {})[x.id]; }); return { values: f.values(raw), flags: f.flags(raw) }; };
-  /* the full name of a 2.2 kind of support, in place of its short stored value */
-  const shown = (code, id, v) => { if (code !== '2.2' || id !== 'support') return v; const o = FM['2.2'].fields[0].options.find(x => x[0] === v); return o ? T(o[2] || o[0], o[1]) : v; };
+  /* the full name of a 2.2 kind of support, and the name of a 1.1 proposal, in place of the stored value */
+  const shown = (code, id, v) => { if (!(code === '2.2' && id === 'support') && !(code === '1.1' && id === 'route')) return v; const o = FM[code].fields[0].options.find(x => x[0] === v); return o ? T(o[2] || o[0], o[1]) : v; };
   const rows = app => { const f = FM[app.code]; if (!f) return []; return f.rows.filter(r => (app.values || {})[r[0]] != null && app.values[r[0]] !== '').map(r => [T(r[1], r[2]), shown(app.code, r[0], app.values[r[0]])]); };
   const answers = (st, code) => { const f = FM[code]; const r = record(st, code); return f.rows.filter(x => r.values[x[0]] != null && r.values[x[0]] !== '').map(x => [esc(T(x[1], x[2])), esc(shown(code, x[0], r.values[x[0]]))]); };
 
@@ -2675,7 +2563,7 @@ try {
   };
 
   const html = () => {
-    const list = grp => CODES.filter(c => c[0] === grp).map(c => `<li><a href="${href('scheme:' + c)}" data-v3go="scheme:${c}" data-ux-named="1" data-ctx-done="1"><span>${esc(title(c))}${ABBR[c] ? ' (' + ABBR[c] + ')' : ''}</span></a></li>`).join('');
+    const list = grp => CODES.filter(c => c[0] === grp).map(c => `<li>${esc(title(c))}${ABBR[c] ? ' (' + ABBR[c] + ')' : ''}</li>`).join('');
     return `<div class="container">
       <div class="v3-intro">
         <h2 class="v3-intro__h" id="v3IntroH">${T('Introduction', 'परिचय')}</h2>
@@ -2686,25 +2574,32 @@ try {
             'स्कीम उच्च मूल्य वाले उत्पाद खंडों की ओर बढ़ने के लिए आवश्यक प्रौद्योगिकी, गुणवत्ता, नवाचार और मानव पूंजी के ढांचे को मज़बूत करने का भी प्रावधान करती है।')}</p>
         </div>
       </div>
-      <div class="v3-cards">
-        <article class="v3-card v3-card--subs" aria-labelledby="v3CardSubs">
-          <h3 class="v3-card__h" id="v3CardSubs">${T('Sub-components', 'उप-घटक')}</h3>
-          <div class="v3-card__body">
-            <div class="v3-subcols">
-              <div>
-                <p class="v3-card__k">${T('Incentives', 'प्रोत्साहन')}</p>
-                <ul class="v3-card__list">${list('1')}</ul>
-              </div>
-              <div>
-                <p class="v3-card__k">${T('Interventions', 'हस्तक्षेप')}</p>
-                <ul class="v3-card__list">${list('2')}</ul>
-              </div>
-            </div>
-          </div>
-        </article>
+      <div class="v3-pillars">
+        <section aria-labelledby="v3Inc"><h2 class="v3-pillars__h" id="v3Inc">${T('Incentives', 'प्रोत्साहन')}</h2><ul>${list('1')}</ul></section>
+        <section aria-labelledby="v3Int"><h2 class="v3-pillars__h" id="v3Int">${T('Interventions', 'हस्तक्षेप')}</h2><ul>${list('2')}</ul></section>
       </div>
     </div>`;
   };
+
+  /* the Department's leadership and the Secretary's message, as on kheloindia.gov.in: the same pictures, words, sizes and
+     colours (the owner, 28 December 2026). Three cards side by side, one below the other on a phone. */
+  const LEADERS = [
+    ['shri-narendra-modi.webp', 480, 480, 'pm', ['Shri Narendra Modi', 'श्री नरेन्द्र मोदी'], ["Hon'ble Prime Minister of India", 'भारत के माननीय प्रधानमंत्री']],
+    ['shri-mansukh-mandaviya.webp', 528, 558, 'um', ['Dr. Mansukh L. Mandaviya', 'डॉ. मनसुख एल. मांडविया'], ["Hon'ble Union Minister of <br>Youth Affairs and Sports", 'माननीय केंद्रीय मंत्री, <br>युवा कार्यक्रम एवं खेल']],
+    ['smt-raksha-khadse.webp', 424, 448, 'ms', ['Smt. Raksha N. Khadse', 'श्रीमती रक्षा एन. खडसे'], ["Hon'ble Minister of State <br>for Youth Affairs and Sports", 'माननीय राज्य मंत्री, <br>युवा कार्यक्रम एवं खेल']]
+  ];
+  const QUOTE = '<svg class="v3-sec__q" viewBox="0 0 50 53" aria-hidden="true" focusable="false"><path fill="#FBAD15" d="M0 53C0 49.7879 0 46.5758 0 43.3636C0 40.0177 0 36.7386 0 33.5265C0 23.221 1.37188 15.1237 4.11565 9.23485C6.85941 3.34596 11.661 0.267681 18.5204 0L22.0748 7.82955C18.2086 8.23106 15.5272 10.2386 14.0306 13.8523C12.6587 17.3321 11.9728 22.8864 11.9728 30.5152H21.8878V53H0ZM27.9252 53C27.9252 49.7879 27.9252 46.5758 27.9252 43.3636C27.9252 40.0177 27.9252 36.7386 27.9252 33.5265C27.9252 23.221 29.2971 15.1237 32.0408 9.23485C34.7846 3.34596 39.5862 0.267681 46.4456 0L50 7.82955C46.1338 8.23106 43.4524 10.2386 41.9558 13.8523C40.5839 17.3321 39.898 22.8864 39.898 30.5152H49.8129V53H27.9252Z"/></svg>';
+  const leaders = () => `<div class="container">
+      <p class="v3-lead__k">${T('Our Visionaries', 'हमारे पथप्रदर्शक')}</p>
+      <h2 class="v3-lead__h" id="v3LeadH">${T("Shaping India's Sporting Future", 'भारत के खेल भविष्य का निर्माण')}</h2>
+      <ul class="v3-lead">${LEADERS.map(([f, w, h, k, n, d]) => `<li class="v3-lead__c v3-lead__c--${k}"><img src="/assets/leaders/${f}" width="${w}" height="${h}" alt="${esc(T(n[0], n[1]))}" loading="lazy" decoding="async"><div class="v3-lead__t"><h3>${T(n[0], n[1])}</h3><p>${T(d[0], d[1])}</p></div></li>`).join('')}</ul>
+      <section class="v3-sec" aria-labelledby="v3SecH">
+        <img class="v3-sec__l" src="/assets/leaders/secretary-laurel.svg" width="247" height="226" alt="" loading="lazy">
+        <div class="v3-sec__m">${QUOTE}<div><h3 id="v3SecH">${T("Secretary's Message", 'सचिव का संदेश')}</h3><blockquote>${T('"India\'s sporting future will be shaped not only by champions on the podium, but by millions of young Indians who choose sport as a way of life."', '"भारत का खेल भविष्य केवल पोडियम पर खड़े विजेता ही नहीं, बल्कि वे लाखों युवा भारतीय भी गढ़ेंगे जो खेल को जीवन का हिस्सा बनाते हैं।"')}</blockquote></div></div>
+        <div class="v3-sec__w"><p class="v3-sec__n">${T('Shri Hari Ranjan Rao', 'श्री हरि रंजन राव')}</p><p>${T('Secretary, Department of Sports', 'सचिव, खेल विभाग')}</p><p>${T('Ministry of Youth Affairs &amp; Sports', 'युवा कार्यक्रम एवं खेल मंत्रालय')}</p></div>
+        <img class="v3-sec__p" src="/assets/leaders/shri-hari-ranjan-rao.webp" width="796" height="485" alt="${esc(T('Shri Hari Ranjan Rao', 'श्री हरि रंजन राव'))}" loading="lazy" decoding="async">
+      </section>
+    </div>`;
 
   /* small drawings for the cards (decorative; no pictures from other sites, and no football) */
   function art(k) {
@@ -2732,10 +2627,17 @@ try {
     if (!sec) {
       sec = document.createElement('section');
       sec.className = 'v3-dash v3-home'; sec.id = 'v3Home'; sec.setAttribute('aria-labelledby', 'v3IntroH');
-      const anchor = $('.rv-features', home) || $('.home-top', home);
+      const anchor = $('.home-top', home);
       if (anchor) anchor.insertAdjacentElement('afterend', sec); else home.prepend(sec);
     }
     sec.innerHTML = html();
+    let lead = $('#v3Lead');
+    if (!lead) {
+      lead = document.createElement('section');
+      lead.className = 'v3-leads'; lead.id = 'v3Lead'; lead.setAttribute('aria-labelledby', 'v3LeadH'); lead.setAttribute('data-v3-verbatim', '1');
+      sec.insertAdjacentElement('afterend', lead);
+    }
+    if (lead.dataset.l !== (hi() ? 'hi' : 'en')) { lead.innerHTML = leaders(); lead.dataset.l = hi() ? 'hi' : 'en'; }      /* drawn once in each language: the pictures do not flicker */
   };
 
   ready(() => {
@@ -2751,7 +2653,7 @@ try {
      left, and on the right the page's sections, each under a navy band, mostly as tables.
      Address: #/info/<page>. The facts come from version 2's data (see v3-data.js). */
   const K = window.KV3; if (!K) return;
-  const { $, $$, esc, hi, T, B, after, ready, comps, CODES, spec, ABBR, title, short, codeOf, SUPPORT, INFO, href } = K;
+  const { $, $$, esc, hi, T, B, after, ready, comps, CODES, spec, ABBR, title, codeOf, SUPPORT, INFO, href } = K;
   const SIZES = window.KV3_SIZES || {};
   const tr = s => (hi() && window.cipsHiTr ? window.cipsHiTr(String(s)) : String(s));
   const trL = s => { const t = tr(s); return hi() && t === String(s) && /[A-Za-z]{3}/.test(t) ? `<span lang="en">${esc(t)}</span>` : esc(t); };
@@ -2802,22 +2704,14 @@ try {
   /* ---------- the pages ---------- */
   const PAGES = {
     guidelines: () => {
-      const rows = CODES.map(c => `<tr><th scope="row">${name(c)}</th><td>${docs(c).og ? pdf(docs(c).og, T('Operational Guidelines', 'परिचालन दिशानिर्देश')) : ''}</td></tr>`).join('');
-      return band('v3g3', 'Latest Guidelines of each Sub-component', 'प्रत्येक उप-घटक के नवीनतम दिशानिर्देश',
-          `<div class="table-wrap"><table class="v3-table"><caption class="v3-sr">${T('Guidelines by Sub-component', 'उप-घटक के अनुसार दिशानिर्देश')}</caption>
-            <thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('Guidelines', 'दिशानिर्देश')}</th></tr></thead><tbody>${rows}</tbody></table></div>
-           <p class="v3-note">${T('The Application Form and Annexures are on the page of each Sub-component.', 'आवेदन प्रपत्र और अनुलग्नक प्रत्येक उप-घटक के पृष्ठ पर हैं।')}</p>`);
-    },
-
-    components: () => {
       const sr = c => `<span class="v3-sr">: ${esc(title(c))}</span>`;
-      const rows = g => CODES.filter(c => c[0] === g).map(c => `<tr><th scope="row">${name(c)}</th><td>${line(TX(c).what || '')}</td><td class="v3-actions">${go('scheme:' + c, T('Details', 'विवरण') + sr(c))}${c !== '2.4' && window.cipsCall && window.cipsCall.state(c) === 'open' ? go('apply:' + c, T('Apply', 'आवेदन') + sr(c)) : ''}</td></tr>`).join('');
-      /* one table; the names are not listed a second time above it (the owner, 22 December 2026) */
-      return band('v3c2', 'The eight Sub-components', 'आठ उप-घटक',
+      const rows = g => CODES.filter(c => c[0] === g).map(c => `<tr><th scope="row">${name(c)}</th><td>${line(TX(c).what || '')}</td><td class="v3-gl__pdf">${docs(c).og ? pdf(docs(c).og, T('Guidelines', 'दिशानिर्देश') + sr(c)) : ''}</td><td class="v3-actions">${go('scheme:' + c, T('Details', 'विवरण') + sr(c))}</td></tr>`).join('');
+      const grp = (t, r) => `<tr class="v3-table__grp"><th scope="rowgroup" colspan="4">${t}</th></tr>${r}`;
+      return band('v3g3', 'The eight Sub-components', 'आठ उप-घटक',
           `<p>${T('The Scheme gives support in two ways: Incentives and Interventions.', 'स्कीम दो प्रकार से सहायता देती है: प्रोत्साहन और हस्तक्षेप।')}</p>
-           <div class="table-wrap"><table class="v3-table"><caption class="v3-sr">${T('Sub-components of the Scheme', 'स्कीम के उप-घटक')}</caption>
-            <thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('What it supports', 'क्या सहायता मिलती है')}</th><th scope="col">${T('Action', 'कार्रवाई')}</th></tr></thead>
-            <tbody><tr class="v3-table__grp"><th scope="rowgroup" colspan="3">${T('Incentives', 'प्रोत्साहन')}</th></tr>${rows('1')}<tr class="v3-table__grp"><th scope="rowgroup" colspan="3">${T('Interventions', 'हस्तक्षेप')}</th></tr>${rows('2')}</tbody></table></div>`);
+           <div class="table-wrap"><table class="v3-table v3-gl"><caption class="v3-sr">${T('Sub-components of the Scheme and their Operational Guidelines', 'स्कीम के उप-घटक और उनके परिचालन दिशानिर्देश')}</caption>
+            <thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('What it supports', 'क्या सहायता मिलती है')}</th><th scope="col">${T('Operational Guidelines', 'परिचालन दिशानिर्देश')}</th><th scope="col">${T('Action', 'कार्रवाई')}</th></tr></thead>
+            <tbody>${grp(T('Incentives', 'प्रोत्साहन'), rows('1'))}${grp(T('Interventions', 'हस्तक्षेप'), rows('2'))}</tbody></table></div>`);
     },
 
     eligible: () => {
@@ -2850,8 +2744,8 @@ try {
        22 December 2026) */
     process: () => {
       const S = [
-        [['Register', 'पंजीकरण'], ['Keep three documents ready as PDFs: the PAN of the entity, the Board Resolution or Authorisation Letter, and the Certificate of Incorporation or Registration. On the Sign In page, choose Register your entity. Fill in the details of the entity and its Authorised Signatory, upload the documents and submit. After that, sign in with the registered mobile number and an OTP.',
-          'तीन दस्तावेज़ पीडीएफ में तैयार रखें: संस्था का पैन, बोर्ड संकल्प या प्राधिकार पत्र, और निगमन या पंजीकरण प्रमाणपत्र। साइन इन पृष्ठ पर "अपनी संस्था पंजीकृत करें" चुनें। संस्था और उसके अधिकृत हस्ताक्षरकर्ता का विवरण भरें, दस्तावेज़ अपलोड करें और जमा करें। इसके बाद पंजीकृत मोबाइल नंबर और ओटीपी से साइन इन करें।']],
+        [['Register', 'पंजीकरण'], ['Keep the Board Resolution or Authorisation Letter ready as a PDF. On the Sign In page, choose Register your entity. Fill in the details of the entity and its Authorised Signatory, upload the document and submit. After that, sign in with the registered mobile number and an OTP.',
+          'बोर्ड संकल्प या प्राधिकार पत्र पीडीएफ में तैयार रखें। साइन इन पृष्ठ पर "अपनी संस्था पंजीकृत करें" चुनें। संस्था और उसके अधिकृत हस्ताक्षरकर्ता का विवरण भरें, दस्तावेज़ अपलोड करें और जमा करें। इसके बाद पंजीकृत मोबाइल नंबर और ओटीपी से साइन इन करें।']],
         [['Verification', 'सत्यापन'], ['Your details and documents are checked. Once the registration is verified, you can apply.',
           'आपके विवरण और दस्तावेज़ जांचे जाते हैं। पंजीकरण सत्यापित होने पर आप आवेदन कर सकते हैं।']],
         [['Get ready', 'तैयारी'], ['Choose the Sub-component you need, read its page and its Guidelines, and download its forms.',
@@ -2910,22 +2804,21 @@ try {
   };
 
   /* ---------- a Sub-component's own page (#/scheme/<name>): short, as on the reference portal ----------
-     Its name, the features and benefits, who can apply with five main conditions, how to apply, and the Application Form
-     and Annexures to download (the owner's list, 22 December 2026). (Version 2's long
+     Its name, the features and benefits, who can apply, the Application Form and Annexures to download, and in a panel of
+     their own the forms for claims (the owner's lists, 22 and 28 December 2026). (Version 2's long
      page, with its eligibility check, support estimator and other extras, is not used in version 3.) */
   const ANNEX = c => { const a = (window.ANNEX_DATA || {})[c]; return (a && a.annex) || []; };
-  const callState = c => { try { return window.cipsCall ? window.cipsCall.state(c) : ''; } catch (e) { return ''; } };
   const EXPO = c => c === '2.4';
   const subPage = c => {
     const C = comps()[c] || {}, O = window.CIPS_OUTLAY || {}, og = docs(c).og, annex = ANNEX(c);
     const X = TX(c);
     /* At a glance: no Component row and no Outlay row (the owner, 15 December 2026) */
     const glance = [
-      FX(c) && FX(c).support ? [T('Support', 'सहायता'), line(FX(c).support)] : null,
+      FX(c) && FX(c).support ? [T('Nature of support', 'सहायता का स्वरूप'), line(FX(c).support)] : null,
       [T('Operational Guidelines', 'परिचालन दिशानिर्देश'), og ? pdf(og, T('Read the Guidelines', 'दिशानिर्देश पढ़ें')) : '-']
     ].filter(Boolean);
-    /* the features and benefits, as in the Department's presentation of the Guidelines */
-    const ul = list => `<ul class="v3-ul">${(list || []).map(x => `<li>${line(x)}</li>`).join('')}</ul>`;
+    /* the features and benefits, word for word as in the Department's presentation of the Scheme: no later layer rewrites them */
+    const ul = list => `<ul class="v3-ul" data-v3-verbatim="1">${(list || []).map(x => `<li>${line(x)}</li>`).join('')}</ul>`;
     const covers = band('v3s5', 'Features and benefits', 'विशेषताएं और लाभ',
       `<div class="v3-fb"><div><h3 class="v3-band__sub">${T('Features', 'विशेषताएं')}</h3>${ul(X.features)}</div><div><h3 class="v3-band__sub">${T('Benefits', 'लाभ')}</h3>${ul(X.benefits)}</div></div>`);
     const chips = (list, label) => `<ul class="v3-chips" aria-label="${esc(label)}">${(list || []).map(t => `<li>${line(t)}</li>`).join('')}</ul>`;
@@ -2933,38 +2826,27 @@ try {
       ? `<div class="table-wrap"><table class="v3-table v3-table--kv"><caption class="v3-sr">${T('Eligible applicants for each kind of support', 'प्रत्येक प्रकार की सहायता के पात्र आवेदक')}</caption><tbody>${X.whoGroups.map(g => `<tr><th scope="row">${line(g[0])}</th><td>${chips(g[1], T(g[0][0], g[0][1]))}</td></tr>`).join('')}</tbody></table></div>`
       : chips(X.who, T('Kinds of applicant', 'आवेदक के प्रकार'));
     const annT = x => { const t = FX(c) && FX(c).annexTitle && FX(c).annexTitle[x.id]; return t ? esc(T(t[0], t[1])) : esc(tr(x.title)); };
-    const steps = [
-      ['Sign in with the Authorised Signatory\'s mobile number and a one-time password. Register the entity first if it is not registered.', 'अधिकृत हस्ताक्षरकर्ता के मोबाइल नंबर और वन-टाइम पासवर्ड से साइन इन करें। संस्था पंजीकृत न हो तो पहले उसका पंजीकरण करें।'],
-      (FX(c) || {}).noAppForm ? ['Download the Annexure for your kind of support below. It lists the documents to file and gives the format of the project report.', 'अपनी सहायता के प्रकार का अनुलग्नक नीचे से डाउनलोड करें। उसमें जमा किए जाने वाले दस्तावेज़ और परियोजना रिपोर्ट का प्रारूप है।'] : (FX(c) || {}).formsName ? [`Download the ${FX(c).formsName[0]} below, fill them in and sign them.`, `नीचे से ${FX(c).formsName[1]} डाउनलोड करें, उन्हें भरें और हस्ताक्षर करें।`] : ['Download the Application Form and Annexures below, fill them in and sign them.', 'नीचे से आवेदन प्रपत्र और अनुलग्नक डाउनलोड करें, उन्हें भरें और हस्ताक्षर करें।'],
-      (FX(c) || {}).noAppForm ? ['Choose Apply, pick the kind of support, upload each document in its box, and submit.', 'आवेदन करें चुनें, सहायता का प्रकार चुनें, हर दस्तावेज़ उसके खाने में अपलोड करें, और जमा करें।'] : ['Choose Apply, upload the filled forms with any other supporting documents, and submit.', 'आवेदन करें चुनें, भरे हुए प्रपत्र और अन्य सहायक दस्तावेज़ अपलोड करें, और जमा करें।'],
-      ['Follow the application under My Applications or Track Application.', 'मेरे आवेदन या आवेदन ट्रैक करें में आवेदन की स्थिति देखें।'],
-      ...((FX(c) || {}).moreSteps || [])
-    ];
-    /* 2.2: proposals come through a Call for Proposals (47.1), and two of its kinds compete within it (18.1, 44.1) */
-    if (c === '2.2') steps.splice(1, 0, ['Apply under a Call for Proposals, or in any other manner the Department notifies (47.1). Proposals for a Centre of Excellence or for skill development are chosen on merit among those of the same Call (18.1, 44.1).', 'प्रस्ताव आमंत्रण, या विभाग द्वारा अधिसूचित अन्य माध्यम के अंतर्गत आवेदन करें (47.1)। उत्कृष्टता केंद्र और कौशल विकास के प्रस्ताव उसी आमंत्रण के प्रस्तावों के बीच योग्यता के आधार पर चुने जाते हैं (18.1, 44.1)।']);
-    const appIds = FX(c) && FX(c).appAnnex, annexApp = appIds ? annex.filter(x => appIds.includes(x.id)) : annex, annexLater = appIds ? annex.filter(x => !appIds.includes(x.id)) : [];
+    /* the formats to file with the application, and those for claims: after approval, or, in Certification and Testing, the claim form itself */
+    const appIds = FX(c) && FX(c).appAnnex, claimIds = (FX(c) && FX(c).claimAnnex) || [], isClaim = x => claimIds.includes(x.id) || (!!appIds && !appIds.includes(x.id));
+    const annexApp = annex.filter(x => !isClaim(x)), annexClaim = annex.filter(isClaim);
     const noteOf = x => { const n = FX(c) && FX(c).appNote && FX(c).appNote[x.id]; return n ? esc(T(n[0], n[1])) : ''; };
     const annexTable = (list, cap) => `<div class="table-wrap"><table class="v3-table"><caption class="v3-sr">${cap}</caption><thead><tr><th scope="col">${T('S. No.', 'क्र. सं.')}</th><th scope="col">${T('Title', 'शीर्षक')}</th><th scope="col">${T('Download', 'डाउनलोड')}</th></tr></thead>
           <tbody>${list.map((x, n) => `<tr><td>${n + 1}</td><th scope="row">${annT(x)}${noteOf(x) ? `<br><small class="v3-annote">${noteOf(x)}</small>` : ''}</th><td class="v3-actions">${pdf(x.file, T('Download', 'डाउनलोड') + `<span class="v3-sr"> ${T('Annexure', 'अनुलग्नक')} ${esc(x.id)}</span>`)}</td></tr>`).join('')}</tbody></table></div>`;
-    const open = callState(c) === 'open';
-    const how = EXPO(c)
-      ? band('v3s3', 'How to take part', 'भाग कैसे लें', `<p>${T('There is no application under this Sub-component on this portal. The Department issues a Call for Participation for each edition of the Expo on the Expo Portal. Registration is online on the Expo Portal.', 'इस पोर्टल पर इस उप-घटक के अंतर्गत कोई आवेदन नहीं है। विभाग एक्सपो पोर्टल पर एक्सपो के प्रत्येक संस्करण के लिए भागीदारी आमंत्रण जारी करता है। पंजीकरण एक्सपो पोर्टल पर ऑनलाइन होता है।')}</p>`)
-      : band('v3s3', 'How to apply', 'आवेदन कैसे करें',
-        `<div class="table-wrap"><table class="v3-table v3-table--steps"><caption class="v3-sr">${T('Steps to apply', 'आवेदन के चरण')}</caption><thead><tr><th scope="col">${T('Step', 'चरण')}</th><th scope="col">${T('What to do', 'क्या करें')}</th></tr></thead><tbody>${steps.map((s, i) => `<tr><td class="v3-num">${i + 1}</td><td>${T(s[0], s[1])}</td></tr>`).join('')}</tbody></table></div>
-         <p class="v3-band__links v3-band__links--start">${open ? go('apply:' + c, T('Apply', 'आवेदन करें') + `<span class="v3-sr">: ${esc(title(c))}</span>`, 'btn btn--solid') : ''}${annexApp.length ? `<button type="button" class="btn btn--outline" data-v3dl="${c}">${(FX(c) || {}).noAppForm ? T(`Download the Annexures (${annexApp.length} PDFs)`, `अनुलग्नक डाउनलोड करें (${annexApp.length} पीडीएफ)`) : (FX(c) || {}).formsName ? T(`Download the ${FX(c).formsName[0]} (${annexApp.length} PDFs)`, `${FX(c).formsName[1]} डाउनलोड करें (${annexApp.length} पीडीएफ)`) : T(`Download the Application Form and Annexures (${annexApp.length} ${annexApp.length === 1 ? 'PDF' : 'PDFs'})`, `आवेदन प्रपत्र और अनुलग्नक डाउनलोड करें (${annexApp.length} पीडीएफ)`)}</button>` : ''}</p>`);
     const noForm = !!(FX(c) || {}).noAppForm;
     const forms = EXPO(c) ? '' : band('v3s4', noForm ? 'Annexures' : (FX(c) || {}).formsName ? FX(c).formsName[0] : 'Application Form and Annexures', noForm ? 'अनुलग्नक' : (FX(c) || {}).formsName ? FX(c).formsName[1] : 'आवेदन प्रपत्र और अनुलग्नक', annex.length
-      ? annexTable(annexApp, noForm ? T('Annexures to download', 'डाउनलोड के लिए अनुलग्नक') : (FX(c) || {}).formsName ? T(`${FX(c).formsName[0]} to download`, `डाउनलोड के लिए ${FX(c).formsName[1]}`) : T('Application Form and Annexures to download', 'डाउनलोड के लिए आवेदन प्रपत्र और अनुलग्नक')) + (annexLater.length ? `<h3 class="v3-band__sub">${T('Later, for claims and monitoring', 'बाद में, दावों और निगरानी के लिए')}</h3><p>${T('These are not filed with the application. They are used after approval, with claims and reports.', 'ये आवेदन के साथ जमा नहीं किए जाते। इनका उपयोग अनुमोदन के बाद, दावों और रिपोर्टों के साथ होता है।')}</p>${annexTable(annexLater, T('Annexures for claims and monitoring', 'दावों और निगरानी के अनुलग्नक'))}` : '')
+      ? annexTable(annexApp, noForm ? T('Annexures to download', 'डाउनलोड के लिए अनुलग्नक') : (FX(c) || {}).formsName ? T(`${FX(c).formsName[0]} to download`, `डाउनलोड के लिए ${FX(c).formsName[1]}`) : T('Application Form and Annexures to download', 'डाउनलोड के लिए आवेदन प्रपत्र और अनुलग्नक'))
       : `<p>${T('The Application Form and Annexures of this Sub-component are in its Operational Guidelines.', 'इस उप-घटक का आवेदन प्रपत्र और अनुलग्नक परिचालन दिशानिर्देशों में हैं।')}</p><p class="v3-band__links v3-band__links--start">${og ? pdf(og, T('Operational Guidelines of this Sub-component', 'इस उप-घटक के परिचालन दिशानिर्देश')) : ''}</p>`);
-    const others = `<nav class="v3-subnav" aria-label="${T('Other Sub-components', 'अन्य उप-घटक')}"><ul>${CODES.map(x => `<li><a href="${href('scheme:' + x)}" data-v3go="scheme:${x}"${x === c ? ' aria-current="page" class="is-active"' : ''}>${esc(short(x))}</a></li>`).join('')}</ul></nav>`;
+    /* the claims have a panel of their own, the same in every Sub-component (the owner, 28 December 2026) */
+    const claims = EXPO(c) || !annexClaim.length ? '' : claimIds.length
+      ? band('v3s6', 'Claim', 'दावा', `<p>${T('Fill in and sign the claim form and upload it when you apply. The support is paid as one reimbursement.', 'दावा प्रपत्र भरें, उस पर हस्ताक्षर करें और आवेदन करते समय उसे अपलोड करें। सहायता एक ही बार की प्रतिपूर्ति के रूप में दी जाती है।')}</p>${annexTable(annexClaim, T('Claim form to download', 'डाउनलोड के लिए दावा प्रपत्र'))}`)
+      : band('v3s6', 'Claims and monitoring', 'दावे और निगरानी', `<p>${T('These are not filed with the application. They are used after approval, with claims and reports.', 'ये आवेदन के साथ जमा नहीं किए जाते। इनका उपयोग अनुमोदन के बाद, दावों और रिपोर्टों के साथ होता है।')}</p>${annexTable(annexClaim, T('Annexures for claims and monitoring', 'दावों और निगरानी के अनुलग्नक'))}`);
+    const others = `<nav class="v3-subnav" aria-label="${T('Other Sub-components', 'अन्य उप-घटक')}"><ul>${CODES.map(x => `<li><a href="${href('scheme:' + x)}" data-v3go="scheme:${x}"${x === c ? ' aria-current="page" class="is-active"' : ''}>${esc(title(x))}</a></li>`).join('')}</ul></nav>`;
     /* the first bar carries the Sub-component's full name, on the left; no "At a glance" (the owner, 22 December 2026) */
     const nm = `<span class="v3-band__name">${name(c)}</span>`;
     return band('v3s1', nm, nm, `<div class="table-wrap"><table class="v3-table v3-table--kv"><caption class="v3-sr">${T('Support and Guidelines of the Sub-component', 'उप-घटक की सहायता और दिशानिर्देश')}</caption><tbody>${glance.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`)
       + covers
-      + band('v3s2', EXPO(c) ? 'Who can take part' : 'Who can apply', EXPO(c) ? 'कौन भाग ले सकता है' : 'कौन आवेदन कर सकता है',
-        `<h3 class="v3-elig__k">${EXPO(c) ? T('Participants', 'प्रतिभागी') : T('Eligible applicants', 'पात्र आवेदक')}</h3>${who}
-         <h3 class="v3-elig__k">${T('Main conditions', 'मुख्य शर्तें')}</h3>${ul(X.cond)}`)
-      + how + forms + others;
+      + (EXPO(c) ? '' : band('v3s2', 'Who can apply', 'कौन आवेदन कर सकता है', `<h3 class="v3-elig__k">${T('Eligible applicants', 'पात्र आवेदक')}</h3>${who}`))
+      + forms + claims + others;
   };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-v3dl]'); if (b && window.downloadAllRevAnnex) window.downloadAllRevAnnex(b.getAttribute('data-v3dl')); });
 
@@ -2988,15 +2870,15 @@ try {
   const crumbs = p => {
     const sep = '<i aria-hidden="true">/</i>';
     const head = `<a href="#/" data-v3go="home">${T('Home', 'मुख्य पृष्ठ')}</a>${sep}<span>${T('Scheme Information', 'स्कीम की जानकारी')}</span>${sep}`;
-    return sub ? head + `<a href="#/info/components" data-v3go="info:components">${T('Sub-components', 'उप-घटक')}</a>${sep}<span aria-current="page">${esc(short(sub))}</span>`
+    return sub ? head + `<a href="#/info/guidelines" data-v3go="info:guidelines">${T('Scheme Guidelines', 'स्कीम दिशानिर्देश')}</a>${sep}<span aria-current="page">${esc(title(sub))}</span>`
       : head + `<span aria-current="page">${T(p.en, p.hi)}</span>`;
   };
   const render = () => {
     const p = INFO.find(x => x.slug === cur) || INFO[0];
-    const head = sub ? short(sub) : T(p.en, p.hi);
+    const head = sub ? title(sub) : T(p.en, p.hi);      /* a Sub-component by its full name, everywhere (the owner, 28 December 2026) */
     $('#v3InfoH').textContent = head;
     $('#v3InfoH').setAttribute('data-code', sub || '');   /* for the code that needs to know which Sub-component is shown */
-    $('#v3InfoD').textContent = sub ? T(...(TX(sub).what || ['', ''])) : T(p.den, p.dhi);
+    $('#v3InfoD').textContent = sub ? '' : T(p.den, p.dhi); $('#v3InfoD').hidden = !!sub;      /* no line under the name of a Sub-component */
     $('#v3Crumbs').innerHTML = crumbs(p);
     $('.v3-side').setAttribute('aria-label', T('Scheme Information', 'स्कीम की जानकारी'));
     $('#v3SideList').innerHTML = INFO.map(x => `<li><a href="#/info/${x.slug}" data-v3go="info:${x.slug}"${x.slug === cur ? (sub ? ' class="is-active"' : ' aria-current="page" class="is-active"') : ''}>${T(x.en, x.hi)}</a></li>`).join('');
@@ -3038,7 +2920,7 @@ try {
   };
   window.openSub = code => {
     build();
-    sub = CODES.includes(String(code)) ? String(code) : '1.1'; cur = 'components';
+    sub = CODES.includes(String(code)) ? String(code) : '1.1'; cur = 'guidelines';
     show(href('scheme:' + sub));
   };
   const fromHash = () => { const m = location.hash.match(/^#\/info\/([a-z]+)$/); if (m) window.openInfo(m[1]); };
@@ -3047,6 +2929,7 @@ try {
     build();
     /* every way into a Sub-component's page (the home panels, the cards, search, links, #/scheme/<code>) opens the short page */
     window.openScheme = code => window.openSub(code);
+    window.goToSchemes = () => window.openInfo('guidelines');      /* the names on Home are no links any more */
     /* the on-screen reading page is not shown (the owner, 8 December 2026): every way into it (the footer, the sitemap,
        search, #/guidelines) opens the Scheme Guidelines page */
     const nav = window.navigateTo;
@@ -3061,7 +2944,7 @@ try {
   /* Version 3: the Sign In page (#/signin), as on the reference portal: one card on a deep blue background, with
      - Applicant: the Authorised Signatory's mobile number and a one-time password (OTP). In this demonstration no SMS is
        sent; the OTP of each request is shown on the screen. A number not yet registered goes to Registration;
-     - Registration: the entity's details and three documents (PAN, Board Resolution or Authorisation Letter, Certificate
+     - Registration: the entity's details and one document, the Board Resolution or Authorisation Letter (no PAN, CIN or Certificate
        of Incorporation or Registration). The PMA verifies it (v3-desks.js); the applicant can then sign in and apply;
      - Official: the PMA, the Department, the Sub-Evaluation Committee and the AMC (their desks are in v3-desks.js).
      An email address belongs to one account only, so that one applicant can never see another's applications.
@@ -3090,7 +2973,7 @@ try {
 
   const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
   const TYPES = (window.v3Forms && window.v3Forms.REG_TYPES) || [['Company incorporated under the Companies Act, 2013', 'कंपनी अधिनियम, 2013 के अंतर्गत निगमित कंपनी'], ['Other', 'अन्य']];
-  const DOCS = [['pan', 'PAN of the entity', 'संस्था का पैन'], ['auth', 'Board Resolution or Authorisation Letter', 'बोर्ड संकल्प या प्राधिकार पत्र'], ['inc', 'Certificate of Incorporation or Registration', 'निगमन या पंजीकरण प्रमाणपत्र']];
+  const DOCS = [['auth', 'Board Resolution or Authorisation Letter', 'बोर्ड संकल्प या प्राधिकार पत्र']];      /* no PAN, no CIN and no Certificate of Incorporation (the owner, 28 December 2026) */
   const MAXMB = 5;
 
   /* ---------- state of the card ---------- */
@@ -3168,15 +3051,11 @@ try {
     const doc = d => { return field('v3d-' + d[0], T(d[1], d[2]), `<input id="v3d-${d[0]}" type="file" data-mb="${MAXMB}" accept="application/pdf,.pdf"${desc('v3d-' + d[0])} required>`, true, (d[0] === 'auth' ? T('The "Board Resolution or Authorisation Letter" document proves the organisation has authorised the above Authorised Signatory for the mentioned entity.', '"बोर्ड संकल्प या प्राधिकार पत्र" दस्तावेज़ यह प्रमाणित करता है कि संस्था ने ऊपर दिए गए अधिकृत हस्ताक्षरकर्ता को उल्लिखित संस्था के लिए अधिकृत किया है।') : '')); };
     return `<form class="v3-sform v3-reg" id="v3RegForm" novalidate>
         <p class="v3-card-sub">${st.reg ? T('Correct your registration', 'अपना पंजीकरण सुधारें') : T('Register your entity', 'अपनी संस्था पंजीकृत करें')}</p>
-        <div class="v3-reg-docs" role="note"><strong>${T('Keep these PDFs ready before registering:', 'पंजीकरण से पहले ये पीडीएफ तैयार रखें:')}</strong><ul><li>${T('PAN of the entity', 'संस्था का पैन')}</li><li>${T('Board Resolution or Authorisation Letter', 'बोर्ड संकल्प या प्राधिकार पत्र')}</li><li>${T('Certificate of Incorporation or Registration', 'निगमन या पंजीकरण प्रमाणपत्र')}</li></ul></div>
+        <div class="v3-reg-docs" role="note"><strong>${T('Keep this PDF ready before registering:', 'पंजीकरण से पहले यह पीडीएफ तैयार रखें:')}</strong><ul><li>${T('Board Resolution or Authorisation Letter', 'बोर्ड संकल्प या प्राधिकार पत्र')}</li></ul></div>
         ${errSummary()}
         <fieldset class="v3-fs"><legend>${T('Entity', 'संस्था')}</legend>
           ${field('v3rEntity', T('Name of the entity', 'संस्था का नाम'), `<input id="v3rEntity" type="text" autocomplete="organization" value="${esc(f.entity || '')}"${desc('v3rEntity')} required>`, true)}
           ${field('v3rType', T('Type of entity', 'संस्था का प्रकार'), `<select id="v3rType"${desc('v3rType')} required><option value="">${T('Select', 'चुनें')}</option>${opt(TYPES, f.type)}</select>`, true)}
-          <div class="v3-2col">
-            ${field('v3rPan', T('PAN of the entity', 'संस्था का पैन'), `<input id="v3rPan" type="text" maxlength="10" autocapitalize="characters" value="${esc(f.pan || '')}"${desc('v3rPan')} required>`, true, T('For example AAACD1234E.', 'उदाहरण के लिए AAACD1234E।'))}
-            ${field('v3rCin', T('CIN or LLPIN (if any)', 'सीआईएन या एलएलपीआईएन (यदि हो)'), `<input id="v3rCin" type="text" maxlength="21" autocapitalize="characters" value="${esc(f.cin || '')}"${desc('v3rCin')}>`, false)}
-          </div>
           ${field('v3rState', T('State or Union Territory', 'राज्य या केंद्र शासित प्रदेश'), `<select id="v3rState"${desc('v3rState')} required><option value="">${T('Select', 'चुनें')}</option>${opt(STATES, f.state)}</select>`, true)}
         </fieldset>
         <fieldset class="v3-fs"><legend>${T('Authorised Signatory', 'अधिकृत हस्ताक्षरकर्ता')}</legend>
@@ -3341,7 +3220,7 @@ try {
 
   const readForm = () => {
     const f = st.form; const v = id => ($('#' + id) || {}).value;
-    f.entity = (v('v3rEntity') || '').trim(); f.type = v('v3rType') || ''; f.pan = (v('v3rPan') || '').trim().toUpperCase(); f.cin = (v('v3rCin') || '').trim().toUpperCase();
+    f.entity = (v('v3rEntity') || '').trim(); f.type = v('v3rType') || '';
     f.state = v('v3rState') || ''; f.nodal = (v('v3rNodal') || '').trim(); f.desig = (v('v3rDesig') || '').trim(); f.email = (v('v3rEmail') || '').trim(); f.mobile = (v('v3rMob') || '').trim();
     f.decl = !!($('#v3rDecl') || {}).checked; f.docs = f.docs || {}; f.why = f.why || {};
     DOCS.forEach(d => { const inp = $('#v3d-' + d[0]); if (inp) { f.docs[d[0]] = [...(inp.files || [])]; f.why[d[0]] = window.v3Up.why(inp); } });   /* the box refuses a file that is not a PDF or is too large */
@@ -3353,8 +3232,6 @@ try {
     readForm(); const f = st.form, E = {};
     if (f.entity.length < 3) E.v3rEntity = T('Enter the name of the entity.', 'संस्था का नाम दर्ज करें।');
     if (!f.type) E.v3rType = T('Select the type of entity.', 'संस्था का प्रकार चुनें।');
-    if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(f.pan)) E.v3rPan = T('Enter a valid PAN: 5 letters, 4 digits and a letter.', 'मान्य पैन दर्ज करें: 5 अक्षर, 4 अंक और एक अक्षर।');
-    if (f.cin && !/^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/.test(f.cin) && !/^[A-Z]{3}-[0-9]{4}$/.test(f.cin)) E.v3rCin = T('Enter a valid 21-character CIN or an LLPIN such as AAB-1234, or leave it blank.', 'मान्य 21 अक्षरों का सीआईएन या AAB-1234 जैसा एलएलपीआईएन दर्ज करें, या खाली छोड़ें।');
     if (!f.state) E.v3rState = T('Select the State or Union Territory.', 'राज्य या केंद्र शासित प्रदेश चुनें।');
     if (f.nodal.length < 3) E.v3rNodal = T('Enter the name of the Authorised Signatory.', 'अधिकृत हस्ताक्षरकर्ता का नाम दर्ज करें।');
     if (!f.desig) E.v3rDesig = T('Enter the designation of the Authorised Signatory.', 'अधिकृत हस्ताक्षरकर्ता का पदनाम दर्ज करें।');
@@ -3383,7 +3260,7 @@ try {
       });
       return;
     }
-    const sr = SGMS.submitRegistration({ id: st.reg ? st.reg.id : null, entity: f.entity, type: f.type, pan: f.pan, cin: f.cin, state: f.state, nodal: f.nodal, desig: f.desig, email: f.email, mobile: f.mobile, decl: f.decl,
+    const sr = SGMS.submitRegistration({ id: st.reg ? st.reg.id : null, entity: f.entity, type: f.type, state: f.state, nodal: f.nodal, desig: f.desig, email: f.email, mobile: f.mobile, decl: f.decl,
       docs: DOCS.map(d => { const [one, ...more] = f.docs[d[0]].map(x => ({ file: x.name, size: x.size, fileKey: F.keyOf(x) })); return Object.assign({ key: d[0] }, one, more.length ? { more } : {}); }) });
     if (!sr.ok) {
       st.errors = {}; Object.keys(sr.errors || {}).forEach(k => { const m = sr.errors[k]; st.errors[k] = T(m[0], m[1]); });
@@ -3405,7 +3282,7 @@ try {
     if (a === 'register') { st.form = { mobile: (($('#v3Mob') || {}).value || st.mobile || '').trim() }; st.reg = null; st.errors = {}; st.step = 'register'; render('#v3rEntity'); }
     else if (a === 'change') { st.step = 'mobile'; st.errors = {}; st.otp = ''; st.reg = null; render('#v3Mob'); }
     else if (a === 'resend') { st.errors = {}; if (!newOtp()) { st.errors.v3Otp = st.otpErr; render('#v3ErrSum'); } else { render('#v3Otp'); say(T('A new OTP has been sent.', 'नया ओटीपी भेजा गया है।')); } }
-    else if (a === 'edit') { const r = st.reg; st.form = { entity: r.entity, type: r.type, pan: r.pan, cin: r.cin, state: r.state, nodal: r.nodal, desig: r.desig, email: r.email, mobile: r.mobile, docs: {} }; st.errors = {}; st.step = 'register'; render('#v3rEntity'); }
+    else if (a === 'edit') { const r = st.reg; st.form = { entity: r.entity, type: r.type, state: r.state, nodal: r.nodal, desig: r.desig, email: r.email, mobile: r.mobile, docs: {} }; st.errors = {}; st.step = 'register'; render('#v3rEntity'); }
     else if (/^off-(pma|department)$/.test(a)) { if (window.v3SignOfficial) window.v3SignOfficial(a.slice(4)); }
     else if (a === 'demo-applicant') { if (typeof demoLogin === 'function') demoLogin('applicant'); }
     else if (a === 'clear-ask' || a === 'clear-no') {
@@ -3626,7 +3503,7 @@ try {
       <thead><tr><th scope="col">${T('Registration', 'पंजीकरण')}</th><th scope="col">${T('Entity', 'संस्था')}</th><th scope="col">${T('Authorised Signatory', 'अधिकृत हस्ताक्षरकर्ता')}</th><th scope="col">${T('Documents', 'दस्तावेज़')}</th><th scope="col">${T('Status', 'स्थिति')}</th><th scope="col">${T('Action', 'कार्रवाई')}</th></tr></thead>
       <tbody>${list.map(r => `<tr>
         <td>${esc(r.id)}<br><small>${K.fmtDay(r.submittedAt)}</small></td>
-        <td><b>${esc(r.entity)}</b><br><small>${typeOf(r.type)}; ${T('PAN', 'पैन')} ${esc(r.pan)}${r.cin ? '; ' + esc(r.cin) : ''}; <span>${esc(r.state)}</span></small></td>
+        <td><b>${esc(r.entity)}</b><br><small>${typeOf(r.type)}${r.pan ? `; ${T('PAN', 'पैन')} ${esc(r.pan)}` : ''}${r.cin ? '; ' + esc(r.cin) : ''}; <span>${esc(r.state)}</span></small></td>
         <td>${esc(r.nodal)}, ${esc(r.desig)}<br><small>${esc(r.email)}; +91 ${esc(String(r.mobile).replace(/^(\d{2})\d{6}(\d{2})$/, '$1XXXXXX$2'))}</small></td>
         <td><ul class="v3-ul v3-ul--tight v3-reg-docs">${(r.docs || []).map(d => `<li>${esc(d.name)}: ${[d, ...(d.more || [])].map(x => (window.v3Files ? window.v3Files.linkFor(x.file, x.size, x.fileKey) : esc(x.file))).join(', ')}</li>`).join('')}</ul></td>
         <td><span class="v3-state v3-state--${r.status}">${T((ST[r.status] || ST.pending)[0], (ST[r.status] || ST.pending)[1])}</span>${r.remarks ? `<br><small data-v3-typed="1">${esc(r.remarks)}</small>` : ''}</td>
@@ -3656,7 +3533,7 @@ try {
       </div>
       <section class="dash__card v3-regs" id="v3Regs" aria-labelledby="v3RegsH">
       <h2 class="dash__queue-title" id="v3RegsH">${T('Registrations', 'पंजीकरण')} <span class="v3-desk__c${pendingRegs() ? '' : ' is-zero'}">${pendingRegs()}<span class="v3-sr"> ${T('waiting', 'प्रतीक्षा में')}</span></span></h2>
-      <p>${T('Check the entity\'s details against the three documents. Verify the registration, or return it with remarks; the applicant sees the remarks when signing in.', 'संस्था के विवरण की तीन दस्तावेज़ों से जांच करें। पंजीकरण सत्यापित करें, या टिप्पणियों के साथ लौटाएं; आवेदक साइन इन करते समय टिप्पणियां देखता है।')}</p>
+      <p>${T('Check the entity\'s details against the document uploaded. Verify the registration, or return it with remarks; the applicant sees the remarks when signing in.', 'संस्था के विवरण की अपलोड किए गए दस्तावेज़ से जांच करें। पंजीकरण सत्यापित करें, या टिप्पणियों के साथ लौटाएं; आवेदक साइन इन करते समय टिप्पणियां देखता है।')}</p>
       <div id="v3RegsBody">${regRows()}</div>
     </section></div>`;
   };
@@ -4090,7 +3967,7 @@ try {
   const gate = s => {
     if (s && s.role) return `<div class="v3-apbox"><h2 id="v3ApH" tabindex="-1">${T('Applications are made by applicants', 'आवेदन आवेदक करते हैं')}</h2><p>${T('Officials work from the Dashboard.', 'अधिकारी डैशबोर्ड से काम करते हैं।')}</p><p class="v3-row"><a class="btn btn--solid" href="#/dashboard" data-v3go="dashboard">${T('Go to the Dashboard', 'डैशबोर्ड पर जाएं')}</a></p></div>`;
     const steps = [
-      ['Register the entity once: its details and three documents (PAN, Board Resolution or Authorisation Letter, Certificate of Incorporation or Registration). The registration is verified before you can apply.', 'संस्था का एक बार पंजीकरण करें: उसका विवरण और तीन दस्तावेज़ (पैन, बोर्ड संकल्प या प्राधिकार पत्र, निगमन या पंजीकरण प्रमाणपत्र)। आवेदन से पहले पंजीकरण सत्यापित किया जाता है।'],
+      ['Register the entity once: its details and the Board Resolution or Authorisation Letter. The registration is verified before you can apply.', 'संस्था का एक बार पंजीकरण करें: उसका विवरण और बोर्ड संकल्प या प्राधिकार पत्र। आवेदन से पहले पंजीकरण सत्यापित किया जाता है।'],
       ['Sign in with the Authorised Signatory\'s mobile number and a one-time password.', 'अधिकृत हस्ताक्षरकर्ता के मोबाइल नंबर और वन-टाइम पासवर्ड से साइन इन करें।'],
       ['Choose the Sub-component, upload the filled Application Form and Annexures, and submit.', 'उप-घटक चुनें, भरा हुआ आवेदन प्रपत्र और अनुलग्नक अपलोड करें, और जमा करें।']
     ];
@@ -4105,9 +3982,8 @@ try {
       ${errSummary()}
       <fieldset class="v3-pick" id="v3ApCode"${st.errors.v3ApCode ? ' aria-describedby="v3ApCode-e"' : ''}><legend>${T('Sub-component', 'उप-घटक')} <span class="v3-req" aria-hidden="true">*</span></legend>
         ${CODES.map(c => {
-          const ok = !EXPO(c), id = 'v3ApC' + c.replace('.', '');
-          const note = EXPO(c) ? T('Apply through the Global Sports Goods Expo', 'वैश्विक खेल सामान एक्सपो के माध्यम से आवेदन करें') : '';
-          return `<div class="v3-pick__c${ok ? '' : ' is-off'}${st.code === c ? ' is-on' : ''}"><input type="radio" name="v3code" required id="${id}" value="${c}"${st.code === c ? ' checked' : ''}${ok ? '' : ' disabled'}${note ? ` aria-describedby="${id}-n"` : ''}><label for="${id}"><span class="v3-pick__t">${esc(title(c))} ${ABBR[c] ? `<small>(${ABBR[c]})</small>` : ""}</span></label>${note ? `<span class="v3-pick__n v3-state v3-state--closed" id="${id}-n">${esc(note)}</span>` : ''}</div>`;
+          const id = 'v3ApC' + c.replace('.', '');      /* all of them alike (the owner, 28 December 2026) */
+          return `<div class="v3-pick__c${st.code === c ? ' is-on' : ''}"><input type="radio" name="v3code" required id="${id}" value="${c}"${st.code === c ? ' checked' : ''}><label for="${id}"><span class="v3-pick__t">${esc(title(c))} ${ABBR[c] ? `<small>(${ABBR[c]})</small>` : ""}</span></label></div>`;
         }).join('')}
         ${errLine('v3ApCode')}
       </fieldset>
@@ -4130,10 +4006,17 @@ try {
     const head = `<h2 id="v3ApH" tabindex="-1">${T('Step 2 of 3: Project details &amp; documents', 'चरण 3 में से 2: परियोजना विवरण और दस्तावेज़')}</h2>
       <p class="v3-apsub" data-code="${c}">${esc(title(c))} <button type="button" class="v3-linkbtn" data-v3ap="goto" data-step="1">${T('Change', 'बदलें')}<span class="v3-sr"> ${T('the Sub-component', 'उप-घटक')}</span></button></p>`;
     const back = `<button type="button" class="btn btn--outline" data-v3ap="goto" data-step="1">${T('Back', 'पीछे')}</button>`;
+    /* Branding and Outreach Support: taking part is on the Expo Portal, so there are no forms to upload here */
+    if (EXPO(c)) return `<form class="v3-apbox" id="v3ApS2" novalidate>${head.replace(/(<h2[^>]*>)[^]*?<\/h2>/, (m, h) => `${h}${T('Step 2 of 3: How to take part', 'चरण 3 में से 2: भाग कैसे लें')}</h2>`)}
+      <section class="v3-apsec" aria-labelledby="v3ApExpo"><h3 id="v3ApExpo">${T('Global Sports Goods Expo', 'वैश्विक खेल सामान एक्सपो')}</h3><p>${T('This support is given through the Global Sports Goods Expo. The Department issues a Call for Participation for each edition, and registration is online on the Expo Portal.', 'यह सहायता वैश्विक खेल सामान एक्सपो के माध्यम से दी जाती है। विभाग हर संस्करण के लिए भागीदारी आमंत्रण जारी करता है, और पंजीकरण एक्सपो पोर्टल पर ऑनलाइन होता है।')}</p></section>
+      <p class="v3-row">${back}</p></form>`;
     const paused = isAnchor(c) ? AN().noZone() : '';
     if (paused) return `<form class="v3-apbox" id="v3ApS2" novalidate>${head}${paused}<p class="v3-row">${back}</p></form>`;
     const ap = (window.KV3_FACTS || {})[c], keep = (hasFm(c) ? FMS().annexKeep(c, st) : null) || (ap && ap.appAnnex ? (id => ap.appAnnex.includes(id) && !(isAnchor(c) && st.an && ((id === '8' && st.an.vendors !== 'Yes') || (id === '9' && st.an.nature !== 'Expansion project')))) : null); window.v3AnnexKeep = keep; window.v3AnnexKeepCode = c;
-    const annex = keep ? annexOf(c).filter(x => keep(x.id)) : annexOf(c);
+    /* the claim form of Certification and Testing stands in a panel of its own below, with its box (the owner, 28 December 2026) */
+    const claimIds = (ap || {}).claimAnnex || [], claimForm = annexOf(c).filter(x => claimIds.includes(x.id)), isClaim = x => x[0] === (ap || {}).claimSlot;
+    if (claimIds.length) window.v3AnnexKeep = id => (!keep || keep(id)) && !claimIds.includes(id);
+    const annex = annexOf(c).filter(x => (!keep || keep(x.id)) && !claimIds.includes(x.id));
     if (!r && !st.entity && s) st.entity = lastEntity(s);
     const who = r
       ? `<dl class="v3-dl"><dt>${T('Entity', 'संस्था')}</dt><dd>${esc(r.entity)}</dd><dt>${T('Authorised Signatory', 'अधिकृत हस्ताक्षरकर्ता')}</dt><dd>${esc(r.nodal)}, ${esc(r.desig)}</dd><dt>${T('Email', 'ईमेल')}</dt><dd>${esc(r.email)}</dd><dt>${T('Registration', 'पंजीकरण')}</dt><dd>${esc(r.id)}</dd></dl>`
@@ -4147,12 +4030,16 @@ try {
       ${errSummary()}
       <section class="v3-apsec" aria-labelledby="v3ApWho"><h3 id="v3ApWho">${T('Applicant', 'आवेदक')}</h3>${who}${r ? `<p class="v3-hint">${T('From your registration.', 'आपके पंजीकरण से।')}</p>` : ''}</section>
       ${isAnchor(c) ? AN().fields(st, r) : ''}${hasFm(c) ? FMS().html(st, c) : ''}
-      ${hasFm(c) && FMS().noFormats(c, st) ? `<section class="v3-apsec" aria-labelledby="v3ApDl"><h3 id="v3ApDl">${T('1. Prepare the documents', '1. दस्तावेज़ तैयार करें')}</h3><p>${T('No format is prescribed for an additional zone. Prepare the documents listed below (Clause 12.1).', 'अतिरिक्त क्षेत्र के लिए कोई प्रारूप निर्धारित नहीं है। नीचे दिए गए दस्तावेज़ तैयार करें (खंड 12.1)।')}</p></section>` : `<section class="v3-apsec" aria-labelledby="v3ApDl"><h3 id="v3ApDl">${(ap || {}).noAppForm ? T('1. Download the Annexure', '1. अनुलग्नक डाउनलोड करें') : T('1. Download the formats', '1. प्रारूप डाउनलोड करें')}</h3><p>${(ap || {}).noAppForm ? T('Download the Annexure for your kind of support. It lists the documents to file and gives the format of the project report (Part C).', 'अपनी सहायता के प्रकार का अनुलग्नक डाउनलोड करें। उसमें जमा किए जाने वाले दस्तावेज़ और परियोजना रिपोर्ट का प्रारूप (भाग C) है।') : (ap || {}).formsName ? T(`Download the ${ap.formsName[0]} of this Sub-component, fill them in and sign them.`, `इस उप-घटक के ${ap.formsName[1]} डाउनलोड करें, उन्हें भरें और हस्ताक्षर करें।`) : T('Download the Application Form and Annexures of this Sub-component, fill them in and sign them.', 'इस उप-घटक का आवेदन प्रपत्र और अनुलग्नक डाउनलोड करें, उन्हें भरें और हस्ताक्षर करें।')}</p>${dl}</section>`}
+      ${hasFm(c) && FMS().noFormats(c, st) ? `<section class="v3-apsec" aria-labelledby="v3ApDl"><h3 id="v3ApDl">${T('1. Prepare the documents', '1. दस्तावेज़ तैयार करें')}</h3><p>${T('No format is prescribed for a zone without financial support. Prepare the documents listed below (Clause 12.1).', 'वित्तीय सहायता के बिना क्षेत्र के लिए कोई प्रारूप निर्धारित नहीं है। नीचे दिए गए दस्तावेज़ तैयार करें (खंड 12.1)।')}</p></section>` : `<section class="v3-apsec" aria-labelledby="v3ApDl"><h3 id="v3ApDl">${(ap || {}).noAppForm ? T('1. Download the Annexure', '1. अनुलग्नक डाउनलोड करें') : T('1. Download the formats', '1. प्रारूप डाउनलोड करें')}</h3><p>${(ap || {}).noAppForm ? T('Download the Annexure for your kind of support. It lists the documents to file and gives the format of the project report (Part C).', 'अपनी सहायता के प्रकार का अनुलग्नक डाउनलोड करें। उसमें जमा किए जाने वाले दस्तावेज़ और परियोजना रिपोर्ट का प्रारूप (भाग C) है।') : (ap || {}).formsName ? T(`Download the ${ap.formsName[0]} of this Sub-component, fill them in and sign them.`, `इस उप-घटक के ${ap.formsName[1]} डाउनलोड करें, उन्हें भरें और हस्ताक्षर करें।`) : T('Download the Application Form and Annexures of this Sub-component, fill them in and sign them.', 'इस उप-घटक का आवेदन प्रपत्र और अनुलग्नक डाउनलोड करें, उन्हें भरें और हस्ताक्षर करें।')}</p>${dl}</section>`}
       <section class="v3-apsec" aria-labelledby="v3ApUp"><h3 id="v3ApUp">${hasFm(c) && FMS().noFormats(c, st) ? T('2. Upload them', '2. उन्हें अपलोड करें') : (ap || {}).noAppForm ? T('2. Upload your documents', '2. अपने दस्तावेज़ अपलोड करें') : T('2. Upload them, filled and signed', '2. उन्हें भरकर और हस्ताक्षर करके अपलोड करें')}</h3>
         ${(() => { const L = hasFm(c) ? FMS().checklist(c, st) : []; return L.length ? `<p class="v3-hint" id="v3ApList-h">${T('Your files must contain:', 'आपकी फ़ाइलों में ये होने चाहिए:')}</p><ul class="v3-ul v3-checklist" aria-labelledby="v3ApList-h">${L.map(x => `<li>${esc(T(x[0], x[1]))}</li>`).join('')}</ul>` : ''; })()}
-        ${slotsOf(c).length ? `<p class="v3-hint">${T('Attach each document in its own box. If a document is in parts, add all its files in the same box.', 'हर दस्तावेज़ उसके अपने बॉक्स में संलग्न करें। यदि कोई दस्तावेज़ कई भागों में है, तो उसकी सभी फ़ाइलें उसी बॉक्स में जोड़ें।')}</p>${slotsOf(c).map(slotBox).join('')}` : hasFm(c) && FMS().slotsWait(c, st) ? `<p class="v3-note">${T('Choose the kind of support above to see the documents to upload.', 'अपलोड किए जाने वाले दस्तावेज़ देखने के लिए ऊपर सहायता का प्रकार चुनें।')}</p>` : isAnchor(c) ? AN().uploads(st) : `<div class="v3-f${st.errors.v3ApForms ? ' has-err' : ''}"><label for="v3ApForms">${hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the additional zone', 'अतिरिक्त क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक')} <span class="v3-req" aria-hidden="true">*</span></label><input type="file" id="v3ApForms" accept="application/pdf,.pdf" multiple aria-required="true"${st.errors.v3ApForms ? ' aria-invalid="true" aria-describedby="v3ApForms-e"' : ''}>${errLine('v3ApForms')}</div>`}
+        ${slotsOf(c).length ? `<p class="v3-hint">${T('Attach each document in its own box. If a document is in parts, add all its files in the same box.', 'हर दस्तावेज़ उसके अपने बॉक्स में संलग्न करें। यदि कोई दस्तावेज़ कई भागों में है, तो उसकी सभी फ़ाइलें उसी बॉक्स में जोड़ें।')}</p>${slotsOf(c).filter(x => !isClaim(x)).map(slotBox).join('')}` : hasFm(c) && FMS().slotsWait(c, st) ? `<p class="v3-note">${T('Choose the kind of support above to see the documents to upload.', 'अपलोड किए जाने वाले दस्तावेज़ देखने के लिए ऊपर सहायता का प्रकार चुनें।')}</p>` : isAnchor(c) ? AN().uploads(st) : `<div class="v3-f${st.errors.v3ApForms ? ' has-err' : ''}"><label for="v3ApForms">${hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the zone', 'क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक')} <span class="v3-req" aria-hidden="true">*</span></label><input type="file" id="v3ApForms" accept="application/pdf,.pdf" multiple aria-required="true"${st.errors.v3ApForms ? ' aria-invalid="true" aria-describedby="v3ApForms-e"' : ''}>${errLine('v3ApForms')}</div>`}
         <div class="v3-f${st.errors.v3ApOther ? ' has-err' : ''}"><label for="v3ApOther">${T('Other supporting documents (if any)', 'अन्य सहायक दस्तावेज़ (यदि हों)')}</label><input type="file" id="v3ApOther" accept="application/pdf,.pdf" multiple${st.errors.v3ApOther ? ' aria-invalid="true" aria-describedby="v3ApOther-e"' : ''}>${errLine('v3ApOther')}</div>
       </section>
+      ${claimForm.length ? `<section class="v3-apsec v3-apsec--claim" aria-labelledby="v3ApCl"><h3 id="v3ApCl">${T('3. Claim', '3. दावा')}</h3><div>
+        <p>${T('Download the claim form, fill it in and sign it, and upload it here. The support is paid as one reimbursement.', 'दावा प्रपत्र डाउनलोड करें, उसे भरें, उस पर हस्ताक्षर करें और यहां अपलोड करें। सहायता एक ही बार की प्रतिपूर्ति के रूप में दी जाती है।')}</p>
+        ${claimForm.map(x => `<p class="v3-row"><a class="btn btn--outline" href="${esc(encodeURI(x.file))}" target="_blank" rel="noopener">${T('Download the claim form', 'दावा प्रपत्र डाउनलोड करें')} (PDF${sizeOf(x.file) ? ', ' + sizeOf(x.file) : ''})<span class="v3-sr">, ${T('opens in a new tab', 'नए टैब में खुलता है')}</span></a></p>`).join('')}
+        ${slotsOf(c).filter(isClaim).map(slotBox).join('')}</div></section>` : ''}
       <p class="v3-row"><button type="button" class="btn btn--outline" data-v3ap="goto" data-step="1">${T('Back', 'पीछे')}</button><button type="submit" class="btn btn--solid">${T('Continue', 'आगे बढ़ें')}</button></p>
     </form>`;
   };
@@ -4162,10 +4049,11 @@ try {
     const c = st.code, r = regOf();
     const an = isAnchor(c) ? st.an : null;
     /* the documents: a list of its own below the answers, each document at the left and its files at the right (the owner, 24 December 2026) */
-    const docsH = an && !slotsOf(c).length ? T('Documents in the checklist', 'जांच सूची के दस्तावेज़') : slotsOf(c).length ? T('Documents', 'दस्तावेज़') : hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the additional zone', 'अतिरिक्त क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक');
+    const docsH = an && !slotsOf(c).length ? T('Documents in the checklist', 'जांच सूची के दस्तावेज़') : slotsOf(c).length ? T('Documents', 'दस्तावेज़') : hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the zone', 'क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक');
     const docs = an && !slotsOf(c).length
       ? AN().docs(an).map(d => { const f = an.files.find(x => x.key === an.assign[d.i]); return [hi() && window.cipsHiTr ? window.cipsHiTr(d.name) : d.name, f ? [f] : []]; })
       : slotsOf(c).length ? slotsOf(c).map(x => [T(x[1], x[2]), st.slots[x[0]] || [], 'v3Sl_' + x[0]]) : [[docsH, st.forms, 'v3ApForms']];
+    const cs = 'v3Sl_' + (((window.KV3_FACTS || {})[c] || {}).claimSlot || '-'), claim = docs.filter(d => d[2] === cs); claim.forEach(d => docs.splice(docs.indexOf(d), 1));      /* the claim: a list of its own */
     docs.push([T('Other supporting documents', 'अन्य सहायक दस्तावेज़'), st.other, 'v3ApOther']);
     const docRow = ([name, L, id]) => `<li><span class="v3-rvd__d">${esc(name)}</span><div>${L.length ? `<ul class="v3-rvd__f">${L.map((f, i) => `<li>${L.length > 1 ? `<span class="v3-rvd__n">${i + 1}.</span>` : ''}<span class="v3-rvd__name" data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1">${esc(f.name)}</span>${f.size ? `<span class="v3-rvd__s">${kb(f.size)}</span>` : ''}</li>`).join('')}</ul>` : `<span class="v3-rvd__none">${T('Not attached', 'संलग्न नहीं')}</span>`}${(st.why[id] || []).length ? `<p class="v3-err">${window.v3Up.html(st.why[id])}</p>` : ''}</div></li>`;
     const rows = [
@@ -4182,6 +4070,7 @@ try {
       ${errSummary()}
       <div class="table-wrap"><table class="v3-table v3-table--kv"><caption class="v3-sr">${T('Your application', 'आपका आवेदन')}</caption><tbody>${rows.map(x => `<tr><th scope="row">${x[0]}</th><td>${x[1]}</td><td class="v3-actions">${x[2] ? `<button type="button" class="v3-linkbtn" data-v3ap="goto" data-step="${x[2]}">${T('Change', 'बदलें')}<span class="v3-sr"> ${x[0]}</span></button>` : ''}</td></tr>`).join('')}</tbody></table></div>
       <section class="v3-rvd" aria-labelledby="v3RvdH"><div class="v3-rvd__h"><h3 id="v3RvdH">${docsH}</h3><button type="button" class="v3-linkbtn" data-v3ap="goto" data-step="2">${T('Change', 'बदलें')}<span class="v3-sr"> ${docsH}</span></button></div><ol>${docs.map(docRow).join('')}</ol></section>
+      ${claim.length ? `<section class="v3-rvd v3-rvd--claim" aria-labelledby="v3RvdC"><div class="v3-rvd__h"><h3 id="v3RvdC">${T('Claim', 'दावा')}</h3><button type="button" class="v3-linkbtn" data-v3ap="goto" data-step="2">${T('Change', 'बदलें')}<span class="v3-sr"> ${T('Claim', 'दावा')}</span></button></div><ol>${claim.map(docRow).join('')}</ol></section>` : ''}
       ${combined}
       ${an ? `<div class="v3-f v3-check${st.errors.v3AnFdi ? ' has-err' : ''}"><input type="checkbox" id="v3AnFdi"${an.fdi ? ' checked' : ''} required aria-required="true"${st.errors.v3AnFdi ? ' aria-invalid="true" aria-describedby="v3AnFdi-e"' : ''}><label for="v3AnFdi">${T('I declare that any foreign investment in the applicant complies with the foreign direct investment policy and rules in force (para 7.3).', 'मैं घोषणा करता/करती हूं कि आवेदक में कोई भी विदेशी निवेश लागू प्रत्यक्ष विदेशी निवेश नीति और नियमों के अनुरूप है (पैरा 7.3)।')}</label>${errLine('v3AnFdi')}</div>` : ''}
       <div class="v3-f v3-check${st.errors.v3ApDecl ? ' has-err' : ''}"><input type="checkbox" id="v3ApDecl"${st.decl ? ' checked' : ''}${st.errors.v3ApDecl ? ' aria-invalid="true" aria-describedby="v3ApDecl-e"' : ''}><label for="v3ApDecl">${T('I declare that the information in this application and its documents is true and complete, and that I am authorised by the entity to submit it.', 'मैं घोषणा करता/करती हूं कि इस आवेदन और इसके दस्तावेज़ों की जानकारी सत्य और पूर्ण है, और मैं संस्था की ओर से इसे जमा करने के लिए अधिकृत हूं।')}</label>${errLine('v3ApDecl')}</div>
@@ -4340,13 +4229,14 @@ try {
   /* the documents still to be uploaded */
   const needDocs = () => {
     if (slotsOf(st.code).length) slotsOf(st.code).filter(noSlot).forEach(x => { st.errors['v3Sl_' + x[0]] = T(`Upload: ${x[1]}.`, `अपलोड करें: ${x[2]}।`); });
-    else if (!isAnchor(st.code) && !st.forms.length && !(hasFm(st.code) && FMS().slotsWait(st.code, st))) st.errors.v3ApForms = hasFm(st.code) && FMS().noFormats(st.code, st) ? T('Upload the documents for the additional zone.', 'अतिरिक्त क्षेत्र के दस्तावेज़ अपलोड करें।') : T('Upload the Application Form and Annexures, filled and signed.', 'भरा हुआ और हस्ताक्षरित आवेदन प्रपत्र और अनुलग्नक अपलोड करें।');
+    else if (!isAnchor(st.code) && !st.forms.length && !(hasFm(st.code) && FMS().slotsWait(st.code, st))) st.errors.v3ApForms = hasFm(st.code) && FMS().noFormats(st.code, st) ? T('Upload the documents for the zone.', 'क्षेत्र के दस्तावेज़ अपलोड करें।') : T('Upload the Application Form and Annexures, filled and signed.', 'भरा हुआ और हस्ताक्षरित आवेदन प्रपत्र और अनुलग्नक अपलोड करें।');
   };
   function onSubmit(e) {
     e.preventDefault();
     const f = e.target; st.errors = {};
     if (f.id === 'v3ApS1') {
-      if (!st.code || EXPO(st.code)) { st.errors.v3ApCode = T('Choose a Sub-component.', 'एक उप-घटक चुनें।'); return render(); }
+      if (!st.code) { st.errors.v3ApCode = T('Choose a Sub-component.', 'एक उप-घटक चुनें।'); return render(); }
+      if (EXPO(st.code)) { st.step = 2; return render(); }      /* its step 2 says where to take part */
       if (!canApply(st.code)) { st.errors.v3ApCode = closedText(); return render(); }
       if (kindMsg(st.code)) { st.errors.v3ApCode = kindMsg(st.code); return render(); }
       st.step = 2; return render();
@@ -4466,10 +4356,10 @@ try {
     const s = sess();
     if (code && CODES.includes(String(code))) {
       setCode(String(code));
-      st.step = s && !s.role && canApply(st.code) ? 2 : 1;
+      st.step = s && !s.role && (EXPO(st.code) || canApply(st.code)) ? 2 : 1;
       st.errors = {};
       if (s && !s.role && canApply(st.code) && kindMsg(st.code)) { st.step = 1; st.errors.v3ApCode = kindMsg(st.code); }
-      if (!canApply(st.code)) { st.step = 1; st.errors.v3ApCode = EXPO(st.code) ? T('Apply for Branding and Outreach Support through the Global Sports Goods Expo.', 'ब्रांडिंग और आउटरीच सहायता के लिए वैश्विक खेल सामान एक्सपो के माध्यम से आवेदन करें।') : closedText(); }
+      if (!EXPO(st.code) && !canApply(st.code)) { st.step = 1; st.errors.v3ApCode = closedText(); }
     }
     show();
   };
@@ -8416,7 +8306,7 @@ try {
      Sub-components, no amounts, and no word on who checks an application inside the office. */
   const on = (fn, label) => `<a href="#" onclick="${fn}; return false;">${label}</a>`;
   const PG = {
-    subs: ["openInfo('components')", 'Sub-components', 'उप-घटक'],
+    subs: ["openInfo('guidelines')", 'Scheme Guidelines', 'स्कीम दिशानिर्देश'],
     calls: ["openInfo('timeline')", K.INFO.find(x => x.slug === 'timeline').en, K.INFO.find(x => x.slug === 'timeline').hi],
     process: ["openInfo('process')", 'Registration and Application Process', 'पंजीकरण और आवेदन प्रक्रिया']
   };
@@ -8458,11 +8348,11 @@ try {
     ] },
     { h: ['Registration', 'पंजीकरण'], q: [
       ['How do I register?', 'पंजीकरण कैसे करें?',
-        'Choose Sign In, enter the mobile number of your Authorised Signatory and the one-time password (OTP) sent to it. Then fill in the details of your organisation and upload three documents. You register only once.',
-        'साइन इन चुनें, अपने अधिकृत हस्ताक्षरकर्ता का मोबाइल नंबर और उस पर भेजा गया वन-टाइम पासवर्ड (ओटीपी) दर्ज करें। फिर अपनी संस्था का विवरण भरें और तीन दस्तावेज़ अपलोड करें। पंजीकरण केवल एक बार करना होता है।'],
-      ['Which documents are needed to register?', 'पंजीकरण के लिए कौन-से दस्तावेज़ चाहिए?',
-        'Three, each a PDF of up to 5 MB: the PAN of your organisation, the Board Resolution or Authorisation Letter, and the Certificate of Incorporation or Registration.',
-        'तीन, प्रत्येक 5 एमबी तक की पीडीएफ: आपकी संस्था का पैन, बोर्ड संकल्प या प्राधिकार पत्र, और निगमन या पंजीकरण प्रमाणपत्र।'],
+        'Choose Sign In, enter the mobile number of your Authorised Signatory and the one-time password (OTP) sent to it. Then fill in the details of your organisation and upload one document. You register only once.',
+        'साइन इन चुनें, अपने अधिकृत हस्ताक्षरकर्ता का मोबाइल नंबर और उस पर भेजा गया वन-टाइम पासवर्ड (ओटीपी) दर्ज करें। फिर अपनी संस्था का विवरण भरें और एक दस्तावेज़ अपलोड करें। पंजीकरण केवल एक बार करना होता है।'],
+      ['Which document is needed to register?', 'पंजीकरण के लिए कौन-सा दस्तावेज़ चाहिए?',
+        'Only one: the Board Resolution or Authorisation Letter, as a PDF of up to 5 MB.',
+        'केवल एक: बोर्ड संकल्प या प्राधिकार पत्र, 5 एमबी तक की पीडीएफ में।'],
       ['Who is the Authorised Signatory?', 'अधिकृत हस्ताक्षरकर्ता कौन है?',
         'The person your organisation has chosen to act for it on this portal. The Board Resolution or Authorisation Letter must name this person. The portal is used with this person\'s mobile number.',
         'वह व्यक्ति जिसे आपकी संस्था ने इस पोर्टल पर अपनी ओर से काम करने के लिए चुना है। बोर्ड संकल्प या प्राधिकार पत्र में इस व्यक्ति का नाम होना चाहिए। पोर्टल इसी व्यक्ति के मोबाइल नंबर से चलता है।'],
@@ -8537,11 +8427,11 @@ try {
   const link = (fn, label) => `<a href="#" onclick="${fn}; return false;">${label}</a>`;
   const HELP = () => [
     ['help-step-1', T('1. Find the right Sub-component', '1. सही उप-घटक चुनें'),
-      T(`Open ${link("openInfo('components')", 'Sub-components')} under Scheme Information, or use the search box at the top of the page. Each Sub-component has its own page with its features and benefits, who can apply, the steps, the forms to download and its Operational Guidelines.`,
-        `स्कीम की जानकारी में ${link("openInfo('components')", 'उप-घटक')} खोलें, या पृष्ठ के ऊपर खोज बॉक्स का उपयोग करें। हर उप-घटक का अपना पृष्ठ है, जिसमें उसकी विशेषताएं और लाभ, कौन आवेदन कर सकता है, चरण, डाउनलोड के लिए प्रपत्र और उसके परिचालन दिशानिर्देश हैं।`)],
+      T(`Open ${link("openInfo('guidelines')", 'Scheme Guidelines')} under Scheme Information, or use the search box at the top of the page. Each Sub-component has its own page with its features and benefits, who can apply, the steps, the forms to download and its Operational Guidelines.`,
+        `स्कीम की जानकारी में ${link("openInfo('guidelines')", 'स्कीम दिशानिर्देश')} खोलें, या पृष्ठ के ऊपर खोज बॉक्स का उपयोग करें। हर उप-घटक का अपना पृष्ठ है, जिसमें उसकी विशेषताएं और लाभ, कौन आवेदन कर सकता है, चरण, डाउनलोड के लिए प्रपत्र और उसके परिचालन दिशानिर्देश हैं।`)],
     ['help-step-2', T('2. Register and sign in', '2. पंजीकरण करें और साइन इन करें'),
-      T('Sign in with the Authorised Signatory\'s mobile number and a one-time password (OTP). If the entity is not registered, register it once with three documents: the PAN of the entity, the Board Resolution or Authorisation Letter, and the Certificate of Incorporation or Registration. You can apply once the registration is verified.',
-        'अधिकृत हस्ताक्षरकर्ता के मोबाइल नंबर और वन-टाइम पासवर्ड (ओटीपी) से साइन इन करें। यदि संस्था पंजीकृत नहीं है, तो तीन दस्तावेज़ों के साथ उसका एक बार पंजीकरण करें: संस्था का पैन, बोर्ड संकल्प या प्राधिकार पत्र, और निगमन या पंजीकरण प्रमाणपत्र। पंजीकरण सत्यापित होने पर आप आवेदन कर सकते हैं।')],
+      T('Sign in with the Authorised Signatory\'s mobile number and a one-time password (OTP). If the entity is not registered, register it once with its details and the Board Resolution or Authorisation Letter. You can apply once the registration is verified.',
+        'अधिकृत हस्ताक्षरकर्ता के मोबाइल नंबर और वन-टाइम पासवर्ड (ओटीपी) से साइन इन करें। यदि संस्था पंजीकृत नहीं है, तो उसके विवरण और बोर्ड संकल्प या प्राधिकार पत्र के साथ उसका एक बार पंजीकरण करें। पंजीकरण सत्यापित होने पर आप आवेदन कर सकते हैं।')],
     ['help-step-3', T('3. Apply', '3. आवेदन करें'),
       T('Download the Application Form and Annexures from the page of the Sub-component, fill them in and sign them. Then choose Apply, pick the Sub-component, upload the filled forms with any other supporting documents (each a PDF of up to 10 MB), accept the declaration and submit. The portal gives the application a reference number.',
         'उप-घटक के पृष्ठ से आवेदन प्रपत्र और अनुलग्नक डाउनलोड करें, उन्हें भरें और उन पर हस्ताक्षर करें। फिर आवेदन करें चुनें, उप-घटक चुनें, भरे हुए प्रपत्र अन्य सहायक दस्तावेज़ों के साथ अपलोड करें (हर एक 10 MB तक की पीडीएफ), घोषणा स्वीकार करें और जमा करें। पोर्टल आवेदन को एक संदर्भ संख्या देता है।')],
@@ -8575,7 +8465,7 @@ try {
 
 (() => {
   /* Version 3: the owner's notes of 16 December 2026.
-     1. Footer: "Scheme Components" opens the Sub-components page.
+     1. Footer: the link to the eight Sub-components opens the Scheme Guidelines page.
      2. Footer, Help and Policies: Accessibility Statement, Terms and Conditions, Privacy, Copyright and Hyperlinking leave
         the list; Website Policies opens one page laid out like https://www.kheloindia.gov.in/website-policies, with the
         same seven policies, word for word as on that page (the owner: "Exactly as Khelo India"). The old addresses of the
@@ -8694,11 +8584,11 @@ try {
   };
 
   const footer = () => {
-    /* Scheme Components opens the Sub-components page */
+    /* the link to the eight Sub-components opens the Scheme Guidelines page and has its name */
     document.querySelectorAll('footer a[data-i18n="navSchemes"]').forEach(a => {
       if (a.dataset.v3sub) return; a.dataset.v3sub = '1';
-      a.removeAttribute('onclick'); a.setAttribute('href', '#/info/components');
-      a.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); if (window.openInfo) window.openInfo('components'); }, true);
+      a.removeAttribute('onclick'); a.setAttribute('href', '#/info/guidelines');
+      a.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); if (window.openInfo) window.openInfo('guidelines'); }, true);
     });
     /* Help and Policies keeps Help, Sitemap, Feedback and Website Policies */
     ['footerAccessibility', 'footerTerms', 'footerPrivacy', 'footCopyright', 'footHyperlinking'].forEach(k =>
@@ -12477,6 +12367,14 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
           if (ch.tagName === 'DIV' && /^Other Supporting Documents/i.test(ch.textContent.trim())) ch.remove();
         });
       }
+      /* Certification and Testing: the claim stands under a heading of its own (the owner, 28 December 2026). The rows keep their order: other parts count them */
+      const app0 = (typeof loadApps === 'function' ? loadApps() : []).find(x => x.id === modal.dataset.app) || {}, cAt = app0.code === '2.1' ? (app0.docs || []).findIndex(d => /claim/i.test(d.name)) : -1;
+      const trs = docsHost.querySelectorAll('tr.v3-doc-tr');
+      if (cAt >= 0 && trs[cAt] && !docsHost.querySelector('.v3-docstbl__grp')) {
+        const grp = t => { const g = document.createElement('tr'); g.className = 'v3-docstbl__grp'; g.innerHTML = `<td class="v3-docstbl__no"></td><th class="v3-docstbl__req" scope="row">${t}</th><td class="v3-docstbl__file"></td><td class="v3-docstbl__act"></td><td class="v3-docstbl__mk"></td>`; return g; };
+        trs[cAt].before(grp(T('Claim', 'दावा')));
+        if (trs[cAt + 1]) trs[cAt + 1].before(grp(T('Other documents', 'अन्य दस्तावेज़')));
+      }
       // Also upgrade late-arriving a.v3-fileopen / a.v3-specimen links inside already-built rows
       docsHost.querySelectorAll('tr.v3-doc-tr').forEach(tr => {
         const openTd = tr.querySelector('.v3-docstbl__act');
@@ -12719,7 +12617,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   });
 })();
 
-
+
 /* Plain words (the owner's list of 22 December 2026). The portal's records keep the words and the keys they were written
    with, because the server and other parts of the portal compare them. Only what is shown changes:
    - a Sub-component is shown by its name, never by its number (1.1 to 2.4);
@@ -13355,7 +13253,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   else start();
   window.addEventListener('load', function () { walk(document.body); });
 })();
-
+
 /* ss3 Option B: PLI / DBT Clickable 5-Stage Pipeline Filter Bar on Official Dashboards (PMA & DoS) */
 (function () {
   if (window.__v3DashPipeInit) return;

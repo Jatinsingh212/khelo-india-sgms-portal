@@ -1499,7 +1499,7 @@
   /* ---------- Language ---------- */
   const TRANSLATIONS = {
     en: {
-      navHome: 'Home', navSchemes: 'Scheme Components', navApply: 'Apply', navFaqs: 'FAQs', navGrievances: 'Grievances', navGuidelines: 'Operational Guidelines',
+      navHome: 'Home', navSchemes: 'Scheme Guidelines', navApply: 'Apply', navFaqs: 'FAQs', navGrievances: 'Grievances', navGuidelines: 'Operational Guidelines',
       login: 'Login', register: 'Register', logout: 'Logout',
       heroTitle: 'Khelo India Sports Goods Manufacturing Scheme',
       heroBtn: 'View Schemes',
@@ -1528,7 +1528,7 @@
       faqsTitle: 'Frequently Asked Questions', faqsDesc: 'Answers to common questions about the scheme and this portal.'
     },
     hi: {
-      navHome: 'होम', navSchemes: 'योजना घटक', navApply: 'आवेदन करें', navFaqs: 'सामान्य प्रश्न', navGrievances: 'शिकायतें', navGuidelines: 'परिचालन दिशानिर्देश',
+      navHome: 'होम', navSchemes: 'स्कीम दिशानिर्देश', navApply: 'आवेदन करें', navFaqs: 'सामान्य प्रश्न', navGrievances: 'शिकायतें', navGuidelines: 'परिचालन दिशानिर्देश',
       login: 'लॉग इन', register: 'पंजीकरण', logout: 'लॉग आउट',
       heroTitle: 'खेलो इंडिया खेल सामग्री विनिर्माण स्कीम',
       heroBtn: 'योजनाएं देखें',
