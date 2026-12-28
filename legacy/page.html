@@ -2,6 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- the page is covered until all its scripts have built it, so that the earlier screens underneath are never seen (the owner, 28 December 2026) -->
+<style id="sgms-cover">
+@media screen {
+  html[data-sgms-wait]::before { content: ""; position: fixed; inset: 0; z-index: 2147483646; background: #fff url("/assets/state-emblem.svg") center calc(50% - 50px) / auto 76px no-repeat; }
+  html[data-sgms-wait]::after { content: "Khelo India Sports Goods Manufacturing Scheme"; position: fixed; left: 16px; right: 16px; top: calc(50% + 8px); z-index: 2147483647; text-align: center; font: 700 20px/1.4 "Noto Sans", "Noto Sans Devanagari", Arial, sans-serif; color: #162f6a; }
+  html[data-sgms-wait][lang="hi"]::after { content: "खेलो इंडिया खेल सामग्री विनिर्माण स्कीम"; }
+}
+</style>
+<script>
+(function () {
+  var h = document.documentElement, seen, quiet, most;
+  function show() { clearTimeout(quiet); clearTimeout(most); if (seen) seen.disconnect(); h.removeAttribute('data-sgms-wait'); }
+  function wait() { clearTimeout(quiet); quiet = setTimeout(show, 120); }
+  h.setAttribute('data-sgms-wait', '');
+  most = setTimeout(show, 20000);                       /* a script that never arrives must not hide the page for good */
+  document.addEventListener('DOMContentLoaded', function () {
+    clearTimeout(most); most = setTimeout(show, 1200);  /* shown once nothing has changed for a moment, at the latest after this */
+    seen = new MutationObserver(wait); seen.observe(document.body, { childList: true, subtree: true }); wait();
+  });
+})();
+</script>
 <!--SGMS_BOOT-->
 <script src="/sgms/bridge.js?v=e49a242b05da"></script>
 <link rel="stylesheet" href="/sgms/sgms.css?v=b208acf9eb5d">
