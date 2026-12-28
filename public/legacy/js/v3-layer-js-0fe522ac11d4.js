@@ -8355,8 +8355,8 @@ try {
     ] },
     { h: ['After you apply', 'आवेदन के बाद'], q: [
       ['How do I know where my application stands?', 'मुझे कैसे पता चलेगा कि मेरा आवेदन कहां है?',
-        `Sign in and open ${e('track')}. It shows three steps with their dates: Application Submitted, Application Under Process, and Application Approved or Rejected. ${e('mine')} shows every stage and tells you if you have to do something.`,
-        `साइन इन करके ${h('track')} खोलें। वहां तिथियों के साथ तीन चरण दिखते हैं: आवेदन जमा किया गया, आवेदन प्रक्रिया में, और आवेदन अनुमोदित या अस्वीकृत। ${h('mine')} में हर चरण दिखता है, और यह भी कि आपको कुछ करना है या नहीं।`],
+        `Sign in and open ${e('track')}. It shows three steps with their dates: Application Submitted, Application Under Process, and Application Approved or Rejected. ${e('mine')} shows the same three steps and tells you if you have to do something.`,
+        `साइन इन करके ${h('track')} खोलें। वहां तिथियों के साथ तीन चरण दिखते हैं: आवेदन जमा किया गया, आवेदन प्रक्रिया में, और आवेदन अनुमोदित या अस्वीकृत। ${h('mine')} में यही तीन चरण दिखते हैं, और यह भी कि आपको कुछ करना है या नहीं।`],
       ['What if something is missing in my application?', 'यदि मेरे आवेदन में कुछ कमी हो तो?',
         `It comes back to you with a note on what to correct. Choose <strong>Respond</strong> in ${e('mine')}, replace only what was asked for and submit it again. You can do this up to two times.`,
         `वह इस टिप्पणी के साथ आपके पास लौट आता है कि क्या सुधारना है। ${h('mine')} में <strong>उत्तर दें</strong> चुनें, केवल वही बदलें जो मांगा गया हो, और दोबारा जमा करें। ऐसा अधिकतम दो बार किया जा सकता है।`],
@@ -8416,8 +8416,8 @@ try {
       T('Download the Application Form and Annexures from the page of the Sub-component, fill them in and sign them. Then choose Apply, pick the Sub-component, upload the filled forms with any other supporting documents (each a PDF of up to 10 MB), accept the declaration and submit. The portal gives the application a reference number.',
         'उप-घटक के पृष्ठ से आवेदन प्रपत्र और अनुलग्नक डाउनलोड करें, उन्हें भरें और उन पर हस्ताक्षर करें। फिर आवेदन करें चुनें, उप-घटक चुनें, भरे हुए प्रपत्र अन्य सहायक दस्तावेज़ों के साथ अपलोड करें (हर एक 10 MB तक की पीडीएफ), घोषणा स्वीकार करें और जमा करें। पोर्टल आवेदन को एक संदर्भ संख्या देता है।')],
     ['help-step-4', T('4. Track and respond', '4. स्थिति देखें और जवाब दें'),
-      T(`Open ${link("navigateTo('myapps')", 'My Applications')}, or use ${link("navigateTo('track')", 'Track Application')} with the reference number. My Applications shows every stage. Track Application shows three steps with their dates: Application Submitted, Application Under Process, and Application Approved or Rejected. If deficiencies are communicated to you, correct them and resubmit from My Applications, replacing only the documents that were asked for.`,
-        `${link("navigateTo('myapps')", 'मेरे आवेदन')} खोलें, या संदर्भ संख्या से ${link("navigateTo('track')", 'आवेदन ट्रैक करें')} का उपयोग करें। मेरे आवेदन में हर चरण दिखता है। आवेदन ट्रैक करें में तिथियों के साथ तीन चरण दिखते हैं: आवेदन जमा किया गया, आवेदन प्रक्रिया में, और आवेदन अनुमोदित या अस्वीकृत। यदि आपको कमियां सूचित की जाती हैं, तो उन्हें सुधारें और मेरे आवेदन से दोबारा जमा करें; केवल वही दस्तावेज़ बदलें जो मांगे गए हैं।`)],
+      T(`Open ${link("navigateTo('myapps')", 'My Applications')}, or use ${link("navigateTo('track')", 'Track Application')} with the reference number. Both show three steps with their dates: Application Submitted, Application Under Process, and Application Approved or Rejected. If deficiencies are communicated to you, correct them and resubmit from My Applications, replacing only the documents that were asked for.`,
+        `${link("navigateTo('myapps')", 'मेरे आवेदन')} खोलें, या संदर्भ संख्या से ${link("navigateTo('track')", 'आवेदन ट्रैक करें')} का उपयोग करें। दोनों में तिथियों के साथ तीन चरण दिखते हैं: आवेदन जमा किया गया, आवेदन प्रक्रिया में, और आवेदन अनुमोदित या अस्वीकृत। यदि आपको कमियां सूचित की जाती हैं, तो उन्हें सुधारें और मेरे आवेदन से दोबारा जमा करें; केवल वही दस्तावेज़ बदलें जो मांगे गए हैं।`)],
     ['help-s5', T('Accessibility options', 'सुगम्यता विकल्प'),
       T(`Use <strong>A-</strong>, <strong>A</strong> and <strong>A+</strong> in the top bar to change the text size, and the language menu to switch between English and Hindi. The whole portal can be used with a keyboard: press Tab to move and Enter to select. See the ${link("navigateTo('accessibility')", 'Accessibility Statement')}.`,
         `टेक्स्ट का आकार बदलने के लिए ऊपर की पट्टी में <strong>A-</strong>, <strong>A</strong> और <strong>A+</strong> का, और अंग्रेज़ी तथा हिंदी के बीच बदलने के लिए भाषा मेनू का उपयोग करें। पूरा पोर्टल कीबोर्ड से चलाया जा सकता है: आगे जाने के लिए Tab और चुनने के लिए Enter दबाएं। ${link("navigateTo('accessibility')", 'सुगम्यता विवरण')} देखें।`)],
@@ -8654,7 +8654,6 @@ try {
         <div class="v3-rs__line v3-rs__max"><b>${T('Resubmissions', 'पुनः-प्रस्तुतियां')}</b><div class="v3-rs__what"><p>${T(`Maximum resubmissions (${LIMIT}) reached for this application. Please await the reviewing authority’s decision.`, `इस आवेदन के लिए अधिकतम पुनः-प्रस्तुतियां (${LIMIT}) हो चुकी हैं। कृपया समीक्षा प्राधिकारी के निर्णय की प्रतीक्षा करें।`)}</p>
           <p class="v3-rs__contact">${T(`Kindly contact <a href="mailto:${MAIL}">${MAIL}</a> for further communication.`, `आगे के संवाद के लिए कृपया <a href="mailto:${MAIL}">${MAIL}</a> पर संपर्क करें।`)}</p></div></div></section>`;
     }
-    const to = app.stage === 'sec_appraisal' ? ['Recommendation', 'अनुशंसा'] : ['Scrutiny', 'जांच'];
     return `<section class="v3-rs" aria-labelledby="v3RsH"><h2 class="v3-rs__h" id="v3RsH">${T('What you need to do', 'आपको क्या करना है')}</h2>
       <div class="v3-rs__sum" id="v3RsSum" role="alert" tabindex="-1" hidden></div>${remark}${lines}
       ${flagged.length ? '' : `<fieldset class="v3-rs__line v3-rs__fs"><legend>${T('Corrected documents (if any)', 'संशोधित दस्तावेज़ (यदि कोई हो)')}</legend>
@@ -8665,7 +8664,7 @@ try {
         <div class="v3-rs__what"><textarea id="v3RsNote" rows="2" maxlength="1000" required aria-required="true" aria-describedby="v3RsNoteH v3RsNoteE"></textarea>
         <p class="v3-rs-err" id="v3RsNoteE" hidden></p></div></div>
       <div class="v3-rs__line v3-rs__send"><div class="v3-rs__what"><button type="button" class="btn btn--solid" id="v3RsSend">${T('Submit response', 'उत्तर जमा करें')}</button>
-        <p>${T(`This is resubmission ${n + 1} of ${LIMIT}. It then goes back to ${to[0]}.`, `यह ${LIMIT} में से ${['पहली', 'दूसरी'][n]} पुनः-प्रस्तुति है। इसके बाद आवेदन ${to[1]} में वापस जाता है।`)}</p></div></div></section>`;
+        <p>${T(`This is resubmission ${n + 1} of ${LIMIT}. The application is then under process again.`, `यह ${LIMIT} में से ${['पहली', 'दूसरी'][n]} पुनः-प्रस्तुति है। इसके बाद आवेदन फिर प्रक्रिया में आ जाता है।`)}</p></div></div></section>`;
   };
 
   const fileOf = inp => inp && inp.files && inp.files[0];

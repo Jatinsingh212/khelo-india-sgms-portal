@@ -144,7 +144,7 @@
   .ks-tl--three b { font-size: 16px !important; line-height: 22px !important; }
   .ks-tl--three .ks-when { margin-top: 2px !important; font-size: 14px !important; line-height: 20px !important; }
   @media screen and (max-width: 1180px) { .ks-tl li { padding-left: 4px !important; padding-right: 4px !important; } }
-  .ks-way { margin: 12px 0 16px !important; }
+  .ks-way, .ks-way3 { margin: 12px 0 16px !important; }
   .ks-nth { display: none !important; font-style: normal !important; font-weight: 400 !important; color: #4d5661 !important; }
   .ks-foot { display: flex !important; flex-wrap: wrap !important; justify-content: space-between !important; align-items: center !important; gap: 8px 16px !important; margin: 0 !important; padding: 10px 16px !important; border: 0 !important; background: none !important; font-size: 13px !important; line-height: 18px !important; color: #4d5661 !important; }
   .ks-foot span { font-size: 13px !important; color: #4d5661 !important; }
@@ -828,6 +828,8 @@
     .ks-tl li { padding: 6px 4px 8px !important; }
     .ks-tl li::before, .ks-tl li::after { top: 19px !important; }
     .ks-tl b, .ks-when { font-size: 11px !important; line-height: 15px !important; }
+    .ks-tl--three li::before, .ks-tl--three li::after { top: 32px !important; }
+    .ks-tl--three .ks-when { font-size: 11px !important; line-height: 15px !important; }
     .ks-tl li:is(.is-done, .is-now) .ks-dot { background: #fff !important; }      /* readable also where background graphics are not printed */
     .ks-tl .is-done .ks-dot { color: #1b6e2e !important; }
     .ks-tl .is-now .ks-dot { color: #162f6a !important; }
