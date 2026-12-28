@@ -19,7 +19,7 @@ import { audit } from './audit';
 import { checkNewRecord, checkStep, callOpen, kindProblem, centresToCount, centreCounts, S as STEP_MSG, type LastStep } from './steps';
 import { cleanText } from './clean';
 import { designatedZones } from './zones';
-import { withOffices } from './applicant-view';
+import { applicantCopy, letterAwaited, withOffices } from './applicant-view';
 import { normalRecord, type LifeNeed } from './life-all';
 
 /* what an after-approval step needs from the rest of the database (life.ts says which): its files were sent to the
@@ -127,7 +127,7 @@ function historyKept(oldH: unknown, newH: unknown, me = '', official = false, la
 }
 
 /* run a change in one transaction; a refusal undoes it and is written down */
-async function guarded<R>(who: Who, action: string, target: string, fn: (tx: Tx) => Promise<R>): Promise<R> {
+export async function guarded<R>(who: Who, action: string, target: string, fn: (tx: Tx) => Promise<R>): Promise<R> {
   try {
     return await db.transaction(fn);
   } catch (e) {
@@ -190,7 +190,12 @@ export async function saveApplications(who: Who, body: { upserts?: Up[]; deletes
         if (u.version == null || +u.version !== row.version) conflict(id);
         const old: any = row.record;
         /* an applicant's page holds the application without the offices' own part: it is taken from the kept record */
-        if (who.kind === 'applicant') { if (row.applicantAccount !== acct.id) no(M.notAllowed); rec = withOffices(old, rec); }
+        if (who.kind === 'applicant') {
+          if (row.applicantAccount !== acct.id) no(M.notAllowed);
+          /* approved, its letter not uploaded yet: under process for the applicant, who has nothing to change on it */
+          if (letterAwaited(old)) { if (canon(normalRecord(rec)) !== canon(applicantCopy(old))) no(M.notAllowed); versions[id] = row.version; continue; }
+          rec = withOffices(old, rec);
+        }
         if (rec.code !== old.code || !sameEmail(rec.applicantEmail, old.applicantEmail) || (rec.regId || null) !== (old.regId || null) || String(rec.submittedAt || '') !== String(old.submittedAt || '')) no(M.notAllowed);
         /* both sides as Version 3's page leaves a record once loaded: its own rewording of some history lines, and its
            repairs, are not a change (v3words.ts) */
@@ -317,7 +322,7 @@ export async function saveRegistrations(who: Who, body: { upserts?: Up[]; delete
 
 /* ---------------- Calls for Proposals, their log, incubators: the Department only ---------------- */
 
-const department = (who: Who) => { if (who.kind !== 'official' || who.account?.office !== 'department') no(M.notAllowed); };
+export const department = (who: Who) => { if (who.kind !== 'official' || who.account?.office !== 'department') no(M.notAllowed); };
 const isDay = (d: unknown) => d === '' || d == null || /^\d{4}-\d{2}-\d{2}$/.test(String(d));
 
 export async function saveCalls(who: Who, value: unknown) {

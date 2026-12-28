@@ -618,17 +618,17 @@ try {
   if (typeof COMPONENTS !== 'undefined') { const ks = Object.keys(COMPONENTS).sort(), copy = {}; ks.forEach(k => { copy[k] = COMPONENTS[k]; delete COMPONENTS[k]; }); ks.forEach(k => { COMPONENTS[k] = copy[k]; }); }
   if (typeof CODES !== 'undefined' && Array.isArray(CODES)) CODES.sort();
 } catch (e) {}
-/* The latest Operational Guidelines (uploaded 7 December 2026): each Sub-component's PDF, and its Annexures as separate
-   PDFs, replace the earlier ones everywhere on the portal (V3_LATEST is made by make_latest_annex.py). */
+/* The latest Operational Guidelines (uploaded 7 December 2026): each Sub-component's PDF replaces the earlier one everywhere
+   on the portal. An Annexure opens the whole Guidelines at its page, not a file cut out of them (the owner, 28 December 2026).
+   The numbers, titles and pages in V3_LATEST were read against the eight PDFs on that day. */
 try {
   const L = window.V3_LATEST || {};
   window.CIPS_DOCS = window.CIPS_DOCS || {};
   window.ANNEX_DATA = window.ANNEX_DATA || {};
   Object.keys(L).forEach(c => {
     window.CIPS_DOCS[c] = Object.assign({}, window.CIPS_DOCS[c], { og: L[c].pdf });
-    window.ANNEX_DATA[c] = { pdf: L[c].pdf, annex: L[c].annex.map(a => ({ id: a.id, title: a.title, file: a.file })) };
+    window.ANNEX_DATA[c] = { pdf: L[c].pdf, annex: L[c].annex.map(a => ({ id: a.id, title: a.title, page: a.pages[0], at: `${L[c].pdf}#page=${a.pages[0]}` })) };
   });
-  window.downloadAllRevAnnex = code => { let a = ((window.ANNEX_DATA || {})[code] || {}).annex || []; if (window.v3AnnexKeep && (code === '2.2' || (code === window.v3AnnexKeepCode && document.getElementById('v3ApS2')))) a = a.filter(x => window.v3AnnexKeep(x.id)); const ap = (window.KV3_FACTS || {})[code]; if (ap && ap.appAnnex) a = a.filter(x => ap.appAnnex.includes(x.id)); if (a.length && window.downloadUrls) window.downloadUrls(a.map(x => x.file)); };
 } catch (e) { console.error('v3 guidelines', e); }
 (() => {
   /* Version 3 (25 November 2026): shared helpers and the text of the version 3 screens, in English and Hindi.
@@ -698,16 +698,16 @@ try {
 
   /* the rows of the page Notices and Announcements; "go" is a v3 route: info:<slug>, scheme:<code>, or a view name */
   const NEWS = [
-    { en: 'The latest Operational Guidelines of all 8 Sub-components are on the Scheme Guidelines page',
+    { id: 'p1', en: 'The latest Operational Guidelines of all 8 Sub-components are on the Scheme Guidelines page',
       hi: 'सभी 8 उप-घटकों के नवीनतम परिचालन दिशानिर्देश स्कीम दिशानिर्देश पृष्ठ पर हैं', go: 'info:guidelines', fresh: true },
-    { en: CALLS[0] + ': see the opening and closing dates for each Sub-component',
+    { id: 'p2', en: CALLS[0] + ': see the opening and closing dates for each Sub-component',
       hi: CALLS[1] + ': प्रत्येक उप-घटक के खुलने और बंद होने की तिथियां देखें', go: 'info:timeline', fresh: true },
-    { en: 'Global Sports Goods Expo under Branding and Outreach Support',
+    { id: 'p3', en: 'Global Sports Goods Expo under Branding and Outreach Support',
       hi: 'ब्रांडिंग और आउटरीच सहायता के अंतर्गत वैश्विक खेल सामान एक्सपो', go: 'scheme:2.4' },
-    { en: 'Applicants download the Annexures, fill them in and upload them with the application',
+    { id: 'p4', en: 'Applicants download the Annexures, fill them in and upload them with the application',
       hi: 'आवेदक अनुलग्नक डाउनलोड करते हैं, उन्हें भरते हैं और आवेदन के साथ अपलोड करते हैं', go: 'info:process' },
-    { en: 'Scheme period: FY 2026-27 to FY 2033-34', hi: 'स्कीम अवधि: वित्त वर्ष 2026-27 से वित्त वर्ष 2033-34', go: 'faqs:period' },
-    { en: 'Track an application with its reference number, for example KISGMS/AIS/2026-27/0001',
+    { id: 'p5', en: 'Scheme period: FY 2026-27 to FY 2033-34', hi: 'स्कीम अवधि: वित्त वर्ष 2026-27 से वित्त वर्ष 2033-34', go: 'faqs:period' },
+    { id: 'p6', en: 'Track an application with its reference number, for example KISGMS/AIS/2026-27/0001',
       hi: 'संदर्भ संख्या से आवेदन ट्रैक करें, उदाहरण के लिए KISGMS/AIS/2026-27/0001', go: 'track' }
   ];
 
@@ -756,7 +756,21 @@ try {
   /* sample data saved before the codes were swapped is made again, once */
   ready(() => { try { if (localStorage.getItem('cipsV3Codes') !== 'sgmz-first') { if (localStorage.getItem('cipsDemo') === '1' && window.loadDemoData) window.loadDemoData(true); localStorage.setItem('cipsV3Codes', 'sgmz-first'); } } catch (e) {} });
 
-  window.KV3 = { $, $$, esc, hi, T, B, say, after, ready, sess, comps, CODES, apps, spec, fmtDay, ABBR, title, codeOf, SUPPORT, INFO, NEWS, go, href, cardTables, errLink };
+  /* an Annexure as the lists of forms name it: its number and its title, as printed in the Guidelines (the owner, 28 December
+     2026). Elsewhere the numbers of the Annexures are taken out of the texts: data-v3-annex keeps them here */
+  const KEEP = 'data-v3-annex="1" data-v3-verbatim="1" data-v3keep="1"';
+  const annexName = (c, x) => {
+    const own = (((window.KV3_FACTS || {})[c] || {}).annexTitle || {})[x.id], t = String(x.title).replace(/^\([A-Z]\)\s*/, '').replace(/[*.]+$/, '');
+    return `<span ${KEEP}>${T('Annexure', 'अनुलग्नक')} ${esc(x.id)}: ${esc(own ? T(own[0], own[1]) : hi() && window.cipsHiTr ? window.cipsHiTr(t) : t)}</span>`;
+  };
+  /* the notices as everybody sees them: those the Department has uploaded, the latest first, then the portal's own, but for
+     the ones it has taken off the page (the owner, 28 December 2026) */
+  const notices = () => {
+    const n = (window.SGMS && SGMS.notices && SGMS.notices()) || {}, off = n.off || [];
+    return (n.items || []).map(x => ({ id: x.id, html: `<span data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1">${esc(x.title)}</span>`, name: x.title, url: SGMS.fileUrl(x.key), fresh: Date.now() - new Date(x.at) < 30 * 864e5 }))
+      .concat(NEWS.filter(x => !off.includes(x.id)).map(x => ({ id: x.id, html: esc(T(x.en, x.hi)), name: T(x.en, x.hi), go: x.go, fresh: x.fresh })));
+  };
+  window.KV3 = { notices, annexName, $, $$, esc, hi, T, B, say, after, ready, sess, comps, CODES, apps, spec, fmtDay, ABBR, title, codeOf, SUPPORT, INFO, NEWS, go, href, cardTables, errLink };
 })();
 
 (() => {
@@ -1147,7 +1161,7 @@ try {
      has accepted them. The box also carries the key and size of its file, for screens that record only the name (a
      replaced document). */
   document.addEventListener('change', e => {
-    const t = e.target; if (!(t && t.type === 'file' && t.files && t.files.length) || /^r36lf\d+$/.test(t.id) || t.closest('#v3ApBody')) return;   /* a signed letter is sent when its button is pressed */
+    const t = e.target; if (!(t && t.type === 'file' && t.files && t.files.length) || /^(r36lf\d+|ksNFile)$/.test(t.id) || t.closest('#v3ApBody')) return;   /* a signed letter is sent when its button is pressed */
     const f = t.files[0]; t.dataset.v3size = f.size; delete t.dataset.v3key;
     send(t.files).then(keys => { if (t.files && t.files[0] === f) t.dataset.v3key = keys[0] || ''; });
   }, true);
@@ -1287,7 +1301,7 @@ try {
   const held = new WeakMap(), boxes = new WeakMap(), faults = new WeakMap(), at = new WeakMap();
   const value = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
   const kb = n => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
-  const single = i => /^r36lf\d+$/.test(i.id);
+  const single = i => /^(r36lf\d+|ksNFile)$/.test(i.id);
   const own = i => !!i.closest('#v3ApBody');                       /* the Apply screens check their files themselves */
   const maxMb = i => +i.dataset.mb || 10;
   const same = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
@@ -1600,7 +1614,6 @@ try {
         ['The Sub-component runs from the financial year 2026-27 to 2033-34 (2.5).',
           'यह उप-घटक वित्त वर्ष 2026-27 से 2033-34 तक चलता है (2.5)।']
       ],
-      formsName: ['Proposal Form, Detailed Project Report and Undertaking', 'प्रस्ताव प्रपत्र, विस्तृत परियोजना रिपोर्ट और वचन-पत्र'],
       annexTitle: { II: ['Detailed Project Report', 'विस्तृत परियोजना रिपोर्ट'] },
       claims: {
         when: ['As set in the Sanction Order. Each later instalment follows use of the earlier ones and the milestones.',
@@ -1668,6 +1681,7 @@ try {
         '3B': ['Format for undertaking for Tools, Moulds and Dies lying at Third Party Location (in case any asset is lying with third parties)', 'तीसरे पक्ष के स्थान पर रखे औज़ारों, साँचों और डाई के लिए वचन-पत्र का प्रारूप (जब कोई परिसंपत्ति तीसरे पक्ष के पास हो)'],
         '3C': ['Undertaking from Third Party with whom assets are lying', 'उस तीसरे पक्ष का वचन-पत्र जिसके पास परिसंपत्तियां रखी हैं'],
         '8': ['Declaration from the Tier-1 Participating Entity (Ancillary Unit/ Vendor/ Supplier) for Investment', 'निवेश के लिए टियर-1 सहभागी इकाई (सहायक इकाई/ विक्रेता/ आपूर्तिकर्ता) की घोषणा'],
+        '9': ['Independent Auditors’ Certificate (Baseline Sales and Investment)', 'स्वतंत्र लेखा परीक्षकों का प्रमाणपत्र (आधार बिक्री और निवेश)'],
         '10.4': ['Format of Certificate from Managing Director/ Director/ CEO regarding clearances/approvals required', 'आवश्यक स्वीकृतियों/अनुमोदनों के संबंध में प्रबंध निदेशक/ निदेशक/ मुख्य कार्यकारी अधिकारी के प्रमाणपत्र का प्रारूप'],
         '10.6': ['Format for Undertaking for refund of Assistance (Fraud Detection): Post Claim Submission', 'सहायता की वापसी (धोखाधड़ी पकड़े जाने पर) के वचन-पत्र का प्रारूप: दावा जमा करने के बाद'],
         '11': ['Detailed Project Report', 'विस्तृत परियोजना रिपोर्ट']
@@ -1810,7 +1824,7 @@ try {
         'VI': ['Format of Pre-Receipt and Undertaking', 'पूर्व-रसीद और वचन-पत्र का प्रारूप'],
         'VII': ['Format of Utilisation Certificate', 'उपयोग प्रमाणपत्र का प्रारूप'],
         'VIII': ['Format for Tripartite Agreement among the Department of Sports, the Applicant and the Operating Entity', 'खेल विभाग, आवेदक और संचालन संस्था के बीच त्रिपक्षीय समझौते का प्रारूप'],
-        'IX': ['Format of Joint Verification Report', 'संयुक्त सत्यापन रिपोर्ट का प्रारूप']
+        'IX': ['Joint Verification Report', 'संयुक्त सत्यापन रिपोर्ट']
       },
       claims: {
         when: ['As set in the Sanction Order, against the State\'s matching share and verified progress.',
@@ -2057,10 +2071,10 @@ try {
       /* the 2.2 Annexures hold the document list and the project report format, not an application form */
       noAppForm: true,
       annexTitle: {
-        I: ['Centre of Excellence: documents and format of the Detailed Project Report', 'उत्कृष्टता केंद्र: दस्तावेज़ और विस्तृत परियोजना रिपोर्ट का प्रारूप'],
-        II: ['Research co-funding: documents and format of the Detailed Project Report', 'अनुसंधान सह-वित्तपोषण: दस्तावेज़ और विस्तृत परियोजना रिपोर्ट का प्रारूप'],
-        III: ['Testing laboratory: documents and format of the Detailed Project Report', 'परीक्षण प्रयोगशाला: दस्तावेज़ और विस्तृत परियोजना रिपोर्ट का प्रारूप'],
-        IV: ['Skill development: documents and format of the Detailed Project Proposal', 'कौशल विकास: दस्तावेज़ और विस्तृत परियोजना प्रस्ताव का प्रारूप']
+        I: ['Centres of Excellence: Documentation Requirements and Detailed Project Report Format', 'उत्कृष्टता केंद्र: आवश्यक दस्तावेज़ और विस्तृत परियोजना रिपोर्ट का प्रारूप'],
+        II: ['Co-funding of Research under the Anusandhan National Research Foundation Framework: Documentation Requirements and Detailed Project Report Format', 'अनुसंधान नेशनल रिसर्च फाउंडेशन ढांचे के अंतर्गत अनुसंधान का सह-वित्तपोषण: आवश्यक दस्तावेज़ और विस्तृत परियोजना रिपोर्ट का प्रारूप'],
+        III: ['Viability Gap Funding for Dedicated Testing Laboratories: Documentation Requirements and Detailed Project Report Format', 'समर्पित परीक्षण प्रयोगशालाओं के लिए व्यवहार्यता अंतर वित्तपोषण: आवश्यक दस्तावेज़ और विस्तृत परियोजना रिपोर्ट का प्रारूप'],
+        IV: ['Skill Development Support: Documentation Requirements and Detailed Project Report Format', 'कौशल विकास सहायता: आवश्यक दस्तावेज़ और विस्तृत परियोजना रिपोर्ट का प्रारूप']
       }
     }
   };
@@ -2764,12 +2778,15 @@ try {
     notices: () => band('v3n1', 'Notices and announcements', 'सूचनाएं और घोषणाएं',
       `<div class="table-wrap"><table class="v3-table v3-nt"><caption class="v3-sr">${T('Notices and announcements of the Scheme', 'स्कीम की सूचनाएं और घोषणाएं')}</caption>
         <thead><tr><th scope="col">${T('S. No.', 'क्र. सं.')}</th><th scope="col">${T('Notice', 'सूचना')}</th><th scope="col">${T('Action', 'कार्रवाई')}</th></tr></thead>
-        <tbody>${NEWS.map((n, i) => `<tr><td class="v3-num">${i + 1}</td><th scope="row">${esc(T(n.en, n.hi))}${n.fresh ? ' ' + NEW() : ''}</th><td class="v3-actions">${go(n.go, T('View', 'देखें') + `<span class="v3-sr">: ${esc(T(n.en, n.hi))}</span>`)}</td></tr>`).join('')}</tbody></table></div>`)
+        <tbody>${K.notices().map((n, i) => `<tr><td class="v3-num">${i + 1}</td><th scope="row">${n.html}${n.fresh ? ' ' + NEW() : ''}</th><td class="v3-actions">${n.url
+          ? `<a class="v3-link" href="${esc(n.url)}" target="_blank" rel="noopener" data-ux-named="1" data-ctx-done="1">${T('View', 'देखें')}<span class="v3-sr">: ${esc(n.name)} (PDF), ${T('opens in a new tab', 'नए टैब में खुलता है')}</span></a>`
+          : go(n.go, T('View', 'देखें') + `<span class="v3-sr">: ${esc(n.name)}</span>`)}</td></tr>`).join('') || `<tr><td colspan="3">${T('There is no notice at present.', 'इस समय कोई सूचना नहीं है।')}</td></tr>`}</tbody></table></div>
+        ${((window.v3Desk && window.v3Desk()) || {}).who === 'department' && (K.sess() || {}).role ? `<p class="v3-band__links v3-band__links--start"><button type="button" class="btn btn--outline btn--sm" data-ksgo="notices">${T('Add or remove notices', 'सूचनाएं जोड़ें या हटाएं')}</button></p>` : ''}`)
   };
 
   /* ---------- a Sub-component's own page (#/scheme/<name>): short, as on the reference portal ----------
-     Its name, the features and benefits, who can apply, the Application Form and Annexures to download, and in a panel of
-     their own the forms for claims (the owner's lists, 22 and 28 December 2026). (Version 2's long
+     Its name, the features and benefits, who can apply, the forms for the application, and in a panel of their own the
+     forms for claims (the owner's lists, 22 and 28 December 2026). (Version 2's long
      page, with its eligibility check, support estimator and other extras, is not used in version 3.) */
   const ANNEX = c => { const a = (window.ANNEX_DATA || {})[c]; return (a && a.annex) || []; };
   const EXPO = c => c === '2.4';
@@ -2789,21 +2806,21 @@ try {
     const who = X.whoGroups
       ? `<div class="table-wrap"><table class="v3-table v3-table--kv"><caption class="v3-sr">${T('Eligible applicants for each kind of support', 'प्रत्येक प्रकार की सहायता के पात्र आवेदक')}</caption><tbody>${X.whoGroups.map(g => `<tr><th scope="row">${line(g[0])}</th><td>${chips(g[1], T(g[0][0], g[0][1]))}</td></tr>`).join('')}</tbody></table></div>`
       : chips(X.who, T('Kinds of applicant', 'आवेदक के प्रकार'));
-    const annT = x => { const t = FX(c) && FX(c).annexTitle && FX(c).annexTitle[x.id]; return t ? esc(T(t[0], t[1])) : esc(tr(x.title)); };
+    const annT = x => K.annexName(c, x);
     /* the formats to file with the application, and those for claims: after approval, or, in Certification and Testing, the claim form itself */
     const appIds = FX(c) && FX(c).appAnnex, claimIds = (FX(c) && FX(c).claimAnnex) || [], isClaim = x => claimIds.includes(x.id) || (!!appIds && !appIds.includes(x.id));
     const annexApp = annex.filter(x => !isClaim(x)), annexClaim = annex.filter(isClaim);
     const noteOf = x => { const n = FX(c) && FX(c).appNote && FX(c).appNote[x.id]; return n ? esc(T(n[0], n[1])) : ''; };
-    const annexTable = (list, cap) => `<div class="table-wrap"><table class="v3-table"><caption class="v3-sr">${cap}</caption><thead><tr><th scope="col">${T('S. No.', 'क्र. सं.')}</th><th scope="col">${T('Title', 'शीर्षक')}</th><th scope="col">${T('Download', 'डाउनलोड')}</th></tr></thead>
-          <tbody>${list.map((x, n) => `<tr><td>${n + 1}</td><th scope="row">${annT(x)}${noteOf(x) ? `<br><small class="v3-annote">${noteOf(x)}</small>` : ''}</th><td class="v3-actions">${pdf(x.file, T('Download', 'डाउनलोड') + `<span class="v3-sr"> ${T('Annexure', 'अनुलग्नक')} ${esc(x.id)}</span>`)}</td></tr>`).join('')}</tbody></table></div>`;
-    const noForm = !!(FX(c) || {}).noAppForm;
-    const forms = EXPO(c) ? '' : band('v3s4', noForm ? 'Annexures' : (FX(c) || {}).formsName ? FX(c).formsName[0] : 'Application Form and Annexures', noForm ? 'अनुलग्नक' : (FX(c) || {}).formsName ? FX(c).formsName[1] : 'आवेदन प्रपत्र और अनुलग्नक', annex.length
-      ? annexTable(annexApp, noForm ? T('Annexures to download', 'डाउनलोड के लिए अनुलग्नक') : (FX(c) || {}).formsName ? T(`${FX(c).formsName[0]} to download`, `डाउनलोड के लिए ${FX(c).formsName[1]}`) : T('Application Form and Annexures to download', 'डाउनलोड के लिए आवेदन प्रपत्र और अनुलग्नक'))
+    const annexTable = (list, cap) => `<div class="table-wrap"><table class="v3-table v3-table--forms"><caption class="v3-sr">${cap}</caption><thead><tr><th scope="col">${T('S. No.', 'क्र. सं.')}</th><th scope="col">${T('Title', 'शीर्षक')}</th><th scope="col">${T('Download', 'डाउनलोड')}</th></tr></thead>
+          <tbody>${list.map((x, n) => `<tr><td>${n + 1}</td><th scope="row">${annT(x)}${noteOf(x) ? `<br><small class="v3-annote">${noteOf(x)}</small>` : ''}</th><td class="v3-actions">${pdf(x.at, T('Download', 'डाउनलोड') + `<span class="v3-sr" data-v3-annex="1" data-v3-verbatim="1"> ${T(`Annexure ${esc(x.id)}, page ${x.page} of the Operational Guidelines`, `अनुलग्नक ${esc(x.id)}, परिचालन दिशानिर्देशों का पृष्ठ ${x.page}`)}</span>`, true)}</td></tr>`).join('')}</tbody></table></div>`;
+    /* the same two headings on every page: Forms: Application and Forms: Claim (the owner, 28 December 2026) */
+    const forms = EXPO(c) ? '' : band('v3s4', 'Forms: Application', 'प्रपत्र: आवेदन', annex.length
+      ? annexTable(annexApp, T('Forms for the application', 'आवेदन के प्रपत्र'))
       : `<p>${T('The Application Form and Annexures of this Sub-component are in its Operational Guidelines.', 'इस उप-घटक का आवेदन प्रपत्र और अनुलग्नक परिचालन दिशानिर्देशों में हैं।')}</p><p class="v3-band__links v3-band__links--start">${og ? pdf(og, T('Operational Guidelines of this Sub-component', 'इस उप-घटक के परिचालन दिशानिर्देश')) : ''}</p>`);
     /* the claims have a panel of their own, the same in every Sub-component (the owner, 28 December 2026) */
-    const claims = EXPO(c) || !annexClaim.length ? '' : claimIds.length
-      ? band('v3s6', 'Claim', 'दावा', `<p>${T('Fill in and sign the claim form and upload it when you apply. The support is paid as one reimbursement.', 'दावा प्रपत्र भरें, उस पर हस्ताक्षर करें और आवेदन करते समय उसे अपलोड करें। सहायता एक ही बार की प्रतिपूर्ति के रूप में दी जाती है।')}</p>${annexTable(annexClaim, T('Claim form to download', 'डाउनलोड के लिए दावा प्रपत्र'))}`)
-      : band('v3s6', 'Claims and monitoring', 'दावे और निगरानी', `<p>${T('These are not filed with the application. They are used after approval, with claims and reports.', 'ये आवेदन के साथ जमा नहीं किए जाते। इनका उपयोग अनुमोदन के बाद, दावों और रिपोर्टों के साथ होता है।')}</p>${annexTable(annexClaim, T('Annexures for claims and monitoring', 'दावों और निगरानी के अनुलग्नक'))}`);
+    const claims = EXPO(c) || !annexClaim.length ? '' : band('v3s6', 'Forms: Claim', 'प्रपत्र: दावा', `<p>${claimIds.length
+      ? T('Fill in and sign the claim form and upload it when you apply. The support is paid as one reimbursement.', 'दावा प्रपत्र भरें, उस पर हस्ताक्षर करें और आवेदन करते समय उसे अपलोड करें। सहायता एक ही बार की प्रतिपूर्ति के रूप में दी जाती है।')
+      : T('These are not filed with the application. They are used after approval, with claims and reports.', 'ये आवेदन के साथ जमा नहीं किए जाते। इनका उपयोग अनुमोदन के बाद, दावों और रिपोर्टों के साथ होता है।')}</p>${annexTable(annexClaim, T('Forms for claims', 'दावे के प्रपत्र'))}`);
     const others = `<nav class="v3-subnav" aria-label="${T('Other Sub-components', 'अन्य उप-घटक')}"><ul>${CODES.map(x => `<li><a href="${href('scheme:' + x)}" data-v3go="scheme:${x}"${x === c ? ' aria-current="page" class="is-active"' : ''}>${esc(title(x))}</a></li>`).join('')}</ul></nav>`;
     /* the first bar carries the Sub-component's full name, on the left; no "At a glance" (the owner, 22 December 2026) */
     const nm = `<span class="v3-band__name">${name(c)}</span>`;
@@ -2812,7 +2829,6 @@ try {
       + (EXPO(c) ? '' : band('v3s2', 'Who can apply', 'कौन आवेदन कर सकता है', `<h3 class="v3-elig__k">${T('Eligible applicants', 'पात्र आवेदक')}</h3>${who}`))
       + forms + claims + others;
   };
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-v3dl]'); if (b && window.downloadAllRevAnnex) window.downloadAllRevAnnex(b.getAttribute('data-v3dl')); });
 
   /* ---------- the view ---------- */
   const build = () => {
@@ -3985,15 +4001,14 @@ try {
       ? `<dl class="v3-dl"><dt>${T('Entity', 'संस्था')}</dt><dd>${esc(r.entity)}</dd><dt>${T('Authorised Signatory', 'अधिकृत हस्ताक्षरकर्ता')}</dt><dd>${esc(r.nodal)}, ${esc(r.desig)}</dd><dt>${T('Email', 'ईमेल')}</dt><dd>${esc(r.email)}</dd><dt>${T('Registration', 'पंजीकरण')}</dt><dd>${esc(r.id)}</dd></dl>`
       : `<div class="v3-f${st.errors.v3ApEntity ? ' has-err' : ''}"><label for="v3ApEntity">${c === '2.3' ? T('Name of the Incubator', 'इन्क्यूबेटर का नाम') : T('Name of the applicant entity', 'आवेदक संस्था का नाम')} <span class="v3-req" aria-hidden="true">*</span></label><p class="v3-hint" id="v3ApEntity-h">${T('As on its Certificate of Incorporation or Registration.', 'जैसा उसके निगमन या पंजीकरण प्रमाणपत्र पर है।')}</p><input type="text" id="v3ApEntity" autocomplete="organization" value="${esc(st.entity)}"${errAttr('v3ApEntity')} required aria-required="true">${errLine('v3ApEntity')}</div>`;
     const dl = annex.length
-      ? `<p class="v3-row"><button type="button" class="btn btn--outline" data-v3dl="${c}">${T(`Download all (${annex.length} ${annex.length === 1 ? 'PDF' : 'PDFs'}, ${kb(annex.reduce((s, x) => s + (SZ()[x.file] || 0), 0))})`, `सभी डाउनलोड करें (${annex.length} पीडीएफ, ${kb(annex.reduce((s, x) => s + (SZ()[x.file] || 0), 0))})`)}</button></p>
-         <details class="v3-det"><summary>${(ap || {}).noAppForm ? T(annex.length === 1 ? 'See the Annexure' : `See the ${annex.length} Annexures`, annex.length === 1 ? 'अनुलग्नक देखें' : `${annex.length} अनुलग्नक देखें`) : T(`See the ${annex.length} ${annex.length === 1 ? 'form' : 'forms'}`, `${annex.length} प्रपत्र देखें`)}</summary><ol class="v3-ol">${annex.map(x => `<li><a class="v3-pdf" href="${esc(encodeURI(x.file))}" target="_blank" rel="noopener">${esc((t => t ? T(t[0], t[1]) : (hi() && window.cipsHiTr ? window.cipsHiTr(x.title) : x.title))(((window.KV3_FACTS || {})[c] || {}).annexTitle && window.KV3_FACTS[c].annexTitle[x.id]))} <span class="v3-pdf__meta">(PDF${sizeOf(x.file) ? ', ' + sizeOf(x.file) : ''})</span><span class="v3-sr">, ${T('opens in a new tab', 'नए टैब में खुलता है')}</span></a></li>`).join('')}</ol></details>`
+      ? `<p>${T('Each link opens the Operational Guidelines at the page of that form.', 'हर लिंक परिचालन दिशानिर्देशों को उस प्रपत्र के पृष्ठ पर खोलता है।')}</p><ul class="v3-ul">${annex.map(x => `<li><a class="v3-pdf" href="${esc(encodeURI(x.at))}" target="_blank" rel="noopener">${K.annexName(c, x)}<span class="v3-sr">, ${T(`page ${x.page}, opens in a new tab`, `पृष्ठ ${x.page}, नए टैब में खुलता है`)}</span></a></li>`).join('')}</ul>`
       : `<p>${T('They are in the Sub-component\'s chapter of the Operational Guidelines.', 'वे परिचालन दिशानिर्देशों में उप-घटक के अध्याय में हैं।')}</p>${og ? `<p><a class="v3-pdf" href="${esc(encodeURI(og).replace(/%23/g, '#'))}" target="_blank" rel="noopener">${T('Operational Guidelines of this Sub-component', 'इस उप-घटक के परिचालन दिशानिर्देश')} <span class="v3-pdf__meta">(PDF${sizeOf(og) ? ', ' + sizeOf(og) : ''})</span><span class="v3-sr">, ${T('opens in a new tab', 'नए टैब में खुलता है')}</span></a></p>` : ''}`;
     return `<form class="v3-apbox" id="v3ApS2" novalidate>
       ${head}
       ${errSummary()}
       <section class="v3-apsec" aria-labelledby="v3ApWho"><h3 id="v3ApWho">${T('Applicant', 'आवेदक')}</h3>${who}${r ? `<p class="v3-hint">${T('From your registration.', 'आपके पंजीकरण से।')}</p>` : ''}</section>
       ${isAnchor(c) ? AN().fields(st, r) : ''}${hasFm(c) ? FMS().html(st, c) : ''}
-      ${hasFm(c) && FMS().noFormats(c, st) ? `<section class="v3-apsec" aria-labelledby="v3ApDl"><h3 id="v3ApDl">${T('1. Prepare the documents', '1. दस्तावेज़ तैयार करें')}</h3><p>${T('No format is prescribed for a zone without financial support. Prepare the documents listed below (Clause 12.1).', 'वित्तीय सहायता के बिना क्षेत्र के लिए कोई प्रारूप निर्धारित नहीं है। नीचे दिए गए दस्तावेज़ तैयार करें (खंड 12.1)।')}</p></section>` : `<section class="v3-apsec" aria-labelledby="v3ApDl"><h3 id="v3ApDl">${(ap || {}).noAppForm ? T('1. Download the Annexure', '1. अनुलग्नक डाउनलोड करें') : T('1. Download the formats', '1. प्रारूप डाउनलोड करें')}</h3><p>${(ap || {}).noAppForm ? T('Download the Annexure for your kind of support. It lists the documents to file and gives the format of the project report (Part C).', 'अपनी सहायता के प्रकार का अनुलग्नक डाउनलोड करें। उसमें जमा किए जाने वाले दस्तावेज़ और परियोजना रिपोर्ट का प्रारूप (भाग C) है।') : (ap || {}).formsName ? T(`Download the ${ap.formsName[0]} of this Sub-component, fill them in and sign them.`, `इस उप-घटक के ${ap.formsName[1]} डाउनलोड करें, उन्हें भरें और हस्ताक्षर करें।`) : T('Download the Application Form and Annexures of this Sub-component, fill them in and sign them.', 'इस उप-घटक का आवेदन प्रपत्र और अनुलग्नक डाउनलोड करें, उन्हें भरें और हस्ताक्षर करें।')}</p>${dl}</section>`}
+      ${hasFm(c) && FMS().noFormats(c, st) ? `<section class="v3-apsec" aria-labelledby="v3ApDl"><h3 id="v3ApDl">${T('1. Prepare the documents', '1. दस्तावेज़ तैयार करें')}</h3><p>${T('No format is prescribed for a zone without financial support. Prepare the documents listed below (Clause 12.1).', 'वित्तीय सहायता के बिना क्षेत्र के लिए कोई प्रारूप निर्धारित नहीं है। नीचे दिए गए दस्तावेज़ तैयार करें (खंड 12.1)।')}</p></section>` : `<section class="v3-apsec" aria-labelledby="v3ApDl"><h3 id="v3ApDl">${(ap || {}).noAppForm ? T('1. Download the Annexure', '1. अनुलग्नक डाउनलोड करें') : T('1. Download the formats', '1. प्रारूप डाउनलोड करें')}</h3><p>${(ap || {}).noAppForm ? T('Download the Annexure for your kind of support. It lists the documents to file and gives the format of the project report (Part C).', 'अपनी सहायता के प्रकार का अनुलग्नक डाउनलोड करें। उसमें जमा किए जाने वाले दस्तावेज़ और परियोजना रिपोर्ट का प्रारूप (भाग C) है।') : T('Download the Application Form and Annexures of this Sub-component, fill them in and sign them.', 'इस उप-घटक का आवेदन प्रपत्र और अनुलग्नक डाउनलोड करें, उन्हें भरें और हस्ताक्षर करें।')}</p>${dl}</section>`}
       <section class="v3-apsec" aria-labelledby="v3ApUp"><h3 id="v3ApUp">${hasFm(c) && FMS().noFormats(c, st) ? T('2. Upload them', '2. उन्हें अपलोड करें') : (ap || {}).noAppForm ? T('2. Upload your documents', '2. अपने दस्तावेज़ अपलोड करें') : T('2. Upload them, filled and signed', '2. उन्हें भरकर और हस्ताक्षर करके अपलोड करें')}</h3>
         ${(() => { const L = hasFm(c) ? FMS().checklist(c, st) : []; return L.length ? `<p class="v3-hint" id="v3ApList-h">${T('Your files must contain:', 'आपकी फ़ाइलों में ये होने चाहिए:')}</p><ul class="v3-ul v3-checklist" aria-labelledby="v3ApList-h">${L.map(x => `<li>${esc(T(x[0], x[1]))}</li>`).join('')}</ul>` : ''; })()}
         ${slotsOf(c).length ? `<p class="v3-hint">${T('Attach each document in its own box. If a document is in parts, add all its files in the same box.', 'हर दस्तावेज़ उसके अपने बॉक्स में संलग्न करें। यदि कोई दस्तावेज़ कई भागों में है, तो उसकी सभी फ़ाइलें उसी बॉक्स में जोड़ें।')}</p>${slotsOf(c).filter(x => !isClaim(x)).map(slotBox).join('')}` : hasFm(c) && FMS().slotsWait(c, st) ? `<p class="v3-note">${T('Choose the kind of support above to see the documents to upload.', 'अपलोड किए जाने वाले दस्तावेज़ देखने के लिए ऊपर सहायता का प्रकार चुनें।')}</p>` : isAnchor(c) ? AN().uploads(st) : `<div class="v3-f${st.errors.v3ApForms ? ' has-err' : ''}"><label for="v3ApForms">${hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the zone', 'क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक')} <span class="v3-req" aria-hidden="true">*</span></label><input type="file" id="v3ApForms" accept="application/pdf,.pdf" multiple aria-required="true"${st.errors.v3ApForms ? ' aria-invalid="true" aria-describedby="v3ApForms-e"' : ''}>${errLine('v3ApForms')}</div>`}
@@ -4001,7 +4016,7 @@ try {
       </section>
       ${claimForm.length ? `<section class="v3-apsec v3-apsec--claim" aria-labelledby="v3ApCl"><h3 id="v3ApCl">${T('3. Claim', '3. दावा')}</h3><div>
         <p>${T('Download the claim form, fill it in and sign it, and upload it here. The support is paid as one reimbursement.', 'दावा प्रपत्र डाउनलोड करें, उसे भरें, उस पर हस्ताक्षर करें और यहां अपलोड करें। सहायता एक ही बार की प्रतिपूर्ति के रूप में दी जाती है।')}</p>
-        ${claimForm.map(x => `<p class="v3-row"><a class="btn btn--outline" href="${esc(encodeURI(x.file))}" target="_blank" rel="noopener">${T('Download the claim form', 'दावा प्रपत्र डाउनलोड करें')} (PDF${sizeOf(x.file) ? ', ' + sizeOf(x.file) : ''})<span class="v3-sr">, ${T('opens in a new tab', 'नए टैब में खुलता है')}</span></a></p>`).join('')}
+        ${claimForm.map(x => `<p class="v3-row"><a class="btn btn--outline" href="${esc(encodeURI(x.at))}" target="_blank" rel="noopener">${T('Download', 'डाउनलोड करें:')} ${K.annexName(c, x)}<span class="v3-sr">, ${T(`page ${x.page} of the Operational Guidelines, opens in a new tab`, `परिचालन दिशानिर्देशों का पृष्ठ ${x.page}, नए टैब में खुलता है`)}</span></a></p>`).join('')}
         ${slotsOf(c).filter(isClaim).map(slotBox).join('')}</div></section>` : ''}
       <p class="v3-row"><button type="button" class="btn btn--outline" data-v3ap="goto" data-step="1">${T('Back', 'पीछे')}</button><button type="submit" class="btn btn--solid">${T('Continue', 'आगे बढ़ें')}</button></p>
     </form>`;
@@ -8361,8 +8376,8 @@ try {
         `It comes back to you with a note on what to correct. Choose <strong>Respond</strong> in ${e('mine')}, replace only what was asked for and submit it again. You can do this up to two times.`,
         `वह इस टिप्पणी के साथ आपके पास लौट आता है कि क्या सुधारना है। ${h('mine')} में <strong>उत्तर दें</strong> चुनें, केवल वही बदलें जो मांगा गया हो, और दोबारा जमा करें। ऐसा अधिकतम दो बार किया जा सकता है।`],
       ['How will I know the decision?', 'मुझे निर्णय कैसे पता चलेगा?',
-        `It is shown in Track Application and in My Applications. If your application is approved, open it in My Applications to read the letter as a PDF, as soon as it has been uploaded. If it is not approved, the reason is shown there.`,
-        `निर्णय आवेदन ट्रैक करें और मेरे आवेदन में दिखता है। आवेदन अनुमोदित होने पर, पत्र अपलोड होते ही उसे मेरे आवेदन में अपना आवेदन खोलकर पीडीएफ में पढ़ सकते हैं। अनुमोदित न होने पर उसका कारण वहां दिखता है।`],
+        `It is shown in Track Application and in My Applications. An application is shown as approved once its Approval Letter or Sanction Order has been uploaded; open it in My Applications to read the letter as a PDF. If it is not approved, the reason is shown there.`,
+        `निर्णय आवेदन ट्रैक करें और मेरे आवेदन में दिखता है। अनुमोदन पत्र या स्वीकृति आदेश अपलोड होने पर ही आवेदन अनुमोदित दिखता है; मेरे आवेदन में उसे खोलकर पत्र पीडीएफ में पढ़ें। अनुमोदित न होने पर उसका कारण वहां दिखता है।`],
       ['What are the Approval Letter and the Sanction Order?', 'अनुमोदन पत्र और स्वीकृति आदेश क्या हैं?',
         `The Approval Letter tells you that your proposal has been approved, and on what conditions. The Sanction Order sanctions the financial assistance and sets its conditions. Which of them you receive depends on the Sub-component.`,
         `अनुमोदन पत्र बताता है कि आपका प्रस्ताव अनुमोदित हो गया है और किन शर्तों पर। स्वीकृति आदेश वित्तीय सहायता स्वीकृत करता है और उसकी शर्तें तय करता है। इनमें से कौन-सा मिलेगा, यह उप-घटक पर निर्भर करता है।`]
@@ -9313,7 +9328,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     const [en, h] = action === 'approve_cond' ? ['Approved with conditions.', 'शर्तों के साथ अनुमोदित।'] : ['Approved.', 'अनुमोदित।'];
     let steps = []; try { steps = (window.cipsTasks && window.cipsTasks(b)) || []; } catch (e) { console.error('v3 decided', e); }
     const up = steps.map(t => (t.role === 'department' ? /^Upload the (.+?)(?: \(.*\))?$/.exec(t.text || '') : null)).find(Boolean);
-    say(up ? T(`${en} Now upload the signed ${up[1]}. The application is under “Pending with this office”.`, `${h} अब हस्ताक्षरित ${window.cipsHiTr ? window.cipsHiTr(up[1]) : up[1]} अपलोड करें। आवेदन “इस कार्यालय में लंबित” सूची में है।`)
+    say(up ? T(`${en} Now upload the signed ${up[1]}: the applicant sees the approval only after that. The application is under “Pending with this office”.`, `${h} अब हस्ताक्षरित ${window.cipsHiTr ? window.cipsHiTr(up[1]) : up[1]} अपलोड करें: आवेदक को अनुमोदन उसके बाद ही दिखेगा। आवेदन “इस कार्यालय में लंबित” सूची में है।`)
       : steps.length && steps[0].role === 'applicant' ? T(`${en} The next step is with the applicant.`, `${h} अगला चरण आवेदक के पास है।`) : T(en, h));
     /* the steps after the approval are opened when the list has been drawn already: it is drawn again, so that the message and the list agree */
     setTimeout(() => { if ($('#view-dashboard.active') && typeof renderDashboard === 'function') renderDashboard(); }, 0);
@@ -9988,7 +10003,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     const inputs = spec.map((d, i) => ({ d, el: $('#r36cd' + i, box) })).filter(x => x.el);
     if (inputs.length) {
       const fs = inputs[0].el.closest('fieldset'), lg = fs && $('legend', fs);
-      if (lg) { lg.textContent = T('Documents', 'दस्तावेज़'); lg.insertAdjacentHTML('afterend', `<p class="r36-sub">${esc(T('Download each format from the Sub-component page (Application Form and Annexures), fill it in, sign it and upload it.', 'हर प्रारूप उप-घटक पृष्ठ (आवेदन प्रपत्र और अनुलग्नक) से डाउनलोड करें, भरें, हस्ताक्षर करें और अपलोड करें।'))}</p>`); }
+      if (lg) { lg.textContent = T('Documents', 'दस्तावेज़'); lg.insertAdjacentHTML('afterend', `<p class="r36-sub">${esc(T('Download each format from the Sub-component page (Forms: Claim), fill it in, sign it and upload it.', 'हर प्रारूप उप-घटक पृष्ठ (प्रपत्र: दावा) से डाउनलोड करें, भरें, हस्ताक्षर करें और अपलोड करें।'))}</p>`); }
     }
     inputs.forEach(x => {
       const lab = $(`label[for="${x.el.id}"]`, box); if (!lab) return;
@@ -13133,7 +13148,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   function cleanTextNode(n) {
     if (!n || n.nodeType !== 3) return;
     var p = n.parentElement;
-    if (!p || SKIP_TAG[p.tagName]) return;
+    if (!p || SKIP_TAG[p.tagName] || p.closest('[data-v3-annex]')) return;      /* the names in the lists of forms: with their numbers */
     var v = n.nodeValue;
     if (!v) return;
     if (v.indexOf('।.') >= 0) n.nodeValue = v = v.replace(/।\.(?!\.)/g, '।');   /* a remark kept before 24 December 2026: one full stop */

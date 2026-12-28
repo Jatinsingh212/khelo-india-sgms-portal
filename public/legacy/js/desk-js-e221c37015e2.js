@@ -321,13 +321,13 @@
 
   /* ================= 3. the offices ================= */
   const OFFICE = { pma: ['Project Management Agency (PMA)', 'परियोजना प्रबंधन एजेंसी (पीएमए)'], department: ['Department of Sports', 'खेल विभाग'] };
-  const PLACE = {                                                /* in the order of the owner's notes: the AMC decides, then the Department, the PMA and the applicant */
-    amc: ['AMC', 'एएमसी', 'Approval and Monitoring Committee (AMC)', 'अनुमोदन एवं निगरानी समिति (एएमसी)'], dos: ['Department of Sports', 'खेल विभाग'], pma: ['PMA', 'पीएमए', 'Project Management Agency (PMA)', 'परियोजना प्रबंधन एजेंसी (पीएमए)'],
-    app: ['Applicant', 'आवेदक', 'With the applicant', 'आवेदक के पास'], end: ['Completed', 'पूर्ण']
+  const PLACE = {                                                /* in the order an application goes: the applicant, the PMA, the AMC, the Department (the owner, 28 December 2026) */
+    app: ['Applicant', 'आवेदक', 'With the applicant', 'आवेदक के पास'], pma: ['PMA', 'पीएमए', 'Project Management Agency (PMA)', 'परियोजना प्रबंधन एजेंसी (पीएमए)'],
+    amc: ['AMC', 'एएमसी', 'Approval and Monitoring Committee (AMC)', 'अनुमोदन एवं निगरानी समिति (एएमसी)'], dos: ['Department of Sports', 'खेल विभाग'], end: ['Completed', 'पूर्ण']
   };
   const WITH = { amc: ['With the AMC', 'एएमसी के पास'], dos: ['With the Department of Sports', 'खेल विभाग के पास'], pma: ['With the PMA', 'पीएमए के पास'], app: ['With the applicant', 'आवेदक के पास'] };      /* the choices of the filter Status */
-  const RECORD = { all: ['All applications', 'सभी आवेदन'], regs: ['Registrations', 'पंजीकरण'], calls: ['Calls for Proposals', 'प्रस्ताव आमंत्रण'], inc: ['Incubators', 'इन्क्यूबेटर'], done: ['Actions taken', 'की गई कार्रवाई'], mis: ['MIS report', 'एमआईएस रिपोर्ट'] };
-  const RECORDS = { pma: ['all', 'regs', 'done', 'mis'], department: ['all', 'calls', 'inc', 'done', 'mis'] };
+  const RECORD = { all: ['All applications', 'सभी आवेदन'], regs: ['Registrations', 'पंजीकरण'], calls: ['Calls for Proposals', 'प्रस्ताव आमंत्रण'], notices: ['Notices and Announcements', 'सूचनाएं और घोषणाएं'], inc: ['Incubators', 'इन्क्यूबेटर'], done: ['Actions taken', 'की गई कार्रवाई'], mis: ['MIS report', 'एमआईएस रिपोर्ट'] };
+  const RECORDS = { pma: ['all', 'regs', 'done', 'mis'], department: ['all', 'calls', 'notices', 'inc', 'done', 'mis'] };
   /* the records kept by an older screen: the desk it belongs to, and its heading */
   const OLD = { regs: { desk: 'verify', vtab: 'regs', h: 'v3RegsH' }, calls: { desk: 'letters', tab: 'calls', h: 'v2CallsAdminTitle' }, inc: { desk: 'letters', tab: 'inc', h: 'r36IncDeptH' } };
   const pageTitle = id => { const p = PLACE[id] || RECORD[id]; return p[2] ? T(p[2], p[3]) : T(p[0], p[1]); }, pageWord = id => { const p = PLACE[id] || RECORD[id]; return T(p[0], p[1]); };
@@ -376,7 +376,10 @@
   };
   let page = 'home', moving = false;
   const st = { home: { p: 0 }, amc: { p: 0 }, dos: { p: 0 }, pma: { p: 0 }, app: { p: 0 }, end: { p: 0 }, all: { p: 0, code: '', q: '', k: '' }, done: { p: 0, q: '' } };
-  const fresh = () => { Object.keys(st).forEach(k => { Object.assign(st[k], { p: 0 }, 'q' in st[k] ? { q: '' } : {}, 'code' in st[k] ? { code: '', k: '' } : {}); }); };
+  /* the page Notices and Announcements of the Department: what has been typed and chosen, the reason why it was not taken, the
+     notice that is about to be removed (the owner, 28 December 2026) */
+  const nt = {}, ntClear = () => Object.assign(nt, { title: '', files: [], err: null, no: [], ask: '' }); ntClear();
+  const fresh = () => { ntClear(); Object.keys(st).forEach(k => { Object.assign(st[k], { p: 0 }, 'q' in st[k] ? { q: '' } : {}, 'code' in st[k] ? { code: '', k: '' } : {}); }); };
   const asMoney = s => amt(window.v3Plain ? window.v3Plain(s, 'amounts') : s);
   const amountOf = a => {
     try { const i = window.cipsIndicative && window.cipsIndicative(a), s = a.assist != null ? window.cipsFmtAmt(a.assist, a.assistUnit) : i ? window.cipsFmtAmt(i.amount, i.unit) : ''; return s ? asMoney(s) : ''; } catch (e) { return ''; }
@@ -421,7 +424,7 @@
       const s = st.all, every = K.apps(), l = allList(); s.p = inRange(l.length, s.p);
       const codes = K.CODES.filter(c => every.some(a => a.code === c));
       return `${head([['home', T('Dashboard', 'डैशबोर्ड')]], pageTitle('all'), '', every.length ? link('csv', T('Download (CSV)', 'डाउनलोड (CSV)')) + link('print', T('Print', 'प्रिंट')) : '')}
-        <div class="ks-filter">${field('ksPlace', T('Status', 'स्थिति'), `<select id="ksPlace"><option value="">${T('All', 'सभी')}</option>${['amc', 'dos', 'pma', 'app', 'back', 'end', 'no'].map(k => `<option value="${k}"${k === s.k ? ' selected' : ''}>${WITH[k] ? T(WITH[k][0], WITH[k][1]) : PLACE[k] ? pageWord(k) : TAG[k]()}</option>`).join('')}</select>`)}${field('ksCode', H.sub(), `<select id="ksCode"><option value="">${T('All', 'सभी')}</option>${codes.map(c => `<option value="${c}"${c === s.code ? ' selected' : ''}>${nameOf(c)}</option>`).join('')}</select>`)}${search('ksQ', s.q)}</div>
+        <div class="ks-filter">${field('ksPlace', T('Status', 'स्थिति'), `<select id="ksPlace"><option value="">${T('All', 'सभी')}</option>${['app', 'pma', 'amc', 'dos', 'back', 'end', 'no'].map(k => `<option value="${k}"${k === s.k ? ' selected' : ''}>${WITH[k] ? T(WITH[k][0], WITH[k][1]) : PLACE[k] ? pageWord(k) : TAG[k]()}</option>`).join('')}</select>`)}${field('ksCode', H.sub(), `<select id="ksCode"><option value="">${T('All', 'सभी')}</option>${codes.map(c => `<option value="${c}"${c === s.code ? ' selected' : ''}>${nameOf(c)}</option>`).join('')}</select>`)}${search('ksQ', s.q)}</div>
         ${h2(T('Applications', 'आवेदन'), l.length)}${l.length ? table('ks-t--work', pageTitle('all'), [H.who(), H.sub(), T('With', 'किसके पास'), T('Submitted on', 'जमा करने की तिथि'), H.act()],
           cut(l, s.p).map(a => { const r = restStep(a), k = placeOf(a); return `<tr>${whoCell(a)}${subCell(a, amountOf(a))}<td data-l="${T('With', 'किसके पास')}">${pageWord(k)}${k === 'end' && a.stage !== 'rejected' ? '' : `<span class="ks-sm">${esc(r.n)}</span>`}</td>${dayCell(a.submittedAt, '', T('Submitted on', 'जमा करने की तिथि'))}<td>${openBtn(a, T('View', 'देखें'))}</td></tr>`; })) + pager('all', l.length, s.p) : none(T('No application matches.', 'कोई आवेदन मेल नहीं खाता।'))}`;
     },
@@ -431,6 +434,19 @@
       return `${head([['home', T('Dashboard', 'डैशबोर्ड')]], pageTitle('done'), '', every.length ? link('print', T('Print', 'प्रिंट')) : '')}${every.length ? `<div class="ks-filter ks-filter--one">${search('ksQD', s.q)}</div>` : ''}
         ${every.length ? h2(T('Actions', 'कार्रवाई'), l.length, T('Latest first', 'नवीनतम पहले')) : ''}${l.length ? table('ks-t--done', T('Actions taken by this office, latest first', 'इस कार्यालय द्वारा की गई कार्रवाई, नवीनतम पहले'), [T('Date', 'तिथि'), H.who(), T('Action taken', 'की गई कार्रवाई'), H.act()],
           cut(l, s.p).map(({ a, h }) => `<tr>${dayCell(h.at)}${whoCell(a)}<td><span class="ks-act">${esc(did(h))}</span>${h.remarks ? `<span class="ks-sm">${remark(h.remarks)}</span>` : ''}${/^Appraisal complete/.test(h.action || '') ? `<span class="ks-sm">${outcome(a)}</span>` : ''}</td><td>${openBtn(a, T('View', 'देखें'))}</td></tr>`)) + pager('done', l.length, s.p) : none(every.length ? T('No action matches.', 'कोई कार्रवाई मेल नहीं खाती।') : T('This office has not taken any action yet.', 'इस कार्यालय ने अभी कोई कार्रवाई नहीं की है।'))}`;
+    },
+    notices: () => {
+      const l = K.notices(), act = n => (nt.ask === n.id
+        ? `<span class="ks-askq">${T('Remove this notice?', 'यह सूचना हटाएं?')}</span><button type="button" class="ks-btn ks-btn--solid" id="ksNYes" data-ksnyes="${esc(n.id)}">${T('Yes, remove', 'हां, हटाएं')}</button><button type="button" class="ks-btn" data-ksnx="">${T('Cancel', 'रद्द करें')}</button>`
+        : `${n.url ? `<a class="ks-btn" href="${esc(n.url)}" target="_blank" rel="noopener" data-ux-named="1" data-ctx-done="1">${T('View', 'देखें')}<span class="v3-sr"> ${esc(n.name)} (PDF), ${T('opens in a new tab', 'नए टैब में खुलता है')}</span></a>` : `<button type="button" class="ks-btn" data-v3go="${esc(n.go)}">${T('View', 'देखें')}<span class="v3-sr"> ${esc(n.name)}</span></button>`}<button type="button" class="ks-btn" id="ksNx-${esc(n.id)}" data-ksnx="${esc(n.id)}">${T('Remove', 'हटाएं')}<span class="v3-sr"> ${esc(n.name)}</span></button>`);
+      return `${head([['home', T('Dashboard', 'डैशबोर्ड')]], pageTitle('notices'))}${h2(T('Add a notice', 'सूचना जोड़ें'))}
+        <form class="ks-notice" id="ksNotice" novalidate>
+          <div class="ks-field"><label for="ksNTitle">${T('Title', 'शीर्षक')}</label><input type="text" id="ksNTitle" maxlength="250" autocomplete="off" required aria-required="true"${nt.err ? ' aria-invalid="true" aria-describedby="ksNErr"' : ''}>${nt.err ? `<p class="ks-err" id="ksNErr">${T(nt.err[0], nt.err[1])}</p>` : ''}</div>
+          <div class="ks-nfile"><label for="ksNFile">${T('Document (PDF)', 'दस्तावेज़ (पीडीएफ)')}</label><input type="file" id="ksNFile" accept="application/pdf,.pdf" required aria-required="true"></div>
+          <button type="submit" class="ks-btn ks-btn--solid" id="ksNAdd">${T('Add notice', 'सूचना जोड़ें')}</button>
+        </form>
+        ${h2(T('Notices on the portal', 'पोर्टल पर सूचनाएं'), l.length)}${l.length ? table('ks-t--notice', T('Notices on the portal, latest first', 'पोर्टल पर सूचनाएं, नवीनतम पहले'), [T('S. No.', 'क्र. सं.'), T('Notice', 'सूचना'), H.act()],
+          l.map((n, i) => `<tr><td>${i + 1}</td><th scope="row">${n.html}</th><td>${act(n)}</td></tr>`)) : none(T('There is no notice at present.', 'इस समय कोई सूचना नहीं है।'))}`;
     },
     /* the MIS report: numbers in a plain table, one line for a Sub-component; the amounts are text under its name */
     mis: () => {
@@ -445,6 +461,20 @@
         ${rank.length ? h2(T('Marks given to proposals', 'प्रस्तावों को दिए गए अंक'), null, T('Highest first', 'सर्वाधिक पहले')) + table('ks-t--marks', T('Marks given to proposals, highest first', 'प्रस्तावों को दिए गए अंक, सर्वाधिक पहले'), [T('Rank', 'क्रम'), H.who(), T('Marks', 'अंक'), H.act()], rank) : ''}`;
     }
   };
+  /* a form drawn again keeps what has been typed and chosen */
+  const ntFill = () => { const t = el('ksNTitle'), f = el('ksNFile'); if (!t || t === nt.box) return; nt.box = t; t.value = nt.title; if (window.v3Up) window.v3Up.set(f, nt.files, nt.no); };
+  const ntAdd = async () => {
+    const b = el('ksNAdd'), up = window.SGMS, f = nt.files[0], title = nt.title.replace(/\s+/g, ' ').trim(), say = (err, no) => { nt.err = err; nt.no = no || []; nt.box = null; const w = b && b.closest('.ks-work__in'); if (w) w.__ks = ''; draw(); const i = el(err ? 'ksNTitle' : 'ksNFile'); if (i) i.focus(); };
+    if (!up || !b || b.disabled) return;
+    const noT = title.length < 3 ? ['Enter the title of the notice.', 'सूचना का शीर्षक लिखें।'] : null, noF = f ? [] : [{ n: '', en: 'Choose the document as a PDF file.', hi: 'दस्तावेज़ पीडीएफ फ़ाइल के रूप में चुनें।' }];
+    if (noT || !f) { say(noT, noF); return; }
+    b.disabled = true; b.textContent = T('Adding the notice', 'सूचना जोड़ी जा रही है');
+    const x = await up.upload(f), r = x.k ? up.changeNotice('POST', '', { title, key: x.k }) : { en: `was not uploaded. ${x.no[0]}`, hi: `अपलोड नहीं हुई। ${x.no[1]}`, n: f.name };
+    if (r.ok) { ntClear(); nt.box = null; draw(); K.say(T('The notice is on the portal.', 'सूचना पोर्टल पर आ गई है।')); const h = $$('.ks-h2', el('view-dashboard'))[1]; if (h && page === 'notices') { h.setAttribute('tabindex', '-1'); h.focus(); } return; }
+    if (page === 'notices') say(null, [{ n: r.n || '', en: r.en, hi: r.hi }]); else K.say(T(r.en, r.hi));
+  };
+  const ntAsk = id => { const was = nt.ask; nt.ask = id; draw(); const b = el(id ? 'ksNYes' : 'ksNx-' + was); if (b) b.focus(); };
+  const ntDrop = id => { const r = window.SGMS.changeNotice('DELETE', '?id=' + encodeURIComponent(id)); nt.ask = ''; draw(); K.say(r.ok ? T('The notice was removed.', 'सूचना हटा दी गई।') : T(r.en, r.hi)); const h = $$('.ks-h2', el('view-dashboard'))[1]; if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } };
   const drawOffice = () => {
     const v = el('view-dashboard'), o = who(); if (!v) return;
     if (!o) { clear(v); return; }
@@ -457,7 +487,7 @@
       <h2 class="ks-mh">${T('Where the applications are', 'आवेदन किसके पास हैं')}</h2><ul class="ks-places">${Object.keys(PLACE).map(k => item(k, pageWord(k), at[k] || 0, page)).join('')}</ul>
       <h2 class="ks-mh">${T('Records', 'अभिलेख')}</h2><ul>${recs.map(k => item(k, pageWord(k), k === 'regs' && regs ? regs : null, page)).join('')}</ul>`);
     if (OLD[page]) { if (OLD[page].tab && window.cipsDashTab) { const p = el('r39P-' + OLD[page].tab); if (p && p.hidden) window.cipsDashTab(OLD[page].tab); } put(box, head([['home', T('Dashboard', 'डैशबोर्ड')]], pageTitle(page))); }
-    else put(box, PLACE[page] ? VIEW.place(o, list, page) : VIEW[page](o, list));
+    else { put(box, PLACE[page] ? VIEW.place(o, list, page) : VIEW[page](o, list)); if (page === 'notices') ntFill(); }
     bell(o, list);
   };
   /* the office's desk underneath, changed without a message; false when the portal did not allow it */
@@ -868,9 +898,11 @@
   };
 
   /* an applicant sees one row of three steps and nothing else, in Track, in My Applications and on the page of an application
-     (the owner, 28 December 2026): submitted, under process with the date of the last action, approved or rejected. */
+     (the owner, 28 December 2026): submitted, under process with the date of the last action, approved or rejected. Approved
+     stands there with the day its letter was uploaded: until then the server sends the application as under process
+     (applicant-view.ts). */
   const three = (a, track) => {
-    const h = (a.history || []).filter(x => x.at), shut = a.stage === 'rejected', yes = a.stage === 'sanctioned', dec = yes ? (stagesOf(a).find(s => s.k === 'dec') || {}).at || '' : shut ? lastAt(a) : '';
+    const h = (a.history || []).filter(x => x.at), shut = a.stage === 'rejected', yes = a.stage === 'sanctioned', first = ((a.life || {}).letters || [])[0] || {}, dec = yes ? (first.file || {}).at || first.at || (stagesOf(a).find(s => s.k === 'dec') || {}).at || '' : shut ? lastAt(a) : '';
     const work = h.slice(1).filter(x => !dec || new Date(x.at) < new Date(dec)).pop(), lap = (a.life || {}).lapsed;
     return [
       { s: 'done', n: T('Application Submitted', 'आवेदन जमा किया गया'), d: fmtDay(a.submittedAt) },
@@ -897,6 +929,8 @@
     else if ((b = t('[data-kstask]'))) { const [sec, i, desk] = b.dataset.kstask.split('|'), s = partIn(el('appDetailAction'), sec); if (desk && desk !== (window.v3Desk() || {}).id && !(s && formOf(s, i))) openApp(openId(), desk, true, sec, i); else toForm(openId(), sec, i); }
     else if ((b = t('[data-ksgo]'))) { shut(); if (openId()) window.closeAppDetail(); show(b.dataset.ksgo); }
     else if (t('[data-ksback]')) window.closeAppDetail();
+    else if ((b = t('[data-ksnyes]'))) ntDrop(b.dataset.ksnyes);
+    else if ((b = t('[data-ksnx]'))) ntAsk(b.dataset.ksnx);
     else if ((b = t('[data-ksguide]'))) { if (window.openOgReader) window.openOgReader(b.dataset.ksguide); }
     else if ((b = t('[data-kscopy]'))) { const n = b.dataset.kscopy, ok = () => K.say(T(`Copied: ${n}`, `कॉपी किया गया: ${n}`)); if (navigator.clipboard) navigator.clipboard.writeText(n).then(ok, () => K.say(n)); else K.say(n); }
     else if (t('#ksFold')) { fold = !fold; draw(); }
@@ -910,8 +944,9 @@
     else if ((b = t('#appDetailModal a[href="#"]'))) e.preventDefault();
   });
   document.addEventListener('keydown', e => { const p = el('bellPanel'); if (e.key !== 'Escape' || !p || p.hidden || !window.toggleBell) return; const b = p.contains(document.activeElement); window.toggleBell(false); if (b) el('bellBtn').focus(); });
-  document.addEventListener('change', e => { const i = e.target.id, s = st.all; if (i === 'ksPlace') s.k = e.target.value; else if (i === 'ksCode') s.code = e.target.value; else return; s.p = 0; draw(); });
-  document.addEventListener('input', e => { const s = { ksQ: st.all, ksQD: st.done }[e.target.id]; if (!s) return; s.q = e.target.value; s.p = 0; draw(); });
+  document.addEventListener('submit', e => { if (e.target.id === 'ksNotice') { e.preventDefault(); ntAdd(); } });
+  document.addEventListener('change', e => { const i = e.target.id, s = st.all; if (i === 'ksNFile') { nt.files = [...e.target.files]; nt.no = []; } if (i === 'ksPlace') s.k = e.target.value; else if (i === 'ksCode') s.code = e.target.value; else return; s.p = 0; draw(); });
+  document.addEventListener('input', e => { if (e.target.id === 'ksNTitle') nt.title = e.target.value; const s = { ksQ: st.all, ksQD: st.done }[e.target.id]; if (!s) return; s.q = e.target.value; s.p = 0; draw(); });
 
   /* ================= ordinary punctuation: the older screens join the parts of a line with a middle dot =================
      changed on the screen only, after everything else has been written, and put back before the language is changed */

@@ -18,10 +18,10 @@ html.v3 .navbar__inner { display: flex; align-items: center; }
 html body .v3-nav__link { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 14px; font: inherit; font-size: 15.5px; font-weight: 600; color: var(--v3-navy); text-decoration: none; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; cursor: pointer; white-space: nowrap; }
 html body .v3-nav__link:hover { color: var(--v3-blue); background: var(--v3-sky); }
 html body .v3-nav__link.is-active { border-bottom-color: var(--v3-saffron); color: var(--v3-navy); }
-/* My Applications stands out a little once the applicant is signed in (the owner, 28 December 2026) */
-html body #v3nav-myapps { margin-left: 8px; font-weight: 700; background: #dfeaf7; border-radius: 6px 6px 0 0; }
-html body #v3nav-myapps:hover { background: #cddff3; }
-@media (max-width: 1100px) { html body #v3nav-myapps { margin-left: 0; border-radius: 0; } }
+/* once signed in, My Applications of the applicant and the Dashboard of an official stand out a little (the owner, 28 December 2026) */
+html body :is(#v3nav-myapps, #v3nav-dashboard) { margin-left: 8px; font-weight: 700; background: #dfeaf7; border-radius: 6px 6px 0 0; }
+html body :is(#v3nav-myapps, #v3nav-dashboard):hover { background: #cddff3; }
+@media (max-width: 1100px) { html body :is(#v3nav-myapps, #v3nav-dashboard) { margin-left: 0; border-radius: 0; } }
 .v3-dd__btn[aria-expanded="true"] .v3-ico { transform: rotate(180deg); }
 .v3-dd__menu { position: absolute; left: 0; top: 100%; z-index: 80; min-width: 320px; margin: 0; padding: 6px 0; list-style: none; background: #fff; border: 1px solid var(--v3-line); border-top: 3px solid var(--v3-navy); border-radius: 0 0 12px 12px; box-shadow: 0 16px 34px rgba(20, 33, 48, .16); }
 .v3-dd__menu[hidden] { display: none; }
@@ -4087,3 +4087,8 @@ html body #view-info[data-v3sub="0"] .v3-band__b > .table-wrap:first-child { mar
   html body .view.active[data-v3sub="1"]:not(#view-dashboard) .page-head.page-head.page-head { padding: 12px 0 !important; }
 }
 @media print { html.v2-work body .view.active:not(#view-dashboard) .page-head.page-head.page-head h1 { color: #000 !important; -webkit-text-fill-color: #000 !important; } }      /* Track: the name of the page was white on white paper */
+/* the lists of forms: the same columns in both panels, the sign and the word Download in one line (the owner, 28 December 2026) */
+@media screen and (min-width: 761px) {
+  html body .v3-table--forms :is(th, td):first-child:not([scope="row"]) { width: 84px; white-space: nowrap; }
+  html body .v3-table--forms :is(thead th:last-child, td.v3-actions) { width: 150px; white-space: nowrap !important; }
+}

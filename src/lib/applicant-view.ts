@@ -18,6 +18,22 @@ const SHOWN = new Set(['id', 'refNo', 'code', 'title', 'group', 'applicantEmail'
 const TERMS = new Set(['assist', 'assistUnit', 'eligibleCost', 'eligibleCost25', 'cuttingEdge', 'v3Appraisal', 'v3Rsd', 'v3Su']);
 const shown = (rec: any, k: string) => SHOWN.has(k) || (TERMS.has(k) && rec.stage === 'sanctioned');
 
+/* Approved, and the signed letter is not uploaded yet: to the applicant the application is still under process (the owner,
+   28 December 2026: "approved" only when the Department has uploaded the approval letter). A letter of before 23 December
+   2026 has no file: it counts as given once the applicant or a release has followed it. */
+const decision = (h: any) => isObj(h) && h.role === 'amc' && /^(AMC )?(approved|sanctioned)/i.test(String(h.action ?? ''));
+export function letterAwaited(rec: any): boolean {
+  if (!isObj(rec) || rec.stage !== 'sanctioned') return false;
+  const L: any = isObj(rec.life) ? rec.life : {}, H: any[] = Array.isArray(rec.history) ? rec.history : [];
+  if ((Array.isArray(L.letters) ? L.letters : []).some((l: any) => isObj(l) && isObj(l.file) && l.file.k) || L.accepted || L.lapsed || L.closure) return false;
+  return !H.slice(H.findIndex(decision) + 1 || H.length).some(h => isObj(h) && (h.role === 'applicant' || /\breleased\b/i.test(String(h.action ?? ''))));
+}
+/* the same application as it stood before the decision */
+const undecided = (rec: any) => {
+  const { life, ...x } = rec, i = Array.isArray(rec.history) ? rec.history.findIndex(decision) : -1;
+  return { ...x, stage: 'amc_review', history: i < 0 ? rec.history : rec.history.slice(0, i) };
+};
+
 /* the offices' lines that the applicant's pages show, with their remarks (v2-layer, cipsPublicEntry): a return (also of a signed agreement), a document
    to be sent again, a letter issued, the decision */
 const told = (a: string) => /^(Returned for deficiency|Document marked for resubmission:|Signed agreement returned to the applicant:)/i.test(a) || /^(Approval Letter|Sanction Order|Sanction Letter)\b.*\bissued\b/i.test(a)
@@ -43,7 +59,7 @@ const visit = (x: any) => { if (!isObj(x) || x.file === undefined) return x; con
 /* the applicant's copy, in the words the page itself would give the record (normalRecord), so that it has nothing to save */
 export function applicantCopy(record: any): any {
   if (!isObj(record)) return record;
-  const rec = normalRecord(record), out: any = {};
+  const all = normalRecord(record), rec = letterAwaited(all) ? undecided(all) : all, out: any = {};
   for (const k of Object.keys(rec)) if (shown(rec, k)) out[k] = rec[k];
   if (Array.isArray(out.history)) out.history = out.history.map(line);
   if (Array.isArray(out.docs)) out.docs = out.docs.map(unmarked);

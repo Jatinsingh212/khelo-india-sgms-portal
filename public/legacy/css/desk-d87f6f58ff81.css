@@ -156,6 +156,17 @@
   .ks-field label { display: block !important; margin: 0 0 4px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #1a1d21 !important; }
   .ks-field select, .ks-field input { display: block !important; width: 100% !important; height: 36px !important; min-height: 0 !important; margin: 0 !important; border: 1px solid #8592a6 !important; border-radius: 4px !important; background-color: #fff !important; box-shadow: none !important; font-family: inherit !important; font-size: 14px !important; line-height: 20px !important; color: #1a1d21 !important; }
   .ks-field input { padding: 0 12px !important; }
+  /* Notices and Announcements of the Department: a title, a PDF, a button */
+  .ks-notice { display: grid !important; gap: 16px !important; justify-items: start !important; max-width: 640px !important; margin: 0 0 28px !important; padding: 0 !important; }
+  .ks-notice > div { width: 100% !important; margin: 0 !important; }
+  .ks-nfile > label { display: block !important; margin: 0 0 4px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #1a1d21 !important; }
+  .ks-err { margin: 4px 0 0 !important; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: #b3261e !important; }
+  .ks-field input[aria-invalid="true"] { border-color: #b3261e !important; }
+  .ks-t--notice thead th:nth-child(1) { width: 78px !important; white-space: nowrap !important; }
+  .ks-t--notice thead th:nth-child(3) { width: 236px !important; }
+  .ks-t--notice td .ks-btn { vertical-align: top !important; width: 100px !important; padding-left: 4px !important; padding-right: 4px !important; text-align: center !important; text-decoration: none !important; }
+  .ks-t--notice td .ks-btn + .ks-btn { margin-left: 8px !important; }
+  .ks-askq { display: block !important; margin: 0 0 6px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; }
   .ks-field select { padding: 0 28px 0 10px !important; }
 
   /* ---------- 4. Records that an older screen keeps: registrations, calls, incubators ---------- */
@@ -701,7 +712,7 @@
   @media screen and (max-width: 820px) {
     .ks-t, .ks-t thead, .ks-t tbody, .ks-t tfoot, .ks-t tr, .ks-t th, .ks-t td { display: block !important; width: auto !important; }
     .ks-t thead { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; }      /* each row explains itself; the heads are still read out */
-    .ks-t:is(.ks-t--mine, .ks-t--work, .ks-t--done, .ks-t--marks, .ks-t--mis, .ks-t--ag) thead th { width: auto !important; text-align: left !important; }
+    .ks-t:is(.ks-t--mine, .ks-t--work, .ks-t--done, .ks-t--marks, .ks-t--mis, .ks-t--ag, .ks-t--notice) thead th { width: auto !important; text-align: left !important; }
     .ks-t tbody tr, .ks-t tfoot tr { display: grid !important; grid-template-columns: auto 1fr !important; gap: 8px 4px !important; padding: 14px 16px !important; }
     .ks-t :is(tbody, tfoot) tr > *, .ks-t :is(tbody, tfoot) tr > :first-child, .ks-t:is(.ks-t--mine, .ks-t--work, .ks-t--done, .ks-t--marks) tbody tr > td { grid-column: 1 / -1 !important; padding: 0 !important; }
     .ks-t--mine tbody tr > td:nth-child(3) { grid-row: 2 !important; }
@@ -739,9 +750,11 @@
     :is(.ks-t--work, .ks-t--done) td[data-l] .ks-sm { display: inline !important; margin-left: 4px !important; }
     :is(.ks-t--work, .ks-t--done) td[data-l] .ks-sm::before { content: "(" !important; }
     :is(.ks-t--work, .ks-t--done) td[data-l] .ks-sm::after { content: ")" !important; }
-    .ks-t--marks tbody tr:not(.ks-group), .ks-t--ag tbody tr { grid-template-columns: 28px 1fr !important; }
-    .ks-t.ks-t--ag tbody tr > td:first-child { grid-column: 1 !important; }
-    .ks-t.ks-t--ag tbody tr > :not(:first-child) { grid-column: 2 !important; }
+    .ks-t--marks tbody tr:not(.ks-group), .ks-t--ag tbody tr, .ks-t--notice tbody tr { grid-template-columns: 28px 1fr !important; }
+    .ks-t:is(.ks-t--ag, .ks-t--notice) tbody tr > td:first-child { grid-column: 1 !important; }
+    .ks-t:is(.ks-t--ag, .ks-t--notice) tbody tr > :not(:first-child) { grid-column: 2 !important; }
+    .ks-t.ks-t--notice td .ks-btn { width: 112px !important; }
+    #ksNAdd { min-height: 40px !important; }
     .ks-t--ag td[data-l]::before { content: attr(data-l) ": " !important; font-size: 13px !important; color: #4d5661 !important; }
     .ks-t.ks-t--marks tbody tr:not(.ks-group) > td:first-child { grid-column: 1 !important; }
     .ks-t.ks-t--marks tbody tr:not(.ks-group) > :not(:first-child) { grid-column: 2 !important; }

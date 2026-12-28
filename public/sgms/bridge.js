@@ -11,7 +11,7 @@
 
   /* the records the server keeps; the first five are sent to it when they change */
   var SENT = { cipsApplications: 'applications', cipsV3Regs: 'registrations', cipsCalls: 'calls', cipsCallsLog: 'calllog', cipsIncubators: 'incubators' };
-  var HELD = { cipsApplications: 1, cipsV3Regs: 1, cipsCalls: 1, cipsCallsLog: 1, cipsIncubators: 1, cipsOfficials: 1, cipsZones: 1, kv3FileIndex: 1 };
+  var HELD = { cipsApplications: 1, cipsV3Regs: 1, cipsCalls: 1, cipsCallsLog: 1, cipsIncubators: 1, cipsOfficials: 1, cipsZones: 1, cipsNotices: 1, kv3FileIndex: 1 };
   var cache = {}, versions = { apps: {}, regs: {} }, current = null, appCount = 0;
   var turn = Promise.resolve();           /* the files of a visitor who has not signed in go one after the other */
   var confirmed = null, queued = false;   /* the applications as the server last accepted them; a step not yet sent */
@@ -350,6 +350,13 @@
       } catch (e) { r = AWAY; }
       if (!r.ok || !r.file) return notTaken(r);
       return { name: r.file.n, size: r.file.s, at: r.file.at, k: r.file.k };
+    },
+    /* the notices of the Department; adding one, and taking one off the page. The answer says whether the server took it */
+    notices: function () { return parse(cache.cipsNotices, {}); },
+    changeNotice: function (method, url, body) {
+      var r = call(method, '/api/notices' + url, body);
+      if (r.ok) cache.cipsNotices = JSON.stringify(r.notices); else if (r.status === 401 || r.status === 403) refresh(true);
+      return r;
     },
     fileUrl: function (key) { return '/api/files/' + encodeURIComponent(key); },
     /* the reason the server last refused a change, if it was just now, to show with the screen's own message */

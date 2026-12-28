@@ -1,5 +1,6 @@
 /* What the page is given when it opens: only what the person signed in may see.
-   - not signed in: the Calls for Proposals (and their own registration once their OTP is checked);
+   - everybody: the Calls for Proposals and the notices of the Department;
+   - not signed in: also their own registration, once their OTP is checked;
    - an applicant: their own applications, without what the offices keep for themselves (applicant-view.ts), and their
      registration, the calls, the files they uploaded and the letters given to them, and the designated zones, by name, to
      choose from (zones.ts);
@@ -10,14 +11,16 @@ import { env } from './env';
 import { legacySession, type Who } from './auth';
 import { designatedZones } from './zones';
 import { applicantCopy } from './applicant-view';
+import { asNotices, NOTICES } from './notices';
 
 const T = schema;
 
 export async function bootFor(who: Who) {
-  const data: Record<string, unknown> = { cipsApplications: [], cipsV3Regs: [], cipsCalls: null, cipsCallsLog: [], cipsIncubators: [], cipsOfficials: [], kv3FileIndex: [] };
+  const data: Record<string, unknown> = { cipsApplications: [], cipsV3Regs: [], cipsCalls: null, cipsNotices: null, cipsCallsLog: [], cipsIncubators: [], cipsOfficials: [], kv3FileIndex: [] };
   const versions = { apps: {} as Record<string, number>, regs: {} as Record<string, number> };
 
-  const calls = await db.select().from(T.calls);
+  const kept = await db.select().from(T.calls), calls = kept.filter(c => c.code !== NOTICES);
+  data.cipsNotices = asNotices(kept.find(c => c.code === NOTICES)?.record);
   if (calls.length) data.cipsCalls = Object.fromEntries(calls.map(c => [c.code, c.record]));
 
   let apps: (typeof T.applications.$inferSelect)[] = [], regs: (typeof T.registrations.$inferSelect)[] = [], files: (typeof T.files.$inferSelect)[] = [];

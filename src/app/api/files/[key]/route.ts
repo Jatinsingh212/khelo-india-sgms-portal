@@ -1,5 +1,6 @@
 /* opens an uploaded file, for those who may see it: officials; the applicant who uploaded it or whose application or
-   registration it belongs to; a visitor not yet signed in, for what they uploaded themselves */
+   registration it belongs to; a visitor not yet signed in, for what they uploaded themselves; everybody, for the document of
+   a notice */
 import { NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { route } from '@/lib/route';
@@ -7,6 +8,7 @@ import { refuse } from '@/lib/http';
 import { db, schema } from '@/lib/db';
 import { getFile } from '@/lib/storage';
 import { M } from '@/lib/messages';
+import { isNoticeFile } from '@/lib/notices';
 
 export const dynamic = 'force-dynamic';
 export const GET = route(async (_req, who, ctx) => {
@@ -25,7 +27,7 @@ export const GET = route(async (_req, who, ctx) => {
       may = !!app && app.owner === a.id;
     }
   }
-  if (!may) return none();
+  if (!may && !(await isNoticeFile(f.key))) return none();
   const stream = await getFile(f.store, f.path);
   if (!stream) return none();
   return new NextResponse(stream as any, { headers: {
