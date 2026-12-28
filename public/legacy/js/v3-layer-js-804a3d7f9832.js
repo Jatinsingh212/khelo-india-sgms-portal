@@ -8274,7 +8274,8 @@ try {
     process: ["openInfo('process')", 'Registration and Application Process', 'पंजीकरण और आवेदन प्रक्रिया'],
     notices: ["openInfo('notices')", K.INFO.find(x => x.slug === 'notices').en, K.INFO.find(x => x.slug === 'notices').hi],
     track: ["navigateTo('track')", 'Track Application', 'आवेदन ट्रैक करें'],
-    mine: ["navigateTo('myapps')", 'My Applications', 'मेरे आवेदन']
+    mine: ["navigateTo('myapps')", 'My Applications', 'मेरे आवेदन'],
+    contact: ["navigateTo('contact')", 'Contact Us', 'संपर्क करें']
   };
   const e = k => on(PG[k][0], PG[k][1]), h = k => on(PG[k][0], PG[k][2]);
   const FAQ = [
@@ -8375,7 +8376,11 @@ try {
         `${h('mine')} में अपना अनुमोदित आवेदन खोलें। वहां <strong>अनुमोदन के बाद</strong> भाग में चरण क्रम से दिए हैं और दिखता है कि आप अभी क्या भेज सकते हैं: प्रमाण, किस्त का अनुरोध या दावा। जांच के बाद सहायता जारी की जाती है।`],
       ['By when must I claim for a certificate?', 'प्रमाणपत्र के लिए दावा कब तक करना होता है?',
         `Within three months of the date of the certificate. Under Certification and Testing Support, the claim goes with the application: fill in and sign the claim form and upload it under <strong>Claim</strong> when you apply.`,
-        `प्रमाणपत्र की तिथि से तीन महीने के भीतर। प्रमाणन और परीक्षण सहायता में दावा आवेदन के साथ ही किया जाता है: दावा प्रपत्र भरें, उस पर हस्ताक्षर करें और आवेदन करते समय उसे <strong>दावा</strong> भाग में अपलोड करें।`]
+        `प्रमाणपत्र की तिथि से तीन महीने के भीतर। प्रमाणन और परीक्षण सहायता में दावा आवेदन के साथ ही किया जाता है: दावा प्रपत्र भरें, उस पर हस्ताक्षर करें और आवेदन करते समय उसे <strong>दावा</strong> भाग में अपलोड करें।`],
+      /* the thirtieth question (the owner, 28 December 2026) */
+      ['Whom can I contact for help?', 'सहायता के लिए किससे संपर्क करें?',
+        `For a question or a grievance, write to <a href="mailto:sgm@sports.gov.in">sgm@sports.gov.in</a>. If it is about an application, quote your reference number. The office address is under ${e('contact')}.`,
+        `किसी प्रश्न या शिकायत के लिए <a href="mailto:sgm@sports.gov.in">sgm@sports.gov.in</a> पर लिखें। बात किसी आवेदन की हो तो अपनी संदर्भ संख्या लिखें। कार्यालय का पता ${h('contact')} में दिया है।`]
     ] }
   ];
   const faqs = () => {
