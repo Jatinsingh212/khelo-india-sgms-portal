@@ -757,11 +757,15 @@ try {
   ready(() => { try { if (localStorage.getItem('cipsV3Codes') !== 'sgmz-first') { if (localStorage.getItem('cipsDemo') === '1' && window.loadDemoData) window.loadDemoData(true); localStorage.setItem('cipsV3Codes', 'sgmz-first'); } } catch (e) {} });
 
   /* an Annexure as the lists of forms name it: its number and its title, as printed in the Guidelines (the owner, 28 December
-     2026). Elsewhere the numbers of the Annexures are taken out of the texts: data-v3-annex keeps them here */
+     2026); a part in brackets starts a line of its own. Elsewhere the numbers of the Annexures are taken out of the texts:
+     data-v3-annex keeps them here */
   const KEEP = 'data-v3-annex="1" data-v3-verbatim="1" data-v3keep="1"';
+  const SMALL = /^(a|an|and|among|at|by|for|from|in|of|on|or|the|to|under|with)$/;      /* the capitals of a title in English, the same for all */
+  const capitals = t => t.replace(/(^|[\s(/])([a-z][a-z’]*)/g, (m, before, w) => before !== '(' && SMALL.test(w) ? m : before + w[0].toUpperCase() + w.slice(1));
   const annexName = (c, x) => {
     const own = (((window.KV3_FACTS || {})[c] || {}).annexTitle || {})[x.id], t = String(x.title).replace(/^\([A-Z]\)\s*/, '').replace(/[*.]+$/, '');
-    return `<span ${KEEP}>${T('Annexure', 'अनुलग्नक')} ${esc(x.id)}: ${esc(own ? T(own[0], own[1]) : hi() && window.cipsHiTr ? window.cipsHiTr(t) : t)}</span>`;
+    const name = own ? T(own[0], own[1]) : hi() && window.cipsHiTr ? window.cipsHiTr(t) : t;
+    return `<span ${KEEP}>${T('Annexure', 'अनुलग्नक')} ${esc(x.id)}: ${esc(hi() ? name : capitals(name)).replace(' (', ' <br>(')}</span>`;
   };
   /* the notices as everybody sees them: those the Department has uploaded, the latest first, then the portal's own, but for
      the ones it has taken off the page (the owner, 28 December 2026) */
@@ -1672,18 +1676,14 @@ try {
         'परिचालन दिशानिर्देशों के अनुसार निवेश-आधारित सहायता'],
       /* the Annexures filed with the application (21.1, 12.13); the others are for claims and monitoring */
       appAnnex: ['1', '2', '6', '8', '9', '11'],
-      appNote: {
-        '8': ['Where investment of Ancillary Units, Vendors or Suppliers is counted', 'जहां सहायक इकाइयों, विक्रेताओं या आपूर्तिकर्ताओं का निवेश गिना जाता है'],
-        '9': ['For an Expansion Project', 'विस्तार परियोजना के लिए']
-      },
       annexTitle: {
         '3A': ['Format for undertaking for Tools, Moulds and Dies lying at Third Party Location (in case no asset is lying with third parties)', 'तीसरे पक्ष के स्थान पर रखे औज़ारों, साँचों और डाई के लिए वचन-पत्र का प्रारूप (जब कोई परिसंपत्ति तीसरे पक्ष के पास न हो)'],
         '3B': ['Format for undertaking for Tools, Moulds and Dies lying at Third Party Location (in case any asset is lying with third parties)', 'तीसरे पक्ष के स्थान पर रखे औज़ारों, साँचों और डाई के लिए वचन-पत्र का प्रारूप (जब कोई परिसंपत्ति तीसरे पक्ष के पास हो)'],
         '3C': ['Undertaking from Third Party with whom assets are lying', 'उस तीसरे पक्ष का वचन-पत्र जिसके पास परिसंपत्तियां रखी हैं'],
-        '8': ['Declaration from the Tier-1 Participating Entity (Ancillary Unit/ Vendor/ Supplier) for Investment', 'निवेश के लिए टियर-1 सहभागी इकाई (सहायक इकाई/ विक्रेता/ आपूर्तिकर्ता) की घोषणा'],
+        '8': ['Declaration from the Tier-1 Participating Entity (Ancillary Unit/ Vendor/ Supplier) for Investment', 'निवेश के लिए टियर-1 सहभागी इकाई की घोषणा (सहायक इकाई/ विक्रेता/ आपूर्तिकर्ता)'],
         '9': ['Independent Auditors’ Certificate (Baseline Sales and Investment)', 'स्वतंत्र लेखा परीक्षकों का प्रमाणपत्र (आधार बिक्री और निवेश)'],
         '10.4': ['Format of Certificate from Managing Director/ Director/ CEO regarding clearances/approvals required', 'आवश्यक स्वीकृतियों/अनुमोदनों के संबंध में प्रबंध निदेशक/ निदेशक/ मुख्य कार्यकारी अधिकारी के प्रमाणपत्र का प्रारूप'],
-        '10.6': ['Format for Undertaking for refund of Assistance (Fraud Detection): Post Claim Submission', 'सहायता की वापसी (धोखाधड़ी पकड़े जाने पर) के वचन-पत्र का प्रारूप: दावा जमा करने के बाद'],
+        '10.6': ['Format for Undertaking for refund of Assistance (Fraud Detection): Post Claim Submission', 'सहायता की वापसी के वचन-पत्र का प्रारूप (धोखाधड़ी पकड़े जाने पर): दावा जमा करने के बाद'],
         '11': ['Detailed Project Report', 'विस्तृत परियोजना रिपोर्ट']
       },
       claims: {
@@ -1742,17 +1742,13 @@ try {
         'परिचालन दिशानिर्देशों के अनुसार टर्नओवर-आधारित प्रोत्साहन'],
       /* filed with the application (20.1, 12.9; Annexure 1, 7); Annexure 9 is the product list, for reference */
       appAnnex: ['1', '5', '7', '9', '10'],
-      appNote: {
-        '7': ['For a brownfield project', 'ब्राउनफ़ील्ड परियोजना के लिए'],
-        '9': ['For reference only: nothing to fill in', 'केवल संदर्भ के लिए: कुछ भरना नहीं है']
-      },
       annexTitle: {
         '2A': ['Format for undertaking for Tools, Moulds and Dies lying at Third Party Location (in case no asset is lying with third parties)', 'तीसरे पक्ष के स्थान पर रखे औज़ारों, साँचों और डाई के लिए वचन-पत्र का प्रारूप (जब कोई परिसंपत्ति तीसरे पक्ष के पास न हो)'],
         '2B': ['Format for undertaking for Tools, Moulds and Dies lying at Third Party Location (in case any asset is lying with third parties)', 'तीसरे पक्ष के स्थान पर रखे औज़ारों, साँचों और डाई के लिए वचन-पत्र का प्रारूप (जब कोई परिसंपत्ति तीसरे पक्ष के पास हो)'],
         '2C': ['Undertaking from Third Party with whom assets are lying', 'उस तीसरे पक्ष का वचन-पत्र जिसके पास परिसंपत्तियां रखी हैं'],
         '7': ['Independent Auditors’ Certificate (Baseline Turnover and Investment)', 'स्वतंत्र लेखा परीक्षकों का प्रमाणपत्र (आधार टर्नओवर और निवेश)'],
         '8.4': ['Format of Certificate from Managing Director/ Director/ CEO/ Designated Partner regarding clearances/approvals required', 'आवश्यक स्वीकृतियों/अनुमोदनों के संबंध में प्रबंध निदेशक/ निदेशक/ मुख्य कार्यकारी अधिकारी/ नामित भागीदार के प्रमाणपत्र का प्रारूप'],
-        '8.6': ['Format for Undertaking for refund of Incentive (Fraud Detection): Post Claim Submission', 'प्रोत्साहन की वापसी (धोखाधड़ी पकड़े जाने पर) के वचन-पत्र का प्रारूप: दावा जमा करने के बाद'],
+        '8.6': ['Format for Undertaking for refund of Incentive (Fraud Detection): Post Claim Submission', 'प्रोत्साहन की वापसी के वचन-पत्र का प्रारूप (धोखाधड़ी पकड़े जाने पर): दावा जमा करने के बाद'],
         '10': ['Detailed Project Report', 'विस्तृत परियोजना रिपोर्ट']
       },
       claims: {
@@ -1811,10 +1807,6 @@ try {
       ],
       /* filed with the application (20.1); Annexures I and IV are for reference */
       appAnnex: ['I', 'II', 'III', 'IV'],
-      appNote: {
-        'I': ['For reference only: nothing to fill in', 'केवल संदर्भ के लिए: कुछ भरना नहीं है'],
-        'IV': ['For reference only: nothing to fill in', 'केवल संदर्भ के लिए: कुछ भरना नहीं है']
-      },
       annexTitle: {
         'I': ['Admissible Items under Common Facilities', 'साझा सुविधाओं के अंतर्गत स्वीकार्य मदें'],
         'II': ['Format of Detailed Proposal', 'विस्तृत प्रस्ताव का प्रारूप'],
@@ -1924,7 +1916,6 @@ try {
         ['The Federations are listed in Annexure II. The list is not exhaustive (4.6, Annexure II).', 'महासंघ अनुलग्नक II में दिए गए हैं। सूची संपूर्ण नहीं है (4.6, अनुलग्नक II)।'],
         ['Support is available till Financial Year 2030-31 or until the funds are used up, whichever is earlier, and depends on the funds available (10.6, 11.1).', 'सहायता वित्तीय वर्ष 2030-31 तक या निधि समाप्त होने तक, जो पहले हो, उपलब्ध है और उपलब्ध निधि पर निर्भर है (10.6, 11.1)।']
       ],
-      appNote: { II: ['For reference only: nothing to fill in', 'केवल संदर्भ के लिए: कुछ भरना नहीं है'] },
       claimAnnex: ['III'], claimSlot: 'claim'      /* the claim form, and its box on the Apply page: a panel of its own */
     },
     '2.3': {
@@ -2810,9 +2801,8 @@ try {
     /* the formats to file with the application, and those for claims: after approval, or, in Certification and Testing, the claim form itself */
     const appIds = FX(c) && FX(c).appAnnex, claimIds = (FX(c) && FX(c).claimAnnex) || [], isClaim = x => claimIds.includes(x.id) || (!!appIds && !appIds.includes(x.id));
     const annexApp = annex.filter(x => !isClaim(x)), annexClaim = annex.filter(isClaim);
-    const noteOf = x => { const n = FX(c) && FX(c).appNote && FX(c).appNote[x.id]; return n ? esc(T(n[0], n[1])) : ''; };
-    const annexTable = (list, cap) => `<div class="table-wrap"><table class="v3-table v3-table--forms"><caption class="v3-sr">${cap}</caption><thead><tr><th scope="col">${T('S. No.', 'क्र. सं.')}</th><th scope="col">${T('Title', 'शीर्षक')}</th><th scope="col">${T('Download', 'डाउनलोड')}</th></tr></thead>
-          <tbody>${list.map((x, n) => `<tr><td>${n + 1}</td><th scope="row">${annT(x)}${noteOf(x) ? `<br><small class="v3-annote">${noteOf(x)}</small>` : ''}</th><td class="v3-actions">${pdf(x.at, T('Download', 'डाउनलोड') + `<span class="v3-sr" data-v3-annex="1" data-v3-verbatim="1"> ${T(`Annexure ${esc(x.id)}, page ${x.page} of the Operational Guidelines`, `अनुलग्नक ${esc(x.id)}, परिचालन दिशानिर्देशों का पृष्ठ ${x.page}`)}</span>`, true)}</td></tr>`).join('')}</tbody></table></div>`;
+    const annexTable = (list, cap) => `<div class="table-wrap"><table class="v3-table v3-table--forms"><caption class="v3-sr">${cap}</caption><thead><tr><th scope="col">${T('S. No.', 'क्र. सं.')}</th><th scope="col">${T('Title', 'शीर्षक')}</th><th scope="col">${T('Action', 'कार्रवाई')}</th></tr></thead>
+          <tbody>${list.map((x, n) => `<tr><td>${n + 1}</td><th scope="row">${annT(x)}</th><td class="v3-actions">${pdf(x.at, T('View', 'देखें') + `<span class="v3-sr" data-v3-annex="1" data-v3-verbatim="1"> ${T(`Annexure ${esc(x.id)}, page ${x.page} of the Operational Guidelines`, `अनुलग्नक ${esc(x.id)}, परिचालन दिशानिर्देशों का पृष्ठ ${x.page}`)}</span>`, true)}</td></tr>`).join('')}</tbody></table></div>`;
     /* the same two headings on every page: Forms: Application and Forms: Claim (the owner, 28 December 2026) */
     const forms = EXPO(c) ? '' : band('v3s4', 'Forms: Application', 'प्रपत्र: आवेदन', annex.length
       ? annexTable(annexApp, T('Forms for the application', 'आवेदन के प्रपत्र'))
@@ -4016,7 +4006,7 @@ try {
       </section>
       ${claimForm.length ? `<section class="v3-apsec v3-apsec--claim" aria-labelledby="v3ApCl"><h3 id="v3ApCl">${T('3. Claim', '3. दावा')}</h3><div>
         <p>${T('Download the claim form, fill it in and sign it, and upload it here. The support is paid as one reimbursement.', 'दावा प्रपत्र डाउनलोड करें, उसे भरें, उस पर हस्ताक्षर करें और यहां अपलोड करें। सहायता एक ही बार की प्रतिपूर्ति के रूप में दी जाती है।')}</p>
-        ${claimForm.map(x => `<p class="v3-row"><a class="btn btn--outline" href="${esc(encodeURI(x.at))}" target="_blank" rel="noopener">${T('Download', 'डाउनलोड करें:')} ${K.annexName(c, x)}<span class="v3-sr">, ${T(`page ${x.page} of the Operational Guidelines, opens in a new tab`, `परिचालन दिशानिर्देशों का पृष्ठ ${x.page}, नए टैब में खुलता है`)}</span></a></p>`).join('')}
+        ${claimForm.map(x => `<p class="v3-row"><a class="btn btn--outline" href="${esc(encodeURI(x.at))}" target="_blank" rel="noopener">${T('View', 'देखें:')} ${K.annexName(c, x)}<span class="v3-sr">, ${T(`page ${x.page} of the Operational Guidelines, opens in a new tab`, `परिचालन दिशानिर्देशों का पृष्ठ ${x.page}, नए टैब में खुलता है`)}</span></a></p>`).join('')}
         ${slotsOf(c).filter(isClaim).map(slotBox).join('')}</div></section>` : ''}
       <p class="v3-row"><button type="button" class="btn btn--outline" data-v3ap="goto" data-step="1">${T('Back', 'पीछे')}</button><button type="submit" class="btn btn--solid">${T('Continue', 'आगे बढ़ें')}</button></p>
     </form>`;
@@ -8356,8 +8346,8 @@ try {
         `Download the forms of your Sub-component, fill them in and sign them. Then choose <strong>Apply</strong> and follow the three steps: choose the Sub-component, upload the filled forms and your documents, and accept the declaration and submit. You get a reference number. All steps from registration to claim are under ${e('process')}.`,
         `अपने उप-घटक के प्रपत्र डाउनलोड करें, उन्हें भरें और उन पर हस्ताक्षर करें। फिर <strong>आवेदन करें</strong> चुनें और तीन चरण पूरे करें: उप-घटक चुनें, भरे हुए प्रपत्र और अपने दस्तावेज़ अपलोड करें, और घोषणा स्वीकार करके जमा करें। आपको एक संदर्भ संख्या मिलती है। पंजीकरण से दावे तक के सभी चरण ${h('process')} में दिए हैं।`],
       ['Where do I find the forms?', 'प्रपत्र कहां मिलेंगे?',
-        `On the page of each Sub-component, where every form has its own Download link. You can also download all of them together in the second step of Apply. They are the official forms from the Guidelines.`,
-        `हर उप-घटक के पृष्ठ पर, जहां हर प्रपत्र का अपना डाउनलोड लिंक है। आवेदन के दूसरे चरण में आप उन्हें एक साथ भी डाउनलोड कर सकते हैं। ये दिशानिर्देशों के आधिकारिक प्रपत्र हैं।`],
+        `On the page of each Sub-component, under Forms: Application and Forms: Claim. View opens the Operational Guidelines at the page of that form, where you can save or print it. The second step of Apply lists the forms to file with the application.`,
+        `हर उप-घटक के पृष्ठ पर, प्रपत्र: आवेदन और प्रपत्र: दावा के अंतर्गत। देखें चुनने पर परिचालन दिशानिर्देश उस प्रपत्र के पृष्ठ पर खुलते हैं, जहां से आप उसे सहेज या प्रिंट कर सकते हैं। आवेदन के दूसरे चरण में आवेदन के साथ जमा होने वाले प्रपत्र दिए हैं।`],
       ['Which documents do I need to apply?', 'आवेदन के लिए कौन-से दस्तावेज़ चाहिए?',
         `Each Sub-component has its own list. You see it in the second step of Apply, after you choose the Sub-component. Usually it includes the filled forms, a project report, the registration documents of your organisation and signed undertakings. Each file is a PDF of up to 10 MB.`,
         `हर उप-घटक की अपनी सूची है। उप-घटक चुनने के बाद वह आवेदन के दूसरे चरण में दिखती है। इसमें आमतौर पर भरे हुए प्रपत्र, परियोजना रिपोर्ट, आपकी संस्था के पंजीकरण दस्तावेज़ और हस्ताक्षरित वचन-पत्र होते हैं। हर फ़ाइल 10 एमबी तक की पीडीएफ होती है।`],

@@ -530,7 +530,6 @@ html body #view-faqs .faq-item__body a:hover { color: var(--v3-navy); text-decor
 /* no number of a Sub-component is shown; the list's second line starts under the name (the owner, 22 December 2026) */
 html:root body .code.code { display: none !important; }
 html body .v2-sc-list__s { padding-left: 0; }
-.v3-annote { display: inline-block; margin-top: .2rem; font-weight: 400; color: #4a5570; }
 
 /* SGMZ requests: tables inside the answers (v3-sgmz.js) */
 #appDetailModal .r36-dl > .v3-fullrow { grid-column: 1 / -1; min-width: 0; }
@@ -4087,8 +4086,9 @@ html body #view-info[data-v3sub="0"] .v3-band__b > .table-wrap:first-child { mar
   html body .view.active[data-v3sub="1"]:not(#view-dashboard) .page-head.page-head.page-head { padding: 12px 0 !important; }
 }
 @media print { html.v2-work body .view.active:not(#view-dashboard) .page-head.page-head.page-head h1 { color: #000 !important; -webkit-text-fill-color: #000 !important; } }      /* Track: the name of the page was white on white paper */
-/* the lists of forms: the same columns in both panels, the sign and the word Download in one line (the owner, 28 December 2026) */
+/* the lists of forms: the same columns in both panels, the sign and the word View in one line, the lines of a long title of about one length (the owner, 28 December 2026) */
+html body .v3-table--forms tbody th { text-wrap: balance; }
 @media screen and (min-width: 761px) {
   html body .v3-table--forms :is(th, td):first-child:not([scope="row"]) { width: 84px; white-space: nowrap; }
-  html body .v3-table--forms :is(thead th:last-child, td.v3-actions) { width: 150px; white-space: nowrap !important; }
+  html body .v3-table--forms :is(thead th:last-child, td.v3-actions) { width: 120px; white-space: nowrap !important; }
 }
