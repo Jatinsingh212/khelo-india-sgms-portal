@@ -687,20 +687,16 @@ try {
      'Calls for Proposals' or 'Application Timeline' ('आवेदन समय-सीमा'); change it here only. */
   const CALLS = ['Calls for Proposals', 'प्रस्ताव आमंत्रण'];
   /* the Scheme Information pages, in the order of the menu ("Support by Sub-component" removed by the owner, 22 December 2026) */
+  /* no line under a page's name, and "Notices and Announcements" last (the owner, 28 December 2026) */
   const INFO = [
     /* one page for the eight Sub-components and their Operational Guidelines; '#/info/components' opens it too (the owner, 28 December 2026) */
-    { slug: 'guidelines', en: 'Scheme Guidelines', hi: 'स्कीम दिशानिर्देश',
-      den: 'The two Components and eight Sub-components through which the Scheme gives support.',
-      dhi: 'वे दो घटक और आठ उप-घटक जिनके माध्यम से स्कीम सहायता देती है।' },
-    { slug: 'process', en: 'Registration and Application Process', hi: 'पंजीकरण और आवेदन प्रक्रिया',
-      den: 'How to register, apply and receive support, in simple steps.',
-      dhi: 'पंजीकरण, आवेदन और सहायता पाने का तरीका, सरल चरणों में।' },
-    { slug: 'timeline', en: CALLS[0], hi: CALLS[1],
-      den: 'When you can apply under each Sub-component.',
-      dhi: 'प्रत्येक उप-घटक में आप कब आवेदन कर सकते हैं।' }
+    { slug: 'guidelines', en: 'Scheme Guidelines', hi: 'स्कीम दिशानिर्देश' },
+    { slug: 'process', en: 'Registration and Application Process', hi: 'पंजीकरण और आवेदन प्रक्रिया' },
+    { slug: 'timeline', en: CALLS[0], hi: CALLS[1] },
+    { slug: 'notices', en: 'Notices and Announcements', hi: 'सूचनाएं और घोषणाएं' }
   ];
 
-  /* the news ticker under the header; "go" is a v3 route: info:<slug>, scheme:<code>, or a view name */
+  /* the rows of the page Notices and Announcements; "go" is a v3 route: info:<slug>, scheme:<code>, or a view name */
   const NEWS = [
     { en: 'The latest Operational Guidelines of all 8 Sub-components are on the Scheme Guidelines page',
       hi: 'सभी 8 उप-घटकों के नवीनतम परिचालन दिशानिर्देश स्कीम दिशानिर्देश पृष्ठ पर हैं', go: 'info:guidelines', fresh: true },
@@ -715,7 +711,7 @@ try {
       hi: 'संदर्भ संख्या से आवेदन ट्रैक करें, उदाहरण के लिए KISGMS/AIS/2026-27/0001', go: 'track' }
   ];
 
-  /* go to a v3 route (used by the ticker, the cards and the menus) */
+  /* go to a v3 route (used by the notices, the cards and the menus) */
   const go = to => {
     if (!to) return;
     const [k, v] = String(to).split(':');
@@ -2401,18 +2397,15 @@ try {
 (() => {
   /* Version 3: the header. The main menu follows the reference portal: Home, a "Scheme Information" drop-down with
      the scheme's pages, Apply, Track, FAQ, Contact Us, and a Sign In button on the right (My Applications or
-     Dashboard once signed in). Under the header, a "Latest News & Announcements" ticker that can be paused.
+     Dashboard once signed in). The news is on a page of its own, Notices and Announcements (the owner, 28 December 2026).
      The version 2 menu stays in the page, hidden, because version 2's own code still marks its active item. */
   const K = window.KV3; if (!K) return;
-  const { $, $$, esc, hi, T, B, after, ready, sess, INFO, NEWS } = K;
+  const { $, $$, B, after, ready, sess, INFO } = K;
   document.documentElement.classList.add('v3');
 
   const ICON = {
     down: '<svg class="v3-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    user: '<svg class="v3-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    pause: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>',
-    play: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>',
-    mega: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 10v4h3l6 4V6L7 10z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+    user: '<svg class="v3-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
   };
 
   /* ---------- the menu ---------- */
@@ -2499,43 +2492,12 @@ try {
   };
   window.v3SyncNav = sync;
 
-  /* ---------- the news ticker ---------- */
-  const tickerItems = () => NEWS.map(n => `<li><a href="${K.href(n.go)}" data-v3go="${n.go}">${B(esc(n.en), esc(n.hi))}${n.fresh ? `<span class="v3-new">${B('New', 'नया')}</span>` : ''}</a></li>`).join('');
-  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('v2-calm');
-  const buildTicker = () => {
-    const top = $('#topbar'); if (!top || $('#v3Ticker')) return;
-    const bar = document.createElement('div');
-    bar.className = 'v3-ticker no-print'; bar.id = 'v3Ticker';
-    bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', T('Latest news and announcements', 'ताज़ा समाचार और घोषणाएं'));
-    bar.innerHTML = `<div class="container v3-ticker__in">
-      <span class="v3-ticker__label">${ICON.mega}${B('Latest News &amp; Announcements', 'ताज़ा समाचार और घोषणाएं')}</span>
-      <div class="v3-ticker__view"><ul class="v3-ticker__track">${tickerItems()}</ul><ul class="v3-ticker__track v3-ticker__dup" aria-hidden="true">${tickerItems()}</ul></div>
-      <button type="button" class="v3-ticker__btn" id="v3TickerBtn"><span class="v3-ticker__ico">${ICON.pause}</span><span class="v3-sr">${B('Pause the news', 'समाचार रोकें')}</span></button>
-    </div>`;
-    top.insertAdjacentElement('afterend', bar);
-    $$('.v3-ticker__dup a', bar).forEach(a => a.setAttribute('tabindex', '-1'));
-    const btn = $('#v3TickerBtn');
-    const setPaused = p => {
-      bar.classList.toggle('is-paused', p);
-      $('.v3-ticker__ico', btn).innerHTML = p ? ICON.play : ICON.pause;
-      $('.v3-sr', btn).innerHTML = p ? B('Play the news', 'समाचार चलाएं') : B('Pause the news', 'समाचार रोकें');
-      try { sessionStorage.setItem('cipsV3Ticker', p ? 'paused' : 'on'); } catch (e) {}
-    };
-    btn.addEventListener('click', () => setPaused(!bar.classList.contains('is-paused')));
-    let saved = null; try { saved = sessionStorage.getItem('cipsV3Ticker'); } catch (e) {}
-    if (saved === 'paused' || reduce()) setPaused(true);
-    /* the scrolling speed follows the length of the news, about 60 pixels a second */
-    const speed = () => { const tr = $('.v3-ticker__track', bar); if (tr) bar.style.setProperty('--v3-tick', Math.max(20, Math.round(tr.scrollWidth / 60)) + 's'); };
-    speed(); addEventListener('resize', speed);
-    new MutationObserver(() => { if (document.documentElement.classList.contains('v2-calm') && !bar.classList.contains('is-paused')) setPaused(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  };
-
   ready(() => {
-    build(); buildTicker();
+    build();
     after('navigateTo', v => sync(v));
     after('startSession', () => sync());
     after('logout', () => sync());
-    after('setLang', () => { sync(); const b = $('#v3Ticker'); if (b) b.setAttribute('aria-label', T('Latest news and announcements', 'ताज़ा समाचार और घोषणाएं')); });
+    after('setLang', () => sync());
   });
 })();
 
@@ -2581,14 +2543,14 @@ try {
     </div>`;
   };
 
-  /* the Department's leadership and the Secretary's message, as on kheloindia.gov.in: the same pictures, words, sizes and
-     colours (the owner, 28 December 2026). Three cards side by side, one below the other on a phone. */
+  /* the Department's leadership and the Secretary's message, as on kheloindia.gov.in: the same pictures, words and
+     sizes, in blue (the owner, 28 December 2026). Three cards side by side, one below the other on a phone. */
   const LEADERS = [
     ['shri-narendra-modi.webp', 480, 480, 'pm', ['Shri Narendra Modi', 'श्री नरेन्द्र मोदी'], ["Hon'ble Prime Minister of India", 'भारत के माननीय प्रधानमंत्री']],
     ['shri-mansukh-mandaviya.webp', 528, 558, 'um', ['Dr. Mansukh L. Mandaviya', 'डॉ. मनसुख एल. मांडविया'], ["Hon'ble Union Minister of <br>Youth Affairs and Sports", 'माननीय केंद्रीय मंत्री, <br>युवा कार्यक्रम एवं खेल']],
     ['smt-raksha-khadse.webp', 424, 448, 'ms', ['Smt. Raksha N. Khadse', 'श्रीमती रक्षा एन. खडसे'], ["Hon'ble Minister of State <br>for Youth Affairs and Sports", 'माननीय राज्य मंत्री, <br>युवा कार्यक्रम एवं खेल']]
   ];
-  const QUOTE = '<svg class="v3-sec__q" viewBox="0 0 50 53" aria-hidden="true" focusable="false"><path fill="#FBAD15" d="M0 53C0 49.7879 0 46.5758 0 43.3636C0 40.0177 0 36.7386 0 33.5265C0 23.221 1.37188 15.1237 4.11565 9.23485C6.85941 3.34596 11.661 0.267681 18.5204 0L22.0748 7.82955C18.2086 8.23106 15.5272 10.2386 14.0306 13.8523C12.6587 17.3321 11.9728 22.8864 11.9728 30.5152H21.8878V53H0ZM27.9252 53C27.9252 49.7879 27.9252 46.5758 27.9252 43.3636C27.9252 40.0177 27.9252 36.7386 27.9252 33.5265C27.9252 23.221 29.2971 15.1237 32.0408 9.23485C34.7846 3.34596 39.5862 0.267681 46.4456 0L50 7.82955C46.1338 8.23106 43.4524 10.2386 41.9558 13.8523C40.5839 17.3321 39.898 22.8864 39.898 30.5152H49.8129V53H27.9252Z"/></svg>';
+  const QUOTE = '<svg class="v3-sec__q" viewBox="0 0 50 53" aria-hidden="true" focusable="false"><path fill="#0091da" d="M0 53C0 49.7879 0 46.5758 0 43.3636C0 40.0177 0 36.7386 0 33.5265C0 23.221 1.37188 15.1237 4.11565 9.23485C6.85941 3.34596 11.661 0.267681 18.5204 0L22.0748 7.82955C18.2086 8.23106 15.5272 10.2386 14.0306 13.8523C12.6587 17.3321 11.9728 22.8864 11.9728 30.5152H21.8878V53H0ZM27.9252 53C27.9252 49.7879 27.9252 46.5758 27.9252 43.3636C27.9252 40.0177 27.9252 36.7386 27.9252 33.5265C27.9252 23.221 29.2971 15.1237 32.0408 9.23485C34.7846 3.34596 39.5862 0.267681 46.4456 0L50 7.82955C46.1338 8.23106 43.4524 10.2386 41.9558 13.8523C40.5839 17.3321 39.898 22.8864 39.898 30.5152H49.8129V53H27.9252Z"/></svg>';
   const leaders = () => `<div class="container">
       <p class="v3-lead__k">${T('Our Visionaries', 'हमारे पथप्रदर्शक')}</p>
       <h2 class="v3-lead__h" id="v3LeadH">${T("Shaping India's Sporting Future", 'भारत के खेल भविष्य का निर्माण')}</h2>
@@ -2653,7 +2615,7 @@ try {
      left, and on the right the page's sections, each under a navy band, mostly as tables.
      Address: #/info/<page>. The facts come from version 2's data (see v3-data.js). */
   const K = window.KV3; if (!K) return;
-  const { $, $$, esc, hi, T, B, after, ready, comps, CODES, spec, ABBR, title, codeOf, SUPPORT, INFO, href } = K;
+  const { $, $$, esc, hi, T, B, after, ready, comps, CODES, spec, ABBR, title, codeOf, SUPPORT, INFO, NEWS, href } = K;
   const SIZES = window.KV3_SIZES || {};
   const tr = s => (hi() && window.cipsHiTr ? window.cipsHiTr(String(s)) : String(s));
   const trL = s => { const t = tr(s); return hi() && t === String(s) && /[A-Za-z]{3}/.test(t) ? `<span lang="en">${esc(t)}</span>` : esc(t); };
@@ -2661,9 +2623,9 @@ try {
   /* ---------- small builders ---------- */
   const band = (id, en, h, body, extra) => `<section class="v3-band${extra ? ' ' + extra : ''}" aria-labelledby="${id}"><h2 class="v3-band__h" id="${id}">${T(en, h)}</h2><div class="v3-band__b">${body}</div></section>`;
   const size = p => { const b = SIZES[String(p).split('#')[0]]; return b ? (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB') : ''; };
-  const pdf = (path, label) => {
+  const pdf = (path, label, plain) => {      /* plain: kind and size only for screen readers */
     const s = size(path);
-    return `<a class="v3-pdf" href="${esc(encodeURI(path).replace(/%23/g, '#'))}" target="_blank" rel="noopener" data-ux-named="1" data-ctx-done="1">${PDF_ICON}${label} <span class="v3-pdf__meta">(PDF${s ? ', ' + s : ''})</span><span class="v3-sr">, ${T('opens in a new tab', 'नए टैब में खुलता है')}</span></a>`;
+    return `<a class="v3-pdf" href="${esc(encodeURI(path).replace(/%23/g, '#'))}" target="_blank" rel="noopener" data-ux-named="1" data-ctx-done="1">${PDF_ICON}${label} <span class="${plain ? 'v3-sr' : 'v3-pdf__meta'}">(PDF${s ? ', ' + s : ''})</span><span class="v3-sr">, ${T('opens in a new tab', 'नए टैब में खुलता है')}</span></a>`;
   };
   const PDF_ICON = '<svg width="15" height="18" viewBox="0 0 15 18" aria-hidden="true" focusable="false"><path d="M1.5 1h8l4 4v11.5h-12z" fill="#fff" stroke="#b3261e" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.5 1v4h4" fill="none" stroke="#b3261e" stroke-width="1.4" stroke-linejoin="round"/><rect x="3" y="9" width="9" height="5" rx="1" fill="#b3261e"/></svg>';
   const NEW = () => `<span class="v3-new">${T('New', 'नया')}</span>`;
@@ -2705,12 +2667,11 @@ try {
   const PAGES = {
     guidelines: () => {
       const sr = c => `<span class="v3-sr">: ${esc(title(c))}</span>`;
-      const rows = g => CODES.filter(c => c[0] === g).map(c => `<tr><th scope="row">${name(c)}</th><td>${line(TX(c).what || '')}</td><td class="v3-gl__pdf">${docs(c).og ? pdf(docs(c).og, T('Guidelines', 'दिशानिर्देश') + sr(c)) : ''}</td><td class="v3-actions">${go('scheme:' + c, T('Details', 'विवरण') + sr(c))}</td></tr>`).join('');
+      const rows = g => CODES.filter(c => c[0] === g).map(c => `<tr><th scope="row">${name(c)}</th><td>${line(TX(c).what || '')}</td><td class="v3-gl__pdf">${docs(c).og ? pdf(docs(c).og, T('Guidelines', 'दिशानिर्देश') + sr(c), true) : ''}</td><td class="v3-actions">${go('scheme:' + c, T('Details', 'विवरण') + sr(c))}</td></tr>`).join('');
       const grp = (t, r) => `<tr class="v3-table__grp"><th scope="rowgroup" colspan="4">${t}</th></tr>${r}`;
       return band('v3g3', 'The eight Sub-components', 'आठ उप-घटक',
-          `<p>${T('The Scheme gives support in two ways: Incentives and Interventions.', 'स्कीम दो प्रकार से सहायता देती है: प्रोत्साहन और हस्तक्षेप।')}</p>
-           <div class="table-wrap"><table class="v3-table v3-gl"><caption class="v3-sr">${T('Sub-components of the Scheme and their Operational Guidelines', 'स्कीम के उप-घटक और उनके परिचालन दिशानिर्देश')}</caption>
-            <thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('What it supports', 'क्या सहायता मिलती है')}</th><th scope="col">${T('Operational Guidelines', 'परिचालन दिशानिर्देश')}</th><th scope="col">${T('Action', 'कार्रवाई')}</th></tr></thead>
+          `<div class="table-wrap"><table class="v3-table v3-gl"><caption class="v3-sr">${T('Sub-components of the Scheme and their Operational Guidelines', 'स्कीम के उप-घटक और उनके परिचालन दिशानिर्देश')}</caption>
+            <thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('Nature of Support', 'सहायता का स्वरूप')}</th><th scope="col">${T('Operational Guidelines', 'परिचालन दिशानिर्देश')}</th><th scope="col">${T('Action', 'कार्रवाई')}</th></tr></thead>
             <tbody>${grp(T('Incentives', 'प्रोत्साहन'), rows('1'))}${grp(T('Interventions', 'हस्तक्षेप'), rows('2'))}</tbody></table></div>`);
     },
 
@@ -2762,10 +2723,9 @@ try {
           'मांगे गए दस्तावेज़ों के साथ अपना दावा जमा करें। दावे की जांच के बाद सहायता जारी की जाती है।']]
       ];
       return band('v3p1', 'From registration to claim, step by step', 'पंजीकरण से दावे तक, चरण दर चरण',
-        `<p>${T('You can apply while the Call for Proposals of your Sub-component is open.', 'अपने उप-घटक का प्रस्ताव आमंत्रण खुला रहने तक आप आवेदन कर सकते हैं।')} ${go('info:timeline', T('See the dates', 'तिथियां देखें'))}</p>
-         <div class="table-wrap"><table class="v3-table v3-table--steps"><caption class="v3-sr">${T('Steps from registration to claim', 'पंजीकरण से दावे तक के चरण')}</caption><thead><tr><th scope="col">${T('Step', 'चरण')}</th><th scope="col">${T('What happens', 'क्या होता है')}</th></tr></thead><tbody>${S.map((s, i) => `<tr><td class="v3-num">${i + 1}</td><td><b>${T(s[0][0], s[0][1])}</b><br>${T(s[1][0], s[1][1])}</td></tr>`).join('')}</tbody></table></div>
+        `<div class="table-wrap"><table class="v3-table v3-table--steps"><caption class="v3-sr">${T('Steps from registration to claim', 'पंजीकरण से दावे तक के चरण')}</caption><thead><tr><th scope="col">${T('Step', 'चरण')}</th><th scope="col">${T('What happens', 'क्या होता है')}</th></tr></thead><tbody>${S.map((s, i) => `<tr><td class="v3-num">${i + 1}</td><td><b>${T(s[0][0], s[0][1])}</b><br>${T(s[1][0], s[1][1])}</td></tr>`).join('')}</tbody></table></div>
          <p class="v3-band__links">${go('signin', T('Sign in or register', 'साइन इन या पंजीकरण करें'), 'btn btn--solid btn--sm')}${go('apply', T('Apply', 'आवेदन करें'), 'btn btn--outline btn--sm')}</p>
-         <p class="v3-note">${T('Branding and Outreach Support has no application on this portal. Exhibitors, participants and speakers register on the Expo Portal for each edition of the Global Sports Goods Expo.', 'ब्रांडिंग और आउटरीच सहायता के लिए इस पोर्टल पर कोई आवेदन नहीं है। प्रदर्शक, प्रतिभागी और वक्ता वैश्विक खेल सामान एक्सपो के हर संस्करण के लिए एक्सपो पोर्टल पर पंजीकरण करते हैं।')}</p>`);
+         <p class="v3-note">${T('Branding and Outreach Support has no application on this portal.', 'ब्रांडिंग और आउटरीच सहायता के लिए इस पोर्टल पर कोई आवेदन नहीं है।')}</p>`);
     },
 
     claims: () => {
@@ -2796,11 +2756,15 @@ try {
       const ST = { open: ['Open', 'खुला'], upcoming: ['Opening soon', 'जल्द खुलेगा'], closed: ['Closed', 'बंद'] };
       const d = x => (x ? K.fmtDay(x) : '-');
       const calls = C && C.all ? C.all() : {};
-      const callRows = CODES.map(c => { if (c === '2.4') return `<tr><th scope="row">${name(c)}</th><td class="v3-date">-</td><td class="v3-date">-</td><td>${T('On the Expo Portal', 'एक्सपो पोर्टल पर')}</td></tr>`; const k = calls[c] || {}, st = C ? (C.publicState || C.state)(c) : ''; const s = ST[st] || ['', '']; return `<tr><th scope="row">${name(c)}</th><td class="v3-date">${d(k.opens)}</td><td class="v3-date">${d(k.closes)}</td><td><span class="v3-state v3-state--${st}">${T(s[0], s[1])}</span></td></tr>`; }).join('');
+      const callRows = CODES.map(c => { if (c === '2.4') return `<tr><th scope="row">${name(c)}</th><td class="v3-date">-</td><td class="v3-date">-</td><td>-</td></tr>`; const k = calls[c] || {}, st = C ? (C.publicState || C.state)(c) : ''; const s = ST[st] || ['', '']; return `<tr><th scope="row">${name(c)}</th><td class="v3-date">${d(k.opens)}</td><td class="v3-date">${d(k.closes)}</td><td><span class="v3-state v3-state--${st}">${T(s[0], s[1])}</span></td></tr>`; }).join('');
       return band('v3t1', 'Opening and closing dates', 'खुलने और बंद होने की तिथियां',
-        `<p>${T('Applications are accepted while the Call for Proposals of the Sub-component is open.', 'उप-घटक का प्रस्ताव आमंत्रण खुला रहने तक आवेदन स्वीकार किए जाते हैं।')}</p>
-         <div class="table-wrap"><table class="v3-table"><caption class="v3-sr">${T('Calls for Proposals by Sub-component', 'उप-घटक के अनुसार प्रस्ताव आमंत्रण')}</caption><thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('Opens', 'खुलता है')}</th><th scope="col">${T('Closes', 'बंद होता है')}</th><th scope="col">${T('Status', 'स्थिति')}</th></tr></thead><tbody>${callRows}</tbody></table></div>`);
-    }
+        `<div class="table-wrap"><table class="v3-table"><caption class="v3-sr">${T('Calls for Proposals by Sub-component', 'उप-घटक के अनुसार प्रस्ताव आमंत्रण')}</caption><thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('Opens', 'खुलता है')}</th><th scope="col">${T('Closes', 'बंद होता है')}</th><th scope="col">${T('Status', 'स्थिति')}</th></tr></thead><tbody>${callRows}</tbody></table></div>`);
+    },
+
+    notices: () => band('v3n1', 'Notices and announcements', 'सूचनाएं और घोषणाएं',
+      `<div class="table-wrap"><table class="v3-table v3-nt"><caption class="v3-sr">${T('Notices and announcements of the Scheme', 'स्कीम की सूचनाएं और घोषणाएं')}</caption>
+        <thead><tr><th scope="col">${T('S. No.', 'क्र. सं.')}</th><th scope="col">${T('Notice', 'सूचना')}</th><th scope="col">${T('Action', 'कार्रवाई')}</th></tr></thead>
+        <tbody>${NEWS.map((n, i) => `<tr><td class="v3-num">${i + 1}</td><th scope="row">${esc(T(n.en, n.hi))}${n.fresh ? ' ' + NEW() : ''}</th><td class="v3-actions">${go(n.go, T('View', 'देखें') + `<span class="v3-sr">: ${esc(T(n.en, n.hi))}</span>`)}</td></tr>`).join('')}</tbody></table></div>`)
   };
 
   /* ---------- a Sub-component's own page (#/scheme/<name>): short, as on the reference portal ----------
@@ -2857,9 +2821,9 @@ try {
     const sec = document.createElement('section');
     sec.id = 'view-info'; sec.className = 'view v3-view'; sec.setAttribute('aria-labelledby', 'v3InfoH');
     sec.innerHTML = `<div class="page-head v3-head"><div class="container">
-        <nav class="crumbs" aria-label="Breadcrumb" id="v3Crumbs"></nav>
+        <nav class="crumbs v2-crumbs" data-v2="1" aria-label="Breadcrumb" id="v3Crumbs"></nav>
         <span class="eyebrow">${B('Scheme Information', 'स्कीम की जानकारी')}</span>
-        <h1 id="v3InfoH" tabindex="-1"></h1><p id="v3InfoD"></p></div></div>
+        <h1 id="v3InfoH" tabindex="-1"></h1></div></div>
       <div class="page-body"><div class="container v3-info">
         <nav class="v3-side" aria-label="Scheme Information"><p class="v3-side__h" aria-hidden="true">${B('Scheme', 'स्कीम')}</p><ul id="v3SideList"></ul></nav>
         <div class="v3-info__main" id="v3InfoMain"></div>
@@ -2878,7 +2842,6 @@ try {
     const head = sub ? title(sub) : T(p.en, p.hi);      /* a Sub-component by its full name, everywhere (the owner, 28 December 2026) */
     $('#v3InfoH').textContent = head;
     $('#v3InfoH').setAttribute('data-code', sub || '');   /* for the code that needs to know which Sub-component is shown */
-    $('#v3InfoD').textContent = sub ? '' : T(p.den, p.dhi); $('#v3InfoD').hidden = !!sub;      /* no line under the name of a Sub-component */
     $('#v3Crumbs').innerHTML = crumbs(p);
     $('.v3-side').setAttribute('aria-label', T('Scheme Information', 'स्कीम की जानकारी'));
     $('#v3SideList').innerHTML = INFO.map(x => `<li><a href="#/info/${x.slug}" data-v3go="info:${x.slug}"${x.slug === cur ? (sub ? ' class="is-active"' : ' aria-current="page" class="is-active"') : ''}>${T(x.en, x.hi)}</a></li>`).join('');
@@ -4008,7 +3971,7 @@ try {
     const back = `<button type="button" class="btn btn--outline" data-v3ap="goto" data-step="1">${T('Back', 'पीछे')}</button>`;
     /* Branding and Outreach Support: taking part is on the Expo Portal, so there are no forms to upload here */
     if (EXPO(c)) return `<form class="v3-apbox" id="v3ApS2" novalidate>${head.replace(/(<h2[^>]*>)[^]*?<\/h2>/, (m, h) => `${h}${T('Step 2 of 3: How to take part', 'चरण 3 में से 2: भाग कैसे लें')}</h2>`)}
-      <section class="v3-apsec" aria-labelledby="v3ApExpo"><h3 id="v3ApExpo">${T('Global Sports Goods Expo', 'वैश्विक खेल सामान एक्सपो')}</h3><p>${T('This support is given through the Global Sports Goods Expo. The Department issues a Call for Participation for each edition, and registration is online on the Expo Portal.', 'यह सहायता वैश्विक खेल सामान एक्सपो के माध्यम से दी जाती है। विभाग हर संस्करण के लिए भागीदारी आमंत्रण जारी करता है, और पंजीकरण एक्सपो पोर्टल पर ऑनलाइन होता है।')}</p></section>
+      <section class="v3-apsec" aria-labelledby="v3ApExpo"><h3 id="v3ApExpo">${T('Global Sports Goods Expo', 'वैश्विक खेल सामान एक्सपो')}</h3><p>${T('This support is given through the Global Sports Goods Expo.', 'यह सहायता वैश्विक खेल सामान एक्सपो के माध्यम से दी जाती है।')}</p></section>
       <p class="v3-row">${back}</p></form>`;
     const paused = isAnchor(c) ? AN().noZone() : '';
     if (paused) return `<form class="v3-apbox" id="v3ApS2" novalidate>${head}${paused}<p class="v3-row">${back}</p></form>`;
@@ -4097,7 +4060,7 @@ try {
     const sec = document.createElement('section');
     sec.id = 'view-applyv3'; sec.className = 'view v3-view v3-apply'; sec.setAttribute('aria-labelledby', 'v3ApTitle');
     sec.innerHTML = `<div class="page-head v3-head"><div class="container">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="#/" data-v3go="home">${B('Home', 'मुख्य पृष्ठ')}</a><i aria-hidden="true">/</i><span aria-current="page">${B('Apply', 'आवेदन करें')}</span></nav>
+        <nav class="crumbs v2-crumbs" data-v2="1" aria-label="Breadcrumb"><a href="#/" data-v3go="home">${B('Home', 'मुख्य पृष्ठ')}</a><i aria-hidden="true">/</i><span aria-current="page">${B('Apply', 'आवेदन करें')}</span></nav>
         <span class="eyebrow">${B('Apply', 'आवेदन करें')}</span>
         <h1 id="v3ApTitle" tabindex="-1">${B('Apply for support', 'सहायता के लिए आवेदन करें')}</h1>
         <p>${B('Three short steps: choose the Sub-component, upload the filled forms, and submit.', 'तीन छोटे चरण: उप-घटक चुनें, भरे हुए प्रपत्र अपलोड करें, और जमा करें।')}</p></div></div>
@@ -8301,14 +8264,17 @@ try {
   /* Version 3: the FAQs and the Help page, in English and Hindi. */
   const K = window.KV3; if (!K) return;
   const { T, after, ready } = K;
-  /* The FAQs, rewritten and added to at the owner's request (22 December 2026): short questions and answers in plain words,
+  /* The FAQs, rewritten and added to at the owner's request (22 December 2026) and brought up to the changed portal on 28 December 2026: short questions and answers in plain words,
      in six groups, each as [English question, Hindi question, English answer, Hindi answer]. No numbers of the
      Sub-components, no amounts, and no word on who checks an application inside the office. */
   const on = (fn, label) => `<a href="#" onclick="${fn}; return false;">${label}</a>`;
   const PG = {
     subs: ["openInfo('guidelines')", 'Scheme Guidelines', 'स्कीम दिशानिर्देश'],
     calls: ["openInfo('timeline')", K.INFO.find(x => x.slug === 'timeline').en, K.INFO.find(x => x.slug === 'timeline').hi],
-    process: ["openInfo('process')", 'Registration and Application Process', 'पंजीकरण और आवेदन प्रक्रिया']
+    process: ["openInfo('process')", 'Registration and Application Process', 'पंजीकरण और आवेदन प्रक्रिया'],
+    notices: ["openInfo('notices')", K.INFO.find(x => x.slug === 'notices').en, K.INFO.find(x => x.slug === 'notices').hi],
+    track: ["navigateTo('track')", 'Track Application', 'आवेदन ट्रैक करें'],
+    mine: ["navigateTo('myapps')", 'My Applications', 'मेरे आवेदन']
   };
   const e = k => on(PG[k][0], PG[k][1]), h = k => on(PG[k][0], PG[k][2]);
   const FAQ = [
@@ -8327,12 +8293,18 @@ try {
         `सहायता दो प्रकार की है। <strong>प्रोत्साहन</strong> विनिर्माण खड़ा करने और बढ़ाने में मदद करते हैं। <strong>हस्तक्षेप</strong> परीक्षण, अनुसंधान और कौशल, स्टार्ट-अप और ब्रांडिंग में मदद करते हैं। प्रत्येक में चार उप-घटक हैं: ${h('subs')} देखें।`],
       ['Which sports goods are covered?', 'कौन-सी खेल सामग्री शामिल है?',
         'Sports equipment under HS Code 9506 is covered. In a Sports Goods Manufacturing Zone, other sports goods, such as sports footwear and wearables, can be covered too. The Guidelines of each Sub-component say exactly what qualifies.',
-        'एचएस कोड 9506 के खेल उपकरण शामिल हैं। खेल सामग्री विनिर्माण क्षेत्र में अन्य खेल सामग्री, जैसे खेल के जूते और पहनने योग्य उपकरण, भी शामिल हो सकती है। प्रत्येक उप-घटक के दिशानिर्देश बताते हैं कि ठीक-ठीक क्या पात्र है।']
+        'एचएस कोड 9506 के खेल उपकरण शामिल हैं। खेल सामग्री विनिर्माण क्षेत्र में अन्य खेल सामग्री, जैसे खेल के जूते और पहनने योग्य उपकरण, भी शामिल हो सकती है। प्रत्येक उप-घटक के दिशानिर्देश बताते हैं कि ठीक-ठीक क्या पात्र है।'],
+      ['Where do I find the Operational Guidelines?', 'परिचालन दिशानिर्देश कहां मिलेंगे?',
+        `Under ${e('subs')}. The table there gives the nature of support and the Operational Guidelines of every Sub-component. Choose <strong>Details</strong> to open the page of a Sub-component, with its features and benefits, who can apply and its forms.`,
+        `${h('subs')} में। वहां की तालिका में हर उप-घटक की सहायता का स्वरूप और उसके परिचालन दिशानिर्देश दिए हैं। किसी उप-घटक का पृष्ठ खोलने के लिए <strong>विवरण</strong> चुनें। उसमें विशेषताएं और लाभ, कौन आवेदन कर सकता है, और प्रपत्र दिए हैं।`],
+      ['Where are the notices of the Scheme?', 'स्कीम की सूचनाएं कहां मिलेंगी?',
+        `Under ${e('notices')}, the last entry of Scheme Information in the menu.`,
+        `मेनू में स्कीम की जानकारी के अंत में, ${h('notices')} में।`]
     ] },
     { h: ['Who can apply', 'कौन आवेदन कर सकता है'], q: [
       ['Who can apply?', 'कौन आवेदन कर सकता है?',
-        'It depends on the Sub-component. Companies, Limited Liability Partnerships, small enterprises, start-ups, industrial park developers, State Government agencies, laboratories and educational institutions can each apply under one or more of them.',
-        'यह उप-घटक पर निर्भर करता है। कंपनियां, सीमित देयता भागीदारी, छोटे उद्यम, स्टार्ट-अप, औद्योगिक पार्क डेवलपर, राज्य सरकार की एजेंसियां, प्रयोगशालाएं और शैक्षणिक संस्थान, प्रत्येक एक या अधिक उप-घटकों में आवेदन कर सकते हैं।'],
+        `It depends on the Sub-component. Companies, Limited Liability Partnerships, small enterprises, start-ups, industrial park developers, State Government agencies, Incubators, research organisations, industry associations and educational institutions can each apply under one or more of them. The page of each Sub-component lists its eligible applicants under <strong>Who can apply</strong>.`,
+        `यह उप-घटक पर निर्भर करता है। कंपनियां, सीमित देयता भागीदारी, छोटे उद्यम, स्टार्ट-अप, औद्योगिक पार्क डेवलपर, राज्य सरकार की एजेंसियां, इन्क्यूबेटर, अनुसंधान संगठन, उद्योग संघ और शैक्षणिक संस्थान, प्रत्येक एक या अधिक उप-घटकों में आवेदन कर सकते हैं। हर उप-घटक के पृष्ठ पर उसके पात्र आवेदक दिए हैं।`],
       ['Which Sub-component is right for me?', 'मेरे लिए कौन-सा उप-घटक सही है?',
         '<ul class="v3-ul"><li>To develop a manufacturing zone: Support for Setting up Sports Goods Manufacturing Zones.</li><li>To set up or expand a large factory in a zone: Anchor Investment Support.</li><li>To grow the sales of a manufacturing unit: Turnover Linked Support.</li><li>To improve an existing cluster: Support for Existing Clusters.</li><li>To get products certified: Certification and Testing Support.</li><li>For research, a testing laboratory or training: Research and Skill Development Support.</li><li>To develop a new product as a start-up: Start-up Support.</li><li>To show products to the world: Branding and Outreach Support.</li></ul>',
         '<ul class="v3-ul"><li>विनिर्माण क्षेत्र विकसित करने के लिए: खेल सामान विनिर्माण क्षेत्र स्थापित करने हेतु सहायता।</li><li>किसी क्षेत्र में बड़ा कारखाना लगाने या बढ़ाने के लिए: एंकर निवेश सहायता।</li><li>विनिर्माण इकाई की बिक्री बढ़ाने के लिए: टर्नओवर से जुड़ी सहायता।</li><li>किसी मौजूदा क्लस्टर को बेहतर बनाने के लिए: मौजूदा क्लस्टरों के लिए सहायता।</li><li>उत्पादों का प्रमाणन कराने के लिए: प्रमाणन और परीक्षण सहायता।</li><li>अनुसंधान, परीक्षण प्रयोगशाला या प्रशिक्षण के लिए: अनुसंधान और कौशल विकास सहायता।</li><li>स्टार्ट-अप के रूप में नया उत्पाद विकसित करने के लिए: स्टार्ट-अप सहायता।</li><li>अपने उत्पाद दुनिया को दिखाने के लिए: ब्रांडिंग और आउटरीच सहायता।</li></ul>'],
@@ -8340,16 +8312,16 @@ try {
         'Yes, if you meet the conditions of each one. You cannot take support twice for the same project or the same expense. For example, one project cannot receive both Anchor Investment Support and Turnover Linked Support.',
         'हां, यदि आप प्रत्येक की शर्तें पूरी करते हैं। एक ही परियोजना या एक ही खर्च के लिए दो बार सहायता नहीं ली जा सकती। उदाहरण के लिए, एक परियोजना को एंकर निवेश सहायता और टर्नओवर से जुड़ी सहायता, दोनों नहीं मिल सकतीं।'],
       ['Can a start-up apply?', 'क्या स्टार्ट-अप आवेदन कर सकता है?',
-        'Yes. For Start-up Support, the start-up must be recognised by DPIIT, and an Incubator sends the proposal for it. A recognised start-up can also apply on its own under Turnover Linked Support and Certification and Testing Support, if it meets their conditions.',
-        'हां। स्टार्ट-अप सहायता के लिए स्टार्ट-अप को डीपीआईआईटी से मान्यता प्राप्त होना चाहिए, और उसका प्रस्ताव एक इन्क्यूबेटर भेजता है। शर्तें पूरी होने पर मान्यता प्राप्त स्टार्ट-अप टर्नओवर से जुड़ी सहायता और प्रमाणन और परीक्षण सहायता में स्वयं भी आवेदन कर सकता है।'],
+        `Yes. For Start-up Support, the start-up must be recognised by DPIIT, and an Incubator sends the proposal for it. A start-up can also apply on its own under Turnover Linked Support, Certification and Testing Support, and for research co-funding under Research and Skill Development Support, if it meets their conditions.`,
+        `हां। स्टार्ट-अप सहायता के लिए स्टार्ट-अप को डीपीआईआईटी से मान्यता प्राप्त होना चाहिए, और उसका प्रस्ताव एक इन्क्यूबेटर भेजता है। शर्तें पूरी होने पर स्टार्ट-अप टर्नओवर से जुड़ी सहायता, प्रमाणन और परीक्षण सहायता, तथा अनुसंधान और कौशल विकास सहायता के अनुसंधान सह-वित्तपोषण के लिए स्वयं भी आवेदन कर सकता है।`],
       ['Can a private company apply for an existing cluster?', 'क्या कोई निजी कंपनी मौजूदा क्लस्टर के लिए आवेदन कर सकती है?',
         'Not directly. A State Government corporation, agency or authority sends the proposal. Private companies and industry associations take part through it.',
         'सीधे नहीं। प्रस्ताव राज्य सरकार का निगम, एजेंसी या प्राधिकरण भेजता है। निजी कंपनियां और उद्योग संघ उसके माध्यम से भाग लेते हैं।']
     ] },
     { h: ['Registration', 'पंजीकरण'], q: [
       ['How do I register?', 'पंजीकरण कैसे करें?',
-        'Choose Sign In, enter the mobile number of your Authorised Signatory and the one-time password (OTP) sent to it. Then fill in the details of your organisation and upload one document. You register only once.',
-        'साइन इन चुनें, अपने अधिकृत हस्ताक्षरकर्ता का मोबाइल नंबर और उस पर भेजा गया वन-टाइम पासवर्ड (ओटीपी) दर्ज करें। फिर अपनी संस्था का विवरण भरें और एक दस्तावेज़ अपलोड करें। पंजीकरण केवल एक बार करना होता है।'],
+        `On the Sign In page, choose <strong>Register your entity</strong>. Fill in the details of your organisation and its Authorised Signatory, upload one document and submit. You register only once. After that, you sign in with the mobile number of the Authorised Signatory and a one-time password (OTP).`,
+        `साइन इन पृष्ठ पर <strong>अपनी संस्था पंजीकृत करें</strong> चुनें। अपनी संस्था और उसके अधिकृत हस्ताक्षरकर्ता का विवरण भरें, एक दस्तावेज़ अपलोड करें और जमा करें। पंजीकरण केवल एक बार करना होता है। उसके बाद अधिकृत हस्ताक्षरकर्ता के मोबाइल नंबर और वन-टाइम पासवर्ड (ओटीपी) से साइन इन करें।`],
       ['Which document is needed to register?', 'पंजीकरण के लिए कौन-सा दस्तावेज़ चाहिए?',
         'Only one: the Board Resolution or Authorisation Letter, as a PDF of up to 5 MB.',
         'केवल एक: बोर्ड संकल्प या प्राधिकार पत्र, 5 एमबी तक की पीडीएफ में।'],
@@ -8362,45 +8334,48 @@ try {
     ] },
     { h: ['Applying', 'आवेदन करना'], q: [
       ['When can I apply?', 'मैं कब आवेदन कर सकता/सकती हूं?',
-        `While the Call for Proposals of your Sub-component is open. See the dates under ${e('calls')}.`,
-        `जब आपके उप-घटक का प्रस्ताव आमंत्रण खुला हो। तिथियां ${h('calls')} में देखें।`],
+        `While the Call for Proposals of your Sub-component is open. The opening and closing dates of each Sub-component are under ${e('calls')}.`,
+        `जब आपके उप-घटक का प्रस्ताव आमंत्रण खुला हो। हर उप-घटक की खुलने और बंद होने की तिथियां ${h('calls')} में दी हैं।`],
       ['How do I apply?', 'आवेदन कैसे करें?',
-        `Download the forms from the page of your Sub-component, fill them in and sign them. Then choose Apply, pick the Sub-component, upload the forms and your documents, and submit. You get a reference number. The steps are explained under ${e('process')}.`,
-        `अपने उप-घटक के पृष्ठ से प्रपत्र डाउनलोड करें, उन्हें भरें और उन पर हस्ताक्षर करें। फिर आवेदन करें चुनें, उप-घटक चुनें, प्रपत्र और अपने दस्तावेज़ अपलोड करें, और जमा करें। आपको एक संदर्भ संख्या मिलती है। चरण ${h('process')} में समझाए गए हैं।`],
+        `Download the forms of your Sub-component, fill them in and sign them. Then choose <strong>Apply</strong> and follow the three steps: choose the Sub-component, upload the filled forms and your documents, and accept the declaration and submit. You get a reference number. All steps from registration to claim are under ${e('process')}.`,
+        `अपने उप-घटक के प्रपत्र डाउनलोड करें, उन्हें भरें और उन पर हस्ताक्षर करें। फिर <strong>आवेदन करें</strong> चुनें और तीन चरण पूरे करें: उप-घटक चुनें, भरे हुए प्रपत्र और अपने दस्तावेज़ अपलोड करें, और घोषणा स्वीकार करके जमा करें। आपको एक संदर्भ संख्या मिलती है। पंजीकरण से दावे तक के सभी चरण ${h('process')} में दिए हैं।`],
       ['Where do I find the forms?', 'प्रपत्र कहां मिलेंगे?',
-        'On the page of each Sub-component, near the end. You can download them one by one or all together. They are the official forms from the Guidelines.',
-        'प्रत्येक उप-घटक के पृष्ठ पर, अंत की ओर। आप उन्हें एक-एक करके या एक साथ डाउनलोड कर सकते हैं। ये दिशानिर्देशों के आधिकारिक प्रपत्र हैं।'],
+        `On the page of each Sub-component, where every form has its own Download link. You can also download all of them together in the second step of Apply. They are the official forms from the Guidelines.`,
+        `हर उप-घटक के पृष्ठ पर, जहां हर प्रपत्र का अपना डाउनलोड लिंक है। आवेदन के दूसरे चरण में आप उन्हें एक साथ भी डाउनलोड कर सकते हैं। ये दिशानिर्देशों के आधिकारिक प्रपत्र हैं।`],
       ['Which documents do I need to apply?', 'आवेदन के लिए कौन-से दस्तावेज़ चाहिए?',
-        'Each Sub-component has its own list. You see it as soon as you choose the Sub-component in the application. Usually it includes details about your organisation, financial statements, a project report and signed undertakings.',
-        'प्रत्येक उप-घटक की अपनी सूची है। आवेदन में उप-घटक चुनते ही वह दिख जाती है। इसमें आमतौर पर आपकी संस्था की जानकारी, वित्तीय विवरण, परियोजना रिपोर्ट और हस्ताक्षरित वचन-पत्र होते हैं।'],
-      ['How do I take part in the Global Sports Goods Expo?', 'वैश्विक खेल सामान एक्सपो में भाग कैसे लें?',
-        'Apply through the dedicated Expo portal. There is no application for it on this portal.',
-        'समर्पित एक्सपो पोर्टल के माध्यम से आवेदन करें। इस पोर्टल पर इसके लिए कोई आवेदन नहीं है।']
+        `Each Sub-component has its own list. You see it in the second step of Apply, after you choose the Sub-component. Usually it includes the filled forms, a project report, the registration documents of your organisation and signed undertakings. Each file is a PDF of up to 10 MB.`,
+        `हर उप-घटक की अपनी सूची है। उप-घटक चुनने के बाद वह आवेदन के दूसरे चरण में दिखती है। इसमें आमतौर पर भरे हुए प्रपत्र, परियोजना रिपोर्ट, आपकी संस्था के पंजीकरण दस्तावेज़ और हस्ताक्षरित वचन-पत्र होते हैं। हर फ़ाइल 10 एमबी तक की पीडीएफ होती है।`],
+      ['Do I choose a zone with or without financial support?', 'वित्तीय सहायता सहित क्षेत्र चुनूं या वित्तीय सहायता के बिना?',
+        `This choice is asked only for Support for Setting up Sports Goods Manufacturing Zones. Choose <strong>Zone with financial support</strong> if you want support for the common facilities of the zone. Choose <strong>Zone without financial support</strong> if you only want your area to be notified as a Sports Goods Manufacturing Zone. The list of documents changes with your choice.`,
+        `यह विकल्प केवल खेल सामान विनिर्माण क्षेत्र स्थापित करने हेतु सहायता में पूछा जाता है। यदि आपको क्षेत्र की साझा सुविधाओं के लिए सहायता चाहिए, तो <strong>वित्तीय सहायता सहित क्षेत्र</strong> चुनें। यदि आप केवल अपने क्षेत्र को खेल सामान विनिर्माण क्षेत्र के रूप में अधिसूचित कराना चाहते हैं, तो <strong>वित्तीय सहायता के बिना क्षेत्र</strong> चुनें। आपके विकल्प के अनुसार दस्तावेज़ों की सूची बदल जाती है।`],
+      ['Do I apply for Branding and Outreach Support here?', 'क्या ब्रांडिंग और आउटरीच सहायता के लिए यहां आवेदन करना होता है?',
+        `No. This support is given through the Global Sports Goods Expo, which the Department organises. No grant is paid to applicants, so there is no application for it on this portal.`,
+        `नहीं। यह सहायता वैश्विक खेल सामान एक्सपो के माध्यम से दी जाती है, जिसका आयोजन विभाग करता है। आवेदकों को कोई अनुदान नहीं दिया जाता, इसलिए इस पोर्टल पर इसके लिए कोई आवेदन नहीं है।`]
     ] },
     { h: ['After you apply', 'आवेदन के बाद'], q: [
       ['How do I know where my application stands?', 'मुझे कैसे पता चलेगा कि मेरा आवेदन कहां है?',
-        'Sign in and open My Applications, or use Track Application with your reference number. It shows Submitted, Under review or Decision.',
-        'साइन इन करके मेरे आवेदन खोलें, या अपनी संदर्भ संख्या से आवेदन ट्रैक करें का उपयोग करें। वहां जमा, समीक्षाधीन या निर्णय दिखता है।'],
+        `Sign in and open ${e('track')}. It shows three steps with their dates: Application Submitted, Application Under Process, and Application Approved or Rejected. ${e('mine')} shows every stage and tells you if you have to do something.`,
+        `साइन इन करके ${h('track')} खोलें। वहां तिथियों के साथ तीन चरण दिखते हैं: आवेदन जमा किया गया, आवेदन प्रक्रिया में, और आवेदन अनुमोदित या अस्वीकृत। ${h('mine')} में हर चरण दिखता है, और यह भी कि आपको कुछ करना है या नहीं।`],
       ['What if something is missing in my application?', 'यदि मेरे आवेदन में कुछ कमी हो तो?',
-        'It comes back to you with a note on what to correct. Correct it in My Applications and submit it again. You only have to replace what was asked for.',
-        'वह इस टिप्पणी के साथ आपके पास लौट आता है कि क्या सुधारना है। मेरे आवेदन में उसे सुधारें और दोबारा जमा करें। केवल वही बदलना होता है जो मांगा गया हो।'],
+        `It comes back to you with a note on what to correct. Choose <strong>Respond</strong> in ${e('mine')}, replace only what was asked for and submit it again. You can do this up to two times.`,
+        `वह इस टिप्पणी के साथ आपके पास लौट आता है कि क्या सुधारना है। ${h('mine')} में <strong>उत्तर दें</strong> चुनें, केवल वही बदलें जो मांगा गया हो, और दोबारा जमा करें। ऐसा अधिकतम दो बार किया जा सकता है।`],
       ['How will I know the decision?', 'मुझे निर्णय कैसे पता चलेगा?',
-        'It is shown in My Applications. If your application is approved, you can also open and download the letter issued by the Department there.',
-        'निर्णय मेरे आवेदन में दिखता है। आवेदन अनुमोदित होने पर विभाग का जारी पत्र भी आप वहीं खोल और डाउनलोड कर सकते हैं।'],
+        `It is shown in Track Application and in My Applications. If your application is approved, open it in My Applications to read the letter as a PDF, as soon as it has been uploaded. If it is not approved, the reason is shown there.`,
+        `निर्णय आवेदन ट्रैक करें और मेरे आवेदन में दिखता है। आवेदन अनुमोदित होने पर, पत्र अपलोड होते ही उसे मेरे आवेदन में अपना आवेदन खोलकर पीडीएफ में पढ़ सकते हैं। अनुमोदित न होने पर उसका कारण वहां दिखता है।`],
       ['What are the Approval Letter and the Sanction Order?', 'अनुमोदन पत्र और स्वीकृति आदेश क्या हैं?',
-        'The Approval Letter tells you that your proposal has been approved, and on what conditions. The Sanction Order sanctions the financial assistance.',
-        'अनुमोदन पत्र बताता है कि आपका प्रस्ताव अनुमोदित हो गया है और किन शर्तों पर। स्वीकृति आदेश वित्तीय सहायता स्वीकृत करता है।']
+        `The Approval Letter tells you that your proposal has been approved, and on what conditions. The Sanction Order sanctions the financial assistance and sets its conditions. Which of them you receive depends on the Sub-component.`,
+        `अनुमोदन पत्र बताता है कि आपका प्रस्ताव अनुमोदित हो गया है और किन शर्तों पर। स्वीकृति आदेश वित्तीय सहायता स्वीकृत करता है और उसकी शर्तें तय करता है। इनमें से कौन-सा मिलेगा, यह उप-घटक पर निर्भर करता है।`]
     ] },
     { h: ['Support and claims', 'सहायता और दावे'], q: [
       ['How is the support paid?', 'सहायता कैसे दी जाती है?',
         'To the bank account of the approved applicant, in the way set out in the Guidelines of the Sub-component: for example in instalments, once a year, or after an expense has been made.',
         'अनुमोदित आवेदक के बैंक खाते में, उप-घटक के दिशानिर्देशों में बताए तरीके से: जैसे किस्तों में, वर्ष में एक बार, या खर्च हो जाने के बाद।'],
       ['How do I make a claim?', 'दावा कैसे करें?',
-        'Open your approved application in My Applications and submit the claim with the form and documents listed there. The support is released after the claim is checked.',
-        'मेरे आवेदन में अपना अनुमोदित आवेदन खोलें और वहां सूचीबद्ध प्रपत्र और दस्तावेज़ों के साथ दावा जमा करें। दावे की जांच के बाद सहायता जारी की जाती है।'],
+        `Open your approved application in ${e('mine')}. The part <strong>After approval</strong> lists the steps in order and shows what you can send now: evidence, a request for an instalment or a claim. The support is released after it is checked.`,
+        `${h('mine')} में अपना अनुमोदित आवेदन खोलें। वहां <strong>अनुमोदन के बाद</strong> भाग में चरण क्रम से दिए हैं और दिखता है कि आप अभी क्या भेज सकते हैं: प्रमाण, किस्त का अनुरोध या दावा। जांच के बाद सहायता जारी की जाती है।`],
       ['By when must I claim for a certificate?', 'प्रमाणपत्र के लिए दावा कब तक करना होता है?',
-        'Within three months of the date of the certificate. Under Certification and Testing Support, the claim is made with the application itself.',
-        'प्रमाणपत्र की तिथि से तीन महीने के भीतर। प्रमाणन और परीक्षण सहायता में दावा आवेदन के साथ ही किया जाता है।']
+        `Within three months of the date of the certificate. Under Certification and Testing Support, the claim goes with the application: fill in and sign the claim form and upload it under <strong>Claim</strong> when you apply.`,
+        `प्रमाणपत्र की तिथि से तीन महीने के भीतर। प्रमाणन और परीक्षण सहायता में दावा आवेदन के साथ ही किया जाता है: दावा प्रपत्र भरें, उस पर हस्ताक्षर करें और आवेदन करते समय उसे <strong>दावा</strong> भाग में अपलोड करें।`]
     ] }
   ];
   const faqs = () => {

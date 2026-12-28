@@ -1525,7 +1525,7 @@
       registerName: 'Full Name', registerEmail: 'Email', registerMobile: 'Mobile Number', registerPassword: 'Password',
       registerSubmit: 'Register', registerSwitch: 'Already have an account? Login',
       modalCancel: 'Cancel',
-      faqsTitle: 'Frequently Asked Questions', faqsDesc: 'Answers to common questions about the scheme and this portal.'
+      faqsTitle: 'Frequently Asked Questions'
     },
     hi: {
       navHome: 'होम', navSchemes: 'स्कीम दिशानिर्देश', navApply: 'आवेदन करें', navFaqs: 'सामान्य प्रश्न', navGrievances: 'शिकायतें', navGuidelines: 'परिचालन दिशानिर्देश',
@@ -1554,7 +1554,7 @@
       registerName: 'पूरा नाम', registerEmail: 'ईमेल', registerMobile: 'मोबाइल नंबर', registerPassword: 'पासवर्ड',
       registerSubmit: 'पंजीकरण करें', registerSwitch: 'पहले से खाता है? लॉग इन करें',
       modalCancel: 'रद्द करें',
-      faqsTitle: 'सामान्य प्रश्न', faqsDesc: 'इस योजना और इस पोर्टल के बारे में सामान्य प्रश्नों के उत्तर।'
+      faqsTitle: 'सामान्य प्रश्न'
     }
   };
 

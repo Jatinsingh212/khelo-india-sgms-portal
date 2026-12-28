@@ -207,8 +207,6 @@
   .view.ks-on > .page-body .v2-call--open { background: #e6f3e8 !important; color: #1b6e2e !important; }
   .view.ks-on > .page-body .v2-call--closed { background: #eef1f5 !important; color: #4d5661 !important; }
 
-  /* no news strip on the pages of a person who has signed in */
-  body.ks-in #v3Ticker { display: none !important; }
   body.ks-in .to-top { right: 2px !important; width: 32px !important; height: 32px !important; }
   body.ks-in footer { margin-top: 0 !important; }
   /* the bar between the two names of the Department: each name keeps room for a bar at its left, and what would stand left of the edge is not shown.
