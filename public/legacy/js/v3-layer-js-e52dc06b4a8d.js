@@ -3893,7 +3893,27 @@ try {
   const { $, $$, esc, hi, T, B, after, ready, sess, say, comps, CODES, ABBR, title, href } = K;
   const AN = () => window.v3Anchor, isAnchor = c => c === '1.2' && !!AN();
   const FMS = () => window.v3Forms, hasFm = c => !!FMS() && FMS().has(c);
-  const slotsOf = c => { const r = regOf(); return hasFm(c) ? FMS().slots(c, st, r ? r.type : '') : isAnchor(c) && st.an && AN().slots ? AN().slots(st.an) : []; };
+  /* the forms listed under "Download the formats" for the choices made */
+  const keepOf = c => { const ap = (window.KV3_FACTS || {})[c]; return (hasFm(c) ? FMS().annexKeep(c, st) : null) || (ap && ap.appAnnex ? (id => ap.appAnnex.includes(id) && !(isAnchor(c) && st.an && ((id === '8' && st.an.vendors !== 'Yes') || (id === '9' && st.an.nature !== 'Expansion project')))) : null); };
+  const listed = c => { const keep = keepOf(c), claims = ((window.KV3_FACTS || {})[c] || {}).claimAnnex || []; return annexOf(c).filter(x => (!keep || keep(x.id)) && !claims.includes(x.id)); };
+  /* one box for each form of that list, and the claim form of Certification and Testing in its own panel; everything else goes
+     into "Other documents" (the owner, 28 December 2026). A box keeps the key and the name its document always had, so the
+     officials' links find the file; x[6] is the form it stands for. A list or a table of the Guidelines has nothing to fill
+     in: its box may stay empty. An additional zone has no form, and keeps its three documents */
+  const TABLES = { '1.3': ['9'], '1.4': ['I', 'IV'] };
+  const slotsOf = c => {
+    const r = regOf(), all = hasFm(c) ? FMS().slots(c, st, r ? r.type : '') : isAnchor(c) && st.an && AN().slots ? AN().slots(st.an) : [];
+    if (!all.length || (hasFm(c) && FMS().noFormats(c, st))) return all;
+    const boxes = listed(c).map(f => {
+      const own = all.find(x => String(x[1]).startsWith(`Annexure ${f.id}:`) || String(x[1]).includes(`(Annexure ${f.id})`)) || (c === '2.2' ? all.find(x => /_dpr$/.test(x[0])) : null);
+      const row = own ? own.slice(0, 6) : ['ax' + f.id, `Annexure ${f.id}: ${f.title}`, '', '', '', false];
+      row[5] = (TABLES[c] || []).includes(f.id); row[6] = f; return row;
+    });
+    const ap = (window.KV3_FACTS || {})[c] || {}, claimForm = annexOf(c).find(f => (ap.claimAnnex || []).includes(f.id));
+    return boxes.concat(all.filter(x => x[0] === ap.claimSlot && !boxes.some(b => b[0] === x[0])).map(x => [...x.slice(0, 6), claimForm]));
+  };
+  const boxName = x => (x[6] ? K.annexName(st.code, x[6]) : esc(T(x[1], x[2])));
+  const boxText = x => (x[6] ? K.annexName(st.code, x[6]).replace(/<[^>]*>/g, '') : T(x[1], x[2]));
   const slotFiles = c => slotsOf(c).map(x => [x, st.slots[x[0]] || []]).filter(p => p[1].length);   /* the files of each document, one or more */
   const noSlot = x => !x[5] && !(st.slots[x[0]] || []).length;
   const kindMsg = c => { const r = regOf(); return r && FMS() ? FMS().allowed(c, r.type) : ''; };
@@ -3967,7 +3987,7 @@ try {
 
   const slotBox = x => {
     const id = 'v3Sl_' + x[0];
-    return `<div class="v3-f${st.errors[id] ? ' has-err' : ''}"><label for="${id}">${T(x[1], x[2])}${x[5] ? ` <small>(${T('if applicable', 'यदि लागू हो')})</small>` : ' <span class="v3-req" aria-hidden="true">*</span>'}</label><input type="file" id="${id}" accept="application/pdf,.pdf"${x[5] ? '' : ' aria-required="true"'}${st.errors[id] ? ` aria-invalid="true" aria-describedby="${id}-e"` : ''}>${errLine(id)}</div>`;
+    return `<div class="v3-f${st.errors[id] ? ' has-err' : ''}"><label for="${id}">${boxName(x)}${x[5] ? (x[6] ? '' : ` <small>(${T('if applicable', 'यदि लागू हो')})</small>`) : ' <span class="v3-req" aria-hidden="true">*</span>'}</label><input type="file" id="${id}" accept="application/pdf,.pdf"${x[5] ? '' : ' aria-required="true"'}${st.errors[id] ? ` aria-invalid="true" aria-describedby="${id}-e"` : ''}>${errLine(id)}</div>`;
   };
 
   const step2 = s => {
@@ -3981,17 +4001,17 @@ try {
       <p class="v3-row">${back}</p></form>`;
     const paused = isAnchor(c) ? AN().noZone() : '';
     if (paused) return `<form class="v3-apbox" id="v3ApS2" novalidate>${head}${paused}<p class="v3-row">${back}</p></form>`;
-    const ap = (window.KV3_FACTS || {})[c], keep = (hasFm(c) ? FMS().annexKeep(c, st) : null) || (ap && ap.appAnnex ? (id => ap.appAnnex.includes(id) && !(isAnchor(c) && st.an && ((id === '8' && st.an.vendors !== 'Yes') || (id === '9' && st.an.nature !== 'Expansion project')))) : null); window.v3AnnexKeep = keep; window.v3AnnexKeepCode = c;
+    const ap = (window.KV3_FACTS || {})[c], keep = keepOf(c); window.v3AnnexKeep = keep; window.v3AnnexKeepCode = c;
     /* the claim form of Certification and Testing stands in a panel of its own below, with its box (the owner, 28 December 2026) */
     const claimIds = (ap || {}).claimAnnex || [], claimForm = annexOf(c).filter(x => claimIds.includes(x.id)), isClaim = x => x[0] === (ap || {}).claimSlot;
     if (claimIds.length) window.v3AnnexKeep = id => (!keep || keep(id)) && !claimIds.includes(id);
-    const annex = annexOf(c).filter(x => (!keep || keep(x.id)) && !claimIds.includes(x.id));
+    const annex = listed(c);
     if (!r && !st.entity && s) st.entity = lastEntity(s);
     const who = r
       ? `<dl class="v3-dl"><dt>${T('Entity', 'संस्था')}</dt><dd>${esc(r.entity)}</dd><dt>${T('Authorised Signatory', 'अधिकृत हस्ताक्षरकर्ता')}</dt><dd>${esc(r.nodal)}, ${esc(r.desig)}</dd><dt>${T('Email', 'ईमेल')}</dt><dd>${esc(r.email)}</dd><dt>${T('Registration', 'पंजीकरण')}</dt><dd>${esc(r.id)}</dd></dl>`
       : `<div class="v3-f${st.errors.v3ApEntity ? ' has-err' : ''}"><label for="v3ApEntity">${c === '2.3' ? T('Name of the Incubator', 'इन्क्यूबेटर का नाम') : T('Name of the applicant entity', 'आवेदक संस्था का नाम')} <span class="v3-req" aria-hidden="true">*</span></label><p class="v3-hint" id="v3ApEntity-h">${T('As on its Certificate of Incorporation or Registration.', 'जैसा उसके निगमन या पंजीकरण प्रमाणपत्र पर है।')}</p><input type="text" id="v3ApEntity" autocomplete="organization" value="${esc(st.entity)}"${errAttr('v3ApEntity')} required aria-required="true">${errLine('v3ApEntity')}</div>`;
     const dl = annex.length
-      ? `<p>${T('Each link opens the Operational Guidelines at the page of that form.', 'हर लिंक परिचालन दिशानिर्देशों को उस प्रपत्र के पृष्ठ पर खोलता है।')}</p><ul class="v3-ul">${annex.map(x => `<li><a class="v3-pdf" href="${esc(encodeURI(x.at))}" target="_blank" rel="noopener">${K.annexName(c, x)}<span class="v3-sr">, ${T(`page ${x.page}, opens in a new tab`, `पृष्ठ ${x.page}, नए टैब में खुलता है`)}</span></a></li>`).join('')}</ul>`
+      ? `<ul class="v3-ul">${annex.map(x => `<li><a class="v3-pdf" href="${esc(encodeURI(x.at))}" target="_blank" rel="noopener">${K.annexName(c, x)}<span class="v3-sr">, ${T(`page ${x.page}, opens in a new tab`, `पृष्ठ ${x.page}, नए टैब में खुलता है`)}</span></a></li>`).join('')}</ul>`
       : `<p>${T('They are in the Sub-component\'s chapter of the Operational Guidelines.', 'वे परिचालन दिशानिर्देशों में उप-घटक के अध्याय में हैं।')}</p>${og ? `<p><a class="v3-pdf" href="${esc(encodeURI(og).replace(/%23/g, '#'))}" target="_blank" rel="noopener">${T('Operational Guidelines of this Sub-component', 'इस उप-घटक के परिचालन दिशानिर्देश')} <span class="v3-pdf__meta">(PDF${sizeOf(og) ? ', ' + sizeOf(og) : ''})</span><span class="v3-sr">, ${T('opens in a new tab', 'नए टैब में खुलता है')}</span></a></p>` : ''}`;
     return `<form class="v3-apbox" id="v3ApS2" novalidate>
       ${head}
@@ -4002,7 +4022,7 @@ try {
       <section class="v3-apsec" aria-labelledby="v3ApUp"><h3 id="v3ApUp">${hasFm(c) && FMS().noFormats(c, st) ? T('2. Upload them', '2. उन्हें अपलोड करें') : (ap || {}).noAppForm ? T('2. Upload your documents', '2. अपने दस्तावेज़ अपलोड करें') : T('2. Upload them, filled and signed', '2. उन्हें भरकर और हस्ताक्षर करके अपलोड करें')}</h3>
         ${(() => { const L = hasFm(c) ? FMS().checklist(c, st) : []; return L.length ? `<p class="v3-hint" id="v3ApList-h">${T('Your files must contain:', 'आपकी फ़ाइलों में ये होने चाहिए:')}</p><ul class="v3-ul v3-checklist" aria-labelledby="v3ApList-h">${L.map(x => `<li>${esc(T(x[0], x[1]))}</li>`).join('')}</ul>` : ''; })()}
         ${slotsOf(c).length ? `<p class="v3-hint">${T('Attach each document in its own box. If a document is in parts, add all its files in the same box.', 'हर दस्तावेज़ उसके अपने बॉक्स में संलग्न करें। यदि कोई दस्तावेज़ कई भागों में है, तो उसकी सभी फ़ाइलें उसी बॉक्स में जोड़ें।')}</p>${slotsOf(c).filter(x => !isClaim(x)).map(slotBox).join('')}` : hasFm(c) && FMS().slotsWait(c, st) ? `<p class="v3-note">${T('Choose the kind of support above to see the documents to upload.', 'अपलोड किए जाने वाले दस्तावेज़ देखने के लिए ऊपर सहायता का प्रकार चुनें।')}</p>` : isAnchor(c) ? AN().uploads(st) : `<div class="v3-f${st.errors.v3ApForms ? ' has-err' : ''}"><label for="v3ApForms">${hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the zone', 'क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक')} <span class="v3-req" aria-hidden="true">*</span></label><input type="file" id="v3ApForms" accept="application/pdf,.pdf" multiple aria-required="true"${st.errors.v3ApForms ? ' aria-invalid="true" aria-describedby="v3ApForms-e"' : ''}>${errLine('v3ApForms')}</div>`}
-        <div class="v3-f${st.errors.v3ApOther ? ' has-err' : ''}"><label for="v3ApOther">${T('Other supporting documents (if any)', 'अन्य सहायक दस्तावेज़ (यदि हों)')}</label><input type="file" id="v3ApOther" accept="application/pdf,.pdf" multiple${st.errors.v3ApOther ? ' aria-invalid="true" aria-describedby="v3ApOther-e"' : ''}>${errLine('v3ApOther')}</div>
+        <div class="v3-f${st.errors.v3ApOther ? ' has-err' : ''}"><label for="v3ApOther">${T('Other documents to support your application', 'आपके आवेदन के समर्थन में अन्य दस्तावेज़')}</label><input type="file" id="v3ApOther" accept="application/pdf,.pdf" multiple${st.errors.v3ApOther ? ' aria-invalid="true" aria-describedby="v3ApOther-e"' : ''}>${errLine('v3ApOther')}</div>
       </section>
       ${claimForm.length ? `<section class="v3-apsec v3-apsec--claim" aria-labelledby="v3ApCl"><h3 id="v3ApCl">${T('3. Claim', '3. दावा')}</h3><div>
         <p>${T('Download the claim form, fill it in and sign it, and upload it here. The support is paid as one reimbursement.', 'दावा प्रपत्र डाउनलोड करें, उसे भरें, उस पर हस्ताक्षर करें और यहां अपलोड करें। सहायता एक ही बार की प्रतिपूर्ति के रूप में दी जाती है।')}</p>
@@ -4020,10 +4040,10 @@ try {
     const docsH = an && !slotsOf(c).length ? T('Documents in the checklist', 'जांच सूची के दस्तावेज़') : slotsOf(c).length ? T('Documents', 'दस्तावेज़') : hasFm(c) && FMS().noFormats(c, st) ? T('Documents for the zone', 'क्षेत्र के दस्तावेज़') : T('Application Form and Annexures', 'आवेदन प्रपत्र और अनुलग्नक');
     const docs = an && !slotsOf(c).length
       ? AN().docs(an).map(d => { const f = an.files.find(x => x.key === an.assign[d.i]); return [hi() && window.cipsHiTr ? window.cipsHiTr(d.name) : d.name, f ? [f] : []]; })
-      : slotsOf(c).length ? slotsOf(c).map(x => [T(x[1], x[2]), st.slots[x[0]] || [], 'v3Sl_' + x[0]]) : [[docsH, st.forms, 'v3ApForms']];
+      : slotsOf(c).length ? slotsOf(c).map(x => [boxText(x), st.slots[x[0]] || [], 'v3Sl_' + x[0], boxName(x)]) : [[docsH, st.forms, 'v3ApForms']];
     const cs = 'v3Sl_' + (((window.KV3_FACTS || {})[c] || {}).claimSlot || '-'), claim = docs.filter(d => d[2] === cs); claim.forEach(d => docs.splice(docs.indexOf(d), 1));      /* the claim: a list of its own */
-    docs.push([T('Other supporting documents', 'अन्य सहायक दस्तावेज़'), st.other, 'v3ApOther']);
-    const docRow = ([name, L, id]) => `<li><span class="v3-rvd__d">${esc(name)}</span><div>${L.length ? `<ul class="v3-rvd__f">${L.map((f, i) => `<li>${L.length > 1 ? `<span class="v3-rvd__n">${i + 1}.</span>` : ''}<span class="v3-rvd__name" data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1">${esc(f.name)}</span>${f.size ? `<span class="v3-rvd__s">${kb(f.size)}</span>` : ''}</li>`).join('')}</ul>` : `<span class="v3-rvd__none">${T('Not attached', 'संलग्न नहीं')}</span>`}${(st.why[id] || []).length ? `<p class="v3-err">${window.v3Up.html(st.why[id])}</p>` : ''}</div></li>`;
+    docs.push([T('Other documents to support your application', 'आपके आवेदन के समर्थन में अन्य दस्तावेज़'), st.other, 'v3ApOther']);
+    const docRow = ([name, L, id, html]) => `<li><span class="v3-rvd__d">${html || esc(name)}</span><div>${L.length ? `<ul class="v3-rvd__f">${L.map((f, i) => `<li>${L.length > 1 ? `<span class="v3-rvd__n">${i + 1}.</span>` : ''}<span class="v3-rvd__name" data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1">${esc(f.name)}</span>${f.size ? `<span class="v3-rvd__s">${kb(f.size)}</span>` : ''}</li>`).join('')}</ul>` : `<span class="v3-rvd__none">${T('Not attached', 'संलग्न नहीं')}</span>`}${(st.why[id] || []).length ? `<p class="v3-err">${window.v3Up.html(st.why[id])}</p>` : ''}</div></li>`;
     const rows = [
       [T('Sub-component', 'उप-घटक'), esc(title(c)), 1],
       [T('Entity', 'संस्था'), esc(entityName()), r ? 0 : 2],
@@ -4196,7 +4216,7 @@ try {
   }
   /* the documents still to be uploaded */
   const needDocs = () => {
-    if (slotsOf(st.code).length) slotsOf(st.code).filter(noSlot).forEach(x => { st.errors['v3Sl_' + x[0]] = T(`Upload: ${x[1]}.`, `अपलोड करें: ${x[2]}।`); });
+    if (slotsOf(st.code).length) slotsOf(st.code).filter(noSlot).forEach(x => { st.errors['v3Sl_' + x[0]] = T(`Upload: ${boxText(x)}.`, `अपलोड करें: ${boxText(x)}।`); });
     else if (!isAnchor(st.code) && !st.forms.length && !(hasFm(st.code) && FMS().slotsWait(st.code, st))) st.errors.v3ApForms = hasFm(st.code) && FMS().noFormats(st.code, st) ? T('Upload the documents for the zone.', 'क्षेत्र के दस्तावेज़ अपलोड करें।') : T('Upload the Application Form and Annexures, filled and signed.', 'भरा हुआ और हस्ताक्षरित आवेदन प्रपत्र और अनुलग्नक अपलोड करें।');
   };
   function onSubmit(e) {
@@ -5291,7 +5311,7 @@ try {
       }
       /* which of the "where applicable" documents did not come */
       const docs = $('#appDetailDocs');
-      if (docs && a.basic && !add && window.v3Forms) {
+      if (docs && a.basic && !add && window.v3Forms && a.docs.some(d => /^(Location of the land|Land documents)/.test(d.name))) {      /* made when these documents had boxes of their own */
         const reg = a.regId && window.v3Regs ? window.v3Regs.load().find(r => r.id === a.regId) : null;
         const miss = window.v3Forms.slots('1.1', { fm: { route: routeOf(a) } }, reg ? reg.type : '').filter(x => x[5] && !a.docs.some(d => d.name === x[1]));
         if (miss.length) docs.insertAdjacentHTML('beforeend', `<p class="v3-note v3-notatt">${T('Not attached (needed only where applicable):', 'संलग्न नहीं (केवल लागू होने पर आवश्यक):')} ${miss.map(x => esc(T(x[1], x[2]))).join(', ')}.</p>`);
@@ -8349,8 +8369,8 @@ try {
         `On the page of each Sub-component, under Forms: Application and Forms: Claim. View opens the Operational Guidelines at the page of that form, where you can save or print it. The second step of Apply lists the forms to file with the application.`,
         `हर उप-घटक के पृष्ठ पर, प्रपत्र: आवेदन और प्रपत्र: दावा के अंतर्गत। देखें चुनने पर परिचालन दिशानिर्देश उस प्रपत्र के पृष्ठ पर खुलते हैं, जहां से आप उसे सहेज या प्रिंट कर सकते हैं। आवेदन के दूसरे चरण में आवेदन के साथ जमा होने वाले प्रपत्र दिए हैं।`],
       ['Which documents do I need to apply?', 'आवेदन के लिए कौन-से दस्तावेज़ चाहिए?',
-        `Each Sub-component has its own list. You see it in the second step of Apply, after you choose the Sub-component. Usually it includes the filled forms, a project report, the registration documents of your organisation and signed undertakings. Each file is a PDF of up to 10 MB.`,
-        `हर उप-घटक की अपनी सूची है। उप-घटक चुनने के बाद वह आवेदन के दूसरे चरण में दिखती है। इसमें आमतौर पर भरे हुए प्रपत्र, परियोजना रिपोर्ट, आपकी संस्था के पंजीकरण दस्तावेज़ और हस्ताक्षरित वचन-पत्र होते हैं। हर फ़ाइल 10 एमबी तक की पीडीएफ होती है।`],
+        `The forms listed for your Sub-component, filled in and signed. You see the list in the second step of Apply, with an upload box for each form. Any other paper that supports your application goes into Other documents to support your application, which is optional. Each file is a PDF of up to 10 MB.`,
+        `आपके उप-घटक के लिए सूचीबद्ध प्रपत्र, भरे हुए और हस्ताक्षरित। सूची आवेदन के दूसरे चरण में दिखती है, और हर प्रपत्र का अपना अपलोड बॉक्स है। आपके आवेदन का समर्थन करने वाला कोई भी अन्य दस्तावेज़ आपके आवेदन के समर्थन में अन्य दस्तावेज़ में जोड़ें, जो वैकल्पिक है। हर फ़ाइल 10 एमबी तक की पीडीएफ होती है।`],
       ['Do I choose a zone with or without financial support?', 'वित्तीय सहायता सहित क्षेत्र चुनूं या वित्तीय सहायता के बिना?',
         `This choice is asked only for Support for Setting up Sports Goods Manufacturing Zones. Choose <strong>Zone with financial support</strong> if you want support for the common facilities of the zone. Choose <strong>Zone without financial support</strong> if you only want your area to be notified as a Sports Goods Manufacturing Zone. The list of documents changes with your choice.`,
         `यह विकल्प केवल खेल सामान विनिर्माण क्षेत्र स्थापित करने हेतु सहायता में पूछा जाता है। यदि आपको क्षेत्र की साझा सुविधाओं के लिए सहायता चाहिए, तो <strong>वित्तीय सहायता सहित क्षेत्र</strong> चुनें। यदि आप केवल अपने क्षेत्र को खेल सामान विनिर्माण क्षेत्र के रूप में अधिसूचित कराना चाहते हैं, तो <strong>वित्तीय सहायता के बिना क्षेत्र</strong> चुनें। आपके विकल्प के अनुसार दस्तावेज़ों की सूची बदल जाती है।`],
