@@ -868,6 +868,7 @@
     const o = who(), d = o && (window.v3Desk() || {}).id, k = sec || (tasks(a).find(x => x.sec && (o ? DESK[o](x.role) === d : x.role === 'applicant')) || (o ? '' : openings(a, '').find(x => x.must)) || {}).sec, s = k && partIn(act, k); if (!s) return;
     s.open = true;
     const box = formOf(s, i) || (i == null ? $('.r36-act', s) : null), f = (box && $$('input:not([type="hidden"]), select, textarea, button', box).find(x => x.getClientRects().length)) || $('summary', s);
+    ksSelLife = k; ksSelLifeApp = id; const lr = $('.r36-life', act); if (lr) syncLifeSplit(lr);
     /* a long record stands above the form: the page then starts at the entry itself, so what is to be checked is seen first */
     const far = box && f.getBoundingClientRect().bottom - s.getBoundingClientRect().top > window.innerHeight - 60;
     (far ? box.closest('.r36-claim, .r36-list > li') || box : s).scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true });
@@ -901,10 +902,32 @@
   /* the history: the date and the office on a small line, then what was done, then the remarks. An applicant reads only the
      entries that are meant for the applicant (window.cipsPublicEntry): no step and no comment between the offices, and no name */
   const told = h => { const s = h.orig || h.action || ''; return /^AMC approved/.test(s) ? TAG.yes() : /^(AMC rejected|Rejected at preliminary scrutiny)/.test(s) ? TAG.no() : did({ action: s }); };
+  const histTone = h => {
+    const s = String(h.orig || h.action || '');
+    if (/reject/i.test(s)) return 'rej';
+    if (/return|deficienc/i.test(s)) return 'ret';
+    if (/approved|sanctioned/i.test(s) && !/recommend/i.test(s)) return 'app';
+    if (/recommend/i.test(s)) return 'rec';
+    if (h.role === 'applicant' || /submitted/i.test(s)) return 'sub';
+    return 'scr';
+  };
   const history = a => {
     const box = el('appDetailTimeline'), o = who(); if (!box || (box.firstElementChild && box.firstElementChild.classList.contains('ks-h'))) return;
     const list = o ? (a.history || []).slice() : (a.history || []).map(h => (window.cipsPublicEntry ? window.cipsPublicEntry(h, a) : h.role === 'applicant' ? h : null)).filter(Boolean);
-    box.innerHTML = list.reverse().map(h => `<div class="ks-h"><p class="ks-h__s"><span>${esc(dateTime(h.at))}</span><span>${o || h.role === 'applicant' ? officeOf(h) : T('Department of Sports', 'खेल विभाग')}</span></p><p class="ks-h__t">${esc(o ? did(h) : told(h))}</p>${h.remarks ? `<p class="ks-h__r">${remark(h.remarks)}</p>` : ''}${!o || h.role === 'applicant' ? '' : `<p class="ks-h__b">${typed(h.actor)}</p>`}</div>`).join('');
+    box.innerHTML = list.reverse().map(h => {
+      const tone = histTone(h);
+      const org = o || h.role === 'applicant' ? officeOf(h) : T('Department of Sports', 'खेल विभाग');
+      const shortOrg = h.role === 'applicant' ? T('Applicant', 'आवेदक') : T('DoS', 'खेल विभाग');
+      const actor = !o || h.role === 'applicant' ? '' : `<span class="ks-h__b">${typed(h.actor)}</span>`;
+      const meta = [actor, `<span class="ks-h__dt">${esc(dateTime(h.at))}</span>`].filter(Boolean).join('');
+      return `<div class="ks-h ks-h--${tone}">`
+        + `<span class="ks-h__rail" aria-hidden="true"><i class="ks-h__dot"></i></span>`
+        + `<div class="ks-h__card">`
+        + `<div class="ks-h__top"><p class="ks-h__t">${esc(o ? did(h) : told(h))}</p><span class="ks-h__org ks-h__org--${tone}" title="${esc(org)}">${esc(shortOrg)}</span></div>`
+        + (h.remarks ? `<p class="ks-h__r">${remark(h.remarks)}</p>` : '')
+        + `<p class="ks-h__meta">${meta}</p>`
+        + `</div></div>`;
+    }).join('');
   };
   const title = (pane, text, n) => { let h = $(':scope > .ks-ph', pane); if (!h) { h = document.createElement('h2'); h.className = 'ks-ph'; pane.prepend(h); } else if (h !== pane.firstElementChild) pane.prepend(h); const t = `${text}${n ? ` <span>(${n})</span>` : ''}`; if (h.__t !== t) { h.__t = t; h.innerHTML = t; } };
   /* ================= after an approval: every part is a panel of its own (the owner, 24 December 2026) =================
@@ -1009,14 +1032,48 @@
     const key = cls.split(' ')[0]; let x = $(`:scope > .${key}`, host); if (html == null) { if (x) x.remove(); return null; }
     if (!x) { x = document.createElement(tag); put1(x); } if (x.className !== cls) x.className = cls; if (x.__t !== html) { x.__t = html; x.innerHTML = html; } return x;
   };
+  let ksSelLife = '', ksSelLifeApp = '';
+  const syncLifeSplit = root => {
+    const split = $('.ks-life-split', root); if (!split) return;
+    const secs = $$('.ks-ldetail > details.r36-life__sec[data-sec]', split); if (!secs.length) return;
+    if (!ksSelLife || !secs.some(s => s.dataset.sec === ksSelLife)) ksSelLife = secs[0].dataset.sec;
+    secs.forEach(s => {
+      const on = s.dataset.sec === ksSelLife;
+      s.classList.toggle('is-ks-sel', on);
+      if (on && !s.open) s.open = true;
+    });
+    $$('.ks-lmaster__item[data-kspicklife]', split).forEach(b => {
+      const on = b.dataset.kspicklife === ksSelLife;
+      b.classList.toggle('is-ks-sel', on);
+      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+  };
   const lifePage = (a, o, act) => {
     const root = $('.r36-life', act), V = window.v3Life; if (!root || !a.life || !V || !V.claimWaits) return;
-    const list = openSteps(a, o).filter(x => partIn(root, x.sec)), at = k => $(`:scope > details[data-sec="${k}"]`, root), one = STEPS.filter(at), two = ANYTIME.filter(at);
-    const box = bit(root, 'section', 'ks-do', doBox(a, o, list), x => root.append(x));
-    const h1 = bit(root, 'h2', 'ks-lh1 ks-lh', T('Steps, in order', 'चरण, क्रम से'), x => root.append(x));
-    const h2b = bit(root, 'h2', 'ks-lh2 ks-lh', two.length ? T('During the project, when needed', 'परियोजना के दौरान, आवश्यकता होने पर') : null, x => root.append(x));
-    const seq = [box, h1, ...one.map(at), h2b, ...two.map(at)].filter(Boolean), now = [...root.children].filter(x => seq.includes(x));
-    if (now.some((x, i) => x !== seq[i])) seq.forEach(x => root.append(x));
+    const list = openSteps(a, o).filter(x => partIn(root, x.sec));
+    const at = k => $(`:scope > details[data-sec="${k}"], :scope > .ks-life-split > .ks-ldetail > details[data-sec="${k}"]`, root);
+    const one = STEPS.filter(at), two = ANYTIME.filter(at);
+    const box = bit(root, 'section', 'ks-do', doBox(a, o, list), x => root.prepend(x));
+    /* remove legacy section headings once wrapped in master-detail */
+    $$(':scope > h2.ks-lh', root).forEach(x => x.remove());
+    let split = $(':scope > .ks-life-split', root);
+    if (!split) {
+      split = document.createElement('div');
+      split.className = 'ks-life-split';
+      const master = document.createElement('aside');
+      master.className = 'ks-lmaster';
+      master.setAttribute('aria-label', T('Post-approval steps', 'अनुमोदन के बाद के चरण'));
+      const detail = document.createElement('div');
+      detail.className = 'ks-ldetail';
+      split.append(master, detail);
+      if (box) box.after(split); else root.prepend(split);
+    }
+    const master = $(':scope > .ks-lmaster', split), detail = $(':scope > .ks-ldetail', split);
+    const seq = [...one.map(at), ...two.map(at)].filter(Boolean);
+    const curKids = [...detail.children].filter(x => seq.includes(x));
+    if (curKids.length !== seq.length || curKids.some((x, i) => x !== seq[i])) seq.forEach(x => detail.append(x));
+    const navOne = [], navTwo = [];
+    let firstAction = '', firstOpen = '';
     one.concat(two).forEach((k, i) => {
       const s = at(k), sum = $(':scope > summary', s), body = $(':scope > .r36-life__body', s), st = partState(a, o, k, list), step = i < one.length, add = x => sum.append(x);
       s.classList.toggle('ks-odd', i % 2 === 0);
@@ -1027,6 +1084,14 @@
       bit(sum, 'span', 'ks-say', esc(about(a, o, k)) + (opens ? ` <span>${esc(opens)}</span>` : ''), add);
       bit(sum, 'span', 'ks-st', `${st.n ? `<span class="ks-cnt">${esc(st.n)}</span>` : ''}<span class="ks-tag ks-tag--${st.tag}">${esc(st.w)}</span>`, add);
       const dot = bit(sum, 'i', `ks-nod${st.done ? ' is-done' : st.now ? ' is-now' : ''}`, step ? (st.done ? DOT.done : String(i + 1)) : null, add); if (dot) dot.setAttribute('aria-hidden', 'true');
+      const label = (name ? name.textContent.trim() : k), sub = st.n || st.w;
+      if (st.tag === 'back' && !firstAction) firstAction = k;
+      if (st.now && !firstOpen) firstOpen = k;
+      const itemHtml = `<button type="button" class="ks-lmaster__item${st.done ? ' is-done' : st.tag === 'back' ? ' is-back' : st.now ? ' is-now' : ''}" data-kspicklife="${esc(k)}">`
+        + (step ? `<span class="ks-lmaster__n">${st.done ? '&#10003;' : i + 1}</span>` : `<span class="ks-lmaster__n ks-lmaster__n--any">&bull;</span>`)
+        + `<span class="ks-lmaster__t"><b>${esc(label)}</b><small>${esc(sub)}</small></span>`
+        + `<span class="ks-lmaster__dot ks-lmaster__dot--${st.tag}" aria-hidden="true"></span></button>`;
+      (step ? navOne : navTwo).push(itemHtml);
       const head = k === 'claims' && !hi() && $('.r36-claimform > h5', body); if (head && /^Request the [A-Z]/.test(head.textContent)) head.textContent = head.textContent.replace(/^(Request the )(.)/, (x, w, c) => w + c.toLowerCase());
       /* inside: a sentence where a part would open empty or its form is not there yet, and a heading over what is on record */
       const recs = $(':scope > .r36-list', body), any = recs && recs.children.length, forms = $$('.r36-act', body);
@@ -1050,6 +1115,14 @@
         $$('#r36rk option', body).forEach(x => put(x, shortRep(inHi(x.textContent))));
       }
     });
+    const mHtml = `<div class="ks-lmaster__h">${T('Steps, in order', 'चरण, क्रम से')}</div>` + navOne.join('')
+      + (navTwo.length ? `<div class="ks-lmaster__h ks-lmaster__h--any">${T('During the project', 'परियोजना के दौरान')}</div>` + navTwo.join('') : '');
+    if (master.__t !== mHtml) { master.__t = mHtml; master.innerHTML = mHtml; }
+    if (ksSelLifeApp !== a.id || !ksSelLife || !one.concat(two).includes(ksSelLife)) {
+      ksSelLifeApp = a.id;
+      ksSelLife = firstAction || firstOpen || (one.includes('claims') ? 'claims' : one[0] || two[0] || '');
+    }
+    syncLifeSplit(root);
   };
   window.ksCase = () => {
     const m = CASE(), id = openId(), box = m && $('.modal__box', m); if (!id || !box) return;
@@ -1108,7 +1181,7 @@
     /* Insert common reason dropdown removed (ss4) */
     const why = $('.v3-cw-reasonwrap', act); if (why) why.remove();
     if (mode === 'life') lifePage(a, o, act);
-    if (pane('rules')) $$('details.r36-block', pane('rules')).forEach(x => { x.open = true; });
+    if (pane('rules')) { $$('details.r36-block', pane('rules')).forEach(x => { x.open = true; }); dressRules(pane('rules')); }
     $$('#appDetailFields dd', box).forEach(x => { const s = x.textContent.trim(); if (!x.children.length && /^\d{4}-\d\d-\d\d$/.test(s)) x.textContent = fmtDay(s + 'T12:00'); });
     /* what the PMA has put on record stands with the proposal, at the left; the box at the right is for the decision */
     const rec = $('.v3-recd', act);
@@ -1252,6 +1325,16 @@
     else if ((b = t('[data-kstask]'))) { const [sec, i, desk] = b.dataset.kstask.split('|'), s = partIn(el('appDetailAction'), sec); if (desk && desk !== (window.v3Desk() || {}).id && !(s && formOf(s, i))) openApp(openId(), desk, true, sec, i); else toForm(openId(), sec, i); }
     else if ((b = t('[data-ksgo]'))) { shut(); if (openId()) window.closeAppDetail(); show(b.dataset.ksgo); }
     else if (t('[data-ksback]')) window.closeAppDetail();
+    else if ((b = t('[data-kspicklife]'))) { const lr = $('#appDetailAction .r36-life'); if (lr) { ksSelLife = b.dataset.kspicklife; ksSelLifeApp = openId(); syncLifeSplit(lr); const secEl = $(`details[data-sec="${CSS.escape(ksSelLife)}"]`, lr); if (secEl) secEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+    else if ((b = t('[data-kspickrule]'))) { const rp = $('#appDetailModal [data-cwp="rules"]'); if (rp) { ksSelRule = b.dataset.kspickrule; ksSelApp = openId(); dressRules(rp); const sel = $('li.is-ks-sel', rp); if (sel) sel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+    else if ((b = t('[data-ksrnav]'))) {
+      const rp = $('#appDetailModal [data-cwp="rules"]');
+      if (rp) {
+        const ids = $$('ul.r36-rules > li[data-rid]', rp).map(x => x.dataset.rid);
+        const i = ids.indexOf(ksSelRule), n = b.dataset.ksrnav === 'next' ? i + 1 : i - 1;
+        if (n >= 0 && n < ids.length) { ksSelRule = ids[n]; ksSelApp = openId(); dressRules(rp); const btn = $(`[data-kspickrule="${CSS.escape(ksSelRule)}"]`, rp); if (btn) btn.scrollIntoView({ block: 'nearest' }); }
+      }
+    }
     else if ((b = t('[data-kssort]'))) {
       const [tbl, col] = b.dataset.kssort.split(':');
       if (st[tbl]) {
@@ -1318,9 +1401,212 @@
     list.forEach(n => { const was = n.data, now = plainText(was); said.set(n, { was, now }); if (now !== was) n.data = now; });
   };
   const dotsBack = root => { if (!root) return; const w = document.createTreeWalker(root, 4); let n; while ((n = w.nextNode())) { const s = said.get(n); if (s && s.now === n.data) { n.data = s.was; said.delete(n); } } };
+  /* Rules to check: Sample #13 Master-Detail Split View (KPMG palette), keeping native li[data-rid] nodes live */
+  let ksSelRule = '', ksSelApp = '';
+  const RULE_SHORT = {
+    /* 1.1 SGMZ */
+    applicant_type: 'Eligible entity type', capacity: 'Technical & financial capacity', indian_entity: 'Indian entity & Lead Member',
+    net_worth_15: 'Net worth >= 15% of cost', land_300: 'Land parcel >= 300 acres', earmark_60: '>= 60% principal mfg. area',
+    add_land: 'Addl. zone >= 300 acres', add_rights: 'Clear land rights & title', phase_cap: 'Zone cap: max 4 (2 funded)',
+    designation_first: 'SGMZ designated first', add_no_money: 'No grant for addl. zones', cap_60: 'GoI share <= 60% of cost',
+    admissible_only: 'Admissible facilities only', ineligible_items: 'No excluded land / items', eei: 'EEI justified with AMC',
+    testing_no_dup: 'Testing infra non-duplicate', shared_access: 'Shared transparent access', allied_facilities: 'Allied facilities AMC ok',
+    eligibility_dispute: 'Disputes referred to AMC', cost_statement: 'DPR separates cost heads', dependency: 'Utility dependencies disclosed',
+    lease_utility_cap: 'Lease/utility hike <= 5%/yr', pre_decision_changes: 'Post-DPR changes flagged', escalation: 'Overruns borne by applicant',
+    period: 'Within FY 2026-34 window', funds: 'Subject to fund availability',
+    /* 1.2 Anchor Investment */
+    call: 'Against open Call only', approval_period: 'Within FY 2026-34 window', entity: 'Eligible legal entity',
+    fdi: 'FDI & FEMA compliance', category: 'One category per proposal', category_effect: 'Category classification only',
+    in_sgmz: 'Located in designated SGMZ', max4_sgmz: 'Max 4 anchors per SGMZ', threshold: 'Min ECI threshold met',
+    threshold_route: 'Anchor + ancillary units', tier1_conditions: 'Tier-1 SGMZ link conditions', tier1_exclusive: 'Tier-1 exclusive tie-up',
+    tier1_intimation: 'Prior Tier-1 PMA intimation', tier1_docs: 'Tier-1 contract copies', obligation_period: '3x ECI obligation in 4 yrs',
+    continued_production: '3 yrs commercial production', no_double_benefit: 'No duplicate incentive', products: 'Eligible HS 9506 products',
+    incremental_investment: 'Incremental post-cutoff only', ineligible_exp: 'Excluded land & admin costs', eligible_heads: 'Admissible factory heads',
+    rd_cap: 'R&D / ToT cap check', software_cap: 'Software / ERP <= 5% ECI', used_machinery: 'Used/leased proof of pay',
+    utilities_cpwd: 'Utilities capped at CPWD', related_party: 'Related-party pricing ok', capitalised: 'Heads capitalised in books',
+    budget_allocation: 'Annual projection set', scrutiny_outcomes: 'Scrutiny outcome check', cutting_edge: 'Cutting-edge product check',
+    no_extra_milestones: 'Projections non-binding', expansion_baseline: 'Expansion baseline verified', integrity: 'Integrity Part A signed',
+    documents: 'Required Annexure docs', no_entitlement: 'Subject to outlay & funds',
+    /* 1.3 Turnover Linked */
+    applicant_category: 'Eligible legal entity', min_investment: 'Min Rs 10 Cr investment', investment_criterion: 'Rs 2 Cr/yr investment',
+    investment_shortfall: 'Annual shortfall rule', year_plan_total: 'Year plan matches ECI', heads_total: 'Heads match committed ECI',
+    digital_cap: 'Digital systems cap', rnd_cap: 'R&D / lab cap check', excluded_heads: 'Excluded land / admin costs',
+    investment_terms: 'New capitalised assets only', related_party_assets: 'Related-party arm\'s-length', baseline_assets: 'Baseline assets excluded',
+    other_subsidy: 'No duplicate subsidy', standing: 'Not bankrupt / defaulter', laws: 'Labour & env. compliance',
+    product_outside: 'HS 9506 (outside SGMZ)', product_inside: 'Sports items (inside SGMZ)', product_to_amc: 'Ambiguous products to AMC',
+    multi_category_records: 'Separate category records', brownfield_records: 'Separate brownfield records', trading_segregation: 'Segregated mfg. vs trading',
+    first_year_window: 'Year 1 in FY 26-29', commence_window: 'Commence within 3 years', window_period: 'Open 3-yr window check',
+    group_multi_apps: 'Group multi-app distinct', prelim_outcomes: 'Preliminary outcome check', pass_fail_screen: 'Pass/fail screen check',
+    anti_abuse: 'Genuine manufacturing only', jobs_outcome: 'Jobs monitoring only', declarations: 'Declarations & Part A signed',
+    /* 1.4 Existing Clusters */
+    applicant_state_body: 'State Govt. body / agency', cluster_units: '>= 5 cluster enterprises', cluster_years: '>= 3 yrs sustained mfg.',
+    cluster_output: 'Cluster output / jobs', relaxation_to_amc: 'Relaxation flag for AMC', spv_broad_based: 'Broad-based SPV members',
+    oe_type_other: 'Other OE needs AMC ok', third_party_scope: 'Third-party scope check', facility_costed: 'Facility cost & capacity',
+    facilities_total: 'Costs match Table 1', cfc_utilisation: '>= 60% CFC shared access', goi_cap: 'GoI share <= 50% of cost',
+    goi_cap_recommend: 'Recommended <= 50% GoI', finance_balances: 'GoI + State = total cost', land_lease: 'Lease >= asset useful life',
+    land_title: 'Clear land title & zoning', ineligible_costs: 'Excluded land & overheads', pm_costs_amc: 'PM / consultancy AMC ok',
+    dpr_demand: 'DPR demand survey valid', dpr_changes: 'Post-DPR changes flagged', documents_5h: 'All required DPR docs',
+    external_appraisal: 'Bank / agency appraisal', approval_cutoff: 'Within FY 2033-34 cutoff',
+    /* 2.1 Testing & Certification */
+    applicant_basis: 'Udyam / DPIIT manufacturer', msme_graduation: 'MSME graduation rule', no_insolvency: 'Not insolvent / defaulter',
+    recognised_if: 'Recognised Int\'l Federation', eligible_product: 'Eligible sports product', cert_issued: 'Certificate already issued',
+    cert_after_notification: 'Issued post-notification', claim_3_months: 'Claimed within 3 months', separate_heads: 'Separate Testing / Cert. heads',
+    net_of_tax: 'Cost net of taxes & duties', rate_cap: '70% first / 50% renewal cap', renewal_max_3: 'Max 3 renewals per product',
+    renewal_existing: 'Valid existing cert. copy', fx_rbi: 'RBI FX rate on pay date', no_other_scheme: 'No other Govt. scheme claim',
+    no_duplicate_cert: 'No duplicate cert. claim', rate_by_cert_date: 'Rate as on cert. date', support_period: 'Within FY 2033-34 cutoff',
+    funds_available: 'Subject to fund availability', additional_info: 'Info request deadline',
+    /* 2.2 Research & Skill Dev */
+    no_dup_2_1: 'No duplication with 2.1/other', call_per_strand: 'Open call for this strand',
+    /* 2.3 Start-up Support */
+    incubator_only: 'Empanelled Incubator', dpiit_valid: 'Valid DPIIT certificate', indian_51: '>= 51% Indian ownership',
+    sector: 'Sports goods area linkage', not_split: 'Not split / no fraud', ineligible_projects: 'No ineligible project types',
+    grant_cap: 'Grant cap <= Rs 20 lakh', manpower_40: 'Manpower <= 40% of grant', contingency_5: 'Contingency <= 5% of grant',
+    budget_sum: 'Budget matches project cost', once_per_startup: 'Once per start-up check', one_proposal_per_call: '1 proposal in this call',
+    duration_18: '<= 18 mo, >= 2 milestones', approval_window: 'Within FY 2033-34 window', ineligible_spend: 'No ineligible spend heads',
+    gfr_procurement: 'GFR 2017 procurement', incubator_certifies: 'Incubator readiness cert.'
+  };
+  const briefTitle = (rid, fullText) => {
+    if (document.documentElement.lang !== 'hi' && RULE_SHORT[rid]) return RULE_SHORT[rid];
+    const clean = String(fullText || '').replace(/\s+/g, ' ').trim();
+    if (clean.length <= 44) return clean;
+    const cut = clean.slice(0, 42);
+    const sp = cut.lastIndexOf(' ');
+    return (sp > 20 ? cut.slice(0, sp) : cut) + '...';
+  };
+  const capStage = s => s.replace(/^\s*(at|पर)\s+/i, '').trim().split(/\s+or\s+/i).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' / ');
+  const dressRules = root => {
+    if (!root) return;
+    const ul = $('ul.r36-rules', root); if (!ul) return;
+    const host = ul.closest('.r36-block') || root;
+    const items = $$(':scope > li[data-rid]', ul);
+    if (!items.length) return;
+    const curApp = openId();
+    if (ksSelApp !== curApp) { ksSelApp = curApp; ksSelRule = ''; }
+    let okCount = 0, badCount = 0, pendCount = 0, firstBad = '', firstPend = '';
+    const meta = [];
+    items.forEach((li, idx) => {
+      const rid = li.dataset.rid || '';
+      const hasTick = !!$('input[data-rule]', li);
+      const isOk = li.classList.contains('is-ok') || (!hasTick && /Confirmed by|पुष्टि/.test(li.textContent));
+      const isBad = li.classList.contains('is-bad');
+      const hasExt = !!$('.v3-rh--out', li);
+      if (isBad) { badCount++; if (!firstBad) firstBad = rid; }
+      else if (isOk) okCount++;
+      else { pendCount++; if (!firstPend) firstPend = rid; }
+      li.classList.toggle('ks-rule--ok', isOk && !isBad);
+      if (!li.dataset.ksRd) {
+        li.dataset.ksRd = '1';
+        const kids = $$(':scope > *', li);
+        const body = kids[0] || null;
+        const stat = kids[1] || null;
+        const num = document.createElement('span');
+        num.className = 'ks-rule-num';
+        num.setAttribute('aria-hidden', 'true');
+        num.textContent = String(idx + 1);
+        li.prepend(num);
+        if (body) {
+          body.classList.add('ks-rule-body');
+          const strong = $(':scope > strong', body);
+          const stageSub = strong && strong.nextElementSibling && strong.nextElementSibling.matches('span.r36-sub') ? strong.nextElementSibling : null;
+          if (stageSub && /^(at |पर )/i.test(stageSub.textContent.trim())) {
+            stageSub.className = 'ks-rule-stage';
+            const raw = stageSub.textContent.trim();
+            if (/^at /i.test(raw)) stageSub.textContent = capStage(raw);
+          }
+          const head = document.createElement('div');
+          head.className = 'ks-rule-head';
+          const shortH = document.createElement('h6');
+          shortH.className = 'ks-rd-title';
+          shortH.textContent = briefTitle(rid, strong ? strong.textContent : '');
+          head.appendChild(shortH);
+          if (stageSub) head.appendChild(stageSub);
+          if (strong) {
+            body.insertBefore(head, strong);
+            strong.classList.add('ks-rd-full');
+          } else {
+            body.prepend(head);
+          }
+        }
+        if (stat) {
+          stat.classList.add('ks-rule-stat');
+          if (stat.matches('label.check')) stat.classList.add('ks-rule-stat--check');
+          else if (/Confirmed by|पुष्टि/.test(stat.textContent)) stat.classList.add('ks-rule-stat--ok');
+          else if (/Not yet|अभी पुष्टि नहीं/.test(stat.textContent)) stat.classList.add('ks-rule-stat--pend');
+          const hd = $('.ks-rule-head', li);
+          if (hd) hd.appendChild(stat);
+        }
+      }
+      if (li.classList.contains('is-ok') && !$('.ks-rule-stat', li)) {
+        const s = document.createElement('span');
+        s.className = 'ks-rule-stat ks-rule-stat--ok';
+        s.textContent = T('Met (portal)', 'पूरा (पोर्टल)');
+        const hd = $('.ks-rule-head', li);
+        (hd || li).appendChild(s);
+      }
+      const shortTxt = ($('.ks-rd-title', li) || {}).textContent || briefTitle(rid, ($('.ks-rd-full', li) || {}).textContent || '');
+      const stTxt = ($('.ks-rule-stage', li) || {}).textContent || '';
+      meta.push({ rid, idx, shortTxt, stTxt, isOk, isBad, hasExt });
+    });
+    if (!ksSelRule || !meta.some(m => m.rid === ksSelRule)) {
+      ksSelRule = firstBad || firstPend || meta[0].rid;
+    }
+    let split = $('.ks-rules-split', host);
+    if (!split) {
+      split = document.createElement('div');
+      split.className = 'ks-rules-split';
+      const master = document.createElement('aside');
+      master.className = 'ks-rmaster';
+      master.setAttribute('aria-label', T('Rules list', 'नियम सूची'));
+      const bar = document.createElement('div');
+      bar.className = 'ks-rules-bar';
+      const list = document.createElement('div');
+      list.className = 'ks-rmaster__list';
+      master.append(bar, list);
+      const detailWrap = document.createElement('div');
+      detailWrap.className = 'ks-rdetail';
+      const nav = document.createElement('div');
+      nav.className = 'ks-rnav';
+      host.insertBefore(split, ul);
+      detailWrap.append(ul, nav);
+      split.append(master, detailWrap);
+    }
+    const bar = $('.ks-rules-bar', split);
+    const barHtml = `<span class="ks-rules-chip ks-rules-chip--tot">${T(`${items.length} rules`, `${items.length} नियम`)}</span>`
+      + (okCount ? `<span class="ks-rules-chip ks-rules-chip--ok">${T(`${okCount} confirmed`, `${okCount} पुष्ट`)}</span>` : '')
+      + (badCount ? `<span class="ks-rules-chip ks-rules-chip--bad">${T(`${badCount} issue${badCount === 1 ? '' : 's'}`, `${badCount} समस्या`)}</span>` : '')
+      + (pendCount ? `<span class="ks-rules-chip ks-rules-chip--pend">${T(`${pendCount} pending`, `${pendCount} लंबित`)}</span>` : '');
+    if (bar.__t !== barHtml) { bar.__t = barHtml; bar.innerHTML = barHtml; }
+    const list = $('.ks-rmaster__list', split);
+    const listHtml = meta.map(m => {
+      const cls = ['ks-rmaster__item', m.rid === ksSelRule ? 'is-ks-sel' : '', m.isBad ? 'is-bad' : m.isOk ? 'is-ok' : ''].filter(Boolean).join(' ');
+      const dot = m.isBad ? '<span class="ks-rdot ks-rdot--bad" aria-hidden="true">!</span>'
+        : m.isOk ? '<span class="ks-rdot ks-rdot--ok" aria-hidden="true">&#10003;</span>'
+        : m.hasExt ? `<span class="ks-rdot ks-rdot--ext" title="${T('Check outside portal', 'पोर्टल के बाहर जांचें')}" aria-hidden="true"></span>`
+        : '<span class="ks-rdot" aria-hidden="true"></span>';
+      return `<button type="button" class="${cls}" data-kspickrule="${esc(m.rid)}"${m.rid === ksSelRule ? ' aria-current="true"' : ''}>`
+        + `<span class="ks-rmaster__n">${m.idx + 1}</span>`
+        + `<span class="ks-rmaster__t">${esc(m.shortTxt)}${m.stTxt ? `<small>${esc(m.stTxt)}</small>` : ''}</span>`
+        + `${dot}</button>`;
+    }).join('');
+    if (list.__t !== listHtml) { list.__t = listHtml; list.innerHTML = listHtml; }
+    let selIdx = 0;
+    items.forEach((li, i) => {
+      const on = li.dataset.rid === ksSelRule;
+      if (on) selIdx = i;
+      li.classList.toggle('is-ks-sel', on);
+    });
+    const nav = $('.ks-rnav', split);
+    const navHtml = `<span class="ks-rnav__pos">${T(`Rule ${selIdx + 1} of ${items.length}`, `नियम ${items.length} में से ${selIdx + 1}`)}</span>`
+      + `<div class="ks-rnav__btns">`
+      + `<button type="button" class="btn btn--outline btn--sm" data-ksrnav="prev"${selIdx <= 0 ? ' disabled' : ''}>${T('Previous', 'पिछला')}</button>`
+      + `<button type="button" class="btn btn--outline btn--sm" data-ksrnav="next"${selIdx >= items.length - 1 ? ' disabled' : ''}>${T('Next', 'अगला')}</button>`
+      + `</div>`;
+    if (nav.__t !== navHtml) { nav.__t = navHtml; nav.innerHTML = navHtml; }
+  };
+
   /* the table of the calls stands as blocks on a phone: each part says what it is */
   const labels = () => $$('#v2CallsAdmin tbody tr:not(.v2-ca__edit)').forEach(r => { const h = $$('thead th', r.closest('table')); [...r.cells].forEach((c, i) => { const t = h[i] && !$('.sr-only', h[i]) ? h[i].textContent.trim() : ''; if (i && t && c.dataset.l !== t) c.dataset.l = t; }); });
-  const watch = root => { if (!root) return; let on = 0; const run = () => { on = 0; try { dots(root); labels(); } catch (e) { console.error('ks', e); } }; new MutationObserver(() => { if (!on) on = requestAnimationFrame(run); }).observe(root, { childList: true, subtree: true, characterData: true }); run(); };
+  const watch = root => { if (!root) return; let on = 0; const run = () => { on = 0; try { dots(root); labels(); const rp = root.id === 'appDetailModal' || root.closest('#appDetailModal') ? $('#appDetailModal [data-cwp="rules"]') : null; if (rp) dressRules(rp); } catch (e) { console.error('ks', e); } }; new MutationObserver(() => { if (!on) on = requestAnimationFrame(run); }).observe(root, { childList: true, subtree: true, characterData: true }); run(); };
 
   /* after a sign-in the keyboard goes on at the heading of the first page; after a reload nothing is moved */
   const landed = () => { if (!(navigator.userActivation || { hasBeenActive: true }).hasBeenActive) return; setTimeout(() => { const v = $('.view.active.ks-on'), h = v && $('#ksH', v); if (h && !openId()) h.focus({ preventScroll: true }); }, 0); };

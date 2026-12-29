@@ -317,18 +317,36 @@
   #appDetailModal[data-who="office"] .v3-docstbl tbody tr:first-child { border-top: 0 !important; }
   #appDetailModal[data-ks="def"] .v3-docstbl .doc-flag-comment { display: none !important; }
 
-  /* the history */
-  #appDetailModal #appDetailTimeline { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
-  #appDetailModal .ks-h { margin: 0 !important; padding: 10px 16px 9px !important; border: 0 !important; border-bottom: 1px solid #e3e8f0 !important; }
-  #appDetailModal .ks-h:last-child { border-bottom: 0 !important; }
-  #appDetailModal .ks-h p { margin: 0 !important; font-size: 14px !important; line-height: 20px !important; color: #1a1d21 !important; }
-  #appDetailModal .ks-h .ks-h__s { display: flex !important; justify-content: space-between !important; gap: 12px !important; font-size: 13px !important; line-height: 18px !important; color: #4d5661 !important; }
-  #appDetailModal .ks-h .ks-h__s span { font-size: 13px !important; color: #4d5661 !important; }
-  #appDetailModal .ks-h .ks-h__s span + span { text-align: right !important; }
-  #appDetailModal .ks-h .ks-h__b { font-size: 13px !important; line-height: 18px !important; color: #4d5661 !important; }
-  #appDetailModal .ks-h .ks-h__r { margin-top: 2px !important; }
-  #appDetailModal[data-who="office"]:not([data-ks="life"]) #appDetailTimeline { border: 1px solid #d9e0eb !important; border-top: 0 !important; border-radius: 0 0 4px 4px !important; }
-  #appDetailModal[data-ks="life"] #appDetailTimeline { border: 1px solid #d9e0eb !important; border-radius: 4px !important; }
+  /* the history: Sample #1 Vertical Timeline Rail (KPMG palette) */
+  #appDetailModal #appDetailTimeline { margin: 0 !important; padding: 14px 16px 12px !important; border: 0 !important; background: #ffffff !important; display: flex !important; flex-direction: column !important; }
+  #appDetailModal .ks-h { position: relative !important; display: grid !important; grid-template-columns: 18px minmax(0, 1fr) !important; gap: 0 12px !important; margin: 0 !important; padding: 0 0 16px !important; border: 0 !important; }
+  #appDetailModal .ks-h:last-child { padding-bottom: 2px !important; }
+  #appDetailModal .ks-h__rail { position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; padding-top: 5px !important; }
+  #appDetailModal .ks-h__rail::after { content: "" !important; position: absolute !important; top: 18px !important; bottom: -6px !important; left: 50% !important; width: 2px !important; transform: translateX(-50%) !important; background: #dce3ee !important; }
+  #appDetailModal .ks-h:last-child .ks-h__rail::after { display: none !important; }
+  #appDetailModal .ks-h__dot { position: relative !important; z-index: 1 !important; width: 11px !important; height: 11px !important; border-radius: 999px !important; background: #005eb8 !important; box-shadow: 0 0 0 3px #e6ecf8 !important; display: block !important; }
+  #appDetailModal .ks-h--app .ks-h__dot { background: #00338d !important; box-shadow: 0 0 0 3px #e6ecf8 !important; }
+  #appDetailModal .ks-h--rec .ks-h__dot { background: #1e49e2 !important; box-shadow: 0 0 0 3px #e6ecf8 !important; }
+  #appDetailModal .ks-h--scr .ks-h__dot { background: #005eb8 !important; box-shadow: 0 0 0 3px #e6ecf8 !important; }
+  #appDetailModal .ks-h--sub .ks-h__dot { background: #0091da !important; box-shadow: 0 0 0 3px #e6f4fb !important; }
+  #appDetailModal .ks-h--ret .ks-h__dot { background: #c77700 !important; box-shadow: 0 0 0 3px #fdf0dc !important; }
+  #appDetailModal .ks-h--rej .ks-h__dot { background: #b3261e !important; box-shadow: 0 0 0 3px #fdecec !important; }
+  #appDetailModal .ks-h__card { min-width: 0 !important; padding: 10px 12px !important; border: 1px solid #e6ecf8 !important; border-radius: 8px !important; background: #f8f9fc !important; }
+  #appDetailModal .ks-h__top { display: flex !important; align-items: flex-start !important; justify-content: space-between !important; gap: 10px !important; }
+  #appDetailModal .ks-h p { margin: 0 !important; font-size: 13.5px !important; line-height: 19px !important; color: #1a1d21 !important; }
+  #appDetailModal .ks-h .ks-h__t { font-weight: 700 !important; color: #1a1d21 !important; }
+  #appDetailModal .ks-h__org { flex: none !important; display: inline-flex !important; align-items: center !important; padding: 1px 8px !important; border-radius: 999px !important; background: #e6ecf8 !important; color: #00338d !important; font-size: 11px !important; line-height: 16px !important; font-weight: 600 !important; white-space: nowrap !important; }
+  #appDetailModal .ks-h__org--rec { color: #1e49e2 !important; }
+  #appDetailModal .ks-h__org--scr { color: #005eb8 !important; }
+  #appDetailModal .ks-h__org--sub { background: #e6f4fb !important; color: #005eb8 !important; }
+  #appDetailModal .ks-h__org--ret { background: #fdf0dc !important; color: #9a5b00 !important; }
+  #appDetailModal .ks-h__org--rej { background: #fdecec !important; color: #b3261e !important; }
+  #appDetailModal .ks-h .ks-h__r { margin-top: 4px !important; font-size: 13px !important; line-height: 19px !important; color: #333333 !important; }
+  #appDetailModal .ks-h .ks-h__meta { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 2px 10px !important; margin-top: 5px !important; font-size: 12px !important; line-height: 16px !important; color: #757575 !important; }
+  #appDetailModal .ks-h .ks-h__b { font-size: 12px !important; line-height: 16px !important; color: #4d5661 !important; font-weight: 500 !important; }
+  #appDetailModal .ks-h .ks-h__dt { font-size: 12px !important; line-height: 16px !important; color: #757575 !important; font-variant-numeric: tabular-nums !important; }
+  #appDetailModal[data-who="office"]:not([data-ks="life"]) #appDetailTimeline { border: 1px solid #dce3ee !important; border-top: 0 !important; border-radius: 0 0 8px 8px !important; }
+  #appDetailModal[data-ks="life"] #appDetailTimeline { border: 1px solid #dce3ee !important; border-radius: 8px !important; }
 
   /* the applicant's own page: what is asked, the documents, the proposal; the history at the right */
   #appDetailModal:is([data-ks="def"], [data-ks="read"]) .v3-cw-grid { grid-template-rows: auto auto 1fr !important; row-gap: 0 !important; }
@@ -483,25 +501,102 @@
   #appDetailModal .ks-again { margin: 0 !important; padding: 10px 16px !important; border-bottom: 1px solid #e3e8f0 !important; font-size: 14px !important; line-height: 20px !important; color: #1a1d21 !important; }
   #appDetailModal .ks-again b { font-weight: 600 !important; }
 
-  /* the rules to check */
+  /* the rules to check: Sample #13 Master-Detail Split View (KPMG palette) */
   #appDetailModal .r36-pre { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
-  #appDetailModal [data-cwp="rules"] .r36-block { margin: 0 !important; padding: 0 !important; border: 1px solid #d9e0eb !important; border-top: 0 !important; border-radius: 0 0 4px 4px !important; background: #fff !important; box-shadow: none !important; }
+  #appDetailModal [data-cwp="rules"] .r36-block { margin: 0 !important; padding: 0 !important; border: 1px solid #dce3ee !important; border-radius: 8px !important; background: #fff !important; box-shadow: none !important; overflow: hidden !important; }
   #appDetailModal [data-cwp="rules"] .r36-block:not(.v3-rh-notes) > summary { display: none !important; }
-  #appDetailModal [data-cwp="rules"] .v3-rh-notes { margin-top: 16px !important; border-top: 1px solid #d9e0eb !important; border-radius: 4px !important; }
-  #appDetailModal [data-cwp="rules"] .v3-rh-notes > summary { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; min-height: 0 !important; margin: 0 !important; padding: 8px 16px 7px !important; border: 0 !important; border-radius: 3px 3px 0 0 !important; background: #f5f7fb !important; list-style: none !important; font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #162f6a !important; cursor: pointer !important; }
-  #appDetailModal [data-cwp="rules"] .v3-rh-notes > summary .r36-sub { font-size: 13px !important; font-weight: 400 !important; color: #4d5661 !important; }
+  #appDetailModal .ks-rules-split { display: grid !important; grid-template-columns: minmax(250px, 310px) minmax(0, 1fr) !important; min-height: 360px !important; background: #fff !important; }
+  #appDetailModal .ks-rmaster { display: flex !important; flex-direction: column !important; border-right: 1px solid #dce3ee !important; background: #ffffff !important; min-width: 0 !important; }
+  #appDetailModal .ks-rules-bar { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px !important; padding: 10px 12px !important; background: #f8f9fc !important; border-bottom: 1px solid #dce3ee !important; }
+  #appDetailModal .ks-rules-chip { display: inline-flex !important; align-items: center !important; padding: 2px 8px !important; border-radius: 999px !important; font-size: 11.5px !important; line-height: 16px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }
+  #appDetailModal .ks-rules-chip--tot { background: #e6ecf8 !important; color: #00338d !important; }
+  #appDetailModal .ks-rules-chip--ok { background: #e8f5e9 !important; color: #1b6e2e !important; }
+  #appDetailModal .ks-rules-chip--bad { background: #fdecec !important; color: #b3261e !important; }
+  #appDetailModal .ks-rules-chip--pend { background: #ffffff !important; border: 1px solid #dce3ee !important; color: #757575 !important; }
+  #appDetailModal .ks-rmaster__list { display: flex !important; flex-direction: column !important; max-height: 460px !important; overflow-y: auto !important; }
+  #appDetailModal .ks-rmaster__item { display: flex !important; align-items: center !important; gap: 9px !important; width: 100% !important; padding: 10px 12px !important; border: 0 !important; border-bottom: 1px solid #e6ecf8 !important; border-radius: 0 !important; background: #ffffff !important; color: #333333 !important; text-align: left !important; cursor: pointer !important; font: inherit !important; transition: background-color .12s ease !important; }
+  #appDetailModal .ks-rmaster__item:last-child { border-bottom: 0 !important; }
+  #appDetailModal .ks-rmaster__item:hover { background: #f8f9fc !important; }
+  #appDetailModal .ks-rmaster__item.is-ks-sel { background: #e6ecf8 !important; color: #00338d !important; box-shadow: inset 3px 0 0 #1e49e2 !important; }
+  #appDetailModal .ks-rmaster__n { flex: none !important; width: 22px !important; height: 22px !important; border-radius: 999px !important; background: #f8f9fc !important; border: 1px solid #dce3ee !important; color: #00338d !important; font-size: 11px !important; font-weight: 700 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-variant-numeric: tabular-nums !important; }
+  #appDetailModal .ks-rmaster__item.is-ks-sel .ks-rmaster__n { background: #00338d !important; border-color: #00338d !important; color: #ffffff !important; }
+  #appDetailModal .ks-rmaster__item.is-ok .ks-rmaster__n { background: #e8f5e9 !important; border-color: #b9dfc0 !important; color: #1b6e2e !important; }
+  #appDetailModal .ks-rmaster__item.is-bad .ks-rmaster__n { background: #fdecec !important; border-color: #f2b8b5 !important; color: #b3261e !important; }
+  #appDetailModal .ks-rmaster__t { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: 1px !important; font-size: 12.5px !important; line-height: 17px !important; font-weight: 600 !important; }
+  #appDetailModal .ks-rmaster__t small { font-size: 11px !important; line-height: 14px !important; font-weight: 400 !important; color: #757575 !important; }
+  #appDetailModal .ks-rmaster__item.is-ks-sel .ks-rmaster__t small { color: #005eb8 !important; }
+  #appDetailModal .ks-rdot { flex: none !important; width: 8px !important; height: 8px !important; border-radius: 999px !important; background: #dce3ee !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 10px !important; font-weight: 700 !important; line-height: 1 !important; }
+  #appDetailModal .ks-rdot--ext { background: #0091da !important; }
+  #appDetailModal .ks-rdot--ok { width: 16px !important; height: 16px !important; background: #e8f5e9 !important; color: #1b6e2e !important; }
+  #appDetailModal .ks-rdot--bad { width: 16px !important; height: 16px !important; background: #fdecec !important; color: #b3261e !important; }
+  #appDetailModal .ks-rdetail { display: flex !important; flex-direction: column !important; justify-content: space-between !important; background: #f8f9fc !important; min-width: 0 !important; }
+  #appDetailModal .ks-rules-split > .ks-rdetail > ul.r36-rules { margin: 0 !important; padding: 18px 20px !important; list-style: none !important; flex: 1 1 auto !important; }
+  #appDetailModal .ks-rules-split > .ks-rdetail > ul.r36-rules > li[data-rid]:not(.is-ks-sel) { display: none !important; }
+  #appDetailModal .ks-rules-split > .ks-rdetail > ul.r36-rules > li.is-ks-sel { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; color: #333333 !important; }
+  #appDetailModal .ks-rules-split .ks-rule-num { display: none !important; }
+  #appDetailModal .ks-rules-split .ks-rule-body { min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: 10px !important; }
+  #appDetailModal .ks-rules-split .ks-rule-head { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px 10px !important; padding: 0 !important; }
+  #appDetailModal .ks-rules-split .ks-rule-head .ks-rule-stat { margin-left: auto !important; }
+  #appDetailModal .ks-rules-split .ks-rd-title { margin: 0 !important; font-size: 16px !important; line-height: 22px !important; font-weight: 700 !important; color: #00338d !important; }
+  #appDetailModal .ks-rules-split .ks-rule-stage { display: inline-flex !important; align-items: center !important; padding: 2px 9px !important; border-radius: 999px !important; background: #e6ecf8 !important; color: #00338d !important; font-size: 11px !important; line-height: 16px !important; font-weight: 600 !important; white-space: nowrap !important; }
+  #appDetailModal .ks-rules-split .ks-rd-full { display: block !important; padding: 12px 14px !important; border: 1px solid #dce3ee !important; border-radius: 8px !important; background: #ffffff !important; font-size: 13.5px !important; line-height: 21px !important; font-weight: 400 !important; color: #1a1d21 !important; }
+  #appDetailModal .ks-rules-split .ks-rule-stat--pend { display: inline-flex !important; align-items: center !important; padding: 3px 10px !important; border-radius: 999px !important; background: #ffffff !important; border: 1px solid #dce3ee !important; color: #757575 !important; font-size: 11.5px !important; line-height: 16px !important; font-weight: 500 !important; white-space: nowrap !important; }
+  #appDetailModal .ks-rules-split .ks-rule-stat--ok { display: inline-flex !important; align-items: center !important; padding: 3px 10px !important; border-radius: 999px !important; background: #e8f5e9 !important; border: 1px solid #b9dfc0 !important; color: #1b6e2e !important; font-size: 11.5px !important; line-height: 16px !important; font-weight: 600 !important; }
+  #appDetailModal .ks-rules-split .ks-rule-stat--check { display: inline-flex !important; align-items: center !important; gap: 6px !important; padding: 4px 10px !important; border-radius: 6px !important; background: #ffffff !important; border: 1px solid #005eb8 !important; color: #00338d !important; font-size: 12px !important; font-weight: 600 !important; cursor: pointer !important; white-space: nowrap !important; }
+  #appDetailModal .ks-rules-split .ks-rule-stat--check:hover { background: #e6ecf8 !important; }
+  #appDetailModal .ks-rules-split .v3-rh { display: block !important; margin: 0 !important; padding: 9px 12px !important; border: 1px solid #dce3ee !important; border-radius: 6px !important; background: #ffffff !important; font-size: 12.5px !important; line-height: 19px !important; color: #333333 !important; }
+  #appDetailModal .ks-rules-split .v3-rh b { font-weight: 700 !important; color: #00338d !important; margin-right: 4px !important; }
+  #appDetailModal .ks-rules-split .v3-rh--doc a.v3-fileopen { display: inline-flex !important; align-items: center !important; padding: 2px 9px !important; margin: 2px 3px 0 0 !important; border-radius: 4px !important; background: #e6ecf8 !important; color: #00338d !important; font-size: 12px !important; font-weight: 600 !important; text-decoration: none !important; }
+  #appDetailModal .ks-rules-split .v3-rh--doc a.v3-fileopen:hover { background: #d4e0f5 !important; }
+  #appDetailModal .ks-rules-split .v3-rh--doc a.v3-fileopen .v3-fileopen__tag { display: none !important; }
+  #appDetailModal .ks-rules-split .v3-rh--out { border-left: 3px solid #0091da !important; }
+  #appDetailModal .ks-rules-split .v3-rh--cross { border-left: 3px solid #005eb8 !important; }
+  #appDetailModal .ks-rules-split .v3-rh--how { background: #e6ecf8 !important; border-color: #c7d5ec !important; color: #00338d !important; }
+  #appDetailModal .ks-rules-split .v3-rh--note { padding: 10px 12px !important; }
+  #appDetailModal .ks-rules-split .v3-rh--note label { font-size: 12px !important; color: #00338d !important; margin-bottom: 4px !important; }
+  #appDetailModal .ks-rules-split .v3-rh--note input { width: 100% !important; max-width: none !important; font-size: 13px !important; padding: 6px 9px !important; border: 1px solid #c5d0e0 !important; border-radius: 5px !important; }
+  #appDetailModal .ks-rnav { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 10px 20px !important; border-top: 1px solid #dce3ee !important; background: #ffffff !important; }
+  #appDetailModal .ks-rnav__pos { font-size: 12px !important; color: #757575 !important; font-variant-numeric: tabular-nums !important; }
+  #appDetailModal .ks-rnav__btns { display: flex !important; gap: 8px !important; }
+  #appDetailModal [data-cwp="rules"] .v3-rh-notes { margin-top: 16px !important; border-top: 1px solid #dce3ee !important; border-radius: 8px !important; }
+  #appDetailModal [data-cwp="rules"] .v3-rh-notes > summary { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; min-height: 0 !important; margin: 0 !important; padding: 9px 16px !important; border: 0 !important; border-radius: 7px 7px 0 0 !important; background: #f8f9fc !important; list-style: none !important; font-size: 13.5px !important; line-height: 20px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #00338d !important; cursor: pointer !important; }
+  #appDetailModal [data-cwp="rules"] .v3-rh-notes > summary .r36-sub { font-size: 12.5px !important; font-weight: 400 !important; color: #757575 !important; }
   #appDetailModal [data-cwp="rules"] .v3-rh-notes > summary::-webkit-details-marker { display: none !important; }
   #appDetailModal [data-cwp="rules"] .v3-rh-notes > summary::before, #appDetailModal [data-cwp="rules"] .v3-rh-notes > summary::after { content: none !important; }
-  #appDetailModal [data-cwp="rules"] .v3-rh-notes > ul { margin: 0 !important; padding: 8px 16px 8px 34px !important; border-top: 1px solid #d9e0eb !important; font-size: 14px !important; line-height: 20px !important; }
-  #appDetailModal [data-cwp="rules"] .r36-block > :not(summary) { margin-left: 0 !important; margin-right: 0 !important; }
-  #appDetailModal .r36-rules { margin: 0 !important; padding: 0 !important; list-style: none !important; }
-  #appDetailModal .r36-rules > li { display: grid !important; grid-template-columns: minmax(0, 1fr) 124px !important; gap: 4px 16px !important; align-items: start !important; margin: 0 !important; padding: 10px 16px 9px !important; border: 0 !important; border-bottom: 1px solid #e3e8f0 !important; border-radius: 0 !important; background: none !important; font-size: 14px !important; line-height: 20px !important; color: #1a1d21 !important; }
-  #appDetailModal .r36-rules > li:last-child { border-bottom: 0 !important; }
-  #appDetailModal .r36-rules strong { font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; color: #1a1d21 !important; }
-  #appDetailModal .r36-rules .v3-rh { display: block !important; margin: 2px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; font-size: 13px !important; line-height: 18px !important; color: #4d5661 !important; }
-  #appDetailModal .r36-rules .v3-rh b { font-weight: 600 !important; color: #4d5661 !important; }
-  #appDetailModal .r36-rules .check { margin: 0 !important; }
-  #appDetailModal .r36-rules > li > .r36-sub { text-align: right !important; }
+  #appDetailModal [data-cwp="rules"] .v3-rh-notes > ul { margin: 0 !important; padding: 10px 16px 10px 34px !important; border-top: 1px solid #dce3ee !important; font-size: 13.5px !important; line-height: 20px !important; }
+  @media screen and (max-width: 760px) {
+    #appDetailModal .ks-rules-split { grid-template-columns: minmax(0, 1fr) !important; min-height: 0 !important; }
+    #appDetailModal .ks-rmaster { border-right: 0 !important; border-bottom: 1px solid #dce3ee !important; }
+    #appDetailModal .ks-rmaster__list { max-height: 220px !important; }
+    #appDetailModal .ks-rules-split .ks-rule-head .ks-rule-stat { margin-left: 0 !important; }
+  }
+  @media print {
+    #appDetailModal .ks-rmaster, #appDetailModal .ks-rnav { display: none !important; }
+    #appDetailModal .ks-rules-split { display: block !important; min-height: 0 !important; }
+    #appDetailModal .ks-rules-split > .ks-rdetail > ul.r36-rules > li[data-rid] { display: block !important; padding: 10px 0 !important; border-bottom: 1px solid #d9e0eb !important; }
+    #appDetailModal .ks-rules-split .ks-rule-head { padding-right: 0 !important; }
+  }
+
+  /* 2. Documents step in claim wizard: clean header hint, Annexure badge + right-aligned View format button */
+  #appDetailModal details.v3-cacc__step .v3-cacc__title--stack { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 2px !important; }
+  #appDetailModal details.v3-cacc__step .v3-cacc__title span.v3-cacc__main { display: inline-flex !important; align-items: baseline !important; gap: 4px !important; font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important; color: #00338d !important; }
+  #appDetailModal details.v3-cacc__step .v3-cacc__title span.v3-cacc__sub { display: block !important; font-size: 11.5px !important; line-height: 16px !important; font-weight: 400 !important; color: #757575 !important; }
+  #appDetailModal .v3-cacc-grid--docs { gap: 14px !important; }
+  #appDetailModal .v3-cacc-grid--docs > .r36-filefield { display: flex !important; flex-direction: column !important; gap: 6px !important; padding: 12px 14px !important; border: 1px solid #dce3ee !important; border-radius: 8px !important; background: #ffffff !important; }
+  #appDetailModal .v3-cacc-grid--docs .v3-doc-head { display: flex !important; align-items: flex-start !important; justify-content: space-between !important; gap: 12px !important; }
+  #appDetailModal .v3-cacc-grid--docs .v3-doc-head__l { display: flex !important; flex-direction: column !important; gap: 4px !important; min-width: 0 !important; flex: 1 1 auto !important; }
+  #appDetailModal .v3-cacc-grid--docs .v3-doc-head__l > label { margin: 0 !important; font-size: 13.5px !important; line-height: 19px !important; font-weight: 600 !important; color: #1a1d21 !important; }
+  #appDetailModal .v3-cacc-grid--docs .v3-doc-annex { display: inline-flex !important; align-self: flex-start !important; align-items: center !important; padding: 2px 8px !important; border-radius: 4px !important; background: #e6ecf8 !important; color: #00338d !important; font-size: 12px !important; line-height: 17px !important; font-weight: 600 !important; }
+  #appDetailModal .v3-cacc-grid--docs a.v3-doc-fmt { flex: none !important; align-self: center !important; white-space: nowrap !important; padding: 5px 12px !important; border: 1px solid #005eb8 !important; border-radius: 6px !important; color: #00338d !important; background: #f8f9fc !important; font-size: 12.5px !important; line-height: 18px !important; font-weight: 600 !important; text-decoration: none !important; }
+  #appDetailModal .v3-cacc-grid--docs a.v3-doc-fmt:hover { background: #e6ecf8 !important; border-color: #00338d !important; }
+  #appDetailModal .v3-cacc-grid--docs .v3-up__tip { display: none !important; }
+  #appDetailModal .v3-cacc-grid--docs .v3-up { margin: 0 !important; }
+  @media screen and (max-width: 640px) {
+    #appDetailModal .v3-cacc-grid--docs .v3-doc-head { flex-direction: column !important; align-items: stretch !important; }
+    #appDetailModal .v3-cacc-grid--docs a.v3-doc-fmt { align-self: flex-start !important; }
+    #appDetailModal .r36-rules > li { grid-template-columns: 24px minmax(0, 1fr) !important; }
+    #appDetailModal .r36-rules > li > .ks-rule-stat { grid-column: 2 !important; justify-self: start !important; margin-top: 4px !important; }
+  }
 
   /* the marks and the record of the recommendation */
   #appDetailModal .r36-eval { margin: 16px 0 0 !important; padding: 12px 0 0 !important; border: 0 !important; border-top: 1px solid #e3e8f0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
@@ -551,6 +646,50 @@
   #appDetailModal .ks-do__w > span { color: #4d5661 !important; }
   #appDetailModal .ks-do .ks-btn { flex: none !important; min-width: 148px !important; min-height: 36px !important; padding: 8px 14px !important; }
   #appDetailModal .ks-do .ks-tag { flex: none !important; }
+  /* After approval: Sample #2 Master-Detail Split matching Rules #13 (KPMG palette) */
+  #appDetailModal .ks-life-split { display: grid !important; grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) !important; margin: 14px 0 0 !important; border: 1px solid #dce3ee !important; border-radius: 8px !important; background: #ffffff !important; overflow: hidden !important; }
+  #appDetailModal .ks-lmaster { display: flex !important; flex-direction: column !important; border-right: 1px solid #dce3ee !important; background: #f8f9fc !important; padding: 8px 0 !important; min-width: 0 !important; }
+  #appDetailModal .ks-lmaster__h { margin: 6px 14px 4px !important; font-size: 11px !important; line-height: 16px !important; font-weight: 700 !important; letter-spacing: 0.06em !important; text-transform: uppercase !important; color: #00338d !important; }
+  #appDetailModal .ks-lmaster__h--any { margin-top: 14px !important; padding-top: 10px !important; border-top: 1px solid #dce3ee !important; }
+  #appDetailModal .ks-lmaster__item { display: flex !important; align-items: center !important; gap: 10px !important; width: 100% !important; padding: 10px 14px !important; border: 0 !important; border-bottom: 1px solid #e6ecf8 !important; border-radius: 0 !important; background: transparent !important; color: #333333 !important; text-align: left !important; font: inherit !important; cursor: pointer !important; transition: background-color .12s ease !important; }
+  #appDetailModal .ks-lmaster__item:last-child { border-bottom: 0 !important; }
+  #appDetailModal .ks-lmaster__item:hover { background: #ffffff !important; }
+  #appDetailModal .ks-lmaster__item.is-ks-sel { background: #e6ecf8 !important; color: #00338d !important; box-shadow: inset 3px 0 0 #1e49e2 !important; }
+  #appDetailModal .ks-lmaster__n { flex: none !important; width: 22px !important; height: 22px !important; border-radius: 999px !important; background: #ffffff !important; border: 1.5px solid #c5d0e0 !important; color: #00338d !important; font-size: 11px !important; font-weight: 700 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-variant-numeric: tabular-nums !important; }
+  #appDetailModal .ks-lmaster__n--any { border: 0 !important; background: transparent !important; color: #005eb8 !important; font-size: 15px !important; }
+  #appDetailModal .ks-lmaster__item.is-ks-sel .ks-lmaster__n:not(.ks-lmaster__n--any) { background: #00338d !important; border-color: #00338d !important; color: #ffffff !important; }
+  #appDetailModal .ks-lmaster__item.is-done .ks-lmaster__n { background: #e8f5e9 !important; border-color: #1b6e2e !important; color: #1b6e2e !important; }
+  #appDetailModal .ks-lmaster__item.is-back .ks-lmaster__n { background: #fff6e5 !important; border-color: #c77700 !important; color: #9a5b00 !important; }
+  #appDetailModal .ks-lmaster__t { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: 1px !important; }
+  #appDetailModal .ks-lmaster__t b { font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: inherit !important; }
+  #appDetailModal .ks-lmaster__t small { font-size: 11.5px !important; line-height: 15px !important; font-weight: 400 !important; color: #757575 !important; }
+  #appDetailModal .ks-lmaster__item.is-ks-sel .ks-lmaster__t small { color: #005eb8 !important; }
+  #appDetailModal .ks-lmaster__dot { flex: none !important; width: 7px !important; height: 7px !important; border-radius: 999px !important; background: #dce3ee !important; }
+  #appDetailModal .ks-lmaster__dot--back { background: #c77700 !important; }
+  #appDetailModal .ks-lmaster__dot--wait { background: #0091da !important; }
+  #appDetailModal .ks-lmaster__dot--yes { background: #1b6e2e !important; }
+  #appDetailModal .ks-lmaster__dot--no { background: #b3261e !important; }
+  #appDetailModal .ks-ldetail { min-width: 0 !important; background: #ffffff !important; }
+  #appDetailModal .ks-ldetail > details.r36-life__sec { margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: #ffffff !important; }
+  #appDetailModal .ks-ldetail > details.r36-life__sec:not(.is-ks-sel) { display: none !important; }
+  #appDetailModal .ks-ldetail > details.r36-life__sec > summary { background: #f8f9fc !important; border-bottom: 1px solid #dce3ee !important; border-radius: 0 !important; cursor: default !important; pointer-events: none !important; }
+  #appDetailModal .ks-ldetail > details.r36-life__sec > summary::after { display: none !important; }
+  #appDetailModal .ks-ldetail > details.r36-life__sec > summary:hover > span:first-child { text-decoration: none !important; }
+  #appDetailModal .ks-ldetail > details.r36-life__sec > summary > span:first-child { color: #00338d !important; font-size: 15px !important; }
+  #appDetailModal .ks-ldetail > details.r36-life__sec > .r36-life__body { padding: 18px 20px !important; }
+  #appDetailModal .ks-ldetail .r36-ledger { border: 1px solid #dce3ee !important; border-radius: 8px !important; background: #f8f9fc !important; }
+  #appDetailModal .ks-ldetail .r36-ledger > div + div { border-left: 1px solid #dce3ee !important; }
+  @media screen and (max-width: 760px) {
+    #appDetailModal .ks-life-split { grid-template-columns: minmax(0, 1fr) !important; }
+    #appDetailModal .ks-lmaster { border-right: 0 !important; border-bottom: 1px solid #dce3ee !important; }
+  }
+  @media print {
+    #appDetailModal .ks-lmaster { display: none !important; }
+    #appDetailModal .ks-life-split { display: block !important; border: 0 !important; }
+    #appDetailModal .ks-ldetail > details.r36-life__sec { display: block !important; margin: 12px 0 !important; border: 1px solid #d9e0eb !important; border-radius: 4px !important; }
+    #appDetailModal .ks-ldetail > details.r36-life__sec > summary { pointer-events: auto !important; }
+  }
+  /* legacy post-approval styles kept for fallback */
   #appDetailModal .ks-lh { margin: 24px 0 0 !important; padding: 0 !important; border: 0 !important; font-size: 16px !important; line-height: 22px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: #162f6a !important; }
   #appDetailModal details.r36-life__sec { --tint: #fdf7ec; --edge: #ebdfc8; margin: 10px 0 0 !important; padding: 0 !important; border: 1px solid var(--edge) !important; border-radius: 4px !important; background: #fff !important; box-shadow: none !important; }
   #appDetailModal details.r36-life__sec.ks-odd { --tint: #eef4fd; --edge: #d0dcf0; }
@@ -624,9 +763,9 @@
   #appDetailModal .v3-cacc__list { display: block !important; border: 1px solid #d9e0eb !important; border-radius: 4px !important; }
   #appDetailModal details.v3-cacc__step { margin: 0 !important; border: 0 !important; border-bottom: 1px solid #d9e0eb !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible !important; }
   #appDetailModal details.v3-cacc__step:last-child { border-bottom: 0 !important; }
-  #appDetailModal details.v3-cacc__step > summary.v3-cacc__sum { display: flex !important; justify-content: space-between !important; gap: 12px !important; min-height: 0 !important; padding: 9px 16px !important; border: 0 !important; border-radius: 0 !important; background: #f5f7fb !important; font-size: 14px !important; line-height: 20px !important; }
+  #appDetailModal details.v3-cacc__step > summary.v3-cacc__sum { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; min-height: 0 !important; padding: 9px 16px !important; border: 0 !important; border-radius: 0 !important; background: #f5f7fb !important; font-size: 14px !important; line-height: 20px !important; }
   #appDetailModal details.v3-cacc__step[open] > summary.v3-cacc__sum { border-bottom: 1px solid #d9e0eb !important; }
-  #appDetailModal details.v3-cacc__step .v3-cacc__title, #appDetailModal details.v3-cacc__step .v3-cacc__title span { font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important; color: #162f6a !important; }
+  #appDetailModal details.v3-cacc__step .v3-cacc__title, #appDetailModal details.v3-cacc__step .v3-cacc__title span:not(.v3-cacc__sub) { font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important; color: #162f6a !important; }
   #appDetailModal details.v3-cacc__step .v3-cacc__badge { margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; font-size: 13px !important; line-height: 20px !important; font-weight: 400 !important; color: #4d5661 !important; }
   #appDetailModal .v3-cacc__body { padding: 12px 16px 16px !important; border: 0 !important; background: none !important; }
   #appDetailModal .v3-cacc-grid { gap: 12px 16px !important; }

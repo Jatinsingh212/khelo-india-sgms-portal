@@ -4443,7 +4443,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   const fmtShare = (app, item) => window.v3Share && window.v3Share(app, item) != null ? window.v3Share(app, item) : item && item.share != null && sanctioned(app) != null ? sanctioned(app) * item.share / 100 : null;
 
   /* ---------- the panel in the application ---------- */
-  const fileRow = (id, label, req, note) => `<div class="field r36-filefield"><label for="${id}">${esc(label)}${req ? ' <span class="r36-req">(required)</span>' : ''}</label><input type="file" id="${id}" accept=".pdf,application/pdf"${req ? ' aria-required="true"' : ''}>${note ? `<span class="r36-hint">${esc(note)}</span>` : ''}</div>`;
+  const fileRow = (id, label, req, note, attrs) => `<div class="field r36-filefield"${attrs ? ' ' + attrs : ''}><label for="${id}">${esc(label)}${req ? ' <span class="r36-req">(required)</span>' : ''}</label><input type="file" id="${id}" accept=".pdf,application/pdf"${req ? ' aria-required="true"' : ''}>${note ? `<span class="r36-hint">${esc(note)}</span>` : ''}</div>`;
   const remarksBox = (id, label, req) => `<div class="field field--full"><label for="${id}">${esc(label || 'Remarks')}${req ? ' <span class="r36-req">(required)</span>' : ''}</label><textarea id="${id}" rows="2" maxlength="2000"></textarea></div>`;
   const btn = (act, label, arg, solid) => `<button type="button" class="btn ${solid ? 'btn--solid' : 'btn--outline'} btn--sm" data-l36="${esc(act)}"${arg != null ? ` data-k="${esc(arg)}"` : ''}>${esc(label)}</button>`;
   /* applicants see what they did and the outcomes, not who holds the file inside the Department (as in Track) */
@@ -4497,8 +4497,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   };
   const letterForm = (app, l, i) => {
     const name = shortName(l.kind), w = /Order/.test(name) ? 'order' : 'letter';
-    return `<div class="r36-act" data-act-for="issue" data-w="${w}"><p>${th(`Upload the signed ${esc(name)} (PDF). The applicant can open it here and will see the application as Approved as soon as it is uploaded.`, `हस्ताक्षरित ${esc(name)} (पीडीएफ) अपलोड करें। अपलोड होते ही आवेदक इसे यहां खोल सकेगा और उसे आवेदन अनुमोदित दिखेगा।`)}</p>
-      ${fileRow('r36lf' + i, th(`Signed ${name} (PDF)`, `हस्ताक्षरित ${name} (पीडीएफ)`), true, th('Select the signed government document (PDF only).', 'हस्ताक्षरित सरकारी दस्तावेज़ चुनें (केवल पीडीएफ)।'))}<div class="actions">${btn('issue', `Upload ${name}`, i, true)}</div></div>`;
+    return `<div class="r36-act" data-act-for="issue" data-w="${w}">${fileRow('r36lf' + i, th(`Signed ${name} (PDF)`, `हस्ताक्षरित ${name} (पीडीएफ)`), true)}<div class="actions">${btn('issue', `Upload ${name}`, i, true)}</div></div>`;
   };
   const lettersSec = (app, r) => {
     const L = app.life, ls = letters(app), ph = phase(app), uploads = r === 'department' || r === 'amc';
@@ -4551,7 +4550,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
         if (s.evidence && !s.returned && !s.verified && r === 'department') act = `<div class="r36-act">${remarksBox('r36cpr' + i, 'Remarks (required to return)')}<div class="actions">${btn('cpok', 'Verified', i, true)}${btn('cpret', 'Return to the applicant', i)}</div></div>`;
       }
       return `<li class="${s.verified ? 'is-done' : ''}"><strong>${esc(c.text)}</strong><br><span class="r36-sub">Evidence: ${esc(c.evidence || 'as the Department requires')}</span>
-        ${s.evidence ? `<br><span>${inHindi() ? 'अपलोड' : 'Uploaded'}: ${namesOf(s.evidence)}, ${esc(day(s.evidence.at))}</span>` : ''}${s.verified ? `<br><span class="r36-ok">Verified by ${esc(s.verified.by)}, ${esc(day(s.verified.at))}</span>` : ''}${act}</li>`;
+        ${s.evidence ? `<br><span>${inHindi() ? 'अपलोड' : 'Uploaded'}: ${namesOf(s.evidence)}, ${esc(day(s.evidence.at))}</span>` : ''}${s.verified ? `<br><span class="r36-ok">${r === 'applicant' ? th(`Verified, ${esc(day(s.verified.at))}`, `सत्यापित, ${esc(day(s.verified.at))}`) : th(`Verified by ${esc(s.verified.by)}, ${esc(day(s.verified.at))}`, `${esc(s.verified.by)} द्वारा सत्यापित, ${esc(day(s.verified.at))}`)}</span>` : ''}${act}</li>`;
     }).join('');
     const n = list.filter((c, i) => (L.cps[i] || {}).verified).length;
     return sec('cps', 'Conditions precedent', `${n} of ${list.length} verified`, `<ol class="r36-list">${body}</ol>`, tasks(app).some(t => t.sec === 'cps' && t.role === r));
@@ -4584,7 +4583,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
       <div class="field"><label for="r36amt">Amount claimed (₹ crore) <span class="r36-req">(required)</span></label><input type="number" id="r36amt" step="any" min="0" inputmode="decimal" value="${fill != null ? Math.floor(fill * 10000 + 1e-6) / 10000 : ''}" aria-describedby="r36amth"><span class="r36-hint" id="r36amth">${share != null ? `${esc(nx.spec.share)}% of the sanctioned ${esc(rs(sanctioned(app)))}.` : 'As worked out under the Guidelines; the verifying authorities may admit a different amount.'}</span></div>
       ${util ? `<div class="field"><label for="r36util">Amount utilised from earlier releases (₹ crore) <span class="r36-req">(required)</span></label><input type="number" id="r36util" step="any" min="0" inputmode="decimal" aria-describedby="r36utilh"><span class="r36-hint" id="r36utilh">At least 70% of the ${esc(rs(released(app)))} released so far must be utilised.</span></div>` : ''}</div>
       ${(c.fields || []).length ? `<fieldset class="r36-sec"><legend>${esc(c.form || 'Claim form')}</legend><div class="fields" id="r36ClaimFields"></div></fieldset>` : ''}
-      ${docs.length ? `<fieldset class="r36-sec"><legend>Documents</legend><div class="fields">${docs.map((d, i) => fileRow('r36cd' + i, d.name, docRequired(d.name))).join('')}</div></fieldset>` : ''}
+      ${docs.length ? `<fieldset class="r36-sec"><legend>Documents</legend><div class="fields">${docs.map((d, i) => fileRow('r36cd' + i, d.name, docRequired(d.name), '', `data-annex="${esc(d.annex || '')}" data-doc-code="${esc(app.code)}"`)).join('')}</div></fieldset>` : ''}
       <label class="check"><input type="checkbox" id="r36cdecl"> <span>We certify that the claim and the documents are true and complete, and undertake to refund any amount found inadmissible, with interest.</span></label>
       <div class="actions">${btn('claim', 'Submit', nx.n, true)}</div></div>`;
   };

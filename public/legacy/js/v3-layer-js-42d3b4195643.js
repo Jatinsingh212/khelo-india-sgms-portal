@@ -7886,7 +7886,7 @@ try {
     $$('ul.r36-rules > li[data-rid]', m).forEach(li => {
       if (li.querySelector('.v3-rh')) return;
       const r = all.find(x => x.id === li.dataset.rid); if (!r) return;
-      let box = li.firstElementChild; if (!box) return;
+      let box = li.querySelector('.ks-rule-body') || li.firstElementChild; if (!box) return;
       if (box.tagName === 'SPAN') { const d = document.createElement('div'); d.className = box.className; while (box.firstChild) d.appendChild(box.firstChild); box.replaceWith(d); box = d; }
       let add = '';
       const dk = (DOCS[app.code] || {})[r.id];
@@ -9878,7 +9878,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     }
     inputs.forEach(x => {
       const lab = $(`label[for="${x.el.id}"]`, box); if (!lab) return;
-      const name = T(x.d.name, docHi(x.d.name)) + (x.d.annex ? T(` (Annexure ${x.d.annex})`, ` (अनुलग्नक ${x.d.annex})`) : '') + (/^Bank realisation/.test(x.d.name) ? T(' (if there are export sales)', ' (यदि निर्यात बिक्री हो)') : '');
+      const name = T(x.d.name, docHi(x.d.name)) + (/^Bank realisation/.test(x.d.name) ? T(' (if there are export sales)', ' (यदि निर्यात बिक्री हो)') : '');
       lab.textContent = name;
       lab.insertAdjacentHTML('beforeend', ` <span class="r36-req">${esc(T('(required)', '(आवश्यक)'))}</span>`);
     });
@@ -10203,7 +10203,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       documents: [DOC('Utilisation Certificate for the previous release', 'पिछली जारी राशि का उपयोग प्रमाणपत्र', 'VII', '27.4(ii)'),
         DOC('Component-wise expenditure statement certified by a Chartered Accountant, reconciled with GST returns (GSTR-2B) and e-way bills', 'चार्टर्ड अकाउंटेंट द्वारा प्रमाणित घटक-वार व्यय विवरण, जीएसटी रिटर्न (GSTR-2B) और ई-वे बिलों से मिलान सहित', '', '27.4(ii)'),
         DOC('Chartered Engineer certificate on physical progress', 'भौतिक प्रगति पर चार्टर्ड इंजीनियर का प्रमाणपत्र', '', '27.4(ii)'),
-        DOC('Joint Verification Report of the physical progress, signed by the Applicant, the Operating Entity and the PMA', 'भौतिक प्रगति की संयुक्त सत्यापन रिपोर्ट, आवेदक, संचालन संस्था और पीएमए द्वारा हस्ताक्षरित', '', '27.4(ii)'),
+        DOC('Joint Verification Report of the physical progress, signed by the Applicant, the Operating Entity and the PMA', 'भौतिक प्रगति की संयुक्त सत्यापन रिपोर्ट, आवेदक, संचालन संस्था और पीएमए द्वारा हस्ताक्षरित', 'IX', '27.4(ii)'),
         PRE_RECEIPT()] },
     { label: 'Final instalment', share: null, para: '27.3, 27.4(iii)',
       condition: H('Project completed; the conditions for subsequent instalments met', 'परियोजना पूर्ण; अगली किस्तों की शर्तें पूरी'),
@@ -11601,9 +11601,55 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     let s3 = null;
     if (step3DocEls.length) {
       s3 = makeStep(stepNo++, T('Documents', 'दस्तावेज़'), 'docs');
+      const dNote = document.createElement('span');
+      dNote.className = 'v3-cacc__sub';
+      dNote.textContent = T('PDF, up to 10 MB each. You can add more than one file.', 'पीडीएफ, प्रत्येक 10 एमबी तक। एक से अधिक फ़ाइलें जोड़ी जा सकती हैं।');
+      const s3TitleWrap = s3.sum.querySelector('.v3-cacc__title');
+      if (s3TitleWrap) {
+        const mainRow = document.createElement('span');
+        mainRow.className = 'v3-cacc__main';
+        while (s3TitleWrap.firstChild) mainRow.appendChild(s3TitleWrap.firstChild);
+        s3TitleWrap.classList.add('v3-cacc__title--stack');
+        s3TitleWrap.append(mainRow, dNote);
+      }
       const gd = document.createElement('div');
       gd.className = 'v3-cacc-grid v3-cacc-grid--docs';
-      step3DocEls.forEach(el => gd.appendChild(el));
+      step3DocEls.forEach(el => {
+        const code = el.dataset.docCode || '';
+        const annexId = el.dataset.annex || '';
+        const L = (window.V3_LATEST || {})[code];
+        const ax = L && annexId ? (L.annex || []).find(a => a.id === annexId) : null;
+        const lbl = el.querySelector('label');
+        if (lbl && !el.querySelector('.v3-doc-head')) {
+          const head = document.createElement('div');
+          head.className = 'v3-doc-head';
+          const left = document.createElement('div');
+          left.className = 'v3-doc-head__l';
+          left.appendChild(lbl);
+          if (ax) {
+            const an = document.createElement('span');
+            an.className = 'v3-doc-annex';
+            an.setAttribute('data-v3-annex', '1');
+            an.setAttribute('data-v3-verbatim', '1');
+            an.setAttribute('data-v3keep', '1');
+            const at = (window.ANNEX_DATA && window.ANNEX_DATA[code] ? ((window.ANNEX_DATA[code].annex || []).find(a => a.id === annexId) || {}).at : '') || `${L.pdf}#page=${ax.pages[0]}`;
+            const rawAnn = window.KV3 && KV3.annexName ? KV3.annexName(code, { id: ax.id, title: ax.title }).replace(/<br\s*\/?>/gi, ' ') : `Annexure ${esc(ax.id)}: ${esc(ax.title)}`;
+            an.innerHTML = rawAnn;
+            left.appendChild(an);
+            const fmtBtn = document.createElement('a');
+            fmtBtn.className = 'btn btn--outline btn--sm v3-doc-fmt';
+            fmtBtn.href = encodeURI(at).replace(/%23/g, '#');
+            fmtBtn.target = '_blank';
+            fmtBtn.rel = 'noopener';
+            fmtBtn.innerHTML = `${T('View format', 'प्रारूप देखें')}<span class="v3-sr" data-v3-annex="1" data-v3-verbatim="1" data-v3keep="1"> ${T(`Annexure ${esc(ax.id)}, page ${ax.pages[0]} of the Operational Guidelines, opens in a new tab`, `अनुलग्नक ${esc(ax.id)}, परिचालन दिशानिर्देशों का पृष्ठ ${ax.pages[0]}, नए टैब में खुलता है`)}</span>`;
+            head.append(left, fmtBtn);
+          } else {
+            head.appendChild(left);
+          }
+          el.prepend(head);
+        }
+        gd.appendChild(el);
+      });
       s3.body.appendChild(gd);
       steps.push(s3);
     }

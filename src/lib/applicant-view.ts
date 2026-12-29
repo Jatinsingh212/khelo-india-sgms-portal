@@ -53,8 +53,12 @@ const trails = (l: any) => (Array.isArray(l) ? l.map(x => (isObj(x) && Array.isA
 const open = (c: any) => isObj(c) && (c.status === 'review' || c.status === 'returned');
 const claim = (c: any) => { if (!open(c) || (c.v3ep === undefined && c.v3off === undefined)) return c; const { v3ep, v3off, ...x } = c; return x; };
 const unmarked = (d: any) => { if (!isObj(d) || d.pendingFlag === undefined) return d; const { pendingFlag, ...x } = d; return x; };
-/* the Department's remark on a condition it has verified, and the report it keeps with an inspection: no page of the applicant shows them */
-const condition = (c: any) => (isObj(c) && isObj(c.verified) && c.verified.remarks ? { ...c, verified: { ...c.verified, remarks: '' } } : c);
+/* the Department's remark and verifier name on a condition it has verified, and the report it keeps with an inspection: no page of the applicant shows them */
+const condition = (c: any) => {
+  if (!isObj(c) || !isObj(c.verified)) return c;
+  const { by: _by, ...v } = c.verified;
+  return { ...c, verified: { ...v, remarks: '' } };
+};
 const conditions = (l: any) => (Array.isArray(l) ? l.map(condition) : isObj(l) ? Object.fromEntries(Object.entries(l).map(([k, c]) => [k, condition(c)])) : l);
 const visit = (x: any) => { if (!isObj(x) || x.file === undefined) return x; const { file, ...y } = x; return y; };
 
