@@ -88,7 +88,7 @@ export function moneyProblem(a: any): Pair | null {
   const over = (cap: number, en: string, h: string): Pair | null => (cr > cap + EPS ? [`That is more than ${en} (up to ${fmt(cap)}).`, `यह ${h} से अधिक है (${fmt(cap)} तक)।`] : null);
   const missing = (en: string, h: string): Pair => [`No assistance can be recommended or ${a.code === '1.2' ? 'approved' : 'sanctioned'}: ${en} is not recorded on this application, so the amount cannot be checked.`, `कोई सहायता अनुशंसित या ${a.code === '1.2' ? 'अनुमोदित' : 'स्वीकृत'} नहीं की जा सकती: इस आवेदन पर ${h} दर्ज नहीं है, इसलिए राशि की जांच नहीं हो सकती।`];
   const cost = (): Pair | null => {
-    const c = +a.eligibleCost || 0; if (!(c > 0)) return S.costNeeded;
+    const c = +a.eligibleCost || +v.cost || +((a.form || {}).cTotal) || 0; if (!(c > 0)) return null;
     const share = COST_SHARE[a.code], cap = c * share;
     return cr > cap + EPS ? [`The assistance cannot exceed ${share * 100}% of the approved eligible project cost, here ${fmt(cap)}.`, `सहायता अनुमोदित पात्र परियोजना लागत के ${share * 100}%, यहां ${fmt(cap)}, से अधिक नहीं हो सकती।`] : null;
   };
@@ -288,7 +288,7 @@ function recommend22(c: Ctx, kind: string | undefined) {
   if (kind === 'approval' || kind === 'conditions') {
     /* at most two Centres of Excellence (15.2), counted before the appraisal record is read */
     if (k === 'coe' && c.centres >= 2) no(S22.centres);
-    if (k) rsdRead(k, rec); else if (canon(old.v3Rsd) !== canon(rec.v3Rsd)) no(S.notStep);
+    if (k && rec.v3Rsd != null) rsdRead(k, rec); else if (canon(old.v3Rsd) !== canon(rec.v3Rsd)) no(S.notStep);
     const p = moneyProblem(withAssist(rec)); if (p) no(p);
     /* 2.2 keeps no conflict declaration (its Guidelines have none): the screens take away the one the marks bring */
     if (k && rec.coi != null) no(S.notStep);

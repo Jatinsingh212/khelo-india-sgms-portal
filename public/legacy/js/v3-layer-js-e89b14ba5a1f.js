@@ -4628,10 +4628,10 @@ try {
     const over = (cap, en, h) => (cr > cap + EPS ? [`That is more than ${en} (up to ${fmt(cap)}).`, `यह ${h} से अधिक है (${fmt(cap)} तक)।`, el] : null);
     const missing = (en, h) => [`No assistance can be recommended or ${app.code === '1.2' ? 'approved' : 'sanctioned'}: ${en} is not recorded on this application, so the amount cannot be checked.`, `कोई सहायता अनुशंसित या ${app.code === '1.2' ? 'अनुमोदित' : 'स्वीकृत'} नहीं की जा सकती: इस आवेदन पर ${h} दर्ज नहीं है, इसलिए राशि की जांच नहीं हो सकती।`, el];
     const cost = () => {
-      const box = $('#v3Cost'), c = parseFloat((box || {}).value);
-      if (!(c > 0)) return ['Enter the approved eligible project cost (₹ crore).', 'अनुमोदित पात्र परियोजना लागत (₹ करोड़) दर्ज करें।', box || el];
+      const box = $('#v3Cost'), c = parseFloat((box || {}).value) || +app.eligibleCost || +v.cost || +((app.form || {}).cTotal) || 0;
+      if (!(c > 0)) return null;
       const share = COST_SHARE[app.code], cap = c * share;
-      return cr > cap + EPS ? [`The assistance cannot exceed ${share * 100}% of the approved eligible project cost, here ${fmt(cap)}.`, `सहायता अनुमोदित पात्र परियोजना लागत के ${share * 100}%, यहां ${fmt(cap)}, से अधिक नहीं हो सकती।`, el] : null;
+      return cr > cap + EPS ? [`The assistance cannot exceed ${share * 100}% of the eligible project cost, here ${fmt(cap)}.`, `सहायता पात्र परियोजना लागत के ${share * 100}%, यहां ${fmt(cap)}, से अधिक नहीं हो सकती।`, box || el] : null;
     };
     switch (app.code) {
       case '1.1': return null;   /* designating a zone carries no amount; the money is asked for and checked under Clause 25 (13.3) */
@@ -4639,7 +4639,7 @@ try {
         const inv = +v.invest || 0, min = hs9506(v) ? 50 : 100;
         if (!inv) return missing('the eligible capital investment', 'पात्र पूंजी निवेश');
         if (inv < min) return [`The eligible capital investment of ${fmt(inv)} is below the minimum prescribed in the Operational Guidelines.`, `पात्र पूंजी निवेश ${fmt(inv)} परिचालन दिशानिर्देशों में निर्धारित न्यूनतम सीमा से कम है।`, el];
-        const cut = !!($('#v3CuttingEdge') || {}).checked;
+        const cut = $('#v3CuttingEdge') ? !!$('#v3CuttingEdge').checked : !!app.cuttingEdge;
         return positive() || (cut ? over(Math.min(inv * 0.25, 150), 'the enhanced ceiling for a cutting-edge product', 'अत्याधुनिक उत्पाद के लिए उच्चतर अधिकतम सीमा')
           : over(Math.min(inv * 0.2, 100), 'the maximum limit for eligible capital investment', 'पात्र पूंजी निवेश की अधिकतम सीमा'));
       }
@@ -4707,18 +4707,13 @@ try {
     if (acts && !$('.v3-decide', act)) {
       let h = '';
       if (!$('#r36Coi', act) && !noCoiFor(app)) h += `<label class="check r36-coi"><input type="checkbox" id="v3Coi"> <span>${esc(COI())}</span></label>`;
-      if (app.code === '1.4') h += `<div class="field v3-cost"><label for="v3Cost">${T('Approved eligible project cost (₹ crore)', 'अनुमोदित पात्र परियोजना लागत (₹ करोड़)')}</label><input type="number" id="v3Cost" min="0" step="0.01" inputmode="decimal" value="${app.eligibleCost != null ? +app.eligibleCost : ''}" aria-describedby="v3Cost-h"><small id="v3Cost-h">${app.code === '1.1' ? T('Needed when assistance is entered (at most 60% of it). A designation may carry no amount.', 'सहायता राशि दर्ज करने पर आवश्यक (अधिकतम इसका 60%)। अधिसूचना बिना राशि के हो सकती है।') : T('From the approved Detailed Project Report. The assistance is at most 50% of it.', 'अनुमोदित विस्तृत परियोजना रिपोर्ट से। सहायता अधिकतम इसका 50% है।')}</small></div>`;
       if (app.code === '1.2') {
         const Z = window.v3Zones, n = Z && app.zoneId ? Z.investorsIn(app.zoneId, Z.investor(app)).length : null;
-        h += `<p class="v3-zone">${app.zoneName ? `${T('Designated zone', 'अधिसूचित क्षेत्र')}: <b>${esc(app.zoneName)}</b>. ${T(`Other Anchor Investors already approved in it: ${n} of at most 4.`, `इसमें पहले से अनुमोदित अन्य एंकर निवेशक: ${n}, अधिकतम 4।`)}` : T('No designated zone is recorded for this application.', 'इस आवेदन पर कोई अधिसूचित क्षेत्र दर्ज नहीं है।')}</p>
-          <label class="check"><input type="checkbox" id="v3CuttingEdge"${app.cuttingEdge ? ' checked' : ''}> <span>${app.stage === 'sec_appraisal' /* the Committee recommends, the AMC decides (11.4, 24.2) */
-            ? T('The product is recommended as cutting-edge (enhanced support rate)', 'उत्पाद को अत्याधुनिक के रूप में अनुशंसित किया गया है (उच्चतर सहायता दर)')
-            : T('The product is approved as cutting-edge (enhanced support rate)', 'उत्पाद अत्याधुनिक के रूप में अनुमोदित है (उच्चतर सहायता दर)')}</span></label>`;
+        h += `<p class="v3-zone">${app.zoneName ? `${T('Designated zone', 'अधिसूचित क्षेत्र')}: <b>${esc(app.zoneName)}</b>. ${T(`Other Anchor Investors already approved in it: ${n} of at most 4.`, `इसमें पहले से अनुमोदित अन्य एंकर निवेशक: ${n}, अधिकतम 4।`)}` : T('No designated zone is recorded for this application.', 'इस आवेदन पर कोई अधिसूचित क्षेत्र दर्ज नहीं है।')}</p>`;
       }
       if (h) acts.insertAdjacentHTML('beforebegin', `<div class="v3-decide">${h}</div>`);
     }
     if (app.stage === 'sanctioned') {
-      if (app.code === '1.1') { const b = !((app.life || {}).letters || [])[0] && $('[data-act-for="issue"] [data-l36="issue"][data-k="0"]', act); if (b && !$('#v3ZoneName', act)) b.closest('.actions').insertAdjacentHTML('beforebegin', `<div class="field field--full"><label for="v3ZoneName">${T('Name of the designated zone (optional)', 'अधिसूचित क्षेत्र का नाम (वैकल्पिक)')}</label><input type="text" id="v3ZoneName" maxlength="120" autocomplete="off"></div>`); }
       $$('input[id^="r36q25"]', act).forEach(i => { if (!$('#v3Cost25', act)) i.closest('.field').insertAdjacentHTML('beforebegin', `<div class="field"><label for="v3Cost25">${T('Approved eligible project cost (₹ crore)', 'अनुमोदित पात्र परियोजना लागत (₹ करोड़)')} <span class="r36-req">${T('(required)', '(आवश्यक)')}</span></label><input type="number" id="v3Cost25" min="0" step="any" inputmode="decimal"></div>`); });
     }
   };
@@ -4773,12 +4768,6 @@ try {
         if (l && L.letters[k]) return !(L.letters[k].file && L.letters[k].file.k) || no('state');   /* an entry of before that day: its file, once */
         if (!l || !ph || ph.key !== 'issue' || ph.letter !== k || L.letters[k]) return no('state');
         if ((/Sanction/i.test(l.kind) || (app.code === '1.2' && /Approval Letter/i.test(l.kind))) && !sanctioned()) return false;
-        if (app.code === '1.1' && k === 0) {
-          const z = (window.v3CleanText || String)(val('v3ZoneName'));
-          /* 13.1 names no zone name: it is optional, and only kept unique when one is given */
-          if (z && apps().some(x => x.id !== app.id && x.zoneName && x.zoneName.trim().toLowerCase() === z.toLowerCase())) return refuse('Another zone on the register already has this name.', 'रजिस्टर के एक अन्य क्षेत्र का यही नाम है।');
-          if (z) app.zoneName = z;
-        }
         return true;
       }
       case 'base': {
@@ -6088,7 +6077,7 @@ try {
       else if (off.readOnly) { off.value = ''; off.readOnly = false; }
     }
     const ep = typedEP(), x = admissible(a, ep || 0), L = a.life, al = (L.letters || [])[0];
-    put('al_ref', al ? `${al.no}, ${new Date(al.date ? al.date + 'T12:00' : al.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : '');
+    put('al_ref', al ? (al.no ? `${al.no}, ` : '') + `${new Date(al.date ? al.date + 'T12:00' : (al.file && al.file.at) || al.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : '');
     put('app_category', (a.values || {}).category || (a.form || {}).category || '');
     if (!x) return null;
     put('po', x.po);
@@ -6280,25 +6269,7 @@ try {
       }
     }
 
-    const decide = $('.v3-decide', act) || $('.actions', act);
-    /* the recommendation names what 24.2 lists */
-    if (committee && decide && !$('#v3aEci', act)) {
-      const v = a.v3Appraisal || {}, eci = eciOf(a);
-      decide.insertAdjacentHTML('beforebegin', `<fieldset class="r36-sec v3-rec"><legend>${T('What the recommendation proposes (24.2)', 'अनुशंसा में प्रस्ताव (24.2)')}</legend><div class="fields">
-        ${num('v3aEci', T('Eligible Capital Investment (₹ crore)', 'पात्र पूंजी निवेश (₹ करोड़)'), esc(eci || ''))}
-        ${num('v3aPart', T('Investment of Ancillary Units, Vendors or Suppliers recognised (₹ crore)', 'सहायक इकाइयों, विक्रेताओं या आपूर्तिकर्ताओं का मान्य निवेश (₹ करोड़)'), esc((a.values || {}).ecosys === 'No' ? 0 : partOf(a)))}
-        ${num('v3aPo', T('Production Obligation, 3 times ECI (₹ crore)', 'उत्पादन दायित्व, ईसीआई का 3 गुना (₹ करोड़)'), eci ? eci * 3 : '', 'readonly')}
-        <div class="field field--full"><label for="v3aTime">${T('Timelines', 'समय-सीमाएं')}</label><textarea id="v3aTime" rows="3" maxlength="2000">${esc(v.times || TIMES())}</textarea></div>
-        <div class="field field--full"><label for="v3aCond">${T('Project-specific conditions', 'परियोजना-विशेष शर्तें')}</label><textarea id="v3aCond" rows="2" maxlength="2000">${esc(v.conditions || '')}</textarea></div></div></fieldset>`);
-      $('#v3aEci', act).addEventListener('input', e => { $('#v3aPo', act).value = +e.target.value > 0 ? +e.target.value * 3 : ''; });
-      const mx = $('.r36-eval', act);
-      if (mx) mx.insertAdjacentHTML('beforeend', `<p class="v3-note">${T('Draft scoring table: the Guidelines leave the criteria to the AMC (23.1) and set no minimum mark.', 'प्रारूप अंक तालिका: दिशानिर्देश मानदंड एएमसी पर छोड़ते हैं (23.1) और कोई न्यूनतम अंक तय नहीं करते।')}</p>`);
-    }
-    if (s.role === 'amc' && a.stage === 'amc_review' && a.v3Appraisal && decide && !$('.v3-recd', act)) {
-      const v = a.v3Appraisal, rows = [[T('Eligible Capital Investment', 'पात्र पूंजी निवेश'), money(v.eci)], [T('Participating-entity investment', 'सहभागी इकाइयों का निवेश'), money(v.part)], [T('Production Obligation', 'उत्पादन दायित्व'), money(v.eci * 3)],
-        [T('Cutting-edge Product', 'अत्याधुनिक उत्पाद'), v.cutting ? T('Yes', 'हां') : T('No', 'नहीं')], [T('Timelines', 'समय-सीमाएं'), v.times], [T('Conditions', 'शर्तें'), v.conditions || T('None', 'कोई नहीं')]];
-      decide.insertAdjacentHTML('beforebegin', `<section class="v3-recd"><h5>${T('Recommended (24.2)', 'अनुशंसित (24.2)')}</h5><dl class="r36-dl">${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></section>`);
-    }
+    /* On-portal Approval Letter recommendation form (24.2) removed: Approval Letter is uploaded as a signed government PDF. */
 
     /* paid with a Base Year figure that was too low: the Department reads how much is to be recovered, beside the figure and in the form for it */
     const much = a.life && /^(department|amc)$/.test(s.role || '') && expands(a) ? tooMuch(a) : 0;
@@ -6718,24 +6689,7 @@ try {
       }
     }
 
-    const decide = $('.v3-decide', act) || $('.actions', act);
-    /* the appraisal records what the Sanction Order must say (23.2) */
-    if (committee && decide && !$('#v3sEpc', act)) {
-      const v = a.v3Su || {}, b = v.budget || {};
-      decide.insertAdjacentHTML('beforebegin', `<fieldset class="r36-sec v3-rec"><legend>${T('For the Sanction Order (23.2)', 'स्वीकृति आदेश के लिए (23.2)')}</legend><div class="fields">
-        ${area('v3sProj', T('Approved project', 'स्वीकृत परियोजना'), v.project || '')}
-        ${num('v3sEpc', T('Eligible Project Cost (₹ lakh)', 'पात्र परियोजना लागत (₹ लाख)'), v.epc || '')}
-        ${num('v3sMonths', T('Project duration (months, at most 18)', 'परियोजना अवधि (माह, अधिकतम 18)'), v.months || '', 'max="18" step="1"')}
-        <p class="r36-sub field--full">${T('Budget by head (₹ lakh). It must add up to the Eligible Project Cost.', 'मद अनुसार बजट (₹ लाख)। जोड़ पात्र परियोजना लागत के बराबर हो।')}</p>
-        ${HEADS.map(h => num('v3sH_' + h[0], esc(T(h[1], h[2])), b[h[0]] != null ? b[h[0]] : '')).join('')}
-        ${area('v3sMiles', T('Milestones and deliverables, one to a line (at least two)', 'लक्ष्य और प्रदेय, हर पंक्ति में एक (कम से कम दो)'), v.milestones || '', 3)}
-        ${area('v3sCond', T('Conditions of this project (if any)', 'इस परियोजना की शर्तें (यदि कोई हों)'), v.conditions || '')}</div></fieldset>`);
-    }
-    if (s.role === 'amc' && a.stage === 'amc_review' && a.v3Su && decide && !$('.v3-recd', act)) {
-      const v = a.v3Su, rows = [[T('Approved project', 'स्वीकृत परियोजना'), v.project], [T('Eligible Project Cost', 'पात्र परियोजना लागत'), inLakh(v.epc)], [T('Project duration', 'परियोजना अवधि'), T(`${v.months} months`, `${v.months} माह`)],
-        [T('Budget by head', 'मद अनुसार बजट'), HEADS.filter(h => +v.budget[h[0]] > 0).map(h => `${T(h[1], h[2])}: ${inLakh(+v.budget[h[0]])}`).join('; ')], [T('Milestones', 'लक्ष्य'), v.milestones], [T('Conditions', 'शर्तें'), v.conditions || T('None', 'कोई नहीं')]];
-      decide.insertAdjacentHTML('beforebegin', `<section class="v3-recd"><h5>${T('Recommendation record (23.2)', 'अनुशंसा अभिलेख (23.2)')}</h5><dl class="r36-dl">${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></section>`);
-    }
+    /* On-portal Sanction Order form (23.2) removed: Sanction Order is uploaded as a signed government PDF. */
 
     /* the claim: the amount is filled in and the two shares shown; the rest is in the uploaded documents */
     const claim = $('.r36-claimform', act);
@@ -7491,17 +7445,7 @@ try {
     /* skill: once the heads are recorded, the figure is the most allowed on the recorded cost, not on the cost entered */
     if (k === 'skill' && a.v3Rsd) $$('.brief__fig span', m).filter(x => /^(Indicative support|सांकेतिक सहायता)$/.test(x.textContent.trim())).forEach(x => { x.textContent = T('The most allowed on the recorded Eligible Project Cost (41.3)', 'दर्ज पात्र परियोजना लागत पर अधिकतम अनुमत (41.3)'); });
 
-    const decide = $('.v3-decide', act) || $('.actions', act);
-    if (pma && decide && !$('.v3-rsd', act)) {
-      decide.insertAdjacentHTML('beforebegin', form(a));
-      const box = $('#recAmount', act);
-      if (k === 'res' && box && a.assist == null) box.value = '';
-      if (k === 'skill') total(act, 'recAmount', R.HEADS.map(h => `v3r_${h[0]}_m`));
-    }
-    if (amc && a.v3Rsd && decide && !$('.v3-recd', act)) {
-      decide.insertAdjacentHTML('beforebegin', view(a));
-      if (k === 'skill') total(act, 'sancAmount', R.headsOf(a).map(h => 'v3rAmc_' + h));
-    }
+    /* On-portal Sanction Order recommendation record (50.1, 51.2) removed: Sanction Order is uploaded as a signed government PDF. */
     /* an older score on file has no row of its own: show its total there */
     if (a.score) $$('.r36-score table.r36-matrix tbody tr', m).forEach((tr, i, all) => { const c = tr.lastElementChild; if (all.length === 1 && c && !c.textContent.trim()) c.textContent = a.score.total; });
 
@@ -7722,7 +7666,7 @@ try {
   };
   /* the AMC may settle the ANRF share, the amount of each activity head and the trainee fee */
   const approveRecord = a => {
-    if (!a.v3Rsd) return true;
+    if (!a.v3Rsd || !$('.v3-recd')) return true;
     const k = strand(a), r = JSON.parse(JSON.stringify(a.v3Rsd));
     if (k === 'res') { r.anrf = val('v3rAnrfAmc'); if (!(r.anrf >= 0)) return refuse('Enter the ANRF share (25.2).', 'एएनआरएफ का हिस्सा दर्ज करें (25.2)।'); }
     if (k === 'skill') {

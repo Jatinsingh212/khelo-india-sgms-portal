@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-label="Flag of India">
+  <rect width="900" height="200" y="0" fill="#FF9933"/>
+  <rect width="900" height="200" y="200" fill="#FFFFFF"/>
+  <rect width="900" height="200" y="400" fill="#138808"/>
+  <g>
+    <circle cx="450" cy="300" r="78" fill="none" stroke="#000080" stroke-width="11"/>
+    <circle cx="450" cy="300" r="16" fill="#000080"/>
+    <line x1="450" y1="300" x2="526.00" y2="300.00" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="523.41" y2="319.67" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="515.82" y2="338.00" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="503.74" y2="353.74" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="488.00" y2="365.82" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="469.67" y2="373.41" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="450.00" y2="376.00" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="430.33" y2="373.41" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="412.00" y2="365.82" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="396.26" y2="353.74" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="384.18" y2="338.00" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="376.59" y2="319.67" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="374.00" y2="300.00" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="376.59" y2="280.33" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="384.18" y2="262.00" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="396.26" y2="246.26" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="412.00" y2="234.18" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="430.33" y2="226.59" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="450.00" y2="224.00" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="469.67" y2="226.59" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="488.00" y2="234.18" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="503.74" y2="246.26" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="515.82" y2="262.00" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+    <line x1="450" y1="300" x2="523.41" y2="280.33" stroke="#000080" stroke-width="5.5" stroke-linecap="butt"/>
+  </g>
+</svg>

@@ -949,4 +949,57 @@
   .ks-mis-num:hover { background: #e9f0fd !important; color: #162f6a !important; }
   .ks-mis-num.is-zero { font-weight: 400 !important; color: #64748b !important; text-decoration: none !important; }
   .ks-mis-num.is-zero:hover { background: #f1f5fb !important; color: #162f6a !important; text-decoration: underline !important; }
+
+  /* ss2: All applications stage columns and tickers (with backflow states) */
+  .ks-h2row { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; justify-content: space-between !important; gap: 6px 16px !important; margin: 0 0 8px !important; }
+  .ks-h2row .ks-h2 { margin: 0 !important; }
+  .ks-legend { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px 14px !important; font-size: 12px !important; line-height: 18px !important; color: #4d5661 !important; }
+  .ks-legend span { display: inline-flex !important; align-items: center !important; gap: 5px !important; white-space: nowrap !important; }
+  .ks-legend .ks-tick { width: 18px !important; height: 18px !important; }
+  .ks-legend .ks-tick svg { width: 11px !important; height: 11px !important; }
+  .ks-box--all { overflow-x: auto !important; }
+  .ks-t--all { min-width: 820px !important; }
+  .ks-t--all thead th:nth-child(1) { width: 22% !important; }
+  .ks-t--all thead th:nth-child(2) { width: 21% !important; }
+  .ks-t--all thead th:nth-child(3) { width: 106px !important; text-align: center !important; padding-right: 6px !important; }
+  .ks-t--all thead th:nth-child(4) { width: 132px !important; text-align: center !important; padding-right: 6px !important; }
+  .ks-t--all thead th:nth-child(5) { width: 88px !important; text-align: center !important; padding-right: 6px !important; }
+  .ks-t--all thead th:nth-child(6) { width: 122px !important; }
+  .ks-t--all thead th:nth-child(7) { width: 92px !important; }
+  .ks-t--all thead th:nth-child(3) .ks-sort, .ks-t--all thead th:nth-child(4) .ks-sort, .ks-t--all thead th:nth-child(5) .ks-sort { justify-content: center !important; }
+  .ks-t--all tbody td.ks-stg { padding: 10px 6px 10px 0 !important; text-align: center !important; vertical-align: middle !important; }
+  .ks-t--all tbody td:last-child { padding: 12px 12px 10px 0 !important; text-align: right !important; }
+  .ks-t--all td .ks-btn { width: 76px !important; padding-left: 4px !important; padding-right: 4px !important; }
+  .ks-tick { display: inline-grid !important; place-items: center !important; width: 26px !important; height: 26px !important; border-radius: 50% !important; border: 1.5px solid #cbd5e1 !important; background: #fff !important; color: #64748b !important; vertical-align: middle !important; }
+  .ks-tick svg { width: 14px !important; height: 14px !important; fill: none !important; stroke: currentColor !important; stroke-width: 2.2 !important; stroke-linecap: round !important; stroke-linejoin: round !important; }
+  .ks-tick--done { border-color: #1b6e2e !important; background: #1b6e2e !important; color: #fff !important; }
+  .ks-tick--active { border-color: #162f6a !important; background: #e9f0fd !important; color: #162f6a !important; }
+  .ks-tick--active svg { fill: currentColor !important; stroke: none !important; }
+  .ks-tick--returned { border-color: #b45309 !important; background: #fdf0dc !important; color: #92400e !important; }
+  .ks-tick--reopened { border-color: #1d4ed8 !important; background: #dfeaf7 !important; color: #162f6a !important; }
+  .ks-tick--rejected { border-color: #b3261e !important; background: #fbe9e7 !important; color: #b3261e !important; }
+  .ks-tick--na { border-style: dashed !important; border-color: #cbd5e1 !important; background: #f8fafc !important; color: #64748b !important; }
+  .ks-tick--wait { border-color: #cbd5e1 !important; background: #fff !important; color: #cbd5e1 !important; }
+  .ks-tick--wait svg { opacity: 0 !important; }
+  .ks-tick-lbl { display: block !important; margin-top: 3px !important; font-size: 11px !important; line-height: 14px !important; font-weight: 600 !important; color: #4d5661 !important; white-space: nowrap !important; }
+  .ks-tick-lbl--done { color: #1b6e2e !important; }
+  .ks-tick-lbl--active { color: #162f6a !important; }
+  .ks-tick-lbl--returned { color: #92400e !important; }
+  .ks-tick-lbl--reopened { color: #162f6a !important; }
+  .ks-tick-lbl--rejected { color: #b3261e !important; }
+  .ks-tick-lbl--na { color: #64748b !important; font-weight: 400 !important; }
+
+  /* Option A: clean PDF-only upload card for Approval Letter / Sanction Order */
+  .r36-act[data-act-for="issue"] .r36-filefield { padding: 14px 16px !important; border: 1.5px dashed #7f97c4 !important; border-radius: 6px !important; background: #f4f7fc !important; }
+  .r36-act[data-act-for="issue"] .r36-filefield input[type="file"] { margin-top: 6px !important; }
+
+  /* Fix Indian flag in govbar with official 3:2 tricolour and 24-spoke Ashoka Chakra */
+  .govbar__flag { display: inline-block !important; width: 21px !important; height: 14px !important; border: 1px solid rgba(15, 23, 42, .22) !important; box-shadow: none !important; border-radius: 1px !important; background: #fff url("/assets/india-flag.svg") center / cover no-repeat !important; overflow: hidden !important; flex-shrink: 0 !important; }
+  .govbar__flag i { display: none !important; }
+
+  @media print {
+    .ks-t--all thead th:nth-child(7), .ks-t--all tbody td:last-child { display: none !important; }
+    .ks-tick--done, .ks-tick--active, .ks-tick--returned, .ks-tick--reopened, .ks-tick--rejected { background: #fff !important; }
+    .ks-tick--done { color: #1b6e2e !important; }
+  }
 }

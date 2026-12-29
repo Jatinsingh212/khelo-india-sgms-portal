@@ -4497,11 +4497,9 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     return `<p class="r36-base">${th(`Net sales of the Base Year: ${list()}. They are taken off each year's sales when a claim is worked out.`, `आधार वर्ष की शुद्ध बिक्री: ${list(true)}। दावे की गणना में यह हर वर्ष की बिक्री से घटाई जाती है।`)}</p>${uploads && !over ? added + `<details class="r36-mini"><summary>${th('Correct the figure', 'आंकड़ा सुधारें')}</summary>${part}${baseForm(v, paid, baseYears(app), app)}</details>` : ''}`;
   };
   const letterForm = (app, l, i) => {
-    const name = shortName(l.kind), w = /Order/.test(name) ? 'order' : 'letter', W = w === 'order' ? 'Order' : 'Letter', req = ' <span class="r36-req">(required)</span>';
-    return `<div class="r36-act" data-act-for="issue" data-w="${w}"><p>Upload the signed ${esc(name)}. The applicant can open it here as soon as it is uploaded.</p>
-      <div class="fields"><div class="field"><label for="r36lno${i}">${W} number${req}</label><input type="text" id="r36lno${i}" maxlength="80" autocomplete="off" spellcheck="false" aria-required="true"></div>
-      <div class="field"><label for="r36ldt${i}">Date on the ${w}${req}</label><input type="date" id="r36ldt${i}" max="${iso(new Date())}" data-r36sent="${dayIn(app)}" aria-describedby="r36ldt${i}n" aria-required="true"><div role="status"><p class="r36-sub" id="r36ldt${i}n" hidden>The date on the ${w} is before the day the application was submitted. Check the year.</p></div></div>${i === baseLetter(app) && baseSales(app) == null ? baseBox(null) : ''}</div>
-      ${fileRow('r36lf' + i, `Signed ${w} (PDF)`, true)}<div class="actions">${btn('issue', `Upload ${name}`, i, true)}</div></div>`;
+    const name = shortName(l.kind), w = /Order/.test(name) ? 'order' : 'letter';
+    return `<div class="r36-act" data-act-for="issue" data-w="${w}"><p>${th(`Upload the signed ${esc(name)} (PDF). The applicant can open it here and will see the application as Approved as soon as it is uploaded.`, `हस्ताक्षरित ${esc(name)} (पीडीएफ) अपलोड करें। अपलोड होते ही आवेदक इसे यहां खोल सकेगा और उसे आवेदन अनुमोदित दिखेगा।`)}</p>
+      ${fileRow('r36lf' + i, th(`Signed ${name} (PDF)`, `हस्ताक्षरित ${name} (पीडीएफ)`), true, th('Select the signed government document (PDF only).', 'हस्ताक्षरित सरकारी दस्तावेज़ चुनें (केवल पीडीएफ)।'))}<div class="actions">${btn('issue', `Upload ${name}`, i, true)}</div></div>`;
   };
   const lettersSec = (app, r) => {
     const L = app.life, ls = letters(app), ph = phase(app), uploads = r === 'department' || r === 'amc';
@@ -4509,8 +4507,10 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
       const done = L.letters[i], file = hasFile(done), turn = !done && ph.key === 'issue' && ph.letter === i;
       const act = uploads && (turn || (done && !file)) ? letterForm(app, l, i) : '';
       const no = done && done.no ? `<span data-v3-typed="1">${esc(done.no)}</span>` : '';
+      const meta = [no, done && done.date ? `<span>${inHindi() ? `दिनांक ${esc(dayHi(done.date))}` : `dated ${esc(day(done.date))}`}</span>` : ''].filter(Boolean).join(', ');
+      const upOn = done && done.file && done.file.at ? done.file.at : (done && done.at);
       const line = !done ? (turn ? 'To be uploaded' : `Issued ${esc(l.when || 'after the Department approves')}`)
-        : file ? [no, done.date ? `<span>${inHindi() ? `दिनांक ${esc(dayHi(done.date))}` : `dated ${esc(day(done.date))}`}</span>` : ''].filter(Boolean).join(', ')
+        : file ? (meta || `<span>${inHindi() ? `${esc(day(upOn))} को अपलोड किया गया` : `Uploaded on ${esc(day(upOn))}`}</span>`)
         : `<span>Issued on ${esc(day(done.at))}.</span> <span>The signed ${/Order/.test(l.kind) ? 'order' : 'letter'} has not been uploaded yet.</span>`;
       return `<li class="${done ? 'is-done' : ''}"><strong>${esc(l.kind)}</strong><br>
         <span class="r36-sub">${line}</span>${file ? `<div class="r36-openrow">${openLink(done)}</div>` : ''}${act}${done && !act && i === baseLetter(app) ? baseLine(app, uploads) : ''}</li>`;
@@ -4756,17 +4756,12 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     },
     issue(app, k) {
       const l = letters(app)[k], w = /Order/.test(l.kind) ? 'order' : 'letter', el = document.getElementById('r36lf' + k), was = app.life.letters[k];
-      if (need('r36lno' + k, `Enter the ${w} number.`)) return false;
-      const date = val('r36ldt' + k);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > iso(new Date())) { say(`Enter the date on the ${w}. It cannot be in the future.`); document.getElementById('r36ldt' + k).focus(); return false; }
-      const withBase = k === baseLetter(app) && baseSales(app) == null && !!document.getElementById('r36base'), sales = withBase ? baseTyped() : null;
-      if (withBase && sales == null) return false;
       const chosen = el && el.files && el.files[0];
       if (!chosen || !(/pdf$/i.test(chosen.type || '') || /\.pdf$/i.test(chosen.name))) { say(`Choose the signed ${w} as a PDF file.`); if (el) el.focus(); return false; }
       const f = fileOf(el); if (!f) return false;   /* the reason is already on the screen */
-      const no = val('r36lno' + k);
+      const no = was && was.no ? was.no : '';
+      const date = was && was.date ? was.date : '';
       app.life.letters[k] = { kind: l.kind, no, date, at: was ? was.at : now(), by: who(), file: f, note: '' };
-      if (withBase) app.life.baseline = { sales, by: who(), at: now() };
       if (was) { hist(app, `${l.kind} issued by the Department, for and on behalf of the President of India`, no); return `${shortName(l.kind)} uploaded.`; }
       if (k === 0) app.life.started = now();
       hist(app, `${l.kind} issued by the Department, for and on behalf of the President of India`, no);

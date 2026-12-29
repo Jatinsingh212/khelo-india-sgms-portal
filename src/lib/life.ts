@@ -521,9 +521,11 @@ const ISSUED = (kind: string) => `${kind} issued by the Department, for and on b
 function signed(c: Ctx, x: any, kind: string) {
   if (!x || typeof x !== 'object' || !x.file) no(M.letterFile);
   if (!keysAre(x, ['kind', 'no', 'date', 'at', 'by', 'file', 'note']) || !sameText(c.old, x.kind, kind) || x.note !== '' || x.by !== myName(c)) no(M.notStep);
-  if (!txt(x.no)) no(M.letterNo);
-  boxed(x.no, BOX.ref);
-  if (!isDay(x.date) || x.date > latestToday()) no(M.date);
+  /* Option A: the signed government PDF alone is uploaded; number and date are optional (kept for older records) */
+  if (typeof x.no !== 'string') no(M.notStep);
+  if (x.no) boxed(x.no, BOX.ref);
+  if (typeof x.date !== 'string') no(M.notStep);
+  if (x.date && (!isDay(x.date) || x.date > latestToday())) no(M.date);
   if (!keysAre(x.file, ['name', 'size', 'at', 'k']) || typeof x.file.name !== 'string' || typeof x.file.size !== 'number') no(M.fileMissing);
   fresh(x.file.at); file(c, x.file);
   (c.need.pdf = c.need.pdf || []).push(x.file.k);                /* its content is a PDF, whatever its name says (sync.ts) */

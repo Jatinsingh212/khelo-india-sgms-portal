@@ -271,14 +271,15 @@ const closureDocs = (app: any) => {
    any time zone */
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const alRefs = (al: any) => {
-  const t = Date.parse(String((al || {}).at || '')), out = new Set<string>();
-  /* an uploaded letter: the date written on it */
+  const pre = al && al.no ? `${al.no}, ` : '';
+  const t = Date.parse(String((al && al.file && al.file.at) || (al || {}).at || '')), out = new Set<string>();
+  /* an uploaded letter: the date written on it (or the upload date under Option A PDF-only) */
   const on = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((al || {}).date || ''));
-  if (on) { for (const mon of +on[2] === 9 ? ['Sep', 'Sept'] : [MON[+on[2] - 1]]) out.add(`${al.no}, ${+on[3]} ${mon} ${on[1]}`); return out; }
+  if (on) { for (const mon of +on[2] === 9 ? ['Sep', 'Sept'] : [MON[+on[2] - 1]]) out.add(`${pre}${+on[3]} ${mon} ${on[1]}`); return out; }
   if (!isFinite(t)) return out;
   for (let off = -12; off <= 14; off++) {
     const d = new Date(t + off * 3600_000), m = d.getUTCMonth();
-    for (const mon of m === 8 ? ['Sep', 'Sept'] : [MON[m]]) out.add(`${al.no}, ${d.getUTCDate()} ${mon} ${d.getUTCFullYear()}`);
+    for (const mon of m === 8 ? ['Sep', 'Sept'] : [MON[m]]) out.add(`${pre}${d.getUTCDate()} ${mon} ${d.getUTCFullYear()}`);
   }
   return out;
 };
