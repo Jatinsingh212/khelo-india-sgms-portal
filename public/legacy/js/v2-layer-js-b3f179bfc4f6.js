@@ -3389,7 +3389,6 @@ window.CIPS_GUIDE = {
       return `<tr><th scope="row">${esc(comps()[c].title)}</th><td>${badge(c, true)}</td><td>${esc(inShort(call.opens) || '-')}</td><td>${esc(call.closes ? inShort(call.closes) : 'No closing date')}</td><td><button type="button" class="btn btn--outline btn--sm" data-ca-edit="${esc(c)}" aria-label="Change the call for ${esc(comps()[c].title)}">Change</button></td></tr>`;
     };
     const html = `<h2 class="dash__queue-title" id="v2CallsAdminTitle">Calls for Proposals</h2>
-      <p>Open, schedule, extend or close the call for any Sub-component. Applicants can start an application only while its call is open. Applications already submitted are not affected.</p>
       <div class="table-wrap"><table class="desk-table v2-ca__table"><caption class="sr-only">Calls for Proposals</caption><thead><tr><th scope="col">Sub-component</th><th scope="col">Status</th><th scope="col">Opens</th><th scope="col">Closes</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
       <tbody>${shownSchemes.filter(c => comps()[c]).map(row).join('')}</tbody></table></div>
       ${log.length ? `<details class="v2-ca__log"><summary>Recent changes</summary><ul>${log.map(l => `<li>${esc(new Date(l.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}: ${esc((comps()[l.code] || {}).title || '')}, ${esc(l.what)} by ${esc(l.by)}</li>`).join('')}</ul></details>` : ''}`;
@@ -5983,13 +5982,8 @@ window.CIPS_REV = {"1.2":{"who":["Companies incorporated under the Companies Act
 
   /* ---------- the Department's other tabs get a briefing too ---------- */
   const callsBrief = () => {
-    const box = document.getElementById('v2CallsAdmin'); if (!box || !window.cipsCall) return;
-    const codes = Object.keys(C()).filter(c => !(window.CIPS_REV && window.CIPS_REV[c] && c === '2.4'));
-    const stFn = window.cipsCall.publicState || window.cipsCall.state;
-    const st = codes.map(c => stFn(c)), n = k => st.filter(x => x === k).length;
-    let p = $('.r41-summary', box); if (!p) { const h = $('h2', box); if (!h) return; h.insertAdjacentHTML('afterend', '<p class="r41-summary"></p>'); p = h.nextElementSibling; }
-    const testNote = window.cipsCall.v3Testing ? chip(T('Testing mode: calls accept applications', 'परीक्षण मोड: आवेदन स्वीकार्य'), 'r41-s-amc') : '';
-    p.innerHTML = chip(`${n('open')} ${T('open', 'खुले')}`, n('open') ? 'r41-s-yes' : 'r41-s-no') + (n('upcoming') ? chip(`${n('upcoming')} ${T('opening soon', 'शीघ्र खुलेंगे')}`, 'r41-s-amc') : '') + (n('closed') ? chip(`${n('closed')} ${T('closed', 'बंद')}`, 'r41-s-no') : '') + testNote;
+    const box = document.getElementById('v2CallsAdmin'); if (!box) return;
+    const p = $('.r41-summary', box); if (p) p.remove();
   };
 
   /* heading order (GIGW): "Scheme monitoring" opens the Reports tab, so it is a level-2 heading */

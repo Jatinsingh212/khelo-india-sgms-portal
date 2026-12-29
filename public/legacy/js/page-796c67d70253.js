@@ -1207,7 +1207,7 @@
     document.getElementById('sitemapBody').innerHTML = `
       <div><h2>Main pages</h2><ul>
         ${link('Home', "goHome()")}${link('About the Scheme', "navigateTo('about')")}${link('Apply', "navigateTo('apply')")}
-        ${link('Track Application', "navigateTo('track')")}${link('Scheme Guidelines', "openInfo('guidelines')")}${link('FAQs', "navigateTo('faqs')")}${link('Grievances', "openGrievanceModal()")}
+        ${link('Scheme Guidelines', "openInfo('guidelines')")}${link('FAQs', "navigateTo('faqs')")}${link('Grievances', "openGrievanceModal()")}
       </ul></div>
       <div><h2>Scheme Components</h2><ul>${CODES.map(c => link(COMPONENTS[c].title, `openScheme('${c}')`)).join('')}</ul></div>
       <div><h2>Help and policies</h2><ul>

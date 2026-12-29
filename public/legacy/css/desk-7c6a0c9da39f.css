@@ -132,16 +132,18 @@
   .ks-trk__h { margin: 0 !important; font-size: 19px !important; line-height: 26px !important; font-weight: 700 !important; color: #162f6a !important; }
   .ks-trk__n { display: flex !important; flex-wrap: wrap !important; gap: 2px 16px !important; margin: 4px 0 18px !important; font-size: 15px !important; line-height: 22px !important; font-weight: 600 !important; color: #1a1d21 !important; }
   .ks-trk__n span { font-weight: 400 !important; color: #4d5661 !important; }
-  .ks-tl.ks-tl--three li:nth-child(n) { flex: 1 1 0 !important; padding: 14px 14px 16px !important; text-align: center !important; }
-  .ks-tl--three li::before, .ks-tl--three li::after { top: 32px !important; }
-  .ks-tl--three li::before { right: calc(50% + 26px) !important; }
-  .ks-tl--three li::after { left: calc(50% + 26px) !important; }
-  .ks-tl--three .ks-dot { width: 38px !important; height: 38px !important; margin-bottom: 10px !important; font-size: 16px !important; font-weight: 600 !important; }
-  .ks-tl--three .ks-dot svg { width: 18px !important; height: 18px !important; }
-  .ks-tl--three b { font-size: 16px !important; line-height: 22px !important; }
-  .ks-tl--three .ks-when { margin-top: 2px !important; font-size: 14px !important; line-height: 20px !important; }
+  .ks-tl.ks-tl--three { padding: 4px !important; }
+  .ks-tl.ks-tl--three li:nth-child(n) { flex: 1 1 0 !important; padding: 8px 10px 9px !important; text-align: center !important; }
+  .ks-tl--three li::before, .ks-tl--three li::after { top: 20px !important; }
+  .ks-tl--three li::before { right: calc(50% + 17px) !important; }
+  .ks-tl--three li::after { left: calc(50% + 17px) !important; }
+  .ks-tl--three .ks-dot { width: 24px !important; height: 24px !important; margin-bottom: 5px !important; font-size: 12px !important; font-weight: 600 !important; }
+  .ks-tl--three .ks-dot svg { width: 12px !important; height: 12px !important; }
+  .ks-tl--three b { font-size: 13px !important; line-height: 17px !important; }
+  .ks-tl--three .ks-when { margin-top: 2px !important; font-size: 12px !important; line-height: 16px !important; }
   @media screen and (max-width: 1180px) { .ks-tl li { padding-left: 4px !important; padding-right: 4px !important; } }
-  .ks-way, .ks-way3 { margin: 12px 0 16px !important; }
+  .ks-way { margin: 10px 0 14px !important; }
+  .ks-way3 { margin: 8px 0 12px !important; }
   .ks-nth { display: none !important; font-style: normal !important; font-weight: 400 !important; color: #4d5661 !important; }
   .ks-foot { display: flex !important; flex-wrap: wrap !important; justify-content: space-between !important; align-items: center !important; gap: 8px 16px !important; margin: 0 !important; padding: 10px 16px !important; border: 0 !important; background: none !important; font-size: 13px !important; line-height: 18px !important; color: #4d5661 !important; }
   .ks-foot span { font-size: 13px !important; color: #4d5661 !important; }
@@ -731,10 +733,10 @@
     .ks-tl .ks-dot { grid-column: 1 !important; grid-row: 1 / span 2 !important; margin: 0 !important; }
     .ks-tl b, .ks-tl .ks-when { grid-column: 2 !important; }
     .ks-tl b:last-child { grid-row: 1 / span 2 !important; }
-    .ks-tl.ks-tl--three li:nth-child(n) { grid-template-columns: 38px minmax(0, 1fr) !important; padding: 11px 10px !important; text-align: left !important; }
-    .ks-tl--three li::before, .ks-tl--three li::after { left: 28px !important; }
-    .ks-tl--three li::before { bottom: calc(50% + 21px) !important; right: auto !important; }
-    .ks-tl--three li::after { top: calc(50% + 21px) !important; }
+    .ks-tl.ks-tl--three li:nth-child(n) { grid-template-columns: 24px minmax(0, 1fr) !important; padding: 8px 10px !important; text-align: left !important; }
+    .ks-tl--three li::before, .ks-tl--three li::after { left: 21px !important; }
+    .ks-tl--three li::before { bottom: calc(50% + 15px) !important; right: auto !important; }
+    .ks-tl--three li::after { top: calc(50% + 15px) !important; }
     .ks-tl .is-now { box-shadow: inset 3px 0 0 #e8963a !important; }
     .ks-tl .is-now.is-stop { box-shadow: inset 3px 0 0 #b3261e !important; }
     .ks-way { position: relative !important; }
@@ -838,7 +840,7 @@
     .ks-tl li { padding: 6px 4px 8px !important; }
     .ks-tl li::before, .ks-tl li::after { top: 19px !important; }
     .ks-tl b, .ks-when { font-size: 11px !important; line-height: 15px !important; }
-    .ks-tl--three li::before, .ks-tl--three li::after { top: 32px !important; }
+    .ks-tl--three li::before, .ks-tl--three li::after { top: 20px !important; }
     .ks-tl--three .ks-when { font-size: 11px !important; line-height: 15px !important; }
     .ks-tl li:is(.is-done, .is-now) .ks-dot { background: #fff !important; }      /* readable also where background graphics are not printed */
     .ks-tl .is-done .ks-dot { color: #1b6e2e !important; }
@@ -961,9 +963,9 @@
   .ks-t--all { min-width: 820px !important; }
   .ks-t--all thead th:nth-child(1) { width: 22% !important; }
   .ks-t--all thead th:nth-child(2) { width: 21% !important; }
-  .ks-t--all thead th:nth-child(3) { width: 106px !important; text-align: center !important; padding-right: 6px !important; }
+  .ks-t--all thead th:nth-child(3) { width: 88px !important; text-align: center !important; padding-right: 6px !important; }
   .ks-t--all thead th:nth-child(4) { width: 132px !important; text-align: center !important; padding-right: 6px !important; }
-  .ks-t--all thead th:nth-child(5) { width: 88px !important; text-align: center !important; padding-right: 6px !important; }
+  .ks-t--all thead th:nth-child(5) { width: 118px !important; text-align: center !important; padding-right: 6px !important; }
   .ks-t--all thead th:nth-child(6) { width: 122px !important; }
   .ks-t--all thead th:nth-child(7) { width: 92px !important; }
   .ks-t--all thead th:nth-child(3) .ks-sort, .ks-t--all thead th:nth-child(4) .ks-sort, .ks-t--all thead th:nth-child(5) .ks-sort { justify-content: center !important; }
@@ -988,6 +990,7 @@
   .ks-tick-lbl--reopened { color: #162f6a !important; }
   .ks-tick-lbl--rejected { color: #b3261e !important; }
   .ks-tick-lbl--na { color: #64748b !important; font-weight: 400 !important; }
+  .ks-tick-lbl--upload { color: #005eb8 !important; white-space: normal !important; line-height: 13px !important; }
 
   /* Option A: clean PDF-only upload card for Approval Letter / Sanction Order */
   .r36-act[data-act-for="issue"] .r36-filefield { padding: 14px 16px !important; border: 1.5px dashed #7f97c4 !important; border-radius: 6px !important; background: #f4f7fc !important; }

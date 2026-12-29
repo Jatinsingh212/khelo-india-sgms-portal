@@ -243,7 +243,8 @@
     regs: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M17 11l2 2 4-4"/></svg>',
     scrutiny: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>',
     appraisal: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
-    decision: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>'
+    decision: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>',
+    upload: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>'
   };
   const item = (id, text, n, cur, sub) => {
     const ic = !sub && MENU_IC[id] ? MENU_IC[id] : '';
@@ -345,7 +346,8 @@
     regs: ['Verify Registrations', 'पंजीकरण सत्यापन'],
     scrutiny: ['Application Scrutiny', 'आवेदन जांच'],
     appraisal: ['Recommendations', 'अनुशंसाएं'],
-    decision: ['Decision', 'निर्णय']
+    decision: ['Decision', 'निर्णय'],
+    upload: ['Upload Letter', 'पत्र अपलोड करें']
   };
   const STAGE_OF_PLACE = { scrutiny: 'department_scrutiny', appraisal: 'sec_appraisal', decision: 'amc_review' };
   const WITH = {
@@ -354,6 +356,7 @@
     scrutiny: ['Application Scrutiny', 'आवेदन जांच'],
     appraisal: ['Recommendations', 'अनुशंसाएं'],
     decision: ['Decision', 'निर्णय'],
+    upload: ['Upload Letter', 'पत्र अपलोड करें'],
     approved: ['Approved', 'अनुमोदित'],
     dos: ['Department of Sports (Post-approval)', 'खेल विभाग (अनुमोदन के बाद)'],
     end: ['Completed', 'पूर्ण'],
@@ -373,10 +376,27 @@
   const pageTitle = id => { const p = PLACE[id] || RECORD[id] || WITH[id]; return p ? (p[2] ? T(p[2], p[3]) : T(p[0], p[1])) : id; };
   const pageWord = id => { const p = PLACE[id] || RECORD[id] || WITH[id]; return p ? T(p[0], p[1]) : id; };
   /* with whom / where an application stands */
+  const letterToUpload = a => {
+    if (!a || a.stage !== 'sanctioned') return '';
+    const p = phase(a);
+    if (p && (p.key === 'closed' || p.key === 'lapsed')) return '';
+    const ls = (a.life || {}).letters || [];
+    const missing = ls.find(l => l && !(l.file && l.file.k));
+    if (missing) return bare(missing.kind || letterOf(a));
+    if (p && p.key === 'issue') {
+      const specL = window.v3Life && window.v3Life.letters ? window.v3Life.letters(a)[p.letter || 0] : null;
+      return bare((specL && specL.kind) || letterOf(a));
+    }
+    if (!p && !ls.some(l => l && l.file && l.file.k)) return letterOf(a);
+    return '';
+  };
+  const needsLetterUpload = a => !!letterToUpload(a);
+  const uploadText = kind => (/Sanction/i.test(kind) ? T('Upload Sanction Order', 'स्वीकृति आदेश अपलोड करें') : T('Upload Approval Letter', 'अनुमोदन पत्र अपलोड करें'));
   const placeOf = a => {
     if (a.stage === 'rejected') return 'no';
     if (isOpen(a)) return a.deficiency ? 'app' : a.stage === 'amc_review' ? 'decision' : a.stage === 'sec_appraisal' ? 'appraisal' : 'scrutiny';
     const p = phase(a); if (p && (p.key === 'closed' || p.key === 'lapsed')) return 'end';
+    if (needsLetterUpload(a)) return 'upload';
     return 'dos';
   };
   const DESK = { department: r => (/^sec_/.test(r) ? 'appraisal' : r === 'amc' ? 'decision' : r === 'pma' ? 'verify' : r === 'department' ? 'letters' : '') };
@@ -426,6 +446,7 @@
     scrutiny: { p: 0, q: '', code: '', sort: { k: 'date', d: 'asc' } },
     appraisal: { p: 0, q: '', code: '', sort: { k: 'date', d: 'asc' } },
     decision: { p: 0, q: '', code: '', sort: { k: 'date', d: 'asc' } },
+    upload: { p: 0, q: '', code: '', sort: { k: 'date', d: 'asc' } },
     all: { p: 0, code: '', q: '', k: '', sort: { k: 'date', d: 'desc' } },
     rejected: { p: 0, code: '', q: '', ask: '', err: '', sort: { k: 'date', d: 'desc' } },
     mis: {}, calls: {}, notices: { q: '' }, inc: { q: '' }
@@ -501,8 +522,10 @@
     const mk = (s, lbl) => ({ s, lbl: lbl || '' });
 
     if (a.stage === 'sanctioned') {
-      const decLbl = p.key === 'closed' ? T('Closed', 'पूर्ण') : p.key === 'lapsed' ? T('Lapsed', 'व्यपगत') : letterPdfUp ? T('Approved', 'अनुमोदित') : T('PDF pending', 'पीडीएफ लंबित');
-      return { scr: mk('done', ''), rec: isDir ? mk('na', T('Skipped', 'लागू नहीं')) : mk('done', ''), dec: mk('done', decLbl) };
+      const upKind = letterToUpload(a);
+      const decLbl = p.key === 'closed' ? T('Closed', 'पूर्ण') : p.key === 'lapsed' ? T('Lapsed', 'व्यपगत') : upKind ? uploadText(upKind) : T('Approved', 'अनुमोदित');
+      const decObj = upKind ? { s: 'done', lbl: decLbl, cls: 'upload' } : mk('done', decLbl);
+      return { scr: mk('done', ''), rec: isDir ? mk('na', T('Skipped', 'लागू नहीं')) : mk('done', ''), dec: decObj };
     }
     if (a.stage === 'rejected') {
       if (rejAtScr) return { scr: mk('rejected', T('Rejected', 'अस्वीकृत')), rec: mk('wait', ''), dec: mk('wait', '') };
@@ -525,7 +548,7 @@
   const stageWord = (s, lbl) => lbl || ({ done: T('Done', 'पूर्ण'), active: T('Pending', 'लंबित'), returned: T('Returned', 'लौटाया गया'), reopened: T('Reopened', 'पुनः खोला गया'), rejected: T('Rejected', 'अस्वीकृत'), na: T('Not applicable', 'लागू नहीं'), wait: T('Not reached', 'अभी नहीं') }[s] || '');
   const tickCell = (stObj, colLabel) => {
     const title = stageWord(stObj.s, stObj.lbl);
-    return `<td class="ks-stg" data-l="${esc(colLabel)}"><span class="ks-tick ks-tick--${stObj.s}" title="${esc(title)}" aria-label="${esc(colLabel + ': ' + title)}">${TICK_SVG[stObj.s]}</span>${stObj.lbl ? `<span class="ks-tick-lbl ks-tick-lbl--${stObj.s}">${esc(stObj.lbl)}</span>` : ''}</td>`;
+    return `<td class="ks-stg" data-l="${esc(colLabel)}"><span class="ks-tick ks-tick--${stObj.s}" title="${esc(title)}" aria-label="${esc(colLabel + ': ' + title)}">${TICK_SVG[stObj.s]}</span>${stObj.lbl ? `<span class="ks-tick-lbl ks-tick-lbl--${stObj.cls || stObj.s}">${esc(stObj.lbl)}</span>` : ''}</td>`;
   };
   const stageLegend = () => `<div class="ks-legend" aria-label="${T('Stage ticker legend', 'चरण संकेतक विवरण')}">
     <span><i class="ks-tick ks-tick--done" aria-hidden="true">${TICK_SVG.done}</i>${T('Done', 'पूर्ण')}</span>
@@ -659,22 +682,29 @@
         ${l.length ? table('ks-t--work', T('Work pending with this office, oldest first', 'इस कार्यालय में लंबित कार्य, सबसे पुराना पहले'), [sortHead('home', 'name', H.who()), sortHead('home', 'sub', H.sub()), sortHead('home', 'stage', H.stage()), sortHead('home', 'date', H.wait()), H.act()], cut(l, s.p).map((x, i) => workRow(x, i, s.p))) + pager('home', l.length, s.p) : none(list.length ? T('No pending item matches your search.', 'आपकी खोज से कोई लंबित कार्य मेल नहीं खाता।') : T('Nothing is pending with this office.', 'इस कार्यालय में कुछ लंबित नहीं है।'))}`;
     },
     place: (o, list, k) => {
-      const s = st[k], stage = STAGE_OF_PLACE[k];
-      const all = K.apps().filter(a => a.stage === stage);
+      const s = st[k], isUp = k === 'upload', stage = STAGE_OF_PLACE[k];
+      const all = isUp ? K.apps().filter(needsLetterUpload) : K.apps().filter(a => a.stage === stage);
       const filt = all.filter(a => (!s.code || a.code === s.code) && hit(a, s.q));
       const l = sortApps(filt, s.sort, 'last'); s.p = inRange(l.length, s.p);
-      const word = { scrutiny: ['Applications at Scrutiny', 'जांच स्तर पर आवेदन'], appraisal: ['Applications for Recommendations', 'अनुशंसा हेतु आवेदन'], decision: ['Applications for Decision', 'निर्णय हेतु आवेदन'] }[k];
+      const word = { scrutiny: ['Applications at Scrutiny', 'जांच स्तर पर आवेदन'], appraisal: ['Applications for Recommendations', 'अनुशंसा हेतु आवेदन'], decision: ['Applications for Decision', 'निर्णय हेतु आवेदन'], upload: ['Letters & Sanction Orders to Upload', 'अपलोड हेतु अनुमोदन पत्र और स्वीकृति आदेश'] }[k];
       const agenda = k === 'decision' && all.some(a => !a.deficiency);
       return `${head([['home', T('Dashboard', 'डैशबोर्ड')]], pageTitle(k), pageWord(k), agenda ? link('agenda', T('Agenda of the meeting', 'बैठक की कार्यसूची')) : '')}
         <div class="ks-filter ks-filter--two">${subFilter('ksCode-' + k, s.code)}${search('ksQ-' + k, s.q)}</div>
         ${h2(T(word[0], word[1]), l.length)}
-        ${l.length ? table('ks-t--work', pageTitle(k), [sortHead(k, 'name', H.who()), sortHead(k, 'sub', H.sub()), sortHead(k, 'stage', H.stage()), sortHead(k, 'date', T('Since', 'कब से')), H.act()], cut(l, s.p).map(a => { const m = list.filter(x => x.a && x.a.id === a.id), x = m[0]; return `<tr>${whoCell(a)}${subCell(a, amountOf(a))}${stepCell(x || restStep(a))}${dayCell(lastAt(a), waited(lastAt(a)), T('Since', 'कब से'))}<td>${x ? openBtn(a, x.btn, false, x.desk) : openBtn(a, T('View', 'देखें'))}</td></tr>`; })) + pager(k, l.length, s.p) : none(all.length ? T('No application matches your search.', 'आपकी खोज से कोई आवेदन मेल नहीं खाता।') : T('No application is here at present.', 'इस समय यहां कोई आवेदन नहीं है।'))}`;
+        ${l.length ? table('ks-t--work', pageTitle(k), [sortHead(k, 'name', H.who()), sortHead(k, 'sub', H.sub()), sortHead(k, 'stage', H.stage()), sortHead(k, 'date', T('Since', 'कब से')), H.act()], cut(l, s.p).map(a => {
+          if (isUp) {
+            const kind = letterToUpload(a), lbl = uploadText(kind);
+            return `<tr>${whoCell(a)}${subCell(a, amountOf(a))}<td>${esc(inHi(bare(kind)))}<span class="ks-sm">${T('To be uploaded', 'अपलोड होना है')}</span></td>${dayCell(lastAt(a), waited(lastAt(a)), T('Since', 'कब से'))}<td><button type="button" class="ks-btn ks-btn--solid" data-ksopen="${esc(a.id)}" data-ksdesk="letters" data-ksact="1" data-kssec="letters">${esc(lbl)}<span class="v3-sr"> ${esc(refOf(a.id))}</span></button></td></tr>`;
+          }
+          const m = list.filter(x => x.a && x.a.id === a.id), x = m[0];
+          return `<tr>${whoCell(a)}${subCell(a, amountOf(a))}${stepCell(x || restStep(a))}${dayCell(lastAt(a), waited(lastAt(a)), T('Since', 'कब से'))}<td>${x ? openBtn(a, x.btn, false, x.desk) : openBtn(a, T('View', 'देखें'))}</td></tr>`;
+        })) + pager(k, l.length, s.p) : none(all.length ? T('No application matches your search.', 'आपकी खोज से कोई आवेदन मेल नहीं खाता।') : T('No application is here at present.', 'इस समय यहां कोई आवेदन नहीं है।'))}`;
     },
     all: () => {
       const s = st.all, every = K.apps(), l = allList(); s.p = inRange(l.length, s.p);
-      const lScr = T('App Scrutiny', 'आवेदन जांच'), lRec = T('Recommendations', 'अनुशंसाएं'), lDec = T('Decision', 'निर्णय');
+      const lScr = T('Scrutiny', 'जांच'), lRec = T('Recommendations', 'अनुशंसाएं'), lDec = T('Decision', 'निर्णय');
       return `${head([['home', T('Dashboard', 'डैशबोर्ड')]], pageTitle('all'), '', every.length ? link('csv', T('Download (CSV)', 'डाउनलोड (CSV)')) + link('print', T('Print', 'प्रिंट')) : '')}
-        <div class="ks-filter">${field('ksPlace', T('Status', 'स्थिति'), `<select id="ksPlace"><option value="">${T('All', 'सभी')}</option>${['open', 'app', 'scrutiny', 'appraisal', 'decision', 'approved', 'dos', 'end', 'no'].map(k => `<option value="${k}"${k === s.k ? ' selected' : ''}>${T(WITH[k][0], WITH[k][1])}</option>`).join('')}</select>`)}${field('ksCode', H.sub(), `<select id="ksCode">${codeOpts(s.code)}</select>`)}${search('ksQ', s.q)}</div>
+        <div class="ks-filter">${field('ksPlace', T('Status', 'स्थिति'), `<select id="ksPlace"><option value="">${T('All', 'सभी')}</option>${['open', 'app', 'scrutiny', 'appraisal', 'decision', 'upload', 'approved', 'dos', 'end', 'no'].map(k => `<option value="${k}"${k === s.k ? ' selected' : ''}>${T(WITH[k][0], WITH[k][1])}</option>`).join('')}</select>`)}${field('ksCode', H.sub(), `<select id="ksCode">${codeOpts(s.code)}</select>`)}${search('ksQ', s.q)}</div>
         <div class="ks-h2row">${h2(T('Applications', 'आवेदन'), l.length)}${l.length ? stageLegend() : ''}</div>
         ${l.length ? `<div class="ks-box ks-box--all"><table class="ks-t ks-t--all"><caption class="v3-sr">${pageTitle('all')}</caption><thead><tr>${[sortHead('all', 'name', H.who()), sortHead('all', 'sub', H.sub()), sortHead('all', 'scr', lScr), sortHead('all', 'rec', lRec), sortHead('all', 'dec', lDec), sortHead('all', 'date', T('Submitted on', 'जमा करने की तिथि')), H.act()].map(renderHeadCell).join('')}</tr></thead><tbody>${
           cut(l, s.p).map(a => { const f = stageFlowOf(a); return `<tr>${whoCell(a)}${subCell(a, amountOf(a))}${tickCell(f.scr, lScr)}${tickCell(f.rec, lRec)}${tickCell(f.dec, lDec)}${dayCell(a.submittedAt, '', T('Submitted on', 'जमा करने की तिथि'))}<td>${openBtn(a, T('View', 'देखें'))}</td></tr>`; }).join('')
@@ -748,7 +778,8 @@
       regs,
       scrutiny: apps.filter(a => a.stage === 'department_scrutiny').length,
       appraisal: apps.filter(a => a.stage === 'sec_appraisal').length,
-      decision: apps.filter(a => a.stage === 'amc_review').length
+      decision: apps.filter(a => a.stage === 'amc_review').length,
+      upload: apps.filter(needsLetterUpload).length
     };
     const rejCount = apps.filter(a => a.stage === 'rejected').length;
     if (v.dataset.ks !== page) v.dataset.ks = page;
@@ -1161,7 +1192,7 @@
   const csv = () => {
     const l = allList(), n = l.length, ymd = d => (time(d) ? new Date(time(d) + 5.5 * 36e5).toISOString().slice(0, 10) : '');       /* the day in India */
     const cell = v => { const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); return `"${(/^[=+@-]./.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };     /* a name that begins like a formula stays a name in Excel */
-    const head = [T('Reference number', 'संदर्भ संख्या'), T('Sub-component', 'उप-घटक'), T('Entity', 'संस्था'), T('Applicant', 'आवेदक'), T('Submitted', 'जमा किया गया'), T('App Scrutiny', 'आवेदन जांच'), T('Recommendations', 'अनुशंसाएं'), T('Decision', 'निर्णय'), T('Stage', 'चरण'), T('Status', 'स्थिति'), T('Days since last action', 'अंतिम कार्रवाई से दिन'), T('Resubmissions used', 'प्रयुक्त पुनः-प्रस्तुतियां'), T('Recommended / sanctioned assistance', 'अनुशंसित / स्वीकृत सहायता')];
+    const head = [T('Reference number', 'संदर्भ संख्या'), T('Sub-component', 'उप-घटक'), T('Entity', 'संस्था'), T('Applicant', 'आवेदक'), T('Submitted', 'जमा किया गया'), T('Scrutiny', 'जांच'), T('Recommendations', 'अनुशंसाएं'), T('Decision', 'निर्णय'), T('Stage', 'चरण'), T('Status', 'स्थिति'), T('Days since last action', 'अंतिम कार्रवाई से दिन'), T('Resubmissions used', 'प्रयुक्त पुनः-प्रस्तुतियां'), T('Recommended / sanctioned assistance', 'अनुशंसित / स्वीकृत सहायता')];
     const rows = l.map(a => { const r = restStep(a), k = placeOf(a), f = stageFlowOf(a); return [refOf(a.id), K.title(a.code), a.entityName, a.applicantName, ymd(a.submittedAt), stageWord(f.scr.s, f.scr.lbl), stageWord(f.rec.s, f.rec.lbl), stageWord(f.dec.s, f.dec.lbl), r.n, T(WITH[k][0], WITH[k][1]), daysFrom(lastAt(a)), a.resubmitCount || 0, a.assist != null ? amountOf(a) : '']; });
     const url = URL.createObjectURL(new Blob(['\ufeff' + [head].concat(rows).map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a');
     a.href = url; a.download = `khelo-india-applications-${ymd(Date.now())}.csv`; document.body.appendChild(a); a.click();
@@ -1260,14 +1291,14 @@
     if (i === 'ksPlace') { st.all.k = e.target.value; st.all.p = 0; draw(); }
     else if (i === 'ksCode') { st.all.code = e.target.value; st.all.p = 0; draw(); }
     else if (i === 'ksCodeRej') { st.rejected.code = e.target.value; st.rejected.p = 0; draw(); }
-    else if (/^ksCode-(home|scrutiny|appraisal|decision)$/.test(i)) { const k = i.slice(7); st[k].code = e.target.value; st[k].p = 0; draw(); }
+    else if (/^ksCode-(home|scrutiny|appraisal|decision|upload)$/.test(i)) { const k = i.slice(7); st[k].code = e.target.value; st[k].p = 0; draw(); }
   });
   document.addEventListener('input', e => {
     const id = e.target.id;
     if (id === 'ksNTitle') { nt.title = e.target.value; return; }
     const oldMap = { 'ksQ-regs': 'regs', 'ksQ-inc': 'inc' };
     if (oldMap[id]) { st[oldMap[id]].q = e.target.value; applyOldSearch(); return; }
-    const map = { ksQ: 'all', 'ksQ-home': 'home', 'ksQ-scrutiny': 'scrutiny', 'ksQ-appraisal': 'appraisal', 'ksQ-decision': 'decision', 'ksQ-rejected': 'rejected', 'ksQ-notices': 'notices' };
+    const map = { ksQ: 'all', 'ksQ-home': 'home', 'ksQ-scrutiny': 'scrutiny', 'ksQ-appraisal': 'appraisal', 'ksQ-decision': 'decision', 'ksQ-upload': 'upload', 'ksQ-rejected': 'rejected', 'ksQ-notices': 'notices' };
     const k = map[id]; if (!k) return;
     st[k].q = e.target.value; if ('p' in st[k]) st[k].p = 0; draw();
   });
@@ -1302,6 +1333,23 @@
     if (sl) { const f = function () { ['trackResult', 'appDetailModal', 'view-dashboard'].forEach(i => dotsBack(el(i))); return sl.apply(this, arguments); }; Object.assign(f, sl); window.setLang = f; }
     const oa = window.openAppDetail;
     if (oa) { const f = function (id) { before(id); return oa.apply(this, arguments); }; Object.assign(f, oa); window.openAppDetail = f; }
+    /* Track Application removed: redirect any old track route or call cleanly to My Applications / Dashboard / Home */
+    const ntOrig = window.navigateTo;
+    if (ntOrig) {
+      window.navigateTo = function (view) {
+        if (view === 'track') {
+          const s = sess();
+          return ntOrig.call(this, s ? (s.role ? 'dashboard' : 'myapps') : 'home');
+        }
+        return ntOrig.apply(this, arguments);
+      };
+    }
+    if (typeof window.goTrack === 'function') {
+      window.goTrack = function () {
+        const s = sess();
+        return window.navigateTo(s ? (s.role ? 'dashboard' : 'myapps') : 'home');
+      };
+    }
     window.addEventListener('focus', news); document.addEventListener('visibilitychange', () => { if (!document.hidden) news(); });
     watch(el('trackResult')); watch($('#appDetailModal .modal__box')); watch(el('view-dashboard'));
     const m = CASE(); if (m) new MutationObserver(turned).observe(m, { attributes: true, attributeFilter: ['class', 'data-app'] });

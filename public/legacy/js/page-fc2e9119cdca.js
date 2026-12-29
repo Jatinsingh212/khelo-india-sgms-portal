@@ -430,7 +430,7 @@
     q = (window.cipsIdOf || (x => String(x).trim()))(q.trim()).toLowerCase();
     const items = [];
     const m = q.match(/^(?:kism|cips)-\d\.\d-\d{1,4}$/i);
-    if (m && session && !session.role) { const id = q.toUpperCase(); items.push({ group: 'Track', label: `Track ${id}`, sub: 'See the stage and updates', icon: 'ID', run: () => goTrack(id) }); }
+    if (m && session && !session.role) { const id = q.toUpperCase(); items.push({ group: 'My Applications', label: `Open ${id}`, sub: 'View stage and updates in My Applications', icon: 'ID', run: () => navigateTo('myapps') }); }
     CODES.forEach(c => {
       const comp = COMPONENTS[c];
       /* no number, and the short text of the Sub-components page (the owner, 22 December 2026) */
@@ -581,7 +581,7 @@
       <div class="receipt__next"><strong>What happens next:</strong> your application is now under review. You can follow it under My Applications; keep this ID to track it.</div>
       <div class="receipt__actions">
         <button class="btn btn--solid" onclick="printReceipt()">Print acknowledgement</button>
-        <button class="btn btn--outline" onclick="closeReceipt(); goTrack('${esc(app.id)}')">Track this application</button>
+        <button class="btn btn--outline" onclick="closeReceipt(); navigateTo('myapps')">Open My Applications</button>
         <button class="btn btn--outline" onclick="closeReceipt()">Close</button>
       </div>`;
     document.getElementById('receiptModal').classList.add('open');

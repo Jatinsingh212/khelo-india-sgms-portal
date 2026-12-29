@@ -2429,7 +2429,6 @@ try {
         <ul class="v3-dd__menu" id="v3InfoMenu" hidden>${infoLinks()}</ul>
       </li>
       ${item('apply', 'apply', 'Apply', 'आवेदन करें')}
-      ${item('track', 'track', 'Track Application', 'आवेदन ट्रैक करें')}
       ${item('faqs', 'faqs', 'FAQs', 'सामान्य प्रश्न')}
       ${item('contact', 'contact', 'Contact Us', 'संपर्क करें')}
       ${item('myapps', 'myapps', 'My Applications', 'मेरे आवेदन', ' hidden')}
@@ -2719,8 +2718,8 @@ try {
           'अपनी ज़रूरत का उप-घटक चुनें, उसका पृष्ठ और दिशानिर्देश पढ़ें, और उसके प्रपत्र डाउनलोड करें।']],
         [['Apply', 'आवेदन'], ['Fill in and sign the forms, upload them with your documents, and submit. You get a reference number.',
           'प्रपत्र भरें और हस्ताक्षर करें, उन्हें अपने दस्तावेज़ों के साथ अपलोड करें, और जमा करें। आपको एक संदर्भ संख्या मिलती है।']],
-        [['Follow it', 'स्थिति देखें'], ['See where your application stands at any time, under My Applications or Track Application.',
-          'मेरे आवेदन या आवेदन ट्रैक करें में कभी भी अपने आवेदन की स्थिति देखें।']],
+        [['Follow it', 'स्थिति देखें'], ['See where your application stands at any time, under My Applications.',
+          'मेरे आवेदन में कभी भी अपने आवेदन की स्थिति देखें।']],
         [['Correct it, if asked', 'सुधार, यदि कहा जाए'], ['If something is missing or unclear, you are told what to correct. Correct it and submit again.',
           'कुछ कम या अस्पष्ट हो तो आपको बताया जाता है कि क्या ठीक करना है। उसे ठीक करके दोबारा जमा करें।']],
         [['Decision', 'निर्णय'], ['The decision is shown on this portal. If the application is approved, the Department issues an Approval Letter or a Sanction Order.',
@@ -8156,7 +8155,7 @@ try {
     calls: ["openInfo('timeline')", K.INFO.find(x => x.slug === 'timeline').en, K.INFO.find(x => x.slug === 'timeline').hi],
     process: ["openInfo('process')", 'Registration and Application Process', 'पंजीकरण और आवेदन प्रक्रिया'],
     notices: ["openInfo('notices')", K.INFO.find(x => x.slug === 'notices').en, K.INFO.find(x => x.slug === 'notices').hi],
-    track: ["navigateTo('track')", 'Track Application', 'आवेदन ट्रैक करें'],
+    track: ["navigateTo('myapps')", 'My Applications', 'मेरे आवेदन'],
     mine: ["navigateTo('myapps')", 'My Applications', 'मेरे आवेदन'],
     contact: ["navigateTo('contact')", 'Contact Us', 'संपर्क करें']
   };
@@ -8238,14 +8237,14 @@ try {
     ] },
     { h: ['After you apply', 'आवेदन के बाद'], q: [
       ['How do I know where my application stands?', 'मुझे कैसे पता चलेगा कि मेरा आवेदन कहां है?',
-        `Sign in and open ${e('track')}. It shows three steps with their dates: Application Submitted, Application Under Process, and Application Approved or Rejected. ${e('mine')} shows the same three steps and tells you if you have to do something.`,
-        `साइन इन करके ${h('track')} खोलें। वहां तिथियों के साथ तीन चरण दिखते हैं: आवेदन जमा किया गया, आवेदन प्रक्रिया में, और आवेदन अनुमोदित या अस्वीकृत। ${h('mine')} में यही तीन चरण दिखते हैं, और यह भी कि आपको कुछ करना है या नहीं।`],
+        `Sign in and open ${e('mine')}. It shows three steps with their dates: Application Submitted, Application Under Process, and Application Approved or Rejected, and tells you if you have to do something.`,
+        `साइन इन करके ${h('mine')} खोलें। वहां तिथियों के साथ तीन चरण दिखते हैं: आवेदन जमा किया गया, आवेदन प्रक्रिया में, और आवेदन अनुमोदित या अस्वीकृत, और यह भी कि आपको कुछ करना है या नहीं।`],
       ['What if something is missing in my application?', 'यदि मेरे आवेदन में कुछ कमी हो तो?',
         `It comes back to you with a note on what to correct. Choose <strong>Respond</strong> in ${e('mine')}, replace only what was asked for and submit it again. You can do this up to two times.`,
         `वह इस टिप्पणी के साथ आपके पास लौट आता है कि क्या सुधारना है। ${h('mine')} में <strong>उत्तर दें</strong> चुनें, केवल वही बदलें जो मांगा गया हो, और दोबारा जमा करें। ऐसा अधिकतम दो बार किया जा सकता है।`],
       ['How will I know the decision?', 'मुझे निर्णय कैसे पता चलेगा?',
-        `It is shown in Track Application and in My Applications. An application is shown as approved once its Approval Letter or Sanction Order has been uploaded; open it in My Applications to read the letter as a PDF. If it is not approved, the reason is shown there.`,
-        `निर्णय आवेदन ट्रैक करें और मेरे आवेदन में दिखता है। अनुमोदन पत्र या स्वीकृति आदेश अपलोड होने पर ही आवेदन अनुमोदित दिखता है; मेरे आवेदन में उसे खोलकर पत्र पीडीएफ में पढ़ें। अनुमोदित न होने पर उसका कारण वहां दिखता है।`],
+        `It is shown in My Applications. An application is shown as approved once its Approval Letter or Sanction Order has been uploaded; open it in My Applications to read the letter as a PDF. If it is not approved, the reason is shown there.`,
+        `निर्णय मेरे आवेदन में दिखता है। अनुमोदन पत्र या स्वीकृति आदेश अपलोड होने पर ही आवेदन अनुमोदित दिखता है; मेरे आवेदन में उसे खोलकर पत्र पीडीएफ में पढ़ें। अनुमोदित न होने पर उसका कारण वहां दिखता है।`],
       ['What are the Approval Letter and the Sanction Order?', 'अनुमोदन पत्र और स्वीकृति आदेश क्या हैं?',
         `The Approval Letter tells you that your proposal has been approved, and on what conditions. The Sanction Order sanctions the financial assistance and sets its conditions. Which of them you receive depends on the Sub-component.`,
         `अनुमोदन पत्र बताता है कि आपका प्रस्ताव अनुमोदित हो गया है और किन शर्तों पर। स्वीकृति आदेश वित्तीय सहायता स्वीकृत करता है और उसकी शर्तें तय करता है। इनमें से कौन-सा मिलेगा, यह उप-घटक पर निर्भर करता है।`]
@@ -8299,8 +8298,8 @@ try {
       T('Download the Application Form and Annexures from the page of the Sub-component, fill them in and sign them. Then choose Apply, pick the Sub-component, upload the filled forms with any other supporting documents (each a PDF of up to 10 MB), accept the declaration and submit. The portal gives the application a reference number.',
         'उप-घटक के पृष्ठ से आवेदन प्रपत्र और अनुलग्नक डाउनलोड करें, उन्हें भरें और उन पर हस्ताक्षर करें। फिर आवेदन करें चुनें, उप-घटक चुनें, भरे हुए प्रपत्र अन्य सहायक दस्तावेज़ों के साथ अपलोड करें (हर एक 10 MB तक की पीडीएफ), घोषणा स्वीकार करें और जमा करें। पोर्टल आवेदन को एक संदर्भ संख्या देता है।')],
     ['help-step-4', T('4. Track and respond', '4. स्थिति देखें और जवाब दें'),
-      T(`Open ${link("navigateTo('myapps')", 'My Applications')}, or use ${link("navigateTo('track')", 'Track Application')} with the reference number. Both show three steps with their dates: Application Submitted, Application Under Process, and Application Approved or Rejected. If deficiencies are communicated to you, correct them and resubmit from My Applications, replacing only the documents that were asked for.`,
-        `${link("navigateTo('myapps')", 'मेरे आवेदन')} खोलें, या संदर्भ संख्या से ${link("navigateTo('track')", 'आवेदन ट्रैक करें')} का उपयोग करें। दोनों में तिथियों के साथ तीन चरण दिखते हैं: आवेदन जमा किया गया, आवेदन प्रक्रिया में, और आवेदन अनुमोदित या अस्वीकृत। यदि आपको कमियां सूचित की जाती हैं, तो उन्हें सुधारें और मेरे आवेदन से दोबारा जमा करें; केवल वही दस्तावेज़ बदलें जो मांगे गए हैं।`)],
+      T(`Open ${link("navigateTo('myapps')", 'My Applications')}. It shows three steps with their dates: Application Submitted, Application Under Process, and Application Approved or Rejected. If deficiencies are communicated to you, correct them and resubmit from My Applications, replacing only the documents that were asked for.`,
+        `${link("navigateTo('myapps')", 'मेरे आवेदन')} खोलें। वहां तिथियों के साथ तीन चरण दिखते हैं: आवेदन जमा किया गया, आवेदन प्रक्रिया में, और आवेदन अनुमोदित या अस्वीकृत। यदि आपको कमियां सूचित की जाती हैं, तो उन्हें सुधारें और मेरे आवेदन से दोबारा जमा करें; केवल वही दस्तावेज़ बदलें जो मांगे गए हैं।`)],
     ['help-s5', T('Accessibility options', 'सुगम्यता विकल्प'),
       T(`Use <strong>A-</strong>, <strong>A</strong> and <strong>A+</strong> in the top bar to change the text size, and the language menu to switch between English and Hindi. The whole portal can be used with a keyboard: press Tab to move and Enter to select. See the ${link("navigateTo('accessibility')", 'Accessibility Statement')}.`,
         `टेक्स्ट का आकार बदलने के लिए ऊपर की पट्टी में <strong>A-</strong>, <strong>A</strong> और <strong>A+</strong> का, और अंग्रेज़ी तथा हिंदी के बीच बदलने के लिए भाषा मेनू का उपयोग करें। पूरा पोर्टल कीबोर्ड से चलाया जा सकता है: आगे जाने के लिए Tab और चुनने के लिए Enter दबाएं। ${link("navigateTo('accessibility')", 'सुगम्यता विवरण')} देखें।`)],
