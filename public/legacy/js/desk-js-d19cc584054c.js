@@ -232,7 +232,24 @@
   };
   const clear = v => { if (v && v.classList.contains('ks-on')) { v.classList.remove('ks-on'); v.removeAttribute('data-ks'); $$(':scope > .ks-side, :scope > .ks-work', v).forEach(x => x.remove()); } };
   let fold = false;                                              /* the menu on a phone: one line until it is opened */
-  const item = (id, text, n, cur, sub) => `<li><button type="button" class="ks-item${sub ? ' ks-item--sub' : ''}" id="ksM-${id}" data-ksgo="${id}"${cur === id ? ' aria-current="page"' : ''}><span>${text}</span>${n == null ? '' : `<span class="ks-n">${n}</span>`}</button></li>`;
+  const MENU_IC = {
+    home: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>',
+    all: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>',
+    rejected: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>',
+    mis: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/></svg>',
+    calls: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
+    notices: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
+    inc: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>',
+    regs: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M17 11l2 2 4-4"/></svg>',
+    scrutiny: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>',
+    appraisal: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    decision: '<svg class="ks-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>'
+  };
+  const item = (id, text, n, cur, sub) => {
+    const ic = !sub && MENU_IC[id] ? MENU_IC[id] : '';
+    const numCls = n == null ? '' : Number(n) === 0 ? ' ks-n--zero' : id === 'home' ? ' ks-n--hero' : id === 'rejected' ? ' ks-n--rej' : ' ks-n--active';
+    return `<li><button type="button" class="ks-item${sub ? ' ks-item--sub' : ''}" id="ksM-${id}" data-ksgo="${id}"${cur === id ? ' aria-current="page"' : ''}><span class="ks-item__l">${ic}<span class="ks-item__t">${text}</span></span>${n == null ? '' : `<span class="ks-n${numCls}">${n}</span>`}</button></li>`;
+  };
   const menu = (nav, label, html) => {
     nav.setAttribute('aria-label', label);
     put(nav, `<button type="button" class="ks-fold" id="ksFold" aria-expanded="${fold}" aria-controls="ksList">${T('In this section', 'इस अनुभाग में')} ${ARROW}</button><div class="ks-list${fold ? ' is-open' : ''}" id="ksList">${html}</div>`);
@@ -735,9 +752,9 @@
     };
     const rejCount = apps.filter(a => a.stage === 'rejected').length;
     if (v.dataset.ks !== page) v.dataset.ks = page;
-    menu(nav, T('Menu of the Dashboard', 'डैशबोर्ड का मेनू'), `<ul>${item('home', T('Dashboard', 'डैशबोर्ड'), list.length || null, page)}</ul>
-      <h2 class="ks-mh">${T('Records', 'अभिलेख')}</h2><ul>${recs.map(k => item(k, pageWord(k), k === 'rejected' && rejCount ? rejCount : null, page)).join('')}</ul>
-      <h2 class="ks-mh">${T('Where the applications are', 'आवेदन किसके पास हैं')}</h2><ul class="ks-places">${Object.keys(PLACE).map(k => item(k, pageWord(k), at[k] || 0, page)).join('')}</ul>`);
+    menu(nav, T('Menu of the Dashboard', 'डैशबोर्ड का मेनू'), `<ul class="ks-topgrp">${item('home', T('Dashboard', 'डैशबोर्ड'), list.length || null, page)}</ul>
+      <h2 class="ks-mh ks-mh--rec">${T('Records', 'अभिलेख')}</h2><ul class="ks-recs">${recs.map(k => item(k, pageWord(k), k === 'rejected' && rejCount ? rejCount : null, page)).join('')}</ul>
+      <h2 class="ks-mh ks-mh--stg">${T('Where the applications are', 'आवेदन किसके पास हैं')}</h2><ul class="ks-places">${Object.keys(PLACE).map(k => item(k, pageWord(k), at[k] || 0, page)).join('')}</ul>`);
     if (OLD[page]) {
       if (OLD[page].tab && window.cipsDashTab) { const p = el('r39P-' + OLD[page].tab); if (p && p.hidden) window.cipsDashTab(OLD[page].tab); }
       if (page === 'calls') {
