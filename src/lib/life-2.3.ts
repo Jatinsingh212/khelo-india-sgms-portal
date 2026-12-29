@@ -88,7 +88,7 @@ function loaded(sp: any) {
     c.para = '30.1 to 30.3';
     c.form = '';
     c.window = 'First on the Grant Agreement, second on Milestone 1, final on completion. The second and final are appraised by the AMC.';
-    c.computation = 'Each instalment is its share of the sanctioned grant (40%, 40% and 20%). Of every instalment 10% is for the Incubator and 90% for the start-up. The AMC may revise the pattern for a project.';
+    c.computation = 'Each instalment is its share of the sanctioned grant (30%, 30% and 40%). Of every instalment 10% is for the Incubator and 90% for the start-up. The AMC may revise the pattern for a project.';
     c.verification = ['Department', 'AMC'];
     c.limits = '';
     c.deadlines = {
@@ -99,12 +99,12 @@ function loaded(sp: any) {
     c.release = 'Through PFMS only to the designated project account of the Incubator, which keeps a separate account for each start-up and passes the funds on under the Incubator-Start-up Agreement.';
     const D = (name: string) => ({ name });
     c.instalments = [
-      { label: 'First', share: 40, para: '30.1', condition: 'Grant Agreement executed and a dedicated project bank account opened.',
+      { label: 'First', share: 30, para: '30.1', condition: 'Grant Agreement executed and a dedicated project bank account opened.',
         documents: [D('Copy of the executed Grant Agreement'), D('Copy of the executed Incubator-Start-up Agreement'), D('Proof of the designated project account'),
           D('Agreements with key facility providers or suppliers, if any'), D('Due-diligence documents sought by the Department, if any')] },
-      { label: 'Second', share: 40, para: '30.1', condition: 'Milestone 1 achieved and verified, and the Utilisation Certificate for the first instalment.',
+      { label: 'Second', share: 30, para: '30.1', condition: 'Milestone 1 achieved and verified, and the Utilisation Certificate for the first instalment.',
         documents: [D('Proof of achievement of Milestone 1'), D('Utilisation Certificate for the first instalment (GFR format)')] },
-      { label: 'Final', share: 20, para: '30.1', condition: 'Completion report accepted and the final audited Utilisation Certificate; paid as reimbursement.',
+      { label: 'Final', share: 40, para: '30.1', condition: 'Completion report accepted and the final audited Utilisation Certificate; paid as reimbursement.',
         documents: [D('Project completion report, with feedback from industry or market experts or investors'),
           D('Statement of expenditure for the whole project, audited by a Chartered Accountant'), D('Final Utilisation Certificate (GFR format)')] }
     ];

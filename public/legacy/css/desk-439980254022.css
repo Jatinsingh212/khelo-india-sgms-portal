@@ -87,9 +87,6 @@
   .ks-t--done thead th:nth-child(1) { width: 118px !important; }
   .ks-t--done thead th:nth-child(2) { width: 32% !important; }
   .ks-t--done thead th:nth-child(4) { width: 152px !important; }
-  .ks-t--marks thead th:nth-child(1) { width: 64px !important; }
-  .ks-t--marks thead th:nth-child(3) { width: 25% !important; }
-  .ks-t--marks thead th:nth-child(4) { width: 152px !important; }
   :is(.ks-t--work, .ks-t--done, .ks-t--marks) tbody td:last-child { padding: 13px 16px 0 0 !important; }
   :is(.ks-t--work, .ks-t--done, .ks-t--marks) td .ks-btn { width: 136px !important; padding-left: 2px !important; padding-right: 2px !important; }
   .ks-t .ks-group th { padding-top: 9px !important; padding-bottom: 7px !important; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: #162f6a !important; }
@@ -907,4 +904,49 @@
     html[lang="hi"] .govbar__left > span[lang="hi"] { display: inline !important; }
     html[lang="hi"] .govbar__left > span[lang="en"] { display: none !important; }
   }
+
+  /* ---------- 10. Antigravity testing overrides (SS1-SS4) ---------- */
+  .remark-chips, .v3-cw-reasonwrap { display: none !important; }
+  .ks-reopened { display: inline-block !important; margin: 4px auto 2px !important; padding: 1px 10px !important; border-radius: 999px !important; background: #dfeaf7 !important; border: 1px solid #9ab6e0 !important; font-size: 12px !important; line-height: 18px !important; font-weight: 700 !important; color: #162f6a !important; }
+  .ks-filter--two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) !important; }
+  .ks-field select { display: flex !important; align-items: center !important; height: 36px !important; line-height: 20px !important; padding: 6px 34px 6px 10px !important; white-space: nowrap !important; overflow: hidden !important; appearance: none !important; -webkit-appearance: none !important; background-repeat: no-repeat !important; background-position: right 8px center !important; background-size: 16px 16px !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23162f6a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; }
+  .ks-field select::picker-icon { display: none !important; }
+  .ks-t--rej thead th:nth-child(1) { width: 23% !important; }
+  .ks-t--rej thead th:nth-child(2) { width: 21% !important; }
+  .ks-t--rej thead th:nth-child(3) { width: auto !important; }
+  .ks-t--rej thead th:nth-child(4) { width: 112px !important; }
+  .ks-t--rej thead th:nth-child(5) { width: 168px !important; }
+  .ks-rej-acts { display: flex !important; flex-direction: column !important; gap: 6px !important; padding-top: 10px !important; padding-bottom: 10px !important; }
+  .ks-rej-acts .ks-btn { width: 136px !important; }
+  .ks-reopen-row > td { background: #f8fafd !important; padding: 12px 16px !important; }
+  .ks-reopen-box { display: grid !important; gap: 8px !important; max-width: 680px !important; }
+  .ks-reopen-box label, .ks-reopen-case label { display: block !important; font-size: 13px !important; line-height: 18px !important; font-weight: 600 !important; color: #162f6a !important; }
+  .ks-reopen-box textarea, .ks-reopen-case textarea { width: 100% !important; min-height: 64px !important; padding: 8px 10px !important; border: 1px solid #8592a6 !important; border-radius: 4px !important; font-family: inherit !important; font-size: 14px !important; line-height: 20px !important; color: #1a1d21 !important; background: #fff !important; }
+  .ks-reopen-btns { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+  .ks-reopen-case { display: grid !important; gap: 8px !important; margin-top: 12px !important; padding-top: 12px !important; border-top: 1px solid #d9e0eb !important; }
+  .ks-reopen-case .ks-btn { justify-self: start !important; }
+  .v3-fl-limitwarn { margin: 0 0 10px !important; padding: 8px 10px !important; border: 1px solid #e0b36a !important; border-radius: 4px !important; background: #fdf6ea !important; font-size: 13px !important; line-height: 18px !important; color: #7a4100 !important; }
+  .ks-t--work.ks-t--rej tbody td:last-child { padding: 10px 16px 10px 0 !important; }
+  .ks-t--rej td .ks-btn { width: 136px !important; }
+  .view.ks-on:is([data-ks="regs"], [data-ks="calls"], [data-ks="inc"]) .ks-filter { margin-bottom: 12px !important; }
+  .view.ks-on:is([data-ks="regs"], [data-ks="calls"], [data-ks="inc"]) > .ks-work { padding-bottom: 8px !important; }
+  /* ss1: hide Guidelines summary box inside Monitoring and inspections */
+  #appDetailModal details[data-sec="monitoring"] details.r36-mini { display: none !important; }
+  /* ss3: sortable column header buttons with up/down arrows */
+  .ks-t--work thead th:nth-child(4) { width: 126px !important; }
+  .ks-sort { display: inline-flex !important; align-items: center !important; gap: 5px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: inherit !important; font-weight: 600 !important; white-space: nowrap !important; color: #4d5661 !important; cursor: pointer !important; text-align: left !important; }
+  .ks-sort:hover { color: #162f6a !important; }
+  .ks-sort__svg { flex: none !important; width: 9px !important; height: 13px !important; }
+  .ks-sort__svg path { fill: #a5b1c2 !important; }
+  .ks-sort.is-asc { color: #162f6a !important; }
+  .ks-sort.is-asc .ks-up { fill: #162f6a !important; }
+  .ks-sort.is-desc { color: #162f6a !important; }
+  .ks-sort.is-desc .ks-dn { fill: #162f6a !important; }
+  /* ss4: ensure Calls for Proposals dropdown never shows */
+  .v2-ca__pick { display: none !important; }
+  /* ss5: clickable MIS numbers */
+  .ks-mis-num { display: inline-block !important; min-width: 28px !important; padding: 2px 6px !important; border: 0 !important; border-radius: 4px !important; background: none !important; font: inherit !important; font-weight: 700 !important; font-variant-numeric: tabular-nums !important; color: #214aab !important; text-decoration: underline !important; text-underline-offset: 3px !important; cursor: pointer !important; }
+  .ks-mis-num:hover { background: #e9f0fd !important; color: #162f6a !important; }
+  .ks-mis-num.is-zero { font-weight: 400 !important; color: #64748b !important; text-decoration: none !important; }
+  .ks-mis-num.is-zero:hover { background: #f1f5fb !important; color: #162f6a !important; text-decoration: underline !important; }
 }

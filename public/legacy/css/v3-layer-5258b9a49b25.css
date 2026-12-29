@@ -289,7 +289,6 @@ html body .v3-demo h2 { margin: 0 0 4px; font-size: 18px; color: var(--v3-navy);
 .v3-demo h2:focus { outline: none; }
 .v3-demo > p { margin: 0 0 12px; color: var(--v3-muted); }
 .v3-demo__roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.v3-demo__roles > .v3-off:first-child { grid-column: 1 / -1; }
 
 /* ---------- Dashboard: the desks ---------- */
 .v3-deskbar__in, #v3RegsWrap > div { max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
@@ -4092,3 +4091,5 @@ html body .v3-table--forms tbody th { text-wrap: balance; }
   html body .v3-table--forms :is(th, td):first-child:not([scope="row"]) { width: 84px; white-space: nowrap; }
   html body .v3-table--forms :is(thead th:last-child, td.v3-actions) { width: 120px; white-space: nowrap !important; }
 }
+
+.v3-eval { margin-top: 14px; }

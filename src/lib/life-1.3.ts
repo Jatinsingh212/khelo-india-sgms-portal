@@ -144,7 +144,6 @@ register('1.3', {
         'Ceilings: annual 5% and cumulative 15% of Eligible Investment',
         'Claim conditions',
         'Monitoring requirements and other obligations',
-        'Rate of interest on recovery',
         'Primary document for incentive claims and release, read with the Guidelines and the approved DPR'
       ]
     }];
@@ -169,8 +168,8 @@ register('1.3', {
     /* recovery grounds as the file has them (8468-8475) */
     const RC = (trigger: string, consequence: string, para: string) => ({ trigger, consequence, para });
     sp.recovery = [
-      RC('Excess claim made or excess incentive paid', 'Demand or adjustment against future claims; refund within 30 days, failing which interest at the rate in the Approval Letter; the Annexure 8.6 undertaking and Annexure 8.5 Board Resolution are enforceable', '28.2, 28.4'),
-      RC('False information, suppression of material facts, over-invoicing, double claiming, inclusion of ineligible turnover or other misrepresentation', 'Rejection of claims, recovery with interest, suspension of claims, cancellation of participation and other action permissible under law', '28.3'),
+      RC('Excess claim made or excess incentive paid', 'Demand or adjustment against future claims; refund within 30 days of demand, failing which interest at the three-year SBI MCLR on the date of disbursement, compounded annually from the date of release until refund; the Annexure 8.6 undertaking and Annexure 8.5 Board Resolution are enforceable', '28.2, 28.4'),
+      RC('False information, suppression of material facts, over-invoicing, double claiming, inclusion of ineligible turnover, misrepresentation, non-compliance or receipt of excess assistance', 'Rejection or suspension of claims, cancellation of participation, recovery of assistance in whole or in part as decided by the AMC, or other action permissible under law; refund within 30 days of demand, failing which interest at the three-year SBI MCLR on the date of disbursement, compounded annually from the date of release until refund', '28.3'),
       RC('Excess incentive shown by the Post Disbursement Certificate', 'Recovered or adjusted', '27.6, 28.2'),
       RC('Incorrect statement in the Integrity Compliance undertaking', 'Application closed or rejected; incentive disbursed recoverable with interest; other action at the Department’s discretion', ''),
       RC('Unutilised or excess amounts at financial closure', 'Adjusted or recovered before the project is closed', '30.1')

@@ -157,7 +157,7 @@ function loaded(sp: any) {
     c.documents = [];
     c.instalments = INSTALMENTS();
     c.computation = 'Each instalment and its sequence are set in the Sanction Order. The cumulative Government of India release may not exceed the sanctioned amount or 50% of the approved Project Cost. Expenditure beyond the approved Project Cost, including escalation or changes not approved, is borne by the Applicant or Operating Entity.';
-    c.limits = 'The Department may withhold, defer, reduce or cancel an instalment where milestones or readiness conditions are not met, funds are not used for approved purposes, required reports or certificates are not furnished, or the conditions are not complied with. The final Utilisation Certificate is due within three months of completion. No liability arises beyond FY 2030-31. One-time capital support only.';
+    c.limits = 'The Department may withhold, defer, reduce or cancel an instalment where milestones or readiness conditions are not met, funds are not used for approved purposes, required reports or certificates are not furnished, or the conditions are not complied with. The final Utilisation Certificate is due within three months of completion. No assistance is given after FY 2033-34 or beyond the approved outlay. One-time capital support only.';
     c.verification = ['PMA', 'Department'];                                      /* 17.1, 15.1: so a claim goes to the PMA, then the Department */
     c.release = 'Released only to a project-specific bank account opened by the Applicant or the Operating Entity, as the Sanction Order specifies; interest accrued on the assistance in it is remitted to the Government of India. The Department, the PMA or the AMC may inspect the site before release.';
   }

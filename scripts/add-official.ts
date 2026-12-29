@@ -1,8 +1,8 @@
 /* Adds an official account, or sets a new password for one. The password is read from the terminal, not typed in the
    command, and kept only as a scrambled (scrypt) value.
-     npm run official:add -- --email officer@example.gov.in --name "Officer Name" --office pma
+     npm run official:add -- --email officer@example.gov.in --name "Officer Name" --office department
      npm run official:add -- --email officer@example.gov.in --name "Officer Name" --office department --desks decision,letters
-   Offices: pma (desks scrutiny, appraisal, verify) and department (desks decision, letters). */
+   One office: department (desks verify, scrutiny, appraisal, decision, letters). */
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { sql } from 'drizzle-orm';
@@ -13,9 +13,9 @@ async function main() {
   const { loadEnv, embedded } = await import('./env.mjs' as any);
   const env = loadEnv();
   const email = (arg('email') || '').trim(), name = (arg('name') || '').trim(), office = arg('office') || '';
-  const DESKS: Record<string, string[]> = { pma: ['scrutiny', 'appraisal', 'verify'], department: ['decision', 'letters'] };
+  const DESKS: Record<string, string[]> = { department: ['verify', 'scrutiny', 'appraisal', 'decision', 'letters'] };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || name.length < 3 || !DESKS[office]) {
-    console.error('Give --email, --name (3 letters or more) and --office (pma or department).'); process.exit(1);
+    console.error('Give --email, --name (3 letters or more) and --office department.'); process.exit(1);
   }
   const desks = (arg('desks') || DESKS[office].join(',')).split(',').map(s => s.trim()).filter(Boolean);
   if (desks.some(d => !DESKS[office].includes(d))) { console.error(`Desks of ${office}: ${DESKS[office].join(', ')}.`); process.exit(1); }

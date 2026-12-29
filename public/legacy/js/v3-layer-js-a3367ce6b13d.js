@@ -3,19 +3,19 @@
    ([data-v3-typed]) is passed over, so that it is read as it was written. */
 window.v3Walk = function (root) { return document.createTreeWalker(root, 4 /* SHOW_TEXT */, { acceptNode: function (n) { var p = n.parentElement; return p && p.closest('[data-v3-typed]') ? 2 : 1; } }); };
 
-window.KV3_SIZES = {"OG/Khelo India Sports Goods Manufacturing Scheme Operational Guidelines.pdf": 1540125, "OG/revised/AIS OG revised.pdf": 589139, "OG/revised/Branding Outreach Support OG revised.pdf": 123938, "OG/revised/SGMZ OG revised.pdf": 256400, "OG/revised/TLI OG revised.pdf": 535578, "OG/revised/Testing and Certification OG revised.pdf": 181100, "OG/revised/annex/AIS-Annexure-1.pdf": 132523, "OG/revised/annex/AIS-Annexure-10.1.pdf": 143611, "OG/revised/annex/AIS-Annexure-10.2.pdf": 106905, "OG/revised/annex/AIS-Annexure-10.3.pdf": 94182, "OG/revised/annex/AIS-Annexure-10.4.pdf": 93911, "OG/revised/annex/AIS-Annexure-10.5.pdf": 124276, "OG/revised/annex/AIS-Annexure-10.6.pdf": 126849, "OG/revised/annex/AIS-Annexure-10.7.pdf": 105993, "OG/revised/annex/AIS-Annexure-10.8.pdf": 98683, "OG/revised/annex/AIS-Annexure-10.pdf": 92891, "OG/revised/annex/AIS-Annexure-11.pdf": 131479, "OG/revised/annex/AIS-Annexure-12.pdf": 98505, "OG/revised/annex/AIS-Annexure-2.pdf": 132741, "OG/revised/annex/AIS-Annexure-3A.pdf": 94246, "OG/revised/annex/AIS-Annexure-3B.pdf": 95629, "OG/revised/annex/AIS-Annexure-3C.pdf": 94808, "OG/revised/annex/AIS-Annexure-4.pdf": 123477, "OG/revised/annex/AIS-Annexure-5.pdf": 96590, "OG/revised/annex/AIS-Annexure-6.pdf": 128134, "OG/revised/annex/AIS-Annexure-7.pdf": 126142, "OG/revised/annex/AIS-Annexure-8.pdf": 128072, "OG/revised/annex/AIS-Annexure-9.pdf": 122185, "OG/revised/annex/SGMZ-Annexure-I.pdf": 101680, "OG/revised/annex/SGMZ-Annexure-II.pdf": 149459, "OG/revised/annex/SGMZ-Annexure-III.pdf": 90625, "OG/revised/annex/SGMZ-Annexure-IV.pdf": 94930, "OG/revised/annex/TLI-Annexure-1.pdf": 122614, "OG/revised/annex/TLI-Annexure-10.pdf": 104082, "OG/revised/annex/TLI-Annexure-11.pdf": 125874, "OG/revised/annex/TLI-Annexure-12.pdf": 99935, "OG/revised/annex/TLI-Annexure-2A.pdf": 93365, "OG/revised/annex/TLI-Annexure-2B.pdf": 94750, "OG/revised/annex/TLI-Annexure-2C.pdf": 93774, "OG/revised/annex/TLI-Annexure-3.pdf": 116114, "OG/revised/annex/TLI-Annexure-4.pdf": 94176, "OG/revised/annex/TLI-Annexure-5.pdf": 120509, "OG/revised/annex/TLI-Annexure-6.pdf": 118705, "OG/revised/annex/TLI-Annexure-7.pdf": 121134, "OG/revised/annex/TLI-Annexure-8.1.pdf": 134639, "OG/revised/annex/TLI-Annexure-8.2.pdf": 102820, "OG/revised/annex/TLI-Annexure-8.3.pdf": 93064, "OG/revised/annex/TLI-Annexure-8.4.pdf": 93088, "OG/revised/annex/TLI-Annexure-8.5.pdf": 116808, "OG/revised/annex/TLI-Annexure-8.6.pdf": 119351, "OG/revised/annex/TLI-Annexure-8.7.pdf": 104603, "OG/revised/annex/TLI-Annexure-8.pdf": 92458, "OG/revised/annex/TLI-Annexure-9.pdf": 104317, "OG/revised/annex/Testing-and-Certification-Annexure-I.pdf": 101633, "OG/revised/annex/Testing-and-Certification-Annexure-II.pdf": 108880, "OG/revised/annex/Testing-and-Certification-Annexure-III.pdf": 104175, "OG/latest/Anchor-Investment-Support.pdf": 625395, "OG/latest/Branding-and-Outreach-Support.pdf": 241405, "OG/latest/Research-and-Skill-Development.pdf": 316497, "OG/latest/Start-up-Support.pdf": 269938, "OG/latest/Support-for-Existing-Clusters.pdf": 431296, "OG/latest/Support-for-Setting-up-SGMZ.pdf": 428593, "OG/latest/Testing-and-Certification-Support.pdf": 281377, "OG/latest/Turnover-Linked-Support.pdf": 556269, "OG/latest/annex/Anchor-Investment-Support-Annexure-1.pdf": 284290, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.1.pdf": 250180, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.2.pdf": 215355, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.3.pdf": 204751, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.4.pdf": 204401, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.5.pdf": 276566, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.6.pdf": 277553, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.7.pdf": 214578, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.8.pdf": 208498, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.pdf": 203347, "OG/latest/annex/Anchor-Investment-Support-Annexure-11.pdf": 283881, "OG/latest/annex/Anchor-Investment-Support-Annexure-2.pdf": 282394, "OG/latest/annex/Anchor-Investment-Support-Annexure-3A.pdf": 204734, "OG/latest/annex/Anchor-Investment-Support-Annexure-3B.pdf": 205958, "OG/latest/annex/Anchor-Investment-Support-Annexure-3C.pdf": 205007, "OG/latest/annex/Anchor-Investment-Support-Annexure-4.pdf": 275893, "OG/latest/annex/Anchor-Investment-Support-Annexure-5.pdf": 206083, "OG/latest/annex/Anchor-Investment-Support-Annexure-6.pdf": 281027, "OG/latest/annex/Anchor-Investment-Support-Annexure-7.pdf": 278548, "OG/latest/annex/Anchor-Investment-Support-Annexure-8.pdf": 236107, "OG/latest/annex/Anchor-Investment-Support-Annexure-9.pdf": 231711, "OG/latest/annex/Branding-and-Outreach-Support-Annexure-I.pdf": 200136, "OG/latest/annex/Branding-and-Outreach-Support-Annexure-II.pdf": 196418, "OG/latest/annex/Research-and-Skill-Development-Annexure-I.pdf": 200585, "OG/latest/annex/Research-and-Skill-Development-Annexure-II.pdf": 200099, "OG/latest/annex/Research-and-Skill-Development-Annexure-III.pdf": 199522, "OG/latest/annex/Research-and-Skill-Development-Annexure-IV.pdf": 199706, "OG/latest/annex/Start-up-Support-Annexure-I.pdf": 197971, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-I.pdf": 200837, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-II.pdf": 295681, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-III.pdf": 200280, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-IV.pdf": 207778, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-IX.pdf": 202290, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-V.pdf": 208278, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VI.pdf": 202958, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VII.pdf": 202748, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VIII.pdf": 217155, "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-I.pdf": 212894, "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-II.pdf": 340015, "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-III.pdf": 200640, "OG/latest/annex/Testing-and-Certification-Support-Annexure-I.pdf": 223730, "OG/latest/annex/Testing-and-Certification-Support-Annexure-II.pdf": 229766, "OG/latest/annex/Testing-and-Certification-Support-Annexure-III.pdf": 225596, "OG/latest/annex/Turnover-Linked-Support-Annexure-1.pdf": 275261, "OG/latest/annex/Turnover-Linked-Support-Annexure-10.pdf": 278343, "OG/latest/annex/Turnover-Linked-Support-Annexure-2A.pdf": 204190, "OG/latest/annex/Turnover-Linked-Support-Annexure-2B.pdf": 205408, "OG/latest/annex/Turnover-Linked-Support-Annexure-2C.pdf": 204531, "OG/latest/annex/Turnover-Linked-Support-Annexure-3.pdf": 267782, "OG/latest/annex/Turnover-Linked-Support-Annexure-4.pdf": 205132, "OG/latest/annex/Turnover-Linked-Support-Annexure-5.pdf": 273016, "OG/latest/annex/Turnover-Linked-Support-Annexure-6.pdf": 270743, "OG/latest/annex/Turnover-Linked-Support-Annexure-7.pdf": 231832, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.1.pdf": 246110, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.2.pdf": 212318, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.3.pdf": 203975, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.4.pdf": 203898, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.5.pdf": 268503, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.6.pdf": 269988, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.7.pdf": 214706, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.pdf": 203339, "OG/latest/annex/Turnover-Linked-Support-Annexure-9.pdf": 208552};
+window.KV3_SIZES = {"OG/Khelo India Sports Goods Manufacturing Scheme Operational Guidelines.pdf": 1540125, "OG/revised/AIS OG revised.pdf": 589139, "OG/revised/Branding Outreach Support OG revised.pdf": 123938, "OG/revised/SGMZ OG revised.pdf": 256400, "OG/revised/TLI OG revised.pdf": 535578, "OG/revised/Testing and Certification OG revised.pdf": 181100, "OG/revised/annex/AIS-Annexure-1.pdf": 132523, "OG/revised/annex/AIS-Annexure-10.1.pdf": 143611, "OG/revised/annex/AIS-Annexure-10.2.pdf": 106905, "OG/revised/annex/AIS-Annexure-10.3.pdf": 94182, "OG/revised/annex/AIS-Annexure-10.4.pdf": 93911, "OG/revised/annex/AIS-Annexure-10.5.pdf": 124276, "OG/revised/annex/AIS-Annexure-10.6.pdf": 126849, "OG/revised/annex/AIS-Annexure-10.7.pdf": 105993, "OG/revised/annex/AIS-Annexure-10.8.pdf": 98683, "OG/revised/annex/AIS-Annexure-10.pdf": 92891, "OG/revised/annex/AIS-Annexure-11.pdf": 131479, "OG/revised/annex/AIS-Annexure-12.pdf": 98505, "OG/revised/annex/AIS-Annexure-2.pdf": 132741, "OG/revised/annex/AIS-Annexure-3A.pdf": 94246, "OG/revised/annex/AIS-Annexure-3B.pdf": 95629, "OG/revised/annex/AIS-Annexure-3C.pdf": 94808, "OG/revised/annex/AIS-Annexure-4.pdf": 123477, "OG/revised/annex/AIS-Annexure-5.pdf": 96590, "OG/revised/annex/AIS-Annexure-6.pdf": 128134, "OG/revised/annex/AIS-Annexure-7.pdf": 126142, "OG/revised/annex/AIS-Annexure-8.pdf": 128072, "OG/revised/annex/AIS-Annexure-9.pdf": 122185, "OG/revised/annex/SGMZ-Annexure-I.pdf": 101680, "OG/revised/annex/SGMZ-Annexure-II.pdf": 149459, "OG/revised/annex/SGMZ-Annexure-III.pdf": 90625, "OG/revised/annex/SGMZ-Annexure-IV.pdf": 94930, "OG/revised/annex/TLI-Annexure-1.pdf": 122614, "OG/revised/annex/TLI-Annexure-10.pdf": 104082, "OG/revised/annex/TLI-Annexure-11.pdf": 125874, "OG/revised/annex/TLI-Annexure-12.pdf": 99935, "OG/revised/annex/TLI-Annexure-2A.pdf": 93365, "OG/revised/annex/TLI-Annexure-2B.pdf": 94750, "OG/revised/annex/TLI-Annexure-2C.pdf": 93774, "OG/revised/annex/TLI-Annexure-3.pdf": 116114, "OG/revised/annex/TLI-Annexure-4.pdf": 94176, "OG/revised/annex/TLI-Annexure-5.pdf": 120509, "OG/revised/annex/TLI-Annexure-6.pdf": 118705, "OG/revised/annex/TLI-Annexure-7.pdf": 121134, "OG/revised/annex/TLI-Annexure-8.1.pdf": 134639, "OG/revised/annex/TLI-Annexure-8.2.pdf": 102820, "OG/revised/annex/TLI-Annexure-8.3.pdf": 93064, "OG/revised/annex/TLI-Annexure-8.4.pdf": 93088, "OG/revised/annex/TLI-Annexure-8.5.pdf": 116808, "OG/revised/annex/TLI-Annexure-8.6.pdf": 119351, "OG/revised/annex/TLI-Annexure-8.7.pdf": 104603, "OG/revised/annex/TLI-Annexure-8.pdf": 92458, "OG/revised/annex/TLI-Annexure-9.pdf": 104317, "OG/revised/annex/Testing-and-Certification-Annexure-I.pdf": 101633, "OG/revised/annex/Testing-and-Certification-Annexure-II.pdf": 108880, "OG/revised/annex/Testing-and-Certification-Annexure-III.pdf": 104175, "OG/latest/Anchor-Investment-Support.pdf": 476024, "OG/latest/Branding-and-Outreach-Support.pdf": 111484, "OG/latest/Research-and-Skill-Development.pdf": 199117, "OG/latest/Start-up-Support.pdf": 143806, "OG/latest/Support-for-Existing-Clusters.pdf": 242419, "OG/latest/Support-for-Setting-up-SGMZ.pdf": 206524, "OG/latest/Testing-and-Certification-Support.pdf": 128609, "OG/latest/Turnover-Linked-Support.pdf": 371808, "OG/latest/annex/Anchor-Investment-Support-Annexure-1.pdf": 101604, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.1.pdf": 120125, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.2.pdf": 85305, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.3.pdf": 73532, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.4.pdf": 73256, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.5.pdf": 93550, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.6.pdf": 95030, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.7.pdf": 84029, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.8.pdf": 76793, "OG/latest/annex/Anchor-Investment-Support-Annexure-10.pdf": 71884, "OG/latest/annex/Anchor-Investment-Support-Annexure-11.pdf": 100771, "OG/latest/annex/Anchor-Investment-Support-Annexure-2.pdf": 99235, "OG/latest/annex/Anchor-Investment-Support-Annexure-3A.pdf": 73401, "OG/latest/annex/Anchor-Investment-Support-Annexure-3B.pdf": 74197, "OG/latest/annex/Anchor-Investment-Support-Annexure-3C.pdf": 73268, "OG/latest/annex/Anchor-Investment-Support-Annexure-4.pdf": 92561, "OG/latest/annex/Anchor-Investment-Support-Annexure-5.pdf": 74829, "OG/latest/annex/Anchor-Investment-Support-Annexure-6.pdf": 98898, "OG/latest/annex/Anchor-Investment-Support-Annexure-7.pdf": 95930, "OG/latest/annex/Anchor-Investment-Support-Annexure-8.pdf": 108217, "OG/latest/annex/Anchor-Investment-Support-Annexure-9.pdf": 101103, "OG/latest/annex/Branding-and-Outreach-Support-Annexure-I.pdf": 66044, "OG/latest/annex/Branding-and-Outreach-Support-Annexure-II.pdf": 63509, "OG/latest/annex/Research-and-Skill-Development-Annexure-I.pdf": 69396, "OG/latest/annex/Research-and-Skill-Development-Annexure-II.pdf": 68871, "OG/latest/annex/Research-and-Skill-Development-Annexure-III.pdf": 68288, "OG/latest/annex/Research-and-Skill-Development-Annexure-IV.pdf": 68379, "OG/latest/annex/Start-up-Support-Annexure-I.pdf": 65685, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-I.pdf": 67719, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-II.pdf": 104963, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-III.pdf": 67201, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-IV.pdf": 71512, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-IX.pdf": 68347, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-V.pdf": 73110, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VI.pdf": 70166, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VII.pdf": 69392, "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VIII.pdf": 85887, "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-I.pdf": 79715, "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-II.pdf": 109709, "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-III.pdf": 67200, "OG/latest/annex/Testing-and-Certification-Support-Annexure-I.pdf": 68282, "OG/latest/annex/Testing-and-Certification-Support-Annexure-II.pdf": 69918, "OG/latest/annex/Testing-and-Certification-Support-Annexure-III.pdf": 69889, "OG/latest/annex/Turnover-Linked-Support-Annexure-1.pdf": 94073, "OG/latest/annex/Turnover-Linked-Support-Annexure-10.pdf": 96462, "OG/latest/annex/Turnover-Linked-Support-Annexure-2A.pdf": 73022, "OG/latest/annex/Turnover-Linked-Support-Annexure-2B.pdf": 73866, "OG/latest/annex/Turnover-Linked-Support-Annexure-2C.pdf": 72983, "OG/latest/annex/Turnover-Linked-Support-Annexure-3.pdf": 86551, "OG/latest/annex/Turnover-Linked-Support-Annexure-4.pdf": 73894, "OG/latest/annex/Turnover-Linked-Support-Annexure-5.pdf": 92709, "OG/latest/annex/Turnover-Linked-Support-Annexure-6.pdf": 90015, "OG/latest/annex/Turnover-Linked-Support-Annexure-7.pdf": 97262, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.1.pdf": 109338, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.2.pdf": 81285, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.3.pdf": 72862, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.4.pdf": 72826, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.5.pdf": 87480, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.6.pdf": 89706, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.7.pdf": 83576, "OG/latest/annex/Turnover-Linked-Support-Annexure-8.pdf": 72157, "OG/latest/annex/Turnover-Linked-Support-Annexure-9.pdf": 74156};
 window.V3_LATEST = {
  "1.1": {
   "pdf": "OG/latest/Support-for-Setting-up-SGMZ.pdf",
-  "pages": 24,
+  "pages": 26,
   "annex": [
    {
     "id": "I",
     "title": "Proposal Form",
     "file": "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-I.pdf",
     "pages": [
-     16,
-     19
+     18,
+     21
     ]
    },
    {
@@ -23,8 +23,8 @@ window.V3_LATEST = {
     "title": "Detailed Project Report (DPR)",
     "file": "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-II.pdf",
     "pages": [
-     20,
-     23
+     22,
+     25
     ]
    },
    {
@@ -32,23 +32,23 @@ window.V3_LATEST = {
     "title": "Undertaking",
     "file": "OG/latest/annex/Support-for-Setting-up-SGMZ-Annexure-III.pdf",
     "pages": [
-     24,
-     24
+     26,
+     26
     ]
    }
   ]
  },
  "1.2": {
   "pdf": "OG/latest/Anchor-Investment-Support.pdf",
-  "pages": 84,
+  "pages": 87,
   "annex": [
    {
     "id": "1",
     "title": "Application Form: Anchor Investment Support Sub-Component",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-1.pdf",
     "pages": [
-     27,
-     29
+     30,
+     32
     ]
    },
    {
@@ -56,8 +56,8 @@ window.V3_LATEST = {
     "title": "Self-Certified Qualification Criteria",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-2.pdf",
     "pages": [
-     30,
-     31
+     33,
+     34
     ]
    },
    {
@@ -65,8 +65,8 @@ window.V3_LATEST = {
     "title": "Format for undertaking for Tools, Moulds and Dies lying at Third party Location",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-3A.pdf",
     "pages": [
-     32,
-     32
+     35,
+     35
     ]
    },
    {
@@ -74,8 +74,8 @@ window.V3_LATEST = {
     "title": "Format for undertaking for Tools, Moulds and Dies lying at Third Party Location",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-3B.pdf",
     "pages": [
-     33,
-     33
+     36,
+     36
     ]
    },
    {
@@ -83,8 +83,8 @@ window.V3_LATEST = {
     "title": "(C) Undertaking from Third Party with whom assets are lying.",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-3C.pdf",
     "pages": [
-     34,
-     34
+     37,
+     37
     ]
    },
    {
@@ -92,8 +92,8 @@ window.V3_LATEST = {
     "title": "Format for declaration of regular usage of Machinery",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-4.pdf",
     "pages": [
-     35,
-     35
+     38,
+     38
     ]
    },
    {
@@ -101,8 +101,8 @@ window.V3_LATEST = {
     "title": "Quarterly Review Report",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-5.pdf",
     "pages": [
-     36,
-     37
+     39,
+     40
     ]
    },
    {
@@ -110,8 +110,8 @@ window.V3_LATEST = {
     "title": "Format for Integrity Compliance Part A",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-6.pdf",
     "pages": [
-     38,
-     39
+     41,
+     42
     ]
    },
    {
@@ -119,8 +119,8 @@ window.V3_LATEST = {
     "title": "Format for Integrity Compliance Part B",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-7.pdf",
     "pages": [
-     40,
-     41
+     43,
+     44
     ]
    },
    {
@@ -128,8 +128,8 @@ window.V3_LATEST = {
     "title": "Declaration from the Tier-1 Participating Entity",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-8.pdf",
     "pages": [
-     42,
-     49
+     45,
+     52
     ]
    },
    {
@@ -137,8 +137,8 @@ window.V3_LATEST = {
     "title": "Independent Auditors’ Certificate",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-9.pdf",
     "pages": [
-     50,
-     56
+     53,
+     59
     ]
    },
    {
@@ -146,8 +146,8 @@ window.V3_LATEST = {
     "title": "Format of Documents required under Disbursement Claim",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-10.pdf",
     "pages": [
-     57,
-     57
+     60,
+     60
     ]
    },
    {
@@ -155,8 +155,8 @@ window.V3_LATEST = {
     "title": "Independent Auditors’ Certificate for Claim",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-10.1.pdf",
     "pages": [
-     58,
-     68
+     61,
+     71
     ]
    },
    {
@@ -164,8 +164,8 @@ window.V3_LATEST = {
     "title": "Chartered Engineer’s Certificate",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-10.2.pdf",
     "pages": [
-     69,
-     72
+     72,
+     75
     ]
    },
    {
@@ -173,8 +173,8 @@ window.V3_LATEST = {
     "title": "Undertaking for No Deviation from Eligible Products",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-10.3.pdf",
     "pages": [
-     73,
-     73
+     76,
+     76
     ]
    },
    {
@@ -182,8 +182,8 @@ window.V3_LATEST = {
     "title": "Format of Certificate from Managing Director/ Director/ CEO regarding",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-10.4.pdf",
     "pages": [
-     74,
-     74
+     77,
+     77
     ]
    },
    {
@@ -191,8 +191,8 @@ window.V3_LATEST = {
     "title": "Format for Board Resolution",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-10.5.pdf",
     "pages": [
-     75,
-     75
+     78,
+     78
     ]
    },
    {
@@ -200,8 +200,8 @@ window.V3_LATEST = {
     "title": "Format for Undertaking for refund of Assistance (Fraud Detection) – Post Claim",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-10.6.pdf",
     "pages": [
-     76,
-     76
+     79,
+     79
     ]
    },
    {
@@ -209,8 +209,8 @@ window.V3_LATEST = {
     "title": "Post Disbursement Certificate by Statutory Auditors",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-10.7.pdf",
     "pages": [
-     77,
-     79
+     80,
+     82
     ]
    },
    {
@@ -218,8 +218,8 @@ window.V3_LATEST = {
     "title": "Declaration from the Tier-1 Participating Entity for not claiming incentive",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-10.8.pdf",
     "pages": [
-     80,
-     81
+     83,
+     84
     ]
    },
    {
@@ -227,23 +227,23 @@ window.V3_LATEST = {
     "title": "Detailed Project Report (DPR)",
     "file": "OG/latest/annex/Anchor-Investment-Support-Annexure-11.pdf",
     "pages": [
-     82,
-     84
+     85,
+     87
     ]
    }
   ]
  },
  "1.3": {
   "pdf": "OG/latest/Turnover-Linked-Support.pdf",
-  "pages": 69,
+  "pages": 68,
   "annex": [
    {
     "id": "1",
     "title": "Application Form: Turnover Linked Support Sub-Component",
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-1.pdf",
     "pages": [
-     22,
-     24
+     23,
+     25
     ]
    },
    {
@@ -251,8 +251,8 @@ window.V3_LATEST = {
     "title": "(A) Format for undertaking for Tools, Moulds and Dies lying at Third party Location",
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-2A.pdf",
     "pages": [
-     25,
-     25
+     26,
+     26
     ]
    },
    {
@@ -260,8 +260,8 @@ window.V3_LATEST = {
     "title": "(B) Format for undertaking for Tools, Moulds and Dies lying at Third Party Location",
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-2B.pdf",
     "pages": [
-     26,
-     26
+     27,
+     27
     ]
    },
    {
@@ -269,8 +269,8 @@ window.V3_LATEST = {
     "title": "(C) Undertaking from Third Party with whom assets are lying.",
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-2C.pdf",
     "pages": [
-     27,
-     27
+     28,
+     28
     ]
    },
    {
@@ -278,8 +278,8 @@ window.V3_LATEST = {
     "title": "Format for declaration of regular usage of Machinery",
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-3.pdf",
     "pages": [
-     28,
-     28
+     29,
+     29
     ]
    },
    {
@@ -287,8 +287,8 @@ window.V3_LATEST = {
     "title": "Periodic Review Report",
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-4.pdf",
     "pages": [
-     29,
-     30
+     30,
+     31
     ]
    },
    {
@@ -296,8 +296,8 @@ window.V3_LATEST = {
     "title": "Format for Integrity Compliance Part A",
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-5.pdf",
     "pages": [
-     31,
-     32
+     32,
+     33
     ]
    },
    {
@@ -305,8 +305,8 @@ window.V3_LATEST = {
     "title": "Format for Integrity Compliance Part B",
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-6.pdf",
     "pages": [
-     33,
-     34
+     34,
+     35
     ]
    },
    {
@@ -314,8 +314,8 @@ window.V3_LATEST = {
     "title": "Independent Auditors’ Certificate",
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-7.pdf",
     "pages": [
-     35,
-     41
+     36,
+     42
     ]
    },
    {
@@ -323,8 +323,8 @@ window.V3_LATEST = {
     "title": "Format of Documents required under Annual Incentive Claim",
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-8.pdf",
     "pages": [
-     42,
-     42
+     43,
+     43
     ]
    },
    {
@@ -332,7 +332,7 @@ window.V3_LATEST = {
     "title": "Independent Auditors’ Certificate for Claim",
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-8.1.pdf",
     "pages": [
-     43,
+     44,
      52
     ]
    },
@@ -405,22 +405,22 @@ window.V3_LATEST = {
     "file": "OG/latest/annex/Turnover-Linked-Support-Annexure-10.pdf",
     "pages": [
      66,
-     69
+     68
     ]
    }
   ]
  },
  "1.4": {
   "pdf": "OG/latest/Support-for-Existing-Clusters.pdf",
-  "pages": 38,
+  "pages": 40,
   "annex": [
    {
     "id": "I",
     "title": "Admissible Items under Common Facilities",
     "file": "OG/latest/annex/Support-for-Existing-Clusters-Annexure-I.pdf",
     "pages": [
-     18,
-     18
+     20,
+     20
     ]
    },
    {
@@ -428,8 +428,8 @@ window.V3_LATEST = {
     "title": "Format of Detailed Proposal",
     "file": "OG/latest/annex/Support-for-Existing-Clusters-Annexure-II.pdf",
     "pages": [
-     19,
-     24
+     21,
+     26
     ]
    },
    {
@@ -437,8 +437,8 @@ window.V3_LATEST = {
     "title": "Format of Certificate of Compliance with Financial Rules",
     "file": "OG/latest/annex/Support-for-Existing-Clusters-Annexure-III.pdf",
     "pages": [
-     25,
-     25
+     27,
+     27
     ]
    },
    {
@@ -446,8 +446,8 @@ window.V3_LATEST = {
     "title": "Timelines for Approval and Completion of Projects",
     "file": "OG/latest/annex/Support-for-Existing-Clusters-Annexure-IV.pdf",
     "pages": [
-     26,
-     27
+     28,
+     29
     ]
    },
    {
@@ -455,8 +455,8 @@ window.V3_LATEST = {
     "title": "Format of Project Completion Report and Completion Certificate",
     "file": "OG/latest/annex/Support-for-Existing-Clusters-Annexure-V.pdf",
     "pages": [
-     28,
-     30
+     30,
+     32
     ]
    },
    {
@@ -464,8 +464,8 @@ window.V3_LATEST = {
     "title": "Format of Pre-Receipt and Undertaking",
     "file": "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VI.pdf",
     "pages": [
-     31,
-     32
+     33,
+     34
     ]
    },
    {
@@ -473,8 +473,8 @@ window.V3_LATEST = {
     "title": "Format of Utilisation Certificate",
     "file": "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VII.pdf",
     "pages": [
-     33,
-     33
+     35,
+     35
     ]
    },
    {
@@ -482,8 +482,8 @@ window.V3_LATEST = {
     "title": "Format for Tripartite Agreement among the Department of Sports, the Applicant and the Operating Entity",
     "file": "OG/latest/annex/Support-for-Existing-Clusters-Annexure-VIII.pdf",
     "pages": [
-     34,
-     37
+     36,
+     39
     ]
    },
    {
@@ -491,23 +491,23 @@ window.V3_LATEST = {
     "title": "Joint Verification Report",
     "file": "OG/latest/annex/Support-for-Existing-Clusters-Annexure-IX.pdf",
     "pages": [
-     38,
-     38
+     40,
+     40
     ]
    }
   ]
  },
  "2.1": {
   "pdf": "OG/latest/Testing-and-Certification-Support.pdf",
-  "pages": 16,
+  "pages": 21,
   "annex": [
    {
     "id": "I",
     "title": "Format of Undertaking",
     "file": "OG/latest/annex/Testing-and-Certification-Support-Annexure-I.pdf",
     "pages": [
-     11,
-     11
+     14,
+     15
     ]
    },
    {
@@ -515,8 +515,8 @@ window.V3_LATEST = {
     "title": "List of Recognised International Federations*",
     "file": "OG/latest/annex/Testing-and-Certification-Support-Annexure-II.pdf",
     "pages": [
-     12,
-     14
+     16,
+     18
     ]
    },
    {
@@ -524,23 +524,23 @@ window.V3_LATEST = {
     "title": "Format of Reimbursement Claim",
     "file": "OG/latest/annex/Testing-and-Certification-Support-Annexure-III.pdf",
     "pages": [
-     15,
-     16
+     19,
+     21
     ]
    }
   ]
  },
  "2.2": {
   "pdf": "OG/latest/Research-and-Skill-Development.pdf",
-  "pages": 32,
+  "pages": 34,
   "annex": [
    {
     "id": "I",
     "title": "Centres of Excellence: Documentation Requirements and DPR Format",
     "file": "OG/latest/annex/Research-and-Skill-Development-Annexure-I.pdf",
     "pages": [
-     25,
-     26
+     27,
+     28
     ]
    },
    {
@@ -548,8 +548,8 @@ window.V3_LATEST = {
     "title": "Co-funding of Research under the ANRF Framework: Documentation Requirements and DPR Format",
     "file": "OG/latest/annex/Research-and-Skill-Development-Annexure-II.pdf",
     "pages": [
-     27,
-     28
+     29,
+     30
     ]
    },
    {
@@ -557,8 +557,8 @@ window.V3_LATEST = {
     "title": "Viability Gap Funding for Dedicated Testing Laboratories: Documentation Requirements and DPR Format",
     "file": "OG/latest/annex/Research-and-Skill-Development-Annexure-III.pdf",
     "pages": [
-     29,
-     30
+     31,
+     32
     ]
    },
    {
@@ -566,38 +566,38 @@ window.V3_LATEST = {
     "title": "Skill Development Support: Documentation Requirements and DPR Format",
     "file": "OG/latest/annex/Research-and-Skill-Development-Annexure-IV.pdf",
     "pages": [
-     31,
-     32
+     33,
+     34
     ]
    }
   ]
  },
  "2.3": {
   "pdf": "OG/latest/Start-up-Support.pdf",
-  "pages": 16,
+  "pages": 18,
   "annex": [
    {
     "id": "I",
     "title": "Format for Proposal Form",
     "file": "OG/latest/annex/Start-up-Support-Annexure-I.pdf",
     "pages": [
-     16,
-     16
+     18,
+     18
     ]
    }
   ]
  },
  "2.4": {
   "pdf": "OG/latest/Branding-and-Outreach-Support.pdf",
-  "pages": 12,
+  "pages": 14,
   "annex": [
    {
     "id": "I",
     "title": "Expo Implementation Plan",
     "file": "OG/latest/annex/Branding-and-Outreach-Support-Annexure-I.pdf",
     "pages": [
-     10,
-     11
+     12,
+     13
     ]
    },
    {
@@ -605,8 +605,8 @@ window.V3_LATEST = {
     "title": "Annual Outreach Plan",
     "file": "OG/latest/annex/Branding-and-Outreach-Support-Annexure-II.pdf",
     "pages": [
-     12,
-     12
+     14,
+     14
     ]
    }
   ]
@@ -1570,7 +1570,7 @@ try {
         para: '45, 46'
       }),
     '2.3': Object.assign({ kind: 'instalments' }, {
-        when: ['The Incubator claims three instalments of 40%, 40% and 20%, on the Grant Agreement, Milestone 1 and completion (30.1). The final instalment is paid on reimbursement.',
+        when: ['The Incubator claims three instalments of 30%, 30% and 40%, on the Grant Agreement, Milestone 1 and completion (30.1). The final instalment is paid on reimbursement.',
           'इन्क्यूबेटर तीन किस्तों का दावा करता है: अनुदान समझौते पर 40%, पहले लक्ष्य पर 40% और पूर्णता पर 20% (30.1)। अंतिम किस्त प्रतिपूर्ति के आधार पर दी जाती है।'],
         form: ['Documents listed in 30.3. No claim format is annexed.',
           '30.3 में सूचीबद्ध दस्तावेज़। कोई दावा प्रारूप संलग्न नहीं है।'],
@@ -1649,14 +1649,14 @@ try {
           'किसी अधिसूचित खेल सामग्री विनिर्माण क्षेत्र में स्थित ग्रीनफ़ील्ड या विस्तार परियोजना, पात्र विनिर्माण गतिविधियों के लिए (8.1)।'],
         ['Meets the minimum Eligible Capital Investment threshold prescribed in the Operational Guidelines (with a lower threshold for sports equipment under HS Code 9506).',
           'परिचालन दिशानिर्देशों में निर्धारित न्यूनतम पात्र पूंजी निवेश सीमा को पूरा करता है (एचएस कोड 9506 के खेल उपकरण के लिए कम सीमा लागू है)।'],
-        ['The minimum may be met alone or together with Ancillary Units in the same zone. A national or global brand or a recognised retail chain may also count its Vendors or Suppliers in the same zone. Their investment counts only with a documented business relationship, and support is paid only to the Anchor Investor (8.4, 8.5).',
-          'न्यूनतम निवेश अकेले या उसी क्षेत्र की सहायक इकाइयों के साथ मिलकर पूरा किया जा सकता है। राष्ट्रीय या वैश्विक ब्रांड या मान्य खुदरा श्रृंखला उसी क्षेत्र के अपने विक्रेताओं या आपूर्तिकर्ताओं का निवेश भी गिन सकती है। उनका निवेश केवल प्रलेखित व्यावसायिक संबंध होने पर गिना जाता है, और सहायता केवल एंकर निवेशक को दी जाती है (8.4, 8.5)।'],
+        ['The minimum may be met alone or together with Ancillary Units in the same zone. A national or global brand or a recognised retail chain may also count its Vendors or Suppliers in the same zone. Each such unit must be a direct supplier to a manufacturer or original equipment manufacturer, providing finished components, modules or services ready for integration into the final product. Its investment counts only with a direct, documented business relationship, and support is paid only to the Anchor Investor (8.4, 8.5).',
+          'न्यूनतम निवेश अकेले या उसी क्षेत्र की सहायक इकाइयों के साथ मिलकर पूरा किया जा सकता है। राष्ट्रीय या वैश्विक ब्रांड या मान्य खुदरा श्रृंखला उसी क्षेत्र के अपने विक्रेताओं या आपूर्तिकर्ताओं का निवेश भी गिन सकती है। ऐसी हर इकाई किसी निर्माता या मूल उपकरण निर्माता की प्रत्यक्ष आपूर्तिकर्ता हो और अंतिम उत्पाद में जोड़ने के लिए तैयार पुर्जे, मॉड्यूल या सेवाएं देती हो। उसका निवेश केवल प्रत्यक्ष और प्रलेखित व्यावसायिक संबंध होने पर गिना जाता है, और सहायता केवल एंकर निवेशक को दी जाती है (8.4, 8.5)।'],
         ['Investment starts within 12 months, and Commercial Production within 18 months, of the Approval Letter. The Eligible Capital Investment is completed within four years of the Approval Letter, and the Production Obligation is met within four years of the start of investment (8.6).',
           'निवेश अनुमोदन पत्र के 12 महीनों के भीतर, और वाणिज्यिक उत्पादन 18 महीनों के भीतर शुरू हो। पात्र पूंजी निवेश अनुमोदन पत्र के चार वर्षों के भीतर पूरा हो, और उत्पादन दायित्व निवेश शुरू होने के चार वर्षों के भीतर पूरा हो (8.6)।'],
-        ['Remains in production for at least three years from the start of Commercial Production. At least 100 jobs are expected, together with Ancillary Units, Vendors or Suppliers (8.7).',
-          'वाणिज्यिक उत्पादन शुरू होने से कम से कम तीन वर्ष तक उत्पादन जारी रहे। सहायक इकाइयों, विक्रेताओं या आपूर्तिकर्ताओं के साथ मिलकर कम से कम 100 रोज़गार अपेक्षित हैं (8.7)।'],
-        ['Does not avail Turnover Linked Support, or any Government of India Production Linked Incentive scheme or similar production-linked scheme, for the same project or production (8.8).',
-          'उसी परियोजना या उत्पादन के लिए टर्नओवर लिंक्ड सहायता, या भारत सरकार की कोई उत्पादन से जुड़ी प्रोत्साहन स्कीम या ऐसी ही कोई स्कीम, न ले (8.8)।'],
+        ['Remains in production for at least three years from the start of Commercial Production, backed by an unconditional and irrevocable Bank Guarantee from a Scheduled Commercial Bank, which must be accepted before the first release. At least 100 jobs are expected, together with Ancillary Units, Vendors or Suppliers (8.7).',
+          'वाणिज्यिक उत्पादन शुरू होने से कम से कम तीन वर्ष तक उत्पादन जारी रहे, जिसके लिए अनुसूचित वाणिज्यिक बैंक की बिना शर्त और अपरिवर्तनीय बैंक गारंटी देनी होती है, जो पहली राशि जारी होने से पहले स्वीकार होनी चाहिए। सहायक इकाइयों, विक्रेताओं या आपूर्तिकर्ताओं के साथ मिलकर कम से कम 100 रोज़गार अपेक्षित हैं (8.7)।'],
+        ['Does not avail Turnover Linked Support, or any Government of India Production Linked Incentive or similar scheme, against the same expenditure, investment, production or turnover (8.9, 8.10).',
+          'उसी व्यय, निवेश, उत्पादन या टर्नओवर के लिए टर्नओवर लिंक्ड सहायता, या भारत सरकार की कोई उत्पादन से जुड़ी प्रोत्साहन या ऐसी ही कोई स्कीम, न ले (8.9, 8.10)।'],
         ['Only investment made on or after the cut-off date in the Call for Proposals counts (4.32, 12.7).',
           'केवल प्रस्ताव आमंत्रण में दी गई कट-ऑफ तिथि को या उसके बाद किया गया निवेश गिना जाता है (4.32, 12.7)।'],
         ['For an Expansion Project, the assets already at the location on the cut-off date and the sales of the Base Year are the baseline, and they do not count (8.10, 8.12, 12.13).',
@@ -1665,10 +1665,10 @@ try {
           'निवेश में नहीं गिना जाता: भूमि, प्रशासनिक और आवासीय भवन, वित्तपोषण और प्रारंभिक खर्च, साख और ब्रांड, कार्यशील पूंजी, उपभोग्य सामग्री और कच्चा माल, तथा संबंधित पक्षों के बीच हस्तांतरण (10.1)।'],
         ['Eligible Capital Investment covers plant and machinery along with admissible shares for factory buildings, research and development (including Transfer of Technology), associated utilities (at Central Public Works Department schedule rates where available), and manufacturing-related IT infrastructure as set out in the Operational Guidelines.',
           'पात्र पूंजी निवेश में संयंत्र और मशीनरी के साथ परिचालन दिशानिर्देशों के अनुसार कारखाना भवन, अनुसंधान एवं विकास (प्रौद्योगिकी हस्तांतरण सहित), सहायक उपयोगिताएं (जहां उपलब्ध हों, केंद्रीय लोक निर्माण विभाग की दरों पर) और विनिर्माण से जुड़ी सूचना प्रौद्योगिकी अवसंरचना शामिल हैं।'],
-        ['A product seeking enhanced support as a Cutting-edge Product must be new to, or substantially under-deployed in, India.',
-          'अत्याधुनिक उत्पाद के रूप में उच्चतर सहायता चाहने वाला उत्पाद भारत के लिए नया हो, या भारत में उसका उपयोग बहुत कम हो।'],
-        ['Approvals are given from financial year 2026-27 to 2030-31, and claims on them may be paid up to financial year 2033-34. A claim is filed once a year, within six months of the close of the financial year (14.1, 29.1).',
-          'अनुमोदन वित्तीय वर्ष 2026-27 से 2030-31 तक दिए जाते हैं, और उन पर दावों का भुगतान वित्तीय वर्ष 2033-34 तक हो सकता है। दावा वर्ष में एक बार, वित्तीय वर्ष समाप्त होने के छह महीने के भीतर दाखिल किया जाता है (14.1, 29.1)।']
+        ['A product seeking enhanced support as a Cutting-edge Product must be new to, or substantially under-deployed in, India, and offer a distinct improvement in performance, design or functionality.',
+          'अत्याधुनिक उत्पाद के रूप में उच्चतर सहायता चाहने वाला उत्पाद भारत के लिए नया हो, या भारत में उसका उपयोग बहुत कम हो, और प्रदर्शन, डिज़ाइन या कार्यक्षमता में स्पष्ट सुधार देता हो।'],
+        ['The Scheme runs from financial year 2026-27 to 2033-34, and no assistance is given beyond financial year 2033-34 or beyond the approved outlay. A claim is filed once a year, within six months of the close of the financial year (14.1, 29.1).',
+          'योजना वित्तीय वर्ष 2026-27 से 2033-34 तक चलती है, और वित्तीय वर्ष 2033-34 के बाद या अनुमोदित परिव्यय से अधिक कोई सहायता नहीं दी जाती। दावा वर्ष में एक बार, वित्तीय वर्ष समाप्त होने के छह महीने के भीतर दाखिल किया जाता है (14.1, 29.1)।']
       ],
       support: ['Investment-linked financial assistance on Eligible Capital Investment (with enhanced support for an approved Cutting-edge Product), as prescribed in the Operational Guidelines. It is released each year in proportion to verified production against the Production Obligation.',
         'पात्र पूंजी निवेश पर निवेश-आधारित वित्तीय सहायता (अनुमोदित अत्याधुनिक उत्पाद के लिए उच्चतर सहायता सहित), जैसा परिचालन दिशानिर्देशों में निर्धारित है। यह हर वर्ष उत्पादन दायित्व की तुलना में सत्यापित उत्पादन के अनुपात में जारी की जाती है।'],
@@ -1727,10 +1727,11 @@ try {
           'हर वर्ष के प्रोत्साहन के लिए टर्नओवर की शर्त, केवल अनुमोदित पात्र उत्पादों पर: ग्रीनफ़ील्ड और ब्राउनफ़ील्ड परियोजनाओं के लिए परिचालन दिशानिर्देशों में निर्धारित न्यूनतम आधार और वार्षिक वृद्धि मानदंड पूरे करता है।'],
         ['Investment may be in plant, machinery and equipment, including tools, dies and moulds, and, up to these shares of the total Eligible Investment, associated utilities (20%), digital systems (5%), factory buildings and manufacturing infrastructure (20%), and research and development facilities, testing laboratories, technology acquisition and transfer of technology (15%). Utilities count at the lower of the actual value and the Central Public Works Department schedule of rates (12.1, 12.5).',
           'निवेश संयंत्र, मशीनरी और उपकरण (औज़ार, डाई और साँचे सहित) में हो सकता है, और कुल पात्र निवेश के इन हिस्सों तक सहायक उपयोगिताओं (20%), डिजिटल प्रणालियों (5%), कारखाना भवनों और विनिर्माण अवसंरचना (20%), तथा अनुसंधान एवं विकास सुविधाएं, परीक्षण प्रयोगशालाएं, प्रौद्योगिकी अर्जन और प्रौद्योगिकी हस्तांतरण (15%) में। उपयोगिताएं वास्तविक मूल्य और केंद्रीय लोक निर्माण विभाग की दर अनुसूची में से कम पर गिनी जाती हैं (12.1, 12.5)।'],
-        ['Turnover counts only sales of the Eligible Products that the applicant makes at the approved facility: trading, captive consumption, goods bought back by the applicant or a related party, and sales not supported by the prescribed records are not counted, and sales to related parties count only at an arm\'s-length price. A sale counts once the money is received by the date of filing the claim; otherwise it may be counted in the next year\'s claim (10.2, 10.3, 11.9).',
-          'टर्नओवर में केवल वे पात्र उत्पाद गिने जाते हैं जो आवेदक अनुमोदित सुविधा में बनाकर बेचता है: व्यापार, स्वयं उपयोग, आवेदक या संबंधित पक्ष द्वारा वापस खरीदा गया सामान और निर्धारित अभिलेखों के बिना बिक्री नहीं गिनी जाती, और संबंधित पक्षों को बिक्री केवल आर्म्स-लेंथ मूल्य पर गिनी जाती है। बिक्री तब गिनी जाती है जब दावा दाखिल करने की तिथि तक राशि मिल गई हो; अन्यथा अगले वर्ष के दावे में गिनी जा सकती है (10.2, 10.3, 11.9)।'],
+        ['Turnover counts only sales of the Eligible Products that the applicant makes at the approved facility: trading, captive consumption, sales to related parties, round-tripping, goods bought back directly or indirectly by the applicant or a related party, and sales not supported by the prescribed records are not counted. Related party transactions must be disclosed in the financial statements under Indian Accounting Standard 24. A sale counts once the money is received by the date of filing the claim; otherwise it may be counted in the next year\'s claim (10.2, 10.3, 11.9).',
+          'टर्नओवर में केवल वे पात्र उत्पाद गिने जाते हैं जो आवेदक अनुमोदित सुविधा में बनाकर बेचता है: व्यापार, स्वयं उपयोग, संबंधित पक्षों को बिक्री, राउंड ट्रिपिंग, आवेदक या संबंधित पक्ष द्वारा सीधे या परोक्ष रूप से वापस खरीदा गया सामान और निर्धारित अभिलेखों के बिना बिक्री नहीं गिनी जाती। संबंधित पक्ष के लेन-देन भारतीय लेखा मानक 24 के अनुसार वित्तीय विवरणों में बताने होते हैं। बिक्री तब गिनी जाती है जब दावा दाखिल करने की तिथि तक राशि मिल गई हो; अन्यथा अगले वर्ष के दावे में गिनी जा सकती है (10.2, 10.3, 11.9)।'],
         ['Not counted as investment: land; administrative buildings, offices, guest houses and residential buildings; consumables and routine operating expenditure; loan repayment, interest and financing charges; and expenditure not capitalised or not documented (10.1).',
           'निवेश में नहीं गिना जाता: भूमि; प्रशासनिक भवन, कार्यालय, अतिथि गृह और आवासीय भवन; उपभोग्य सामग्री और नियमित परिचालन व्यय; ऋण चुकौती, ब्याज और वित्तपोषण शुल्क; तथा पूंजीकृत न किया गया या बिना दस्तावेज़ का व्यय (10.1)।'],
+        ['Does not avail Anchor Investment Support, or any Government of India Production Linked Incentive or similar scheme, against the same expenditure, investment, production or turnover (8.8, 8.9).', 'उसी व्यय, निवेश, उत्पादन या टर्नओवर के लिए एंकर निवेश सहायता, या भारत सरकार की कोई उत्पादन से जुड़ी प्रोत्साहन या ऐसी ही कोई स्कीम, न ले (8.8, 8.9)।'],
         ['Employment is monitored as an outcome; it is not an eligibility condition or a condition for release of the incentive (8.5).',
           'रोज़गार की निगरानी एक परिणाम के रूप में होती है; यह पात्रता की शर्त या प्रोत्साहन जारी करने की शर्त नहीं है (8.5)।'],
         ['Applications are made in notified application windows during the first 3 years. No incentive is payable beyond Financial Year 2033-34. A unit below the minimum investment threshold may be permitted to locate in a Sports Goods Manufacturing Zone, but without incentive.',
@@ -1950,7 +1951,7 @@ try {
         ['Spending above the approved project cost is borne by the start-up (13.2).', 'अनुमोदित परियोजना लागत से अधिक खर्च स्टार्ट-अप वहन करता है (13.2)।'],
         ['A supported start-up pays the Incubator no fee, except for space and infrastructure, including testing equipment, that it uses (18.5).', 'सहायता प्राप्त स्टार्ट-अप इन्क्यूबेटर को कोई शुल्क नहीं देता, सिवाय उस स्थान और अवसंरचना (परीक्षण उपकरण सहित) के, जिसका वह उपयोग करता है (18.5)।'],
         ['After approval the Incubator communicates acceptance within sixty days of the Sanction Order (23.2), signs a Grant Agreement with the Department before any release (24.1), and an Incubator-Start-up Agreement with the start-up before the first instalment (24.2).', 'अनुमोदन के बाद इन्क्यूबेटर स्वीकृति आदेश के साठ दिनों के भीतर अपनी स्वीकृति बताता है (23.2), किसी भी राशि के जारी होने से पहले विभाग के साथ अनुदान समझौता करता है (24.1), और पहली किस्त से पहले स्टार्ट-अप के साथ इन्क्यूबेटर-स्टार्ट-अप समझौता करता है (24.2)।'],
-        ['Release: three instalments of 40%, 40% and 20%: the first on the Grant Agreement and a dedicated project bank account, the second on Milestone 1 and the Utilisation Certificate for the first, and the final, as reimbursement, on an accepted completion report and the final audited Utilisation Certificate (30.1). Money goes through PFMS only to the Incubator\'s project account (30.2).', 'राशि जारी करना: 40%, 40% और 20% की तीन किस्तें: पहली अनुदान समझौते और अलग परियोजना बैंक खाते पर, दूसरी पहले लक्ष्य और पहली किस्त के उपयोग प्रमाणपत्र पर, और अंतिम, प्रतिपूर्ति के रूप में, स्वीकार की गई पूर्णता रिपोर्ट और अंतिम लेखापरीक्षित उपयोग प्रमाणपत्र पर (30.1)। राशि पीएफएमएस से केवल इन्क्यूबेटर के परियोजना खाते में जाती है (30.2)।'],
+        ['Release: three instalments of 30%, 30% and 40%: the first on the Grant Agreement and a dedicated project bank account, the second on Milestone 1 and the Utilisation Certificate for the first, and the final, as reimbursement, on an accepted completion report and the final audited Utilisation Certificate (30.1). Money goes through PFMS only to the Incubator\'s project account (30.2).', 'राशि जारी करना: 40%, 40% और 20% की तीन किस्तें: पहली अनुदान समझौते और अलग परियोजना बैंक खाते पर, दूसरी पहले लक्ष्य और पहली किस्त के उपयोग प्रमाणपत्र पर, और अंतिम, प्रतिपूर्ति के रूप में, स्वीकार की गई पूर्णता रिपोर्ट और अंतिम लेखापरीक्षित उपयोग प्रमाणपत्र पर (30.1)। राशि पीएफएमएस से केवल इन्क्यूबेटर के परियोजना खाते में जाती है (30.2)।'],
         ['Project areas: advanced materials and components; manufacturing technologies; smart and connected sports equipment; testing and certification solutions; sustainability solutions; and emerging technologies such as artificial intelligence and the Internet of Things (9.1).',
           'परियोजना क्षेत्र: उन्नत सामग्री और घटक; विनिर्माण प्रौद्योगिकी; स्मार्ट और कनेक्टेड खेल उपकरण; परीक्षण और प्रमाणन समाधान; स्थिरता समाधान; और कृत्रिम बुद्धिमत्ता व इंटरनेट ऑफ थिंग्स जैसी उभरती प्रौद्योगिकियां (9.1)।'],
         ['Priority: sports goods under HS Code 9506, and Indian alternatives to imported raw materials, inputs and components (9.2).', 'प्राथमिकता: एचएस कोड 9506 के अंतर्गत खेल सामग्री, और आयातित कच्चे माल, इनपुट और घटकों के भारतीय विकल्प (9.2)।'],
@@ -3009,7 +3010,7 @@ try {
         <dl class="v3-dl"><dt>${T('Registration number', 'पंजीकरण संख्या')}</dt><dd>${esc(r.id)}</dd><dt>${T('Entity', 'संस्था')}</dt><dd>${esc(r.entity)}</dd><dt>${T('Submitted on', 'जमा करने की तिथि')}</dt><dd>${K.fmtDay(r.submittedAt)}</dd></dl>
         <p>${body}</p>
         ${r.status === 'returned' && r.remarks ? `<p class="v3-remarks"><b>${T('Remarks', 'टिप्पणियां')}</b>: ${esc(r.remarks)}</p>` : ''}
-        ${r.status === 'pending' ? `<p class="v3-demo-note" role="note"><b>${T('Demonstration', 'प्रदर्शन')}</b>: ${T('to verify it, sign in as the PMA (Official tab or the one-click buttons below) and open the Registrations and verification desk.', 'इसे सत्यापित करने के लिए पीएमए के रूप में साइन इन करें (अधिकारी टैब या नीचे के एक-क्लिक बटन) और पंजीकरण और सत्यापन डेस्क खोलें।')}</p>` : ''}
+        ${r.status === 'pending' ? `<p class="v3-demo-note" role="note"><b>${T('Demonstration', 'प्रदर्शन')}</b>: ${T('to verify it, sign in as the Department of Sports and open the Verify Registrations desk.', 'इसे सत्यापित करने के लिए खेल विभाग के रूप में साइन इन करें और पंजीकरण सत्यापन डेस्क खोलें।')}</p>` : ''}
         <p class="v3-row">${r.status === 'returned' ? `<button class="btn btn--solid" type="button" data-v3act="edit">${T('Correct and resubmit', 'सुधारें और दोबारा जमा करें')}</button>` : ''}<button class="btn btn--outline" type="button" data-v3act="change">${T('Use another number', 'दूसरा नंबर उपयोग करें')}</button></p>
       </div>`;
   };
@@ -3049,19 +3050,18 @@ try {
         <p class="v3-status__h" tabindex="-1">${ico.ok}<b>${T('Registration submitted', 'पंजीकरण जमा किया गया')}</b></p>
         <dl class="v3-dl"><dt>${T('Registration number', 'पंजीकरण संख्या')}</dt><dd>${esc(r.id)}</dd><dt>${T('Entity', 'संस्था')}</dt><dd>${esc(r.entity)}</dd><dt>${T('Mobile number', 'मोबाइल नंबर')}</dt><dd>+91 ${mask(r.mobile)}</dd></dl>
         <p>${T('The details and documents will be checked. Once the registration is verified, sign in with this mobile number and an OTP to apply.', 'विवरण और दस्तावेज़ जांचे जाएंगे। पंजीकरण सत्यापित होने पर आवेदन करने के लिए इसी मोबाइल नंबर और ओटीपी से साइन इन करें।')}</p>
-        <p class="v3-demo-note" role="note"><b>${T('Demonstration', 'प्रदर्शन')}</b>: ${T('sign in as the PMA to verify it, then sign in again here with this number.', 'इसे सत्यापित करने के लिए पीएमए के रूप में साइन इन करें, फिर यहां इसी नंबर से दोबारा साइन इन करें।')}</p>
+        <p class="v3-demo-note" role="note"><b>${T('Demonstration', 'प्रदर्शन')}</b>: ${T('sign in as the Department of Sports to verify it, then sign in again here with this number.', 'इसे सत्यापित करने के लिए खेल विभाग के रूप में साइन इन करें, फिर यहां इसी नंबर से दोबारा साइन इन करें।')}</p>
         <p class="v3-row"><button class="btn btn--outline" type="button" data-v3act="change">${T('Back to sign in', 'साइन इन पर वापस')}</button></p>
       </div>`;
   };
 
   /* ---------- the official panel ---------- */
   const OFF = [
-    ['pma', 'PMA', 'Project Management Agency', 'परियोजना प्रबंधन एजेंसी', 'Checks applications and gives recommendations', 'आवेदनों की जांच करती है और अनुशंसा देती है'],
-    ['department', 'DoS', 'Department of Sports', 'खेल विभाग', 'Takes decisions and issues orders', 'निर्णय लेता है और आदेश जारी करता है']
+    ['department', 'DoS', 'Department of Sports', 'खेल विभाग', 'Verifies registrations, scrutinises, recommends, decides and issues orders', 'पंजीकरण सत्यापन, जांच, अनुशंसा, निर्णय और आदेश जारी करता है']
   ];
   const offForm = () => `<form class="v3-sform" id="v3OffForm" novalidate>
       <p class="v3-card-sub">${T('Official Login', 'आधिकारिक लॉगिन')}</p>
-      <p>${T('The Project Management Agency (PMA) and the Department of Sports sign in here with their official accounts.', 'परियोजना प्रबंधन एजेंसी (पीएमए) और खेल विभाग यहां अपने आधिकारिक खातों से साइन इन करते हैं।')}</p>
+      <p>${T('The Department of Sports signs in here with its official accounts.', 'खेल विभाग यहां अपने आधिकारिक खातों से साइन इन करता है।')}</p>
       ${errSummary()}
       ${field('v3OffMail', T('Official email address', 'आधिकारिक ईमेल पता'), `<input id="v3OffMail" name="email" type="email" autocomplete="username" spellcheck="false" value="${esc(st.offMail || '')}" required>`, true)}
       ${field('v3OffPw', T('Password', 'पासवर्ड'), `<input id="v3OffPw" name="password" type="password" autocomplete="current-password" required>`, true)}
@@ -3069,8 +3069,8 @@ try {
     </form>`;
   const officialPanel = () => window.SGMS && !SGMS.demo ? offForm() : `<div class="v3-sform">
       <p class="v3-card-sub">${T('Official Login', 'आधिकारिक लॉगिन')}</p>
-      <p>${T('The Project Management Agency (PMA) and the Department of Sports sign in here with their official accounts.', 'परियोजना प्रबंधन एजेंसी (पीएमए) और खेल विभाग यहां अपने आधिकारिक खातों से साइन इन करते हैं।')}</p>
-      <div class="v3-demo-note" role="note"><b>${T('Demonstration', 'प्रदर्शन')}</b>: ${T('choose an office to sign in to its desks.', 'उसके डेस्क पर साइन इन करने के लिए एक कार्यालय चुनें।')}</div>
+      <p>${T('The Department of Sports signs in here with its official accounts.', 'खेल विभाग यहां अपने आधिकारिक खातों से साइन इन करता है।')}</p>
+      <div class="v3-demo-note" role="note"><b>${T('Demonstration', 'प्रदर्शन')}</b>: ${T('sign in to the Department of Sports dashboard.', 'खेल विभाग के डैशबोर्ड पर साइन इन करें।')}</div>
       <div class="v3-offs">
         ${OFF.map(o => `<button type="button" class="v3-off" data-v3act="off-${o[0]}"><i aria-hidden="true">${o[1]}</i><span><b>${T(o[2], o[3])}</b><small>${T(o[4], o[5])}</small></span></button>`).join('\n        ')}
       </div>
@@ -3252,7 +3252,7 @@ try {
     else if (a === 'change') { st.step = 'mobile'; st.errors = {}; st.otp = ''; st.reg = null; render('#v3Mob'); }
     else if (a === 'resend') { st.errors = {}; if (!newOtp()) { st.errors.v3Otp = st.otpErr; render('#v3ErrSum'); } else { render('#v3Otp'); say(T('A new OTP has been sent.', 'नया ओटीपी भेजा गया है।')); } }
     else if (a === 'edit') { const r = st.reg; st.form = { entity: r.entity, type: r.type, state: r.state, nodal: r.nodal, desig: r.desig, email: r.email, mobile: r.mobile, docs: {} }; st.errors = {}; st.step = 'register'; render('#v3rEntity'); }
-    else if (/^off-(pma|department)$/.test(a)) { if (window.v3SignOfficial) window.v3SignOfficial(a.slice(4)); }
+    else if (/^off-department$/.test(a)) { if (window.v3SignOfficial) window.v3SignOfficial('department'); }
     else if (a === 'demo-applicant') { if (typeof demoLogin === 'function') demoLogin('applicant'); }
     else if (a === 'clear-ask' || a === 'clear-no') {
       const box = $('#v3ClearBox'), ask = $('[data-v3act="clear-ask"]'); if (!box || !ask) return;
@@ -3324,22 +3324,19 @@ try {
   const CLOSED = ['sanctioned', 'rejected'];
 
   const OFFICES = {
-    pma: { name: 'Demo PMA Officer', en: 'Project Management Agency (PMA)', hi: 'परियोजना प्रबंधन एजेंसी (पीएमए)', short: 'PMA', desks: [
-      { id: 'scrutiny', role: 'department', en: 'Scrutiny', hi: 'जांच', tasks: false,
-        den: 'Checks new and resubmitted applications for the Department: sends the complete ones for recommendation, returns the others for correction, or rejects them where a mandatory condition is not met.',
-        dhi: 'विभाग की ओर से नए और दोबारा जमा किए गए आवेदनों की जांच करती है: पूरे आवेदनों को अनुशंसा के लिए भेजती है, बाकी को सुधार के लिए लौटाती है, या अनिवार्य शर्त पूरी न होने पर अस्वीकार करती है।' },
-      /* the step is called Recommendation on every screen (the owner, 22 December 2026); its id stays, the records use it */
-      { id: 'appraisal', role: 'sec_incentives', en: 'Recommendation', hi: 'अनुशंसा',
-        den: 'Scores each proposal against the evaluation matrix of its Sub-component and sends its recommendation to the Department of Sports.',
-        dhi: 'प्रत्येक प्रस्ताव को उसके उप-घटक के मूल्यांकन मैट्रिक्स पर अंक देती है और अपनी अनुशंसा खेल विभाग को भेजती है।' },
-      { id: 'verify', role: 'pma', en: 'Registrations and verification', hi: 'पंजीकरण और सत्यापन', regs: true,
-        den: 'Verifies applicant registrations; verifies claims, progress reports and completion, and records inspections.',
-        dhi: 'आवेदकों के पंजीकरण सत्यापित करती है; दावे, प्रगति रिपोर्ट और पूर्णता सत्यापित करती है, और निरीक्षण दर्ज करती है।' }
-    ] },
     department: { name: 'Demo Department Officer', en: 'Department of Sports', hi: 'खेल विभाग', short: 'DoS', desks: [
+      { id: 'verify', role: 'pma', en: 'Verify Registrations', hi: 'पंजीकरण सत्यापन', regs: true,
+        den: 'Verifies applicant registrations; verifies claims, progress reports and completion, and records inspections.',
+        dhi: 'आवेदकों के पंजीकरण सत्यापित करता है; दावे, प्रगति रिपोर्ट और पूर्णता सत्यापित करता है, और निरीक्षण दर्ज करता है।' },
+      { id: 'scrutiny', role: 'department', en: 'Application Scrutiny', hi: 'आवेदन जांच', tasks: false,
+        den: 'Checks new and resubmitted applications: sends complete ones for recommendations, returns others for correction (up to 2 times before auto-rejection), or rejects where a mandatory condition is not met.',
+        dhi: 'नए और दोबारा जमा किए गए आवेदनों की जांच करता है: पूरे आवेदनों को अनुशंसा के लिए भेजता है, बाकी को सुधार के लिए लौटाता है, या अनिवार्य शर्त पूरी न होने पर अस्वीकार करता है।' },
+      { id: 'appraisal', role: 'sec_incentives', en: 'Recommendations', hi: 'अनुशंसाएं',
+        den: 'Gives the recommendation on each proposal, with the Department\u2019s evaluation documents if any, and moves it to Decision.',
+        dhi: 'प्रत्येक प्रस्ताव पर अनुशंसा देता है, विभाग के मूल्यांकन दस्तावेज़ हों तो साथ लगाता है, और उसे निर्णय के लिए भेजता है।' },
       { id: 'decision', role: 'amc', en: 'Decision', hi: 'निर्णय',
-        den: 'Decides the proposals the PMA recommends: approves them, approves them with conditions or rejects them, or sends them back to the PMA with a comment. Also decides claims and requests.',
-        dhi: 'पीएमए द्वारा अनुशंसित प्रस्तावों पर निर्णय लेता है: उन्हें अनुमोदित करता है, शर्तों के साथ अनुमोदित करता है या अस्वीकार करता है, या टिप्पणी के साथ पीएमए को वापस भेजता है। दावों और अनुरोधों पर भी निर्णय लेता है।' },
+        den: 'Decides the proposals: approves them, approves them with conditions or rejects them, or sends them back to Recommendations with a comment. Also decides claims and requests.',
+        dhi: 'प्रस्तावों पर निर्णय लेता है: उन्हें अनुमोदित करता है, शर्तों के साथ अनुमोदित करता है या अस्वीकार करता है, या टिप्पणी के साथ वापस भेजता है। दावों और अनुरोधों पर भी निर्णय लेता है।' },
       { id: 'letters', role: 'department', en: 'Letters and releases', hi: 'पत्र और राशि जारी करना',
         den: 'Issues the Approval Letter or Sanction Order, verifies conditions and claims, records agreements and releases through PFMS, and manages the Calls for Proposals.',
         dhi: 'अनुमोदन पत्र या स्वीकृति आदेश जारी करता है, शर्तें और दावे सत्यापित करता है, समझौते और पीएफएमएस से राशि जारी करना दर्ज करता है, और प्रस्ताव आमंत्रण संभालता है।' }
@@ -3348,8 +3345,8 @@ try {
   let cur = null;            /* { who, id } while an office is signed in */
   /* the Hindi of v3's English labels, for v2's translator (cipsHiTr / window.CIPS_HI) */
   const addHi = (en, h) => { try { if (window.CIPS_HI && !window.CIPS_HI[en]) window.CIPS_HI[en] = h; } catch (e) {} };
-  const HI_MORE = [['With the PMA · Scrutiny', 'पीएमए के पास · जांच'], ['With the PMA · Recommendation', 'पीएमए के पास · अनुशंसा'], ['With the Department of Sports · Decision', 'खेल विभाग के पास · निर्णय'], ['the PMA', 'पीएमए'], ['PMA scrutiny', 'पीएमए जांच'],
-    ['PMA recommendation', 'पीएमए अनुशंसा'], ['Sanction Order issued', 'स्वीकृति आदेश जारी'], ['Sanction Letter issued', 'स्वीकृति पत्र जारी'], ['Approval Letter issued', 'अनुमोदन पत्र जारी']];
+  const HI_MORE = [['With the Department of Sports · Application Scrutiny', 'खेल विभाग के पास · आवेदन जांच'], ['With the Department of Sports · Recommendations', 'खेल विभाग के पास · अनुशंसाएं'], ['With the Department of Sports · Decision', 'खेल विभाग के पास · निर्णय'], ['the Department of Sports', 'खेल विभाग'], ['Application Scrutiny', 'आवेदन जांच'],
+    ['Recommendations', 'अनुशंसाएं'], ['Sanction Order issued', 'स्वीकृति आदेश जारी'], ['Sanction Letter issued', 'स्वीकृति पत्र जारी'], ['Approval Letter issued', 'अनुमोदन पत्र जारी']];
   let switching = false;
   Object.values(OFFICES).forEach(o => o.desks.forEach(d => { addHi(`${o.en}: ${d.en}`, `${o.hi}: ${d.hi}`); addHi(d.den, d.dhi); }));
   HI_MORE.forEach(p => addHi(p[0], p[1]));
@@ -3388,8 +3385,8 @@ try {
     /* the stage an application is at, as the applicant and officials see it */
     try {
       if (typeof STAGE_LABEL !== 'undefined') {
-        STAGE_LABEL.department_scrutiny = 'With the PMA · Scrutiny';
-        STAGE_LABEL.sec_appraisal = 'With the PMA · Recommendation';
+        STAGE_LABEL.department_scrutiny = 'With the Department of Sports · Application Scrutiny';
+        STAGE_LABEL.sec_appraisal = 'With the Department of Sports · Recommendations';
         STAGE_LABEL.amc_review = 'With the Department of Sports · Decision';
       }
     } catch (e) {}
@@ -3401,7 +3398,8 @@ try {
   const DEMO_MAIL = { department: 'department.demo@cips.test', pma: 'pma.demo@cips.test', sec_incentives: 'sec.incentives.demo@cips.test', amc: 'amc.demo@cips.test' };
   const account = role => (typeof loadOfficials === 'function' ? loadOfficials() : []).find(o => o.role === role);
   const switchDesk = (who, id, quiet) => {
-    const o = OFFICES[who]; if (!o) return;
+    const o = OFFICES.department; if (!o) return;
+    who = 'department';
     const d = o.desks.find(x => x.id === id) || o.desks[0];
     const sv = window.SGMS ? SGMS.desk(who, d.id) : null; if (window.SGMS && !sv) return;
     if (sv) o.name = sv.name;
@@ -3419,7 +3417,7 @@ try {
     if (!quiet) say(T(`Signed in to ${o.en}: ${d.en} desk (demonstration).`, `${o.hi} में साइन इन: ${d.hi} डेस्क (प्रदर्शन)।`));
     if (quiet !== 'nofocus') setTimeout(() => { const b = document.getElementById('v3desk-' + d.id); if (b) b.focus(); }, 0);
   };
-  window.v3SignOfficial = who => switchDesk(who, OFFICES[who].desks[0].id);
+  window.v3SignOfficial = who => switchDesk('department', 'verify');
   window.v3SwitchDesk = switchDesk;
   window.v3Desk = () => cur && { ...cur };
   /* the official account signed in: only where the portal's session is the one this module started for that desk */
@@ -3428,9 +3426,9 @@ try {
   /* ---------- the bar of desks, and the registrations ---------- */
   const DESK_PLAIN = {
     scrutiny: ['Check New Applications', 'नए आवेदनों की जांच', 'Verify documents & return deficiencies', 'दस्तावेज़ जांचें और कमियां लौटाएं'],
-    appraisal: ['Recommend Applications', 'आवेदनों की अनुशंसा', 'Score proposals and recommend them to the Department', 'प्रस्तावों को अंक दें और विभाग को अनुशंसा करें'],
+    appraisal: ['Recommend Applications', 'आवेदनों की अनुशंसा', 'Recommend proposals for the decision', 'प्रस्तावों पर निर्णय के लिए अनुशंसा करें'],
     verify: ['Verify Accounts & Claims', 'पंजीकरण व दावे सत्यापन', 'Sign-ups, claims, reports & inspections', 'पंजीकरण, दावे, रिपोर्ट व निरीक्षण'],
-    decision: ['Decide Recommended Cases', 'अनुशंसित मामलों पर निर्णय', 'Approve, reject, or send back to PMA', 'अनुमोदित, अस्वीकार या पीएमए को वापस भेजें'],
+    decision: ['Decide Recommended Cases', 'अनुशंसित मामलों पर निर्णय', 'Approve, reject, or send back', 'अनुमोदित, अस्वीकार या वापस भेजें'],
     letters: ['Letters and Releases', 'पत्र और राशि वितरण', 'Letters, conditions, payouts & Calls', 'पत्र, शर्तें, भुगतान और आमंत्रण']
   };
   const pmaSubCount = vt => {
@@ -3614,12 +3612,12 @@ try {
     }
     const r = e.target.closest && e.target.closest('[data-v3reg]'); if (!r || !window.v3Regs) return;
     const who = window.v3Account();
-    if (!who || who.who !== 'pma' || who.desk !== 'verify') { say(T('Only the verification desk of the PMA can decide a registration.', 'पंजीकरण पर निर्णय केवल पीएमए का सत्यापन डेस्क ले सकता है।')); return; }
+    if (!who || who.who !== 'department' || who.desk !== 'verify') { say(T('Only the Department of Sports can decide a registration.', 'पंजीकरण पर निर्णय केवल खेल विभाग ले सकता है।')); return; }
     const list = window.v3Regs.load(), reg = list.find(x => x.id === r.dataset.id); if (!reg) return;
     if (reg.status !== 'pending') { decided(reg, T(`Registration ${reg.id} has already been decided.`, `पंजीकरण ${reg.id} पर निर्णय पहले ही हो चुका है।`)); return; }
     const row = r.closest('tr');
     if (r.dataset.v3reg === 'verify') {
-      reg.status = 'verified'; reg.remarks = ''; reg.history.push({ at: new Date().toISOString(), by: OFFICES.pma.name, action: 'Verified by the PMA' });
+      reg.status = 'verified'; reg.remarks = ''; reg.history.push({ at: new Date().toISOString(), by: OFFICES.department.name, action: 'Verified by the Department of Sports' });
       window.v3Regs.save(list); decided(reg, T(`Registration ${reg.id} verified. The applicant can now sign in and apply.`, `पंजीकरण ${reg.id} सत्यापित। आवेदक अब साइन इन करके आवेदन कर सकता है।`));
     } else if (r.dataset.v3reg === 'return') {
       if (row.nextElementSibling && row.nextElementSibling.classList.contains('v3-retrow')) { $('textarea', row.nextElementSibling).focus(); return; }
@@ -3628,7 +3626,7 @@ try {
     } else if (r.dataset.v3reg === 'return-go') {
       const ta = $('textarea', row), err = $('.v3-err', row), txt = ta.value.trim();
       if (txt.length < 5) { err.hidden = false; err.id = ta.id + '-e'; err.textContent = T('Write the remarks (what the applicant should correct).', 'टिप्पणियां लिखें (आवेदक को क्या सुधारना है)।'); ta.setAttribute('aria-invalid', 'true'); ta.setAttribute('aria-describedby', err.id); ta.focus(); return; }
-      reg.status = 'returned'; reg.remarks = txt; reg.history.push({ at: new Date().toISOString(), by: OFFICES.pma.name, action: 'Returned for correction', remarks: txt });
+      reg.status = 'returned'; reg.remarks = txt; reg.history.push({ at: new Date().toISOString(), by: OFFICES.department.name, action: 'Returned for correction', remarks: txt });
       window.v3Regs.save(list); decided(reg, T(`Registration ${reg.id} returned to the applicant.`, `पंजीकरण ${reg.id} आवेदक को लौटाया गया।`));
     }
   });
@@ -3645,11 +3643,11 @@ try {
     after('demoLogin', () => { if (!switching) { cur = null; label(); draw(); } });
     /* a demo sign-in as one of version 2's official roles (the "All demo cases" page, the audit) opens the matching desk */
     let caseApp = null;
-    const DESK_OF = { sec_incentives: ['pma', 'appraisal'], sec_interventions: ['pma', 'appraisal'], pma: ['pma', 'verify'], amc: ['department', 'decision'] };
+    const DESK_OF = { sec_incentives: ['department', 'appraisal'], sec_interventions: ['department', 'appraisal'], pma: ['department', 'verify'], amc: ['department', 'decision'] };
     const dl0 = window.demoLogin;
     if (typeof dl0 === 'function') window.demoLogin = function (role) {
       if (switching) return dl0.apply(this, arguments);
-      const m = role === 'department' ? (caseApp && caseApp.stage === 'department_scrutiny' ? ['pma', 'scrutiny'] : ['department', 'letters']) : DESK_OF[role];
+      const m = role === 'department' ? (caseApp && caseApp.stage === 'department_scrutiny' ? ['department', 'scrutiny'] : ['department', 'letters']) : DESK_OF[role];
       if (!m) return dl0.apply(this, arguments);
       if (typeof closeLoginModal === 'function') try { closeLoginModal(); } catch (e) {}
       switchDesk(m[0], m[1], 'nofocus');
@@ -3663,13 +3661,13 @@ try {
     /* who holds an application is shown to officials only: applicants see Submitted, Under review or Decision */
     const official = () => !!(sess() && sess().role);
     const h0 = window.currentHolderLabel;
-    if (typeof h0 === 'function') window.currentHolderLabel = function (a) { return !official() ? '' : a && a.stage === 'department_scrutiny' ? 'the PMA' : h0.apply(this, arguments); };
+    if (typeof h0 === 'function') window.currentHolderLabel = function (a) { return !official() ? '' : a && a.stage === 'department_scrutiny' ? 'Department of Sports' : h0.apply(this, arguments); };
     /* the scrutiny step's name in the application dialog and My Applications */
     const renameScrutiny = root => {
       if (!root || !(sess() && sess().role)) return;
       const w = window.v3Walk(root);
-      const hits = []; while (w.nextNode()) if (/Department scrutiny/.test(w.currentNode.nodeValue)) hits.push(w.currentNode);
-      hits.forEach(n => { n.nodeValue = n.nodeValue.replace(/Department scrutiny/g, 'PMA scrutiny'); });
+      const hits = []; while (w.nextNode()) if (/Department scrutiny|PMA scrutiny/.test(w.currentNode.nodeValue)) hits.push(w.currentNode);
+      hits.forEach(n => { n.nodeValue = n.nodeValue.replace(/(?:Department|PMA) scrutiny/g, 'Application Scrutiny'); });
     };
     after('openAppDetail', () => renameScrutiny(document.getElementById('appDetailModal')));
     after('renderMyApplications', () => renameScrutiny(document.getElementById('view-myapps')));
@@ -3791,7 +3789,7 @@ try {
       ${field(st, 'v3AnProducts', T('Products to be manufactured', 'निर्मित किए जाने वाले उत्पाद'), `<textarea id="v3AnProducts" rows="2" maxlength="1000">${esc(a.product)}</textarea>`)}
       ${field(st, 'v3AnHs', T('HS codes of these products', 'इन उत्पादों के एचएस कोड'), input('v3AnHs', a.hs), T('For example 9506 62, 6404.', 'उदाहरण 9506 62, 6404।'))}
       ${field(st, 'v3AnVendors', isBrand(a) ? T('Is investment of Ancillary Units, Vendors or Suppliers in the same zone counted?', 'क्या उसी क्षेत्र की सहायक इकाइयों, विक्रेताओं या आपूर्तिकर्ताओं का निवेश गिना गया है?') : T('Is investment of Ancillary Units in the same zone counted?', 'क्या उसी क्षेत्र की सहायक इकाइयों का निवेश गिना जाता है?'), select('v3AnVendors', YN, a.vendors))}
-      ${field(st, 'v3AnPli', T('Is the applicant availing a Government Production Linked Incentive or similar scheme, or Turnover Linked Support, for this project or its products?', 'क्या आवेदक इस परियोजना या इसके उत्पादों के लिए सरकारी उत्पादन से जुड़ी प्रोत्साहन या ऐसी कोई योजना, या टर्नओवर से जुड़ी सहायता, ले रहा है?'), select('v3AnPli', YN, a.pli))}
+      ${field(st, 'v3AnPli', T('Is the applicant availing a Government Production Linked Incentive or similar scheme, or Turnover Linked Support, against the same expenditure, investment, production or turnover as this project?', 'क्या आवेदक इस परियोजना वाले ही व्यय, निवेश, उत्पादन या टर्नओवर पर सरकारी उत्पादन से जुड़ी प्रोत्साहन या ऐसी कोई योजना, या टर्नओवर से जुड़ी सहायता, ले रहा है?'), select('v3AnPli', YN, a.pli))}
     </section>`;
   };
 
@@ -3821,7 +3819,7 @@ try {
     if (a.product.length < 3) E.v3AnProducts = T('Enter the products to be manufactured.', 'निर्मित किए जाने वाले उत्पाद दर्ज करें।');
     if (!/\d{4}/.test(a.hs)) E.v3AnHs = T('Enter the HS codes of the products, for example 9506 62.', 'उत्पादों के एचएस कोड दर्ज करें, जैसे 9506 62।');
     if (a.vendors !== 'Yes' && a.vendors !== 'No') E.v3AnVendors = isBrand(a) ? T('Answer whether investment of Ancillary Units, Vendors or Suppliers is counted.', 'बताएं कि क्या सहायक इकाइयों, विक्रेताओं या आपूर्तिकर्ताओं का निवेश गिना गया है।') : T('Answer whether investment of Ancillary Units is counted.', 'बताएं कि क्या सहायक इकाइयों का निवेश गिना जाता है।');
-    if (a.pli === 'Yes') E.v3AnPli = T('Anchor Investment Support cannot be availed together with Turnover Linked Support, or a Government of India Production Linked Incentive scheme or similar production-linked scheme, for the same project or production (para 8.8).', 'एंकर निवेश सहायता उसी परियोजना या उत्पादन के लिए टर्नओवर लिंक्ड सहायता, या भारत सरकार की उत्पादन से जुड़ी प्रोत्साहन स्कीम या ऐसी ही किसी स्कीम, के साथ नहीं ली जा सकती (पैरा 8.8)।');
+    if (a.pli === 'Yes') E.v3AnPli = T('Anchor Investment Support cannot be availed with Turnover Linked Support, or a Government of India Production Linked Incentive or similar scheme, against the same expenditure, investment, production or turnover (para 8.9, 8.10).', 'एंकर निवेश सहायता उसी व्यय, निवेश, उत्पादन या टर्नओवर के लिए टर्नओवर लिंक्ड सहायता, या भारत सरकार की उत्पादन से जुड़ी प्रोत्साहन या ऐसी ही किसी स्कीम, के साथ नहीं ली जा सकती (पैरा 8.9, 8.10)।');
     else if (a.pli !== 'Yes' && a.pli !== 'No') E.v3AnPli = T('Answer the question on other production-linked assistance.', 'अन्य उत्पादन से जुड़ी सहायता वाले प्रश्न का उत्तर दें।');
     /* the documents are uploaded one box each (v3-apply.js); nothing to check here */
   };
@@ -4570,18 +4568,18 @@ try {
   /* ---------- accounts ---------- */
   const acct = () => (window.v3Account ? window.v3Account() : null);
   const IS = {
-    scrutiny: a => !!a && a.who === 'pma' && a.desk === 'scrutiny',
+    scrutiny: a => !!a && a.who === 'department' && a.desk === 'scrutiny',
     letters: a => !!a && a.who === 'department' && a.desk === 'letters',
-    verify: a => !!a && a.who === 'pma' && a.desk === 'verify',
-    committee: a => !!a && a.who === 'pma' && a.desk === 'appraisal',
+    verify: a => !!a && a.who === 'department' && a.desk === 'verify',
+    committee: a => !!a && a.who === 'department' && a.desk === 'appraisal',
     amc: a => !!a && a.who === 'department' && a.desk === 'decision'
   };
   const deskOf = role => (role === 'department' ? 'letters' : role === 'pma' ? 'verify' : /^sec_/.test(role || '') ? 'committee' : role === 'amc' ? 'amc' : null);
   const DESK_NAME = {
-    letters: ['the Department\'s Letters and releases desk', 'विभाग के पत्र और राशि जारी करने वाले डेस्क'],
-    verify: ['the PMA\'s verification desk', 'पीएमए के सत्यापन डेस्क'],
-    committee: ['the PMA\'s Recommendation desk', 'पीएमए के अनुशंसा डेस्क'],
-    amc: ['the Department\'s Decision desk', 'विभाग के निर्णय डेस्क']
+    letters: ['the Department of Sports (Letters and releases)', 'खेल विभाग (पत्र और राशि जारी करना)'],
+    verify: ['the Department of Sports (Verify Registrations)', 'खेल विभाग (पंजीकरण सत्यापन)'],
+    committee: ['the Department of Sports (Recommendations)', 'खेल विभाग (अनुशंसाएं)'],
+    amc: ['the Department of Sports (Decision)', 'खेल विभाग (निर्णय)']
   };
   const only = d => refuse(`Only ${DESK_NAME[d][0]} can do this.`, `यह केवल ${DESK_NAME[d][1]} कर सकता है।`);
 
@@ -4982,9 +4980,22 @@ try {
 
     wrap('deptAct', function (f, id, action) {
       const app = find(id);
-      if (!app || !IS.scrutiny(acct())) return refuse('Only the scrutiny desk of the PMA can act at scrutiny.', 'जांच के चरण पर केवल पीएमए का जांच डेस्क कार्रवाई कर सकता है।');
+      if (!app || !IS.scrutiny(acct())) return refuse('Only the Application Scrutiny desk of the Department of Sports can act at scrutiny.', 'जांच के चरण पर केवल खेल विभाग का आवेदन जांच डेस्क कार्रवाई कर सकता है।');
       if (app.stage !== 'department_scrutiny' || app.deficiency || !['forward', 'deficiency', 'reject'].includes(action)) return refuse('This application is not waiting at scrutiny.', 'यह आवेदन जांच की प्रतीक्षा में नहीं है।');
-      if (action === 'deficiency' && (app.resubmitCount || 0) >= 2) return refuse('Both resubmissions are used. Admit the application, or reject it with reasons.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं। आवेदन आगे बढ़ाएं, या कारण देकर अस्वीकार करें।');
+      /* After 2 back-and-forth rounds, returning again automatically rejects the application (can be reopened from Rejected) */
+      if (action === 'deficiency' && (app.resubmitCount || 0) >= 2) {
+        const list = loadApps(), a = list.find(x => x.id === id); if (!a) return false;
+        const box = document.getElementById('actionRemarks'), typed = ((box && box.value) || '').trim();
+        const rem = typed || 'Maximum of 2 resubmission rounds completed at Application Scrutiny.';
+        a.stage = 'rejected'; a.deficiency = false; a.deficiencyRemarks = ''; a.rejectedAtStage = 'department_scrutiny'; a.rejectedAuto = true;
+        (a.docs || []).forEach(d => { if (d) { d.flagged = false; delete d.pendingFlag; } });
+        addHistory(a, (sess() || {}).name || 'Department of Sports', 'Rejected at scrutiny: maximum of 2 resubmissions reached', rem, 'department');
+        saveApps(list);
+        if (typeof closeAppDetail === 'function') closeAppDetail();
+        if (typeof renderDashboard === 'function') renderDashboard();
+        say(T('2 resubmission rounds were already completed, so this application has been rejected automatically. You can reopen it from Records → Rejected.', '2 पुनः-प्रस्तुति चक्र पहले ही पूरे हो चुके हैं, इसलिए यह आवेदन स्वतः अस्वीकृत हो गया है। आप इसे अभिलेख → अस्वीकृत से पुनः खोल सकते हैं।'));
+        return true;
+      }
       return f.apply(this, [...arguments].slice(1));
     });
     wrap('secAct', function (f, id, action) {
@@ -5014,7 +5025,7 @@ try {
       if (!noConflict(app)) return false;
       let extra = {}, aside = null;
       if (action === 'approve' || action === 'approve_cond') {
-        if (app.recKind === 'reject') return /^1\.[34]$/.test(app.code) ? refuse('The PMA recommended rejection, so the proposal cannot be approved. Reject it.', 'पीएमए ने अस्वीकृति की अनुशंसा की है, इसलिए प्रस्ताव अनुमोदित नहीं हो सकता। इसे अस्वीकार करें।') : refuse('The Committee recommended rejection, so the proposal cannot be approved. Reject it.', 'समिति ने अस्वीकृति की सिफारिश की है, इसलिए प्रस्ताव अनुमोदित नहीं हो सकता। इसे अस्वीकार करें।');
+        if (app.recKind === 'reject') return refuse('The recommendation is to reject, so the proposal cannot be approved. Reject it.', 'अनुशंसा अस्वीकार करने की है, इसलिए प्रस्ताव अनुमोदित नहीं हो सकता। इसे अस्वीकार करें।');
         const mx = window.cipsMatrixOf && window.cipsMatrixOf(app);
         if (app.code === '1.4' && mx && mx.min != null && !(app.score && app.score.total >= mx.min)) return refuse(`The proposal has not reached the minimum score ordinarily needed (para ${mx.minPara}). It cannot be approved. Reject it.`, `प्रस्ताव को सामान्यतः आवश्यक न्यूनतम अंक नहीं मिले हैं (पैरा ${mx.minPara})। यह अनुमोदित नहीं हो सकता। इसे अस्वीकार करें।`);
         if (mx && mx.min != null && !(app.score && app.score.total >= mx.min)) return refuse('The proposal has not reached the minimum score, so it cannot be approved. Reject it.', 'प्रस्ताव को न्यूनतम अंक नहीं मिले हैं, इसलिए यह अनुमोदित नहीं हो सकता। इसे अस्वीकार करें।');
@@ -5038,7 +5049,7 @@ try {
       const app = find(id); if (!app || !app.docs[idx]) return;
       const desk = app.stage === 'department_scrutiny' ? 'scrutiny' : app.stage === 'sec_appraisal' ? 'committee' : app.stage === 'amc_review' ? 'amc' : null;
       if (!desk || app.deficiency || !IS[desk](acct())) return refuse('Only the desk that holds the application can mark a document.', 'दस्तावेज़ केवल वही डेस्क चिह्नित कर सकता है जिसके पास आवेदन है।');
-      if ((app.resubmitCount || 0) >= 2) return refuse('Both resubmissions are used, so a document cannot be asked again.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं, इसलिए दस्तावेज़ दोबारा नहीं मांगा जा सकता।');
+      if ((app.resubmitCount || 0) >= 2) return app.stage === 'sec_appraisal' ? refuse('Both resubmissions are used. Recommend approval or rejection.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं। अनुमोदन या अस्वीकृति की अनुशंसा करें।') : refuse('Both resubmissions are used. Returning the application again will reject it automatically.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं। फिर से लौटाने पर आवेदन स्वतः अस्वीकृत हो जाएगा।');
       return f.apply(this, [...arguments].slice(1));
     });
     const answer = (name, flagged) => wrap(name, function (f, id) {
@@ -5129,7 +5140,7 @@ try {
       c.form = 'a release request (no format is annexed)';
       c.window = 'Instalments as specified in the Sanction Order; each subsequent instalment after utilisation of earlier releases, achievement of milestones and compliance with the Sanction Order (31.1, 31.3)';
       c.computation = COMPUTE;
-      c.release = H('Released by the Department in instalments as specified in the Sanction Order, to the entity authorised to receive the assistance, into the project account (14.2, 31.1). Payment channel not named.', 'विभाग स्वीकृति आदेश के अनुसार किस्तों में, सहायता प्राप्त करने के लिए अधिकृत संस्था को, परियोजना खाते में राशि जारी करता है (14.2, 31.1)। भुगतान का माध्यम नामित नहीं है।');
+      c.release = H('Released by the Department in instalments as specified in the Sanction Order, to the entity authorised to receive the assistance, into the project account (14.2, 31.1). Payment is through PFMS.', 'विभाग स्वीकृति आदेश के अनुसार किस्तों में, सहायता प्राप्त करने के लिए अधिकृत संस्था को, परियोजना खाते में राशि जारी करता है (14.2, 31.1)। भुगतान पीएफएमएस के माध्यम से होता है।');
       c.limits = H('60% of Eligible Project Cost and the sanctioned amount (17.1, 17.2); escalation borne by the Implementing Entity (17.3); Department may withhold, defer, reduce or cancel an instalment (31.5); within FY 2026-27 to FY 2033-34 (2.5)', 'पात्र परियोजना लागत का 60% और स्वीकृत राशि (17.1, 17.2); लागत वृद्धि कार्यान्वयन संस्था वहन करती है (17.3); विभाग किस्त रोक, टाल, घटा या रद्द कर सकता है (31.5); वित्त वर्ष 2026-27 से 2033-34 के भीतर (2.5)');
       /* 31.4: the same upload boxes on every instalment, nothing typed */
       delete c.fields;
@@ -5174,6 +5185,8 @@ try {
     if (spec.closure) { spec.closure.para = '34.1'; spec.closure.rule = CLOSE_RULE; (spec.closure.fields || []).forEach(f => { f.para = '34.1'; }); }
     Object.keys(spec.flows || {}).forEach(k => { spec.flows[k] = spec.flows[k].map(s => s.replace('Instalments (32)', 'Instalments (31)').replace('Monitoring (34)', 'Monitoring (33)').replace('(35.1)', '(34.1)')); });
     (spec.rules || []).forEach(r => { if (r.id === 'shared_access') r.para = '10.1, 10.1.3, 30.2'; });
+    /* 29 December 2026: the new draft asks the AMC's approval for every unit and investment inside a zone */
+    if (spec.rules && !spec.rules.some(r => r.id === 'unit_approval')) spec.rules.push({ id: 'unit_approval', stage: 'appraisal', para: '8.4', text: H('Every manufacturing unit and investment inside the Zone needs the prior approval of the AMC', 'क्षेत्र के अंदर हर विनिर्माण इकाई और निवेश के लिए एएमसी का पूर्व अनुमोदन आवश्यक है') });
 
     /* Clause 25: the Detailed Project Report is uploaded (25.1); the screen asks only the amount (17.1) and any dependency (25.2) */
     if (spec.formAssistance) spec.formAssistance.sections = [{ title: 'Application for financial assistance', fields: [
@@ -5831,8 +5844,11 @@ try {
     hiAdd('para {0} (iv), at appraisal', 'पैरा {0} (iv), मूल्यांकन के समय');
 
     if (sp.matrix) { sp.matrix.min = null; sp.matrix.minPara = null; sp.matrix.para = '23.1'; }
-    /* what these steps asked for goes with each claim (29.2), and the Approval Letter is the Department's own */
-    sp.conditionsPrecedent = [];
+    /* what these steps asked for goes with each claim (29.2); the bank guarantee is accepted before the first release
+       (8.7, 29.1), and the Approval Letter is the Department's own */
+    sp.conditionsPrecedent = [{ text: 'Bank Guarantee of 3% of the total Committed Investment submitted and accepted', evidence: 'Unconditional and irrevocable Bank Guarantee from a Scheduled Commercial Bank, valid for the undertaking and the claim period', para: '8.7; 29.1' }];
+    hiAdd(sp.conditionsPrecedent[0].text, 'कुल प्रतिबद्ध निवेश के 3% की बैंक गारंटी जमा और स्वीकार');
+    hiAdd(sp.conditionsPrecedent[0].evidence, 'अनुसूचित वाणिज्यिक बैंक की बिना शर्त और अपरिवर्तनीय बैंक गारंटी, जो वचन और दावा अवधि तक वैध हो');
     const al = (sp.letters || []).find(l => /^Approval Letter$/.test(l.kind));
     if (al) {
       al.para = '25.1; 25.2; 4.18';
@@ -5861,9 +5877,9 @@ try {
     /* there is no Sub-clause 23.3 (29.4 is on the monitoring list) */
     sp.rules = (sp.rules || []).filter(r => r.id !== 'no_extra_milestones');
     /* the appraisal scope (23.1) and the brand owner's manufacturing revenue (7.6) */
-    const scope = { id: 'appraisal_scope', stage: 'appraisal', para: '23.1', text: 'Appraisal covers, among other things, technical feasibility, manufacturing capability, investment readiness, financing arrangements and the capacity to fulfil the obligations, including, where applicable, base turnover, segregation of supported activities and assessment of incremental production, by criteria approved by the AMC' };
+    const scope = { id: 'appraisal_scope', stage: 'appraisal', para: '22.1; 22.2', text: 'Proposals are evaluated on parameters set by the AMC, which include technical feasibility, capacity of the Applicant, project cost, expected outcomes and sustainability; they are ranked in order of merit and recommended for support in that order, subject to availability of funds' };
     const brand = { id: 'brand_sales', stage: 'appraisal', para: '7.6', text: 'For a national or global brand or a renowned retail chain that manufactures itself or through Vendors or Suppliers, its sales of those items may be counted as its manufacturing revenue when assessing manufacturing capability' };
-    hiAdd(scope.text, 'मूल्यांकन में अन्य बातों के साथ तकनीकी व्यवहार्यता, विनिर्माण क्षमता, निवेश के लिए तैयारी, वित्तपोषण व्यवस्था और दायित्व पूरे करने की क्षमता देखी जाती है, जिसमें जहां लागू हो आधार टर्नओवर, समर्थित गतिविधियों का पृथक्करण और वृद्धिशील उत्पादन का आकलन भी शामिल है, एएमसी द्वारा अनुमोदित मानदंडों के अनुसार');
+    hiAdd(scope.text, 'प्रस्तावों का मूल्यांकन एएमसी द्वारा तय मानदंडों पर होता है, जिनमें तकनीकी व्यवहार्यता, आवेदक की क्षमता, परियोजना लागत, अपेक्षित परिणाम और स्थिरता शामिल हैं; प्रस्ताव योग्यता क्रम में रखे जाते हैं और निधि की उपलब्धता के अधीन उसी क्रम में सहायता के लिए अनुशंसित किए जाते हैं');
     hiAdd(brand.text, 'स्वयं या विक्रेताओं या आपूर्तिकर्ताओं से निर्माण कराने वाले राष्ट्रीय या वैश्विक ब्रांड या प्रसिद्ध खुदरा श्रृंखला के मामले में, विनिर्माण क्षमता के आकलन के लिए उन वस्तुओं की उसकी बिक्री को उसका विनिर्माण राजस्व माना जा सकता है');
     hiAdd('para {0}, at appraisal', 'पैरा {0}, मूल्यांकन के समय');
     const at = sp.rules.findIndex(r => r.id === 'capacity');
@@ -5941,10 +5957,10 @@ try {
     const rec = (trigger, p, consequence, th, ch) => { hiAdd(trigger, th); hiAdd(consequence, ch); return { trigger, consequence, para: p }; };
     const excess = was(/^Excess shown/); if (excess) excess.para = '29.9; Ann 10.7 para 8';
     sp.recovery = [
-      rec('False information, suppression of material facts, over-invoicing, double claiming or other misrepresentation', '30.2; Ann 10.6',
-        'Rejection of claims, recovery with interest, suspension of claims, cancellation of participation and other action permissible under law; interest at the 3-year SBI MCLR / base rate or the extant rate on the date of disbursement, compounded annually',
-        'झूठी जानकारी, महत्वपूर्ण तथ्य छिपाना, बढ़ा-चढ़ाकर बीजक, दोहरा दावा या अन्य गलत प्रस्तुति',
-        'दावे अस्वीकार, ब्याज सहित वसूली, दावे निलंबित, भागीदारी रद्द और कानून के अनुसार अन्य कार्रवाई; ब्याज 3 वर्ष की एसबीआई एमसीएलआर / आधार दर या संवितरण की तिथि पर प्रचलित दर से, वार्षिक चक्रवृद्धि'),
+      rec('False information, suppression of material facts, over-invoicing, double claiming, misrepresentation, non-compliance or receipt of excess assistance', '30.2; Ann 10.6',
+        'Rejection or suspension of claims, cancellation of participation, recovery of assistance in whole or in part as decided by the AMC, or other action permissible under law; refund within 30 days of demand, failing which interest at the three-year SBI MCLR on the date of disbursement, compounded annually from the date of release until refund',
+        'झूठी जानकारी, महत्वपूर्ण तथ्य छिपाना, बढ़ा-चढ़ाकर बीजक, दोहरा दावा, गलत प्रस्तुति, शर्तों का पालन न करना या अधिक सहायता लेना',
+        'दावे अस्वीकार या निलंबित, भागीदारी रद्द, एएमसी के निर्णय के अनुसार पूरी या आंशिक सहायता की वसूली, या कानून के अनुसार अन्य कार्रवाई; मांग के 30 दिन के भीतर राशि लौटानी होगी, अन्यथा संवितरण की तिथि पर लागू तीन वर्ष की एसबीआई एमसीएलआर दर से, जारी होने की तिथि से वापसी तक, वार्षिक चक्रवृद्धि ब्याज'),
       was(/^Failure to achieve/), was(/^Assets or recognised/),
       rec('Unutilised or excess amounts at financial closure', '32.2', 'Adjustment or recovery before financial closure', 'वित्तीय समापन पर अप्रयुक्त या अतिरिक्त राशि', 'वित्तीय समापन से पहले समायोजन या वसूली'),
       was(/^Integrity statement/), excess
@@ -6197,16 +6213,16 @@ try {
     const fields = $('#r36ClaimFields', act), legend = fields && fields.closest('fieldset').querySelector('legend');
     say12(legend, 'What the portal needs to work out the claim (29.3)', 'दावे की गणना के लिए पोर्टल को आवश्यक जानकारी (29.3)');
 
-    /* one name for the amount ("approved") and for the Committee (4.3, 17.1) */
+    /* one name for the amount ("approved"); the new drafts name no committee */
     textNodes(m).forEach(n => {
       const k = norm(n.textContent);
       if (k === 'Sanctioned') return swap(n, 'Approved', 'अनुमोदित');
       if (/ · Sanctioned(?= ·|$)/.test(k)) return swap(n, k.replace(/ · Sanctioned(?= ·|$)/, ' · Approved'));   /* the line under the title */
       if (/Assistance to sanction/.test(k)) return swap(n, k.replace('Assistance to sanction', 'Assistance to approve'), 'अनुमोदित की जाने वाली सहायता (₹)');
       if (k === 'Committee appraisal') return swap(n, 'Recommendation', 'अनुशंसा');
-      if (/Sub-Evaluation Committee/.test(k.replace(/Incentive Sub-Evaluation Committee/g, ''))) {
-        const en = k.replace(/(Incentive )?Sub-Evaluation Committee/g, 'Incentive Sub-Evaluation Committee'), h = hiT(k);
-        return swap(n, en, h !== k ? h.replace(/(प्रोत्साहन )?उप-मूल्यांकन समिति/g, 'प्रोत्साहन उप-मूल्यांकन समिति') : null);
+      if (/Sub-Evaluation Committee/.test(k)) {
+        const en = k.replace(/(the )?(Incentive )?Sub-Evaluation Committee/g, 'Recommendation'), h = hiT(k);
+        return swap(n, en, h !== k ? h.replace(/(प्रोत्साहन )?उप-मूल्यांकन समिति/g, 'अनुशंसा') : null);
       }
       if (/(^|\. )Sanctioned assistance:/.test(k)) return swap(n, k.replace('Sanctioned assistance:', 'Approved Assistance:'));
     });
@@ -6519,11 +6535,11 @@ try {
       R('once', 'scrutiny', '11.2', 'Support is ordinarily given only once to a start-up; a later call only for a distinct project in a different area', 'सहायता सामान्यतः स्टार्ट-अप को एक ही बार; बाद के आह्वान में केवल किसी भिन्न क्षेत्र की अलग परियोजना के लिए'),
       R('grant_cap', 'appraisal', '11.1', 'The grant is within the maximum limit prescribed in the Operational Guidelines, as determined by the AMC', 'अनुदान परिचालन दिशानिर्देशों में निर्धारित अधिकतम सीमा के भीतर है, जैसा एएमसी तय करे'),
       R('heads', 'appraisal', '10.2, 12.1, 12.2', 'Only the heads of the Eligible Project Cost are budgeted: no salaries, travel, land, buildings or routine costs; office consumables only under contingency; equipment only where it is integral to the approved project and within the sanctioned grant', 'बजट केवल पात्र परियोजना लागत के मदों का हो: वेतन, यात्रा, भूमि, भवन या सामान्य खर्च नहीं; कार्यालय उपभोज्य केवल आकस्मिक व्यय में; उपकरण केवल तभी जब वह अनुमोदित परियोजना का अभिन्न अंग हो और स्वीकृत अनुदान के भीतर हो'),
-      R('rank', 'appraisal', '22.3', 'Proposals with at least 60 marks are ranked in descending order of total score and recommended for support in that order, subject to availability of funds', 'कम से कम 60 अंक पाने वाले प्रस्ताव कुल अंकों के घटते क्रम में रखे जाते हैं और उसी क्रम में सहायता के लिए अनुशंसित होते हैं, निधि की उपलब्धता के अधीन'),
+      R('rank', 'appraisal', '22.3', 'Proposals are ranked in order of merit and recommended for support in that order, subject to availability of funds', 'प्रस्ताव योग्यता के क्रम में रखे जाते हैं और निधि की उपलब्धता के अधीन उसी क्रम में सहायता के लिए अनुशंसित किए जाते हैं'),
       R('contingency', 'appraisal', '12.1(vi)', 'Contingency is at most 5% of the sanctioned grant', 'आकस्मिक व्यय स्वीकृत अनुदान का अधिकतम 5%'),
       R('duration', 'appraisal', '14.2', 'At most 18 months from the Grant Agreement, with at least two measurable milestones', 'अनुदान समझौते से अधिकतम 18 माह, कम से कम दो मापने योग्य लक्ष्यों के साथ'),
       R('lead_presents', 'approval', '8.2', 'The Project Lead presents the proposal to the AMC along with the Incubator', 'प्रोजेक्ट लीड इन्क्यूबेटर के साथ एएमसी के सामने प्रस्ताव प्रस्तुत करता है'),
-      R('window', 'approval', '14.1', 'No new project is approved after Financial Year 2029-30, and no liability arises after 2030-31', 'वित्तीय वर्ष 2029-30 के बाद कोई नई परियोजना अनुमोदित नहीं, और 2030-31 के बाद कोई देयता नहीं'),
+      R('window', 'approval', '14.1', 'The Scheme runs from FY 2026-27 to FY 2033-34. No assistance is given after FY 2033-34 or beyond the approved outlay', 'स्कीम वित्त वर्ष 2026-27 से 2033-34 तक चलती है। वित्त वर्ष 2033-34 के बाद या अनुमोदित परिव्यय से अधिक कोई सहायता नहीं दी जाती'),
       R('spend', 'claim', '10.2', 'No spending from before the Grant Agreement (unless the AMC approves), and nothing the Guidelines exclude', 'अनुदान समझौते से पहले का खर्च नहीं (एएमसी की अनुमति के बिना), और दिशानिर्देशों में वर्जित कोई खर्च नहीं'),
       R('procure', 'claim', '31.1', 'Procurement from the grant follows Government procurement rules', 'अनुदान से खरीद सरकारी खरीद नियमों के अनुसार')
     ];
@@ -6558,8 +6574,8 @@ try {
       c.para = '30.1 to 30.3';
       c.form = '';                                                 /* no claim format is annexed (30.3) */
       c.window = H('First on the Grant Agreement, second on Milestone 1, final on completion. The second and final are appraised by the AMC.', 'पहली अनुदान समझौते पर, दूसरी पहले लक्ष्य पर, अंतिम पूर्णता पर। दूसरी और अंतिम किस्त का मूल्यांकन एएमसी करती है।');
-      c.computation = H('Each instalment is its share of the sanctioned grant (40%, 40% and 20%). Of every instalment 10% is for the Incubator and 90% for the start-up (11.3, 30.1). The AMC may revise the pattern for a project.',
-        'हर किस्त स्वीकृत अनुदान का उसका हिस्सा है (40%, 40% और 20%)। हर किस्त का 10% इन्क्यूबेटर के लिए और 90% स्टार्ट-अप के लिए (11.3, 30.1)। एएमसी किसी परियोजना के लिए यह क्रम बदल सकती है।');
+      c.computation = H('Each instalment is its share of the sanctioned grant (30%, 30% and 40%). Of every instalment 10% is for the Incubator and 90% for the start-up (11.3, 30.1). The AMC may revise the pattern for a project.',
+        'हर किस्त स्वीकृत अनुदान का उसका हिस्सा है (30%, 30% और 40%)। हर किस्त का 10% इन्क्यूबेटर के लिए और 90% स्टार्ट-अप के लिए (11.3, 30.1)। एएमसी किसी परियोजना के लिए यह क्रम बदल सकती है।');
       c.verification = ['Department', 'AMC'];
       c.limits = '';                                               /* the older draft's reallocation allowance */
       c.deadlines = {
@@ -6570,13 +6586,13 @@ try {
       c.release = H('Through PFMS only to the designated project account of the Incubator, which keeps a separate account for each start-up and passes the funds on under the Incubator-Start-up Agreement (30.2).',
         'पीएफएमएस से केवल इन्क्यूबेटर के निर्दिष्ट परियोजना खाते में, जो हर स्टार्ट-अप का अलग खाता रखता है और इन्क्यूबेटर-स्टार्ट-अप समझौते के अनुसार राशि आगे देता है (30.2)।');
       c.instalments = [
-        { label: 'First', share: 40, para: '30.1', condition: H('Grant Agreement executed and a dedicated project bank account opened (30.1).', 'अनुदान समझौता निष्पादित और अलग परियोजना बैंक खाता खुला (30.1)।'),
+        { label: 'First', share: 30, para: '30.1', condition: H('Grant Agreement executed and a dedicated project bank account opened (30.1).', 'अनुदान समझौता निष्पादित और अलग परियोजना बैंक खाता खुला (30.1)।'),
           documents: [D('Copy of the executed Grant Agreement', 'निष्पादित अनुदान समझौते की प्रति'), D('Copy of the executed Incubator-Start-up Agreement', 'निष्पादित इन्क्यूबेटर-स्टार्ट-अप समझौते की प्रति'),
             D('Proof of the designated project account', 'निर्दिष्ट परियोजना खाते का प्रमाण'), D('Agreements with key facility providers or suppliers, if any', 'मुख्य सुविधा प्रदाताओं या आपूर्तिकर्ताओं से समझौते, यदि कोई हों'),
             D('Due-diligence documents sought by the Department, if any', 'विभाग द्वारा मांगे गए जांच-पड़ताल दस्तावेज़, यदि कोई हों')] },
-        { label: 'Second', share: 40, para: '30.1', condition: H('Milestone 1 achieved and verified, and the Utilisation Certificate for the first instalment (30.1).', 'पहला लक्ष्य प्राप्त और सत्यापित, और पहली किस्त का उपयोग प्रमाणपत्र (30.1)।'),
+        { label: 'Second', share: 30, para: '30.1', condition: H('Milestone 1 achieved and verified, and the Utilisation Certificate for the first instalment (30.1).', 'पहला लक्ष्य प्राप्त और सत्यापित, और पहली किस्त का उपयोग प्रमाणपत्र (30.1)।'),
           documents: [D('Proof of achievement of Milestone 1', 'पहले लक्ष्य की प्राप्ति का प्रमाण'), D('Utilisation Certificate for the first instalment (GFR format)', 'पहली किस्त का उपयोग प्रमाणपत्र (जीएफआर प्रारूप)')] },
-        { label: 'Final', share: 20, para: '30.1', condition: H('Completion report accepted and the final audited Utilisation Certificate; paid as reimbursement (30.1).', 'पूर्णता रिपोर्ट स्वीकार और अंतिम लेखापरीक्षित उपयोग प्रमाणपत्र; प्रतिपूर्ति के रूप में भुगतान (30.1)।'),
+        { label: 'Final', share: 40, para: '30.1', condition: H('Completion report accepted and the final audited Utilisation Certificate; paid as reimbursement (30.1).', 'पूर्णता रिपोर्ट स्वीकार और अंतिम लेखापरीक्षित उपयोग प्रमाणपत्र; प्रतिपूर्ति के रूप में भुगतान (30.1)।'),
           documents: [D('Project completion report, with feedback from industry or market experts or investors', 'परियोजना पूर्णता रिपोर्ट, उद्योग या बाज़ार विशेषज्ञों या निवेशकों की प्रतिक्रिया सहित'),
             D('Statement of expenditure for the whole project, audited by a Chartered Accountant', 'पूरी परियोजना का व्यय विवरण, चार्टर्ड अकाउंटेंट द्वारा लेखापरीक्षित'), D('Final Utilisation Certificate (GFR format)', 'अंतिम उपयोग प्रमाणपत्र (जीएफआर प्रारूप)')] }
       ];
@@ -6726,7 +6742,7 @@ try {
     if (claim && !s.role) {
       const btn = $('[data-l36="claim"]', claim), n = btn ? +btn.dataset.k : 0, amt = $('#r36amt', claim);
       const lab = $('label[for="r36amt"]', claim); if (lab) lab.firstChild.textContent = T('Amount claimed, in ₹ crore ', 'दावा राशि, ₹ करोड़ में ');
-      const hint = $('#r36amth', claim), share = [40, 40, 20][n];
+      const hint = $('#r36amth', claim), share = [30, 30, 40][n];
       const update = () => { const x = parseFloat(amt.value) / (amt.dataset.lakh ? 100 : 1); if (hint && x > 0) hint.textContent = T(`This instalment is ${share}% of the grant. ${inLakh(lakhOf(x))} claimed: ${split(x)}.`, `यह किस्त अनुदान का ${share}% है। दावा ${inLakh(lakhOf(x))}: ${split(x)}।`); };
       if (amt) { amt.addEventListener('input', update); update(); }
       const head = $('h5', claim); if (head) head.textContent = T(`Request the ${['first', 'second', 'final'][n]} instalment`, `${['पहली', 'दूसरी', 'अंतिम'][n]} किस्त का अनुरोध करें`);
@@ -6864,8 +6880,8 @@ try {
         'दावा उत्पाद प्रमाणपत्र जारी होने की तिथि से 3 महीने के भीतर जमा हो (पोर्टल बाद का दावा स्वीकार नहीं करता)'),
       R('issued', 'application', '10.5', 'Reimbursement only after the product certificate is issued, not on completion of testing alone',
         'प्रतिपूर्ति केवल उत्पाद प्रमाणपत्र जारी होने के बाद, केवल परीक्षण पूरा होने पर नहीं'),
-      R('period', 'application', '11.1', 'Support runs till 2030-31 or until the funds are used up, whichever is earlier',
-        'सहायता 2030-31 तक या निधि समाप्त होने तक, जो पहले हो'),
+      R('period', 'application', '11.1', 'The Scheme runs from FY 2026-27 to FY 2033-34. No assistance is given after FY 2033-34 or beyond the approved outlay',
+        'स्कीम वित्त वर्ष 2026-27 से 2033-34 तक चलती है। वित्त वर्ष 2033-34 के बाद या अनुमोदित परिव्यय से अधिक कोई सहायता नहीं दी जाती'),
       R('issuer', 'scrutiny', '4.6, 8.3, 10.1, 10.2', 'The product certificate is from a recognised International Sports Federation or its accredited body (Annexure II lists the Federations; the list is not exhaustive)',
         'उत्पाद प्रमाणपत्र मान्यता प्राप्त अंतर्राष्ट्रीय खेल महासंघ या उसके मान्यता प्राप्त निकाय का हो (अनुलग्नक II में महासंघों की सूची है; सूची संपूर्ण नहीं है)'),
       R('product', 'scrutiny', '4.10, 7.1', 'The product is a sports good, equipment or related product eligible for such certification',
@@ -6911,8 +6927,8 @@ try {
         'दावा (अनुलग्नक III) आवेदन के साथ दाखिल होता है, उत्पाद प्रमाणपत्र जारी होने की तिथि से 3 महीने के भीतर और उसके जारी होने के बाद ही (10.4, 10.5)।');
       c.computation = H('Testing Charges and Certification Charges are each taken at the actual cost net of taxes, duties and cess, without the items in 9.6: up to 70% for first-time certification and up to 50% for renewal (9.2, 9.3). Foreign currency is converted at the RBI reference rate on the date of payment (10.7).',
         'परीक्षण शुल्क और प्रमाणन शुल्क कर, शुल्क और उपकर रहित वास्तविक लागत पर लिए जाते हैं, 9.6 की मदें छोड़कर: पहली बार के प्रमाणन पर 70% तक और नवीनीकरण पर 50% तक (9.2, 9.3)। विदेशी मुद्रा भुगतान की तिथि की भारतीय रिज़र्व बैंक संदर्भ दर पर बदली जाती है (10.7)।');
-      c.limits = H('Renewal for the same product on not more than three occasions in the Scheme period (9.5). Assistance depends on the funds available (10.6) and runs till 2030-31 or until the funds are used up (11.1). The Department may withhold, defer, reduce or cancel a release (18.3).',
-        'एक ही उत्पाद के नवीनीकरण पर योजना अवधि में अधिकतम तीन बार (9.5)। सहायता उपलब्ध निधि पर निर्भर है (10.6) और 2030-31 तक या निधि समाप्त होने तक चलती है (11.1)। विभाग किसी राशि को रोक, टाल, घटा या रद्द कर सकता है (18.3)।');
+      c.limits = H('Renewal for the same product on not more than three occasions in the Scheme period (9.5). Assistance depends on the funds available (10.6). No assistance is given after FY 2033-34 or beyond the approved outlay (11.1). The Department may withhold, defer, reduce or cancel a release (18.3).',
+        'एक ही उत्पाद के नवीनीकरण पर योजना अवधि में अधिकतम तीन बार (9.5)। सहायता उपलब्ध निधि पर निर्भर है (10.6)। वित्त वर्ष 2033-34 के बाद या अनुमोदित परिव्यय से अधिक कोई सहायता नहीं (11.1)। विभाग किसी राशि को रोक, टाल, घटा या रद्द कर सकता है (18.3)।');
       c.verification = ['Department'];
       (c.instalments || []).forEach(i => { i.condition = H('Sanction Order issued (18.1).', 'स्वीकृति आदेश जारी (18.1)।'); });
     }
@@ -7047,7 +7063,7 @@ try {
   const common = () => [
     R('dup', 'scrutiny', '11.3', 'No support for the same activity or expenditure under Certification and Testing Support or any other Government scheme', 'उसी कार्य या व्यय के लिए परीक्षण एवं प्रमाणन सहायता या किसी अन्य सरकारी योजना से सहायता नहीं'),
     R('noright', 'approval', '5.2', 'Approval gives no automatic right to assistance, which depends on funds and compliance', 'अनुमोदन से सहायता का स्वतः अधिकार नहीं बनता; यह निधि की उपलब्धता और अनुपालन पर निर्भर है'),
-    R('period', 'approval', '7.1', 'New proposals are not ordinarily approved after Financial Year 2030-31, and all financial commitments and liabilities end by 2033-34', 'वित्तीय वर्ष 2030-31 के बाद सामान्यतः नए प्रस्ताव अनुमोदित नहीं किए जाते, और सभी वित्तीय प्रतिबद्धताएं व देयताएं 2033-34 तक समाप्त हो जाती हैं')
+    R('period', 'approval', '7.1', 'The Scheme runs from FY 2026-27 to FY 2033-34. No assistance is given after FY 2033-34 or beyond the approved outlay', 'स्कीम वित्त वर्ष 2026-27 से 2033-34 तक चलती है। वित्त वर्ष 2033-34 के बाद या अनुमोदित परिव्यय से अधिक कोई सहायता नहीं दी जाती')
   ];
   const release = () => [
     R('util', 'claim', '55.1', 'Before each later instalment, ordinarily at least 70% of earlier releases is used and the milestones and deliverables are achieved, with the documents listed', 'हर अगली किस्त से पहले सामान्यतः पहले जारी राशि का कम से कम 70% उपयोग हो, लक्ष्य और प्रदेय पूरे हों, और सूचीबद्ध दस्तावेज़ हों'),
@@ -7106,7 +7122,7 @@ try {
       R('not', 'appraisal', '43.1', 'No land, residential buildings or staff accommodation, repayment of loans or other obligations, or routine administrative costs not directly attributable to the approved activities', 'भूमि, आवासीय भवन या कर्मचारी आवास, ऋण या अन्य दायित्वों की चुकौती, या स्वीकृत गतिविधियों से सीधे न जुड़े सामान्य प्रशासनिक खर्च नहीं'),
       R('bal', 'appraisal', '41.4', 'Any cost beyond the Eligible Project Cost (escalation, or changes the AMC has not approved) is borne by the implementing institution, with no claim to more assistance', 'पात्र परियोजना लागत से अधिक कोई खर्च (लागत वृद्धि या एएमसी से अननुमोदित परिवर्तन) कार्यान्वयन संस्थान वहन करता है; अतिरिक्त सहायता का कोई दावा नहीं'),
       R('fee', 'approval', '41.3', 'A nominal trainee fee towards the institution\'s share needs the prior approval of the AMC', 'संस्थान के हिस्से के लिए प्रशिक्षु से नाममात्र शुल्क हेतु एएमसी का पूर्व अनुमोदन'),
-      R('train', 'claim', '39.4', 'Certified trainers, placement-linked training, Aadhaar-enabled biometric attendance (80% to be assessed), CCTV recording, independent assessment and placement tracking', 'प्रमाणित प्रशिक्षक, प्लेसमेंट से जुड़ा प्रशिक्षण, आधार-सक्षम बायोमेट्रिक उपस्थिति (आकलन के लिए 80%), सीसीटीवी रिकॉर्डिंग, स्वतंत्र आकलन और प्लेसमेंट ट्रैकिंग')
+      R('train', 'claim', '39.4', 'Certified trainers, placement-linked training, at least 80% attendance needed for assessment, CCTV recording, independent assessment and placement tracking', 'प्रमाणित प्रशिक्षक, प्लेसमेंट से जुड़ा प्रशिक्षण, आकलन के लिए कम से कम 80% उपस्थिति, सीसीटीवी रिकॉर्डिंग, स्वतंत्र आकलन और प्लेसमेंट ट्रैकिंग')
     ]
   };
 
@@ -7191,7 +7207,7 @@ try {
     coe: () => [M('The facility is kept running, maintained and accessible', 'सुविधा चालू, अनुरक्षित और सुलभ रखी जाए', '54.2'), M('Indicators may include research outputs, patents, technology transfers, prototypes and startups incubated', 'संकेतकों में अनुसंधान परिणाम, पेटेंट, प्रौद्योगिकी हस्तांतरण, प्रोटोटाइप और इन्क्यूबेट स्टार्ट-अप हो सकते हैं', '57.2')],
     res: () => [M('Progress reports go to both the Department and ANRF, which monitor the project together', 'प्रगति रिपोर्ट विभाग और एएनआरएफ दोनों को, जो मिलकर निगरानी करते हैं', '28.2'), M('Indicators may include research outputs, patents, technology transfers and prototypes', 'संकेतकों में अनुसंधान परिणाम, पेटेंट, प्रौद्योगिकी हस्तांतरण और प्रोटोटाइप हो सकते हैं', '57.2')],
     lab: () => [M('The laboratory is kept running and accessible, and its accreditation is maintained', 'प्रयोगशाला चालू और सुलभ रहे, और उसका प्रत्यायन बना रहे', '54.2'), M('Indicators may include testing services delivered and accreditation achieved', 'संकेतकों में दी गई परीक्षण सेवाएं और प्राप्त प्रत्यायन हो सकते हैं', '57.2')],
-    skill: () => [M('Certified trainers, Aadhaar-enabled biometric attendance, CCTV recording, independent assessment and placement tracking', 'प्रमाणित प्रशिक्षक, आधार-सक्षम बायोमेट्रिक उपस्थिति, सीसीटीवी रिकॉर्डिंग, स्वतंत्र आकलन और प्लेसमेंट ट्रैकिंग', '39.4'), M('Indicators may include Qualification Packs developed and trainees trained, certified and placed', 'संकेतकों में विकसित क्वालिफिकेशन पैक तथा प्रशिक्षित, प्रमाणित और नियोजित प्रशिक्षु हो सकते हैं', '57.2')]
+    skill: () => [M('Certified trainers, at least 80% attendance needed for assessment, CCTV recording, independent assessment and placement tracking', 'प्रमाणित प्रशिक्षक, आकलन के लिए कम से कम 80% उपस्थिति, सीसीटीवी रिकॉर्डिंग, स्वतंत्र आकलन और प्लेसमेंट ट्रैकिंग', '39.4'), M('Indicators may include Qualification Packs developed and trainees trained, certified and placed', 'संकेतकों में विकसित क्वालिफिकेशन पैक तथा प्रशिक्षित, प्रमाणित और नियोजित प्रशिक्षु हो सकते हैं', '57.2')]
   };
   const monitor = k => [
     M('Physical, financial and outcome monitoring, with access to records, facilities and sites', 'भौतिक, वित्तीय और परिणाम निगरानी, रिकॉर्ड, सुविधाओं और स्थलों तक पहुंच के साथ', '57.1'),
@@ -7983,108 +7999,6 @@ try {
 })();
 
 (() => {
-  /* Version 3: one total score with reasons for 1.1 to 1.4 (the owner, 13 December 2026, open decision 1: "A, remove
-     the tables"). The Operational Guidelines ask for scoring but give no table of criteria, so the portal's own tables
-     are taken off the screens. The official enters one total score and writes the reasons for it.
-     The limits stay as the files set them: 1.1 out of 100, at least 70; 1.3 out of 100; 1.4 out of 100, ordinarily at
-     least 60 (whether a lower score may go forward is still open, so the present block stays); 1.2 gives no numbers,
-     so its appraisal records the reasons only, against the criteria the AMC approves.
-     IMPORTANT: this is a browser-only demonstration; the score and reasons are kept in this browser. */
-  const K = window.KV3; if (!K) return;
-  const { $, esc, T, ready } = K;
-  const ONE = ['1.1', '1.3', '1.4'], WORDS = '1.2';
-  const apps = () => (window.loadApps ? loadApps() : []);
-  const role = () => (K.sess() || {}).role;
-  const official = () => { const r = role(); return !!r && !/applicant/i.test(r); };
-  const atDesk = a => a && role() === 'sec_incentives' && a.stage === 'sec_appraisal' && !a.deficiency;
-
-  /* the score itself: one row, out of the file's total, with the file's minimum */
-  const oneRow = m => Object.assign({}, m, {
-    total: m.total || 100, strands: null, groupTotals: null, sources: null, rank: m.rank, note: null,
-    rows: [{ id: 'total', criterion: 'Total score', max: m.total || 100 }]
-  });
-
-  const box = (a, m) => `<div class="v3-score1">
-      <div class="field"><label for="r36m_0">${T(`Total score, out of ${m.total}`, `कुल अंक, ${m.total} में से`)}</label>
-        <input type="number" id="r36m_0" data-mrow="total" min="0" max="${esc(m.total)}" step="0.5" inputmode="decimal" aria-describedby="v3ScoreRule" value="${a.score && a.score.total != null ? esc(a.score.total) : ''}"></div>
-      <p class="r36-sub" id="v3ScoreRule">${m.min != null ? (a.code === '1.4'
-        ? T(`Ordinarily the minimum score is needed to be recommended (para ${m.minPara || m.para}). Below it, send it back to the applicant for rectification or modification (Return for Deficiency), or recommend rejection.`, `अनुशंसा के लिए सामान्यतः न्यूनतम अंक आवश्यक हैं (पैरा ${m.minPara || m.para})। इससे कम होने पर इसे सुधार या संशोधन के लिए आवेदक को वापस भेजें (कमी हेतु लौटाएं), या अस्वीकृति की सिफारिश करें।`)
-        : T(`At least ${m.min} to be recommended (para ${m.minPara || m.para}).`, `अनुशंसा के लिए कम से कम ${m.min} (पैरा ${m.minPara || m.para})।`))
-        : T(`Scored out of ${m.total} (para ${m.para}). The Guidelines set no minimum.`, `${m.total} में से अंक (पैरा ${m.para})। दिशानिर्देशों में कोई न्यूनतम नहीं है।`)}
-        ${T('The Guidelines give no table of criteria, so one total is entered.', 'दिशानिर्देशों में मानदंडों की कोई तालिका नहीं है, इसलिए एक कुल अंक दर्ज किया जाता है।')}</p>
-      <span id="r36Total" hidden>${a.score ? esc(a.score.total) : '0'}</span>
-      ${why(a, T('Reasons for the score', 'अंकों के कारण'))}</div>`;
-  const why = (a, label) => `<div class="field field--full"><label for="v3ScoreWhy">${label} <span class="v3-req">${T('(needed)', '(आवश्यक)')}</span></label>
-      <textarea id="v3ScoreWhy" rows="4" maxlength="3000" aria-describedby="v3ScoreWhy-err">${esc((a.score && a.score.reasons) || '')}</textarea>
-      <p class="v3-rh__err" id="v3ScoreWhy-err" role="alert" hidden>${T('Write the reasons before recommending.', 'अनुशंसा से पहले कारण लिखें।')}</p></div>`;
-
-  /* the scored proposal as others see it: the total and the reasons, no table */
-  const shown = a => `<p class="v3-score1__got">${a.score.reasons ? `<strong>${T('Reasons for the score', 'अंकों के कारण')}:</strong> ${esc(a.score.reasons)}` : ''}</p>`;
-
-  const dress = id => {
-    const a = apps().find(x => x.id === id); if (!a) return;
-    const m = window.cipsMatrixOf && window.cipsMatrixOf(a);
-    const modal = document.getElementById('appDetailModal'), act = document.getElementById('appDetailAction');
-    if (ONE.includes(a.code) && m) {
-      const ev = act && $('.r36-eval', act), tw = ev && $('.table-wrap', ev);
-      if (tw) { tw.outerHTML = box(a, m); const i = $('#r36m_0', act); if (i) i.dispatchEvent(new Event('input', { bubbles: true })); }
-      const sc = modal && $('.r36-score', modal);
-      if (sc && a.score && !$('.v3-score1__got', sc)) {
-        const t = $('.table-wrap', sc); if (t) t.outerHTML = shown(a);
-        sc.querySelectorAll(':scope > p').forEach(p => { if (/^(Committee remarks|समिति की टिप्पणी)/.test(p.textContent) && a.score.reasons) p.remove(); });
-      }
-    }
-    if (a.code === WORDS) {
-      if (atDesk(a) && act && !$('#v3ScoreWhy', act)) {
-        const acts = $('.actions', act);
-        if (acts) acts.insertAdjacentHTML('beforebegin', `<section class="r36-eval v3-score1" aria-labelledby="v3ScoreH"><h4 id="v3ScoreH">${T('Assessment of the proposal', 'प्रस्ताव का आकलन')}</h4>
-          <p class="r36-sub">${T('The Guidelines leave the criteria to the AMC and give no marks (23.1), so the assessment is written, not scored.', 'दिशानिर्देश मानदंड एएमसी पर छोड़ते हैं और कोई अंक नहीं देते (23.1), इसलिए आकलन लिखा जाता है, अंक नहीं दिए जाते।')}</p>
-          ${why(a, T('Reasons for the recommendation, against the criteria approved by the AMC', 'एएमसी द्वारा अनुमोदित मानदंडों के आधार पर अनुशंसा के कारण'))}</section>`);
-      }
-      const done = a.score && a.score.reasons;
-      const pre = modal && $('.r36-pre', modal);
-      if (done && official() && pre && !$('.v3-score1__got', modal)) pre.insertAdjacentHTML('beforeend', `<details class="r36-block r36-score"><summary><span>${T('Assessment of the proposal', 'प्रस्ताव का आकलन')}</span><span class="r36-sub">${esc(a.score.by || '')}</span></summary><p class="v3-score1__got"><strong>${T('Reasons for the recommendation', 'अनुशंसा के कारण')}:</strong> ${esc(a.score.reasons)}</p></details>`);
-    }
-  };
-
-  ready(() => setTimeout(() => {
-    /* last in the chain, so the components' own changes to their tables come first */
-    const prevSpec = window.v3Spec;
-    window.v3Spec = (sp, app) => {
-      const out = prevSpec ? prevSpec(sp, app) : sp;
-      const code = typeof app === 'string' ? app : app && app.code;
-      if (!out || !out.matrix || !(ONE.includes(code) || code === WORDS)) return out;
-      return Object.assign({}, out, { matrix: code === WORDS ? null : oneRow(out.matrix) });
-    };
-    const f = window.openAppDetail;
-    if (typeof f === 'function') window.openAppDetail = function (id) { const r = f.apply(this, arguments); try { dress(id); } catch (e) { console.error('v3 score', e); } return r; };
-    const g = window.secAct;
-    if (typeof g === 'function') window.secAct = function (id, action) {
-      const a = apps().find(x => x.id === id);
-      const scored = a && (ONE.includes(a.code) || a.code === WORDS) && action === 'recommend' && atDesk(a);
-      const w = scored && document.getElementById('v3ScoreWhy');
-      let text = '';
-      if (w) {
-        text = w.value.trim(); const err = document.getElementById('v3ScoreWhy-err');
-        if (!text) { if (err) err.hidden = false; w.setAttribute('aria-invalid', 'true'); K.say(T('Write the reasons before recommending.', 'अनुशंसा से पहले कारण लिखें।')); w.focus(); return; }
-        if (err) err.hidden = true; w.removeAttribute('aria-invalid');
-      }
-      const before = a && a.stage;
-      const r = g.apply(this, arguments);
-      if (w && text) {
-        const list = apps(), b = list.find(x => x.id === id);
-        if (b && b.stage !== before) {
-          const who = (K.sess() || {}).name || '';
-          b.score = b.code === WORDS ? { reasons: text, by: who, at: new Date().toISOString() } : Object.assign({}, b.score || {}, { reasons: text });
-          saveApps(list);
-        }
-      }
-      return r;
-    };
-  }, 0));
-})();
-
-(() => {
   /* Version 3: documents named in full, in the words of the Guidelines (the owner, 13 December 2026).
      Made from the Guidelines audit; the boxes, their order and which are optional stay as they were.
      v3DocRename maps a name kept with earlier applications to its new name, so the officials' links still find the file. */
@@ -8335,8 +8249,8 @@ try {
         '<ul class="v3-ul"><li>To develop a manufacturing zone: Support for Setting up Sports Goods Manufacturing Zones.</li><li>To set up or expand a large factory in a zone: Anchor Investment Support.</li><li>To grow the sales of a manufacturing unit: Turnover Linked Support.</li><li>To improve an existing cluster: Support for Existing Clusters.</li><li>To get products certified: Certification and Testing Support.</li><li>For research, a testing laboratory or training: Research and Skill Development Support.</li><li>To develop a new product as a start-up: Start-up Support.</li><li>To show products to the world: Branding and Outreach Support.</li></ul>',
         '<ul class="v3-ul"><li>विनिर्माण क्षेत्र विकसित करने के लिए: खेल सामान विनिर्माण क्षेत्र स्थापित करने हेतु सहायता।</li><li>किसी क्षेत्र में बड़ा कारखाना लगाने या बढ़ाने के लिए: एंकर निवेश सहायता।</li><li>विनिर्माण इकाई की बिक्री बढ़ाने के लिए: टर्नओवर से जुड़ी सहायता।</li><li>किसी मौजूदा क्लस्टर को बेहतर बनाने के लिए: मौजूदा क्लस्टरों के लिए सहायता।</li><li>उत्पादों का प्रमाणन कराने के लिए: प्रमाणन और परीक्षण सहायता।</li><li>अनुसंधान, परीक्षण प्रयोगशाला या प्रशिक्षण के लिए: अनुसंधान और कौशल विकास सहायता।</li><li>स्टार्ट-अप के रूप में नया उत्पाद विकसित करने के लिए: स्टार्ट-अप सहायता।</li><li>अपने उत्पाद दुनिया को दिखाने के लिए: ब्रांडिंग और आउटरीच सहायता।</li></ul>'],
       ['Can I apply under more than one Sub-component?', 'क्या मैं एक से अधिक उप-घटकों में आवेदन कर सकता/सकती हूं?',
-        'Yes, if you meet the conditions of each one. You cannot take support twice for the same project or the same expense. For example, one project cannot receive both Anchor Investment Support and Turnover Linked Support.',
-        'हां, यदि आप प्रत्येक की शर्तें पूरी करते हैं। एक ही परियोजना या एक ही खर्च के लिए दो बार सहायता नहीं ली जा सकती। उदाहरण के लिए, एक परियोजना को एंकर निवेश सहायता और टर्नओवर से जुड़ी सहायता, दोनों नहीं मिल सकतीं।'],
+        'Yes, if you meet the conditions of each one. You cannot take support twice for the same project or the same expense. For example, Anchor Investment Support and Turnover Linked Support cannot both be taken against the same expenditure, investment, production or turnover.',
+        'हां, यदि आप प्रत्येक की शर्तें पूरी करते हैं। एक ही परियोजना या एक ही खर्च के लिए दो बार सहायता नहीं ली जा सकती। उदाहरण के लिए, एक ही व्यय, निवेश, उत्पादन या टर्नओवर पर एंकर निवेश सहायता और टर्नओवर से जुड़ी सहायता, दोनों नहीं ली जा सकतीं।'],
       ['Can a start-up apply?', 'क्या स्टार्ट-अप आवेदन कर सकता है?',
         `Yes. For Start-up Support, the start-up must be recognised by DPIIT, and an Incubator sends the proposal for it. A start-up can also apply on its own under Turnover Linked Support, Certification and Testing Support, and for research co-funding under Research and Skill Development Support, if it meets their conditions.`,
         `हां। स्टार्ट-अप सहायता के लिए स्टार्ट-अप को डीपीआईआईटी से मान्यता प्राप्त होना चाहिए, और उसका प्रस्ताव एक इन्क्यूबेटर भेजता है। शर्तें पूरी होने पर स्टार्ट-अप टर्नओवर से जुड़ी सहायता, प्रमाणन और परीक्षण सहायता, तथा अनुसंधान और कौशल विकास सहायता के अनुसंधान सह-वित्तपोषण के लिए स्वयं भी आवेदन कर सकता है।`],
@@ -9240,18 +9154,18 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 
   /* ---------- Hindi of the new words */
   const HI = window.CIPS_HI || (window.CIPS_HI = {});
-  [['Department decision', 'विभाग का निर्णय'], ['Recommend to the Department', 'विभाग को अनुशंसा करें'],
-   ['Sent back by the Department', 'विभाग ने वापस भेजा'], ['With the Department', 'विभाग के पास'],
-   ['With the Department on your recommendation', 'आपकी अनुशंसा पर विभाग के पास'],
-   ['Recommended, awaiting the Department', 'अनुशंसित, विभाग के निर्णय की प्रतीक्षा में'],
+  [['Department decision', 'विभाग का निर्णय'], ['Recommend to the Department', 'अनुशंसा के बाद निर्णय के लिए भेजें'],
+   ['Sent back by the Department', 'निर्णय स्तर से वापस भेजा गया'], ['With the Department', 'खेल विभाग के पास'],
+   ['With the Department on your recommendation', 'निर्णय के लिए खेल विभाग के पास'],
+   ['Recommended, awaiting the Department', 'अनुशंसित, निर्णय की प्रतीक्षा में'],
    ['Decision agenda', 'निर्णय की कार्यसूची'], ['Decision agenda: applications awaiting a decision', 'निर्णय की कार्यसूची: निर्णय की प्रतीक्षा में आवेदन'], ['Department of Sports: Decision desk', 'खेल विभाग: निर्णय डेस्क'], ['Applications awaiting a decision', 'निर्णय की प्रतीक्षा में आवेदन'],
-   ['No applications are waiting for the Department.', 'विभाग के पास कोई आवेदन प्रतीक्षा में नहीं है।'],
-   ['The Department has not sent anything back to you.', 'विभाग ने आपको कुछ भी वापस नहीं भेजा है।'],
-   ['Mark this document', 'यह दस्तावेज़ चिह्नित करें'], ['Admit · Forward for recommendation', 'स्वीकार करें · अनुशंसा के लिए भेजें'], ['Admit · Send to the Department of Sports', 'स्वीकार करें · खेल विभाग को भेजें'], ['With the PMA · Recommendation', 'पीएमए के पास · अनुशंसा'], ['the PMA (Scrutiny)', 'पीएमए (जांच)'], ['the PMA (Recommendation)', 'पीएमए (अनुशंसा)'], ['the Department of Sports (Decision)', 'खेल विभाग (निर्णय)'], ['Send back to PMA', 'पीएमए को वापस भेजें'], ['Return to applicant', 'आवेदक को लौटाएं'],
+   ['No applications are waiting for the Department.', 'निर्णय के लिए कोई आवेदन प्रतीक्षा में नहीं है।'],
+   ['The Department has not sent anything back to you.', 'कोई भी आवेदन वापस नहीं भेजा गया है।'],
+   ['Mark this document', 'यह दस्तावेज़ चिह्नित करें'], ['Admit · Forward for recommendation', 'स्वीकार करें · अनुशंसा के लिए भेजें'], ['Admit · Send to the Department of Sports', 'स्वीकार करें · निर्णय के लिए भेजें'], ['With the Department of Sports · Recommendations', 'खेल विभाग के पास · अनुशंसाएं'], ['the Department of Sports (Application Scrutiny)', 'खेल विभाग (आवेदन जांच)'], ['the Department of Sports (Recommendations)', 'खेल विभाग (अनुशंसाएं)'], ['the Department of Sports (Decision)', 'खेल विभाग (निर्णय)'], ['Send back to Recommendations', 'अनुशंसा पर वापस भेजें'], ['Return to applicant', 'आवेदक को लौटाएं'],
    ['Resubmit the marked documents.', 'चिह्नित दस्तावेज़ दोबारा जमा करें।'],
-   ['PMA Scrutiny', 'पीएमए जांच'], ['PMA Recommendation', 'पीएमए अनुशंसा'], ['Sent back, still with the PMA', 'वापस भेजे गए, अभी पीएमए के पास'],
-   ['approval rate at the Department\'s decision ({0} sanctioned, {1} not approved)', 'विभाग के निर्णय पर अनुमोदन दर ({0} स्वीकृत, {1} अनुमोदित नहीं)'],
-   ['{0} days with the Department', '{0} दिन से विभाग के पास'], ['1 day with the Department', '1 दिन से विभाग के पास'],
+   ['Application Scrutiny', 'आवेदन जांच'], ['Recommendations', 'अनुशंसाएं'], ['Sent back for review', 'पुनर्विचार हेतु वापस भेजे गए'],
+   ['approval rate at the Department\'s decision ({0} sanctioned, {1} not approved)', 'निर्णय पर अनुमोदन दर ({0} स्वीकृत, {1} अनुमोदित नहीं)'],
+   ['{0} days with the Department', '{0} दिन से खेल विभाग के पास'], ['1 day with the Department', '1 दिन से खेल विभाग के पास'],
    ['With the Department of Sports · Decision', 'खेल विभाग के पास · निर्णय'],
    ['Everything your committee has recommended to the Department of Sports in the Interventions component, and what the Department decided.', 'हस्तक्षेप घटक में आपकी समिति द्वारा खेल विभाग को की गई सभी अनुशंसाएं, और उन पर विभाग के निर्णय।'],
    ['Everything your committee has recommended to the Department of Sports in the Incentives component, and what the Department decided.', 'प्रोत्साहन घटक में आपकी समिति द्वारा खेल विभाग को की गई सभी अनुशंसाएं, और उन पर विभाग के निर्णय।']].forEach(([en, hi]) => { if (HI[en] == null) HI[en] = hi; });
@@ -9264,8 +9178,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   };
   window.confirmDocFlag = function (appId, idx) {
     const list = loadApps(), a = list.find(x => x.id === appId); if (!a) return;
-    if (!pmaDesk(a)) { say(T('Only the PMA marks documents for resubmission.', 'केवल पीएमए दस्तावेज़ों को दोबारा जमा करने के लिए चिह्नित करती है।')); return; }
-    if ((a.resubmitCount || 0) >= LIMIT) { say(T('Both resubmissions are used, so a document cannot be asked again.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं, इसलिए दस्तावेज़ दोबारा नहीं मांगा जा सकता।')); return; }
+    if (!pmaDesk(a)) { say(T('Only the Department of Sports marks documents for resubmission.', 'केवल खेल विभाग दस्तावेज़ों को दोबारा जमा करने के लिए चिह्नित करता है।')); return; }
+    if ((a.resubmitCount || 0) >= LIMIT) { say(a.stage === 'sec_appraisal' ? T('Both resubmissions are used. Recommend approval or rejection.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं। अनुमोदन या अस्वीकृति की अनुशंसा करें।') : T('Both resubmissions are used. Returning the application again will reject it automatically.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं। फिर से लौटाने पर आवेदन स्वतः अस्वीकृत हो जाएगा।')); return; }
     const box = document.getElementById('docFlagComment' + idx), text = ((box && box.value) || '').trim();
     if (!text) { say(T('Write what is wrong with this document.', 'लिखें कि इस दस्तावेज़ में क्या कमी है।')); if (box) { box.setAttribute('aria-invalid', 'true'); box.focus(); } return; }
     const d = (a.docs || [])[idx]; if (!d) return;
@@ -9310,6 +9224,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (action === 'reject') setTimeout(() => decided(id, before), 0);
     if (action === 'deficiency') {
       const box = document.getElementById('actionRemarks'), remarks = ((box && box.value) || '').trim();
+      if (a.stage === 'department_scrutiny' && (a.resubmitCount || 0) >= LIMIT) return f.apply(this, rest);   /* auto-reject handled by outer deptAct wrapper */
       if (!remarks && !marks.length) { say(T('Write what the applicant must correct, or mark the documents to resubmit.', 'लिखें कि आवेदक को क्या सुधारना है, या दोबारा जमा किए जाने वाले दस्तावेज़ चिह्नित करें।')); if (box) box.focus(); return; }
       if (marks.length && (a.resubmitCount || 0) < LIMIT) {
         const role = (sess() || {}).role;
@@ -9325,9 +9240,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
      still on the PMA's Appraisal desk) */
   const where = (id, before) => {
     const b = loadApps().find(x => x.id === id); if (!b || b.stage === before) return;
-    if (b.stage === 'sec_appraisal') say(T('Sent to the PMA\'s Recommendation desk. The Department of Sports receives it once the PMA recommends it.', 'पीएमए के अनुशंसा डेस्क को भेजा गया। पीएमए की अनुशंसा के बाद यह खेल विभाग को मिलेगा।'));
-    else if (b.stage === 'amc_review') say(before === 'sec_appraisal' ? T('Recommended. It is now on the Department of Sports\' Decision desk.', 'अनुशंसा की गई। अब यह खेल विभाग के निर्णय डेस्क पर है।')
-      : T('Sent to the Department of Sports\' Decision desk.', 'खेल विभाग के निर्णय डेस्क को भेजा गया।'));
+    if (b.stage === 'sec_appraisal') say(T('Sent to Recommendations (Department of Sports).', 'खेल विभाग के अनुशंसा डेस्क को भेजा गया।'));
+    else if (b.stage === 'amc_review') say(before === 'sec_appraisal' ? T('Recommended. It is now under Decision (Department of Sports).', 'अनुशंसा की गई। अब यह खेल विभाग के निर्णय के लिए है।')
+      : T('Sent to Decision (Department of Sports).', 'खेल विभाग के निर्णय डेस्क को भेजा गया।'));
   };
   /* what was decided, and what comes next, said at once (the owner, 24 December 2026: after "Approve" nothing was said).
      The letter is named as the open step names it; where the applicant is next, this office is asked for nothing. */
@@ -9353,12 +9268,12 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       if (action === 'defer') return;
       if (action === 'return') {
         const box = document.getElementById('actionRemarks'), t = ((box && box.value) || '').trim();
-        if (!t) { say(T('Write why the application goes back to the PMA.', 'लिखें कि आवेदन पीएमए को वापस क्यों भेजा जा रहा है।')); if (box) box.focus(); return; }
+        if (!t) { say(T('Write why the application is sent back.', 'लिखें कि आवेदन वापस क्यों भेजा जा रहा है।')); if (box) box.focus(); return; }
         const r = f.apply(this, rest);
         const list = loadApps(), b = list.find(x => x.id === id);
         if (b && /^(sec_appraisal|department_scrutiny)$/.test(b.stage)) {   /* an additional zone goes back to Scrutiny */
           b.sentBack = { by: who(), at: now(), comment: t }; saveApps(list);
-          say(b.stage === 'sec_appraisal' ? T('Sent back to the PMA (Recommendation).', 'पीएमए (अनुशंसा) को वापस भेजा गया।') : T('Sent back to the PMA (Scrutiny).', 'पीएमए (जांच) को वापस भेजा गया।'));
+          say(b.stage === 'sec_appraisal' ? T('Sent back to Recommendations.', 'अनुशंसाओं पर वापस भेजा गया।') : T('Sent back to Application Scrutiny.', 'आवेदन जांच पर वापस भेजा गया।'));
         }
         return r;
       }
@@ -9371,10 +9286,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   const PMA_LINE = /^(Scrutiny complete|Rejected at preliminary scrutiny|Returned for deficiency \(Department scrutiny\)|Document marked for resubmission)/;
   window.v3Actor = h => {
     const r = (h && h.role) || '';
-    if (r === 'amc') return T('Department', 'विभाग');
-    if (/^sec_/.test(r) || r === 'pma') return T('PMA', 'पीएमए');
-    if (r === 'department') return PMA_LINE.test(h.action || '') ? T('PMA', 'पीएमए') : T('Department', 'विभाग');
-    return T('Applicant', 'आवेदक');
+    if (r === 'applicant') return T('Applicant', 'आवेदक');
+    return T('Department of Sports', 'खेल विभाग');
   };
 
   /* an annual claim (1.2, 1.3) whose next year has not begun: one line saying when, instead of a form that would only
@@ -9426,7 +9339,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     }
     if (dosDesk(a) && act) {
       const defer = $$('button', act).find(b => /'defer'\)/.test(b.getAttribute('onclick') || ''));
-      if (defer) { defer.setAttribute('onclick', `amcAct('${a.id}','return')`); defer.textContent = T('Send back to PMA', 'पीएमए को वापस भेजें'); }
+      if (defer) { defer.setAttribute('onclick', `amcAct('${a.id}','return')`); defer.textContent = T('Send back to Recommendations', 'अनुशंसा पर वापस भेजें'); }
     }
     /* the Department's comment is for the PMA only: the applicant sees just Under review (the owner, 17 December 2026) */
     if (/^(sec_appraisal|department_scrutiny)$/.test(a.stage) && act && a.sentBack && (sess() || {}).role && !$('.v3-fl-back', act)) {
@@ -9434,6 +9347,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       if (h.role === 'amc') act.insertAdjacentHTML('afterbegin', `<div class="v3-fl-back" role="note"><b>${esc(T('Sent back by the Department of Sports', 'खेल विभाग ने वापस भेजा'))}</b> <span class="r36-sub">(${esc(a.sentBack.by)}, ${esc(day(a.sentBack.at))})</span><p data-v3-typed="1">${esc(a.sentBack.comment)}</p></div>`);
     }
     const rk = $('#recKind option[value="defer"]'); if (rk) rk.remove();
+    if (pmaDesk(a) && a.stage === 'department_scrutiny' && (a.resubmitCount || 0) >= LIMIT && act && !$('.v3-fl-limitwarn', act)) {
+      act.insertAdjacentHTML('afterbegin', `<p class="v3-fl-count v3-fl-limitwarn" role="note">${esc(T('2 resubmission rounds are complete. Returning this application again will automatically reject it. Rejected applications can be reopened with remarks from Records → Rejected.', '2 पुनः-प्रस्तुति चक्र पूरे हो चुके हैं। इस आवेदन को फिर से लौटाने पर यह स्वतः अस्वीकृत हो जाएगा। अस्वीकृत आवेदनों को अभिलेख → अस्वीकृत से टिप्पणी के साथ पुनः खोला जा सकता है।'))}</p>`);
+    }
     const rb = $('#actionRemarks');
     if (rb && pmaDesk(a)) rb.placeholder = T('Add remarks (needed to return the application to the applicant or to reject it)', 'टिप्पणी जोड़ें (आवेदन आवेदक को लौटाने या अस्वीकार करने के लिए आवश्यक)');
     if (rb && dosDesk(a)) rb.placeholder = T('Add remarks (needed for every decision except Approve)', 'टिप्पणी जोड़ें (अनुमोदन के अलावा हर निर्णय के लिए आवश्यक)');
@@ -9450,19 +9366,21 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   const dHi = d => ({ 'Approval Letter': 'अनुमोदन पत्र', 'Sanction Order': 'स्वीकृति आदेश', 'Sanction Letter': 'स्वीकृति पत्र', 'Approval Letter (designation of SGMZ)': 'अनुमोदन पत्र (SGMZ का पदनाम)' })[d] || HI[d] || d;
   /* each rule gives the English and the Hindi of the whole line */
   const LINE = [
-    [/^Appraisal complete · recommended to AMC(?:: (.+))?$/, m => ['Recommendation complete · sent to the Department of Sports' + (m[1] ? ': ' + m[1] : ''), 'अनुशंसा पूर्ण · पीएमए ने खेल विभाग को भेजी' + (m[1] ? ': ' + kHi(m[1]) : '')]],
+    [/^Appraisal complete · recommended to AMC(?:: (.+))?$/, m => ['Recommendations complete · moved to Decision' + (m[1] ? ': ' + m[1] : ''), 'अनुशंसा पूर्ण · निर्णय हेतु भेजा गया' + (m[1] ? ': ' + kHi(m[1]) : '')]],
     [/^AMC approved with conditions · the Department to issue the (.+)$/, m => [`Approved with conditions by the Department of Sports · the ${m[1]} to be issued`, `खेल विभाग ने शर्तों के साथ अनुमोदित किया · ${dHi(m[1])} जारी किया जाना है`]],
     [/^AMC approved · the Department to issue the (.+)$/, m => [`Approved by the Department of Sports · the ${m[1]} to be issued`, `खेल विभाग ने अनुमोदित किया · ${dHi(m[1])} जारी किया जाना है`]],
     [/^AMC rejected the application$/, () => ['Rejected by the Department of Sports', 'खेल विभाग ने अस्वीकार किया']],
-    [/^Returned to .+ by AMC$/, () => ['Sent back to the PMA by the Department of Sports', 'खेल विभाग ने पीएमए को वापस भेजा']],
+    [/^Returned to .+ by AMC$/, () => ['Sent back for review by the Department of Sports', 'खेल विभाग ने पुनर्विचार हेतु वापस भेजा']],
     [/^AMC deferred the decision pending information$/, () => ['Decision deferred by the Department of Sports', 'खेल विभाग ने निर्णय स्थगित किया']],
-    [/^Returned for deficiency \((?:Department|PMA) scrutiny\)$/, () => ['Returned to the applicant by the PMA (Scrutiny)', 'पीएमए (जांच) ने आवेदक को लौटाया']],
-    [/^Returned for deficiency \(.*(?:Appraisal|Recommendation|Committee).*\)$/, () => ['Returned to the applicant by the PMA (Recommendation)', 'पीएमए (अनुशंसा) ने आवेदक को लौटाया']],
-    [/^Scrutiny complete · forwarded to .+$/, () => ['Scrutiny complete · forwarded by the PMA for recommendation', 'जांच पूरी · पीएमए ने अनुशंसा के लिए भेजा']],
+    [/^Returned for deficiency \((?:Department|PMA) scrutiny\)$/, () => ['Returned to the applicant (Application Scrutiny)', 'आवेदन जांच स्तर से आवेदक को लौटाया गया']],
+    [/^Returned for deficiency \(.*(?:Appraisal|Recommendation|Committee).*\)$/, () => ['Returned to the applicant (Recommendations)', 'अनुशंसा स्तर से आवेदक को लौटाया गया']],
+    [/^Scrutiny complete · forwarded to .+$/, () => ['Scrutiny complete · moved to Recommendations', 'जांच पूरी · अनुशंसा हेतु भेजा गया']],
     /* a letter's line names the Department only (the owner, 22 December 2026) */
     [/^(.+?) issued by the Department, for and on behalf of the President of India$/, m => [`${m[1]} issued by the Department`, `विभाग ने ${dHi(m[1])} जारी किया`]],
-    [/^Rejected at preliminary scrutiny: a mandatory condition is not met$/, () => ['Rejected by the PMA at scrutiny: a mandatory condition is not met', 'पीएमए ने जांच में अस्वीकार किया: एक अनिवार्य शर्त पूरी नहीं होती']],
-    [/^Verified by the Department · placed before the AMC \(para 12\.2\)$/, () => ['Verified by the PMA · sent to the Department of Sports for decision (para 12.2)', 'पीएमए ने सत्यापित किया · निर्णय हेतु खेल विभाग को भेजा गया (पैरा 12.2)']],
+    [/^Rejected at preliminary scrutiny: a mandatory condition is not met$/, () => ['Rejected at Application Scrutiny: a mandatory condition is not met', 'आवेदन जांच में अस्वीकार: एक अनिवार्य शर्त पूरी नहीं होती']],
+    [/^Rejected at scrutiny: maximum of 2 resubmissions reached$/, () => ['Rejected at Application Scrutiny: 2 resubmission rounds completed', 'आवेदन जांच में अस्वीकार: 2 पुनः-प्रस्तुति चक्र पूरे हुए']],
+    [/^Application reopened by the Department of Sports$/, () => ['Application reopened by the Department of Sports', 'खेल विभाग ने आवेदन पुनः खोला']],
+    [/^Verified by the Department · placed before the AMC \(para 12\.2\)$/, () => ['Verified · sent to Decision (para 12.2)', 'सत्यापित · निर्णय हेतु भेजा गया (पैरा 12.2)']],
     [/^Verified; forwarded to the AMC$/, () => ['Verified; forwarded to the Department of Sports', 'सत्यापित; खेल विभाग को भेजा गया']],
     [/^AMC\sasked: (.*)$/, m => ['The Department asked: ' + m[1], 'विभाग ने पूछा: ' + m[1]]],
     [/^Document marked for resubmission: (.+)$/, m => [m[0], `दोबारा जमा करने के लिए चिह्नित: ${HI[m[1]] || m[1]}`]],
@@ -9637,6 +9555,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         'आवेदक और समूह कंपनियां दिवालिया या जानबूझकर चूककर्ता घोषित न हों, किसी विनियमित वित्तीय संस्था द्वारा धोखाधड़ी के लिए रिपोर्ट न की गई हों, और किसी न्यायालय, अधिकरण, नियामक या सरकारी प्राधिकरण के ऐसे आदेश के अधीन न हों जो वित्तीय स्थिति, सत्यनिष्ठा या परियोजना चलाने की क्षमता को काफ़ी प्रभावित करे'),
       R('laws', 'scrutiny', '8.3', 'Compliance with applicable laws, labour, environmental and quality norms at application and throughout the support period',
         'आवेदन के समय और पूरी सहायता अवधि में लागू कानूनों, श्रम, पर्यावरण और गुणवत्ता मानकों का पालन'),
+      R('no_double_benefit', 'scrutiny', '8.8, 8.9', 'No Anchor Investment Support, and no Government of India PLI or similar scheme, against the same expenditure, investment, production or turnover', 'एक ही व्यय, निवेश, उत्पादन या टर्नओवर के लिए न एंकर निवेश सहायता, न भारत सरकार की कोई पीएलआई या ऐसी ही कोई स्कीम'),
       R('product_outside', 'application', '8.4, 9.1', 'Outside an SGMZ, products must be under ITC HS Code 9506 (indicative list Annexure 9), and eligible sales on GST invoices bearing HS 9506 at proper transaction value',
         'एसजीएमज़ेड के बाहर उत्पाद आईटीसी एचएस कोड 9506 के हों (सांकेतिक सूची अनुलग्नक 9), और पात्र बिक्री एचएस 9506 वाले जीएसटी चालानों पर उचित लेन-देन मूल्य पर हो'),
       R('product_inside', 'application', '9.2, 9.3', 'Within an SGMZ, also items primarily intended and used in sports, para sports and physical fitness (such as racing bicycles, sports nutrition products, sports gear, sportswear, athleisure footwear, headgear, accessories, sports flooring), and prototypes, instruments, equipment, software, machinery, components and other value-chain items predominantly used to make eligible sports goods',
@@ -9697,7 +9616,6 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         L('Ceilings: annual 5% and cumulative 15% of Eligible Investment', 'सीमाएं: पात्र निवेश का वार्षिक 5% और संचयी 15%'),
         L('Claim conditions', 'दावे की शर्तें'),
         L('Monitoring requirements and other obligations', 'निगरानी की अपेक्षाएं और अन्य दायित्व'),
-        L('Rate of interest on recovery (28.2)', 'वसूली पर ब्याज की दर (28.2)'),
         L('Primary document for incentive claims and release, read with the Guidelines and the approved DPR', 'प्रोत्साहन दावों और भुगतान का प्राथमिक दस्तावेज़, दिशानिर्देशों और अनुमोदित डीपीआर के साथ पढ़ा जाए')
       ]
     }];
@@ -9741,8 +9659,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 
     const RC = (trigger, triggerHi, consequence, para) => ({ trigger: H(trigger, triggerHi), consequence, para });
     sp.recovery = [
-      RC('Excess claim made or excess incentive paid', 'अधिक दावा किया गया या अधिक प्रोत्साहन दिया गया', H('Demand or adjustment against future claims; refund within 30 days, failing which interest at the rate in the Approval Letter; the Annexure 8.6 undertaking and Annexure 8.5 Board Resolution are enforceable', 'आगे के दावों से मांग या समायोजन; 30 दिन के भीतर वापसी, अन्यथा अनुमोदन पत्र की दर से ब्याज; अनुलग्नक 8.6 का वचन-पत्र और अनुलग्नक 8.5 का निदेशक मंडल संकल्प लागू कराए जा सकते हैं'), '28.2, 28.4'),
-      RC('False information, suppression of material facts, over-invoicing, double claiming, inclusion of ineligible turnover or other misrepresentation', 'गलत जानकारी, महत्वपूर्ण तथ्य छिपाना, अधिक बीजक, दोहरा दावा, अपात्र टर्नओवर जोड़ना या अन्य गलतबयानी', H('Rejection of claims, recovery with interest, suspension of claims, cancellation of participation and other action permissible under law', 'दावों की अस्वीकृति, ब्याज सहित वसूली, दावों का निलंबन, भागीदारी रद्द करना और विधि के अनुसार अन्य कार्रवाई'), '28.3'),
+      RC('Excess claim made or excess incentive paid', 'अधिक दावा किया गया या अधिक प्रोत्साहन दिया गया', H('Demand or adjustment against future claims; refund within 30 days of demand, failing which interest at the three-year SBI MCLR on the date of disbursement, compounded annually from the date of release until refund; the Annexure 8.6 undertaking and Annexure 8.5 Board Resolution are enforceable', 'आगे के दावों से मांग या समायोजन; मांग के 30 दिन के भीतर वापसी, अन्यथा संवितरण की तिथि पर लागू तीन वर्ष की एसबीआई एमसीएलआर दर से, जारी होने की तिथि से वापसी तक, वार्षिक चक्रवृद्धि ब्याज; अनुलग्नक 8.6 का वचन-पत्र और अनुलग्नक 8.5 का निदेशक मंडल संकल्प लागू कराए जा सकते हैं'), '28.2, 28.4'),
+      RC('False information, suppression of material facts, over-invoicing, double claiming, inclusion of ineligible turnover, misrepresentation, non-compliance or receipt of excess assistance', 'गलत जानकारी, महत्वपूर्ण तथ्य छिपाना, अधिक बीजक, दोहरा दावा, अपात्र टर्नओवर जोड़ना, गलतबयानी, शर्तों का पालन न करना या अधिक सहायता लेना', H('Rejection or suspension of claims, cancellation of participation, recovery of assistance in whole or in part as decided by the AMC, or other action permissible under law; refund within 30 days of demand, failing which interest at the three-year SBI MCLR on the date of disbursement, compounded annually from the date of release until refund', 'दावों की अस्वीकृति या निलंबन, भागीदारी रद्द करना, एएमसी के निर्णय के अनुसार पूरी या आंशिक सहायता की वसूली, या विधि के अनुसार अन्य कार्रवाई; मांग के 30 दिन के भीतर राशि लौटानी होगी, अन्यथा संवितरण की तिथि पर लागू तीन वर्ष की एसबीआई एमसीएलआर दर से, जारी होने की तिथि से वापसी तक, वार्षिक चक्रवृद्धि ब्याज'), '28.3'),
       RC('Excess incentive shown by the Post Disbursement Certificate', 'वितरण-पश्चात प्रमाणपत्र में अधिक प्रोत्साहन', H('Recovered or adjusted', 'वसूल या समायोजित'), '27.6, 28.2'),
       RC('Incorrect statement in the Integrity Compliance undertaking', 'सत्यनिष्ठा अनुपालन वचन-पत्र में गलत कथन', H('Application closed or rejected; incentive disbursed recoverable with interest; other action at the Department’s discretion', 'आवेदन बंद या अस्वीकृत; दिया गया प्रोत्साहन ब्याज सहित वसूली योग्य; विभाग के विवेक से अन्य कार्रवाई'), ''),
       RC('Unutilised or excess amounts at financial closure', 'वित्तीय समापन पर अप्रयुक्त या अधिक राशि', H('Adjusted or recovered before the project is closed', 'परियोजना बंद होने से पहले समायोजित या वसूल'), '30.1')
@@ -10298,10 +10216,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       'सहायता एएमसी की तय सीमाओं और लागत मानकों के भीतर रहती है और स्वीकृत राशि से कभी अधिक नहीं होती; अनुमोदित परियोजना लागत से अधिक खर्च आवेदक या संचालन संस्था वहन करती है'),
     R('dpr_changes', 'appraisal', '20.2', 'A change to the land-use plan, infrastructure package or cost after the Detailed Proposal is submitted is identified with justification and appraised again',
       'विस्तृत प्रस्ताव जमा होने के बाद भूमि उपयोग योजना, अवसंरचना पैकेज या लागत में कोई बदलाव औचित्य सहित बताया जाता है और उसका फिर मूल्यांकन होता है'),
-    R('min_score', 'appraisal', '22.2', 'A proposal ordinarily needs at least 60 of 100 marks to be considered for financial assistance; the AMC may revise the evaluation framework and the minimum',
-      'वित्तीय सहायता पर विचार के लिए प्रस्ताव को सामान्यतः 100 में से कम से कम 60 अंक चाहिए; एएमसी मूल्यांकन ढांचा और न्यूनतम अंक बदल सकती है'),
-    R('cutoff', 'appraisal', '14.1', 'No new project is approved beyond FY 2029-30 and no liability arises beyond FY 2030-31',
-      'वित्त वर्ष 2029-30 के बाद कोई नई परियोजना अनुमोदित नहीं होती और वित्त वर्ष 2030-31 के बाद कोई देयता नहीं बनती')
+    R('cutoff', 'appraisal', '14.1', 'The Scheme runs from FY 2026-27 to FY 2033-34. No assistance is given after FY 2033-34 or beyond the approved outlay',
+      'स्कीम वित्त वर्ष 2026-27 से 2033-34 तक चलती है। वित्त वर्ष 2033-34 के बाद या अनुमोदित परिव्यय से अधिक कोई सहायता नहीं दी जाती')
   ];
 
   /* what the Sanction Order records (23.2, 26.1, 27.2, 27.6, 12.3) */
@@ -10440,8 +10356,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       c.instalments = INSTALMENTS(false);
       c.computation = H('Each instalment and its sequence are set in the Sanction Order (27.1, 27.2). The cumulative Government of India release may not exceed the sanctioned amount or 50% of the approved Project Cost (13.1, 13.2). Expenditure beyond the approved Project Cost, including escalation or changes not approved, is borne by the Applicant or Operating Entity (13.3).',
         'हर किस्त और उसका क्रम स्वीकृति आदेश में तय होता है (27.1, 27.2)। भारत सरकार की कुल जारी राशि स्वीकृत राशि या अनुमोदित परियोजना लागत के 50% से अधिक नहीं हो सकती (13.1, 13.2)। अनुमोदित परियोजना लागत से अधिक खर्च, वृद्धि या बिना अनुमोदन के बदलाव सहित, आवेदक या संचालन संस्था वहन करती है (13.3)।');
-      c.limits = H('The Department may withhold, defer, reduce or cancel an instalment where milestones or readiness conditions are not met, funds are not used for approved purposes, required reports or certificates are not furnished, or the conditions are not complied with (27.5). The final Utilisation Certificate is due within three months of completion (27.7). No liability arises beyond FY 2030-31 (14.1). One-time capital support only (11.1).',
-        'माइलस्टोन या तैयारी की शर्तें पूरी न होने, निधि का अनुमोदित उद्देश्य में उपयोग न होने, आवश्यक रिपोर्ट या प्रमाणपत्र न देने या शर्तों का पालन न होने पर विभाग किस्त रोक, टाल, घटा या रद्द कर सकता है (27.5)। अंतिम उपयोग प्रमाणपत्र पूर्णता के तीन महीने के भीतर देना होता है (27.7)। वित्त वर्ष 2030-31 के बाद कोई देयता नहीं (14.1)। केवल एकमुश्त पूंजी सहायता (11.1)।');
+      c.limits = H('The Department may withhold, defer, reduce or cancel an instalment where milestones or readiness conditions are not met, funds are not used for approved purposes, required reports or certificates are not furnished, or the conditions are not complied with (27.5). The final Utilisation Certificate is due within three months of completion (27.7). No assistance is given after FY 2033-34 or beyond the approved outlay (14.1). One-time capital support only (11.1).',
+        'माइलस्टोन या तैयारी की शर्तें पूरी न होने, निधि का अनुमोदित उद्देश्य में उपयोग न होने, आवश्यक रिपोर्ट या प्रमाणपत्र न देने या शर्तों का पालन न होने पर विभाग किस्त रोक, टाल, घटा या रद्द कर सकता है (27.5)। अंतिम उपयोग प्रमाणपत्र पूर्णता के तीन महीने के भीतर देना होता है (27.7)। वित्त वर्ष 2033-34 के बाद या अनुमोदित परिव्यय से अधिक कोई सहायता नहीं (14.1)। केवल एकमुश्त पूंजी सहायता (11.1)।');
       c.verification = ['PMA', 'Department'];                  /* 17.1, 15.1: the PMA verifies, the Department approves and releases */
       c.release = H(RELEASE[0][0], RELEASE[0][1]);
     }
@@ -10823,7 +10739,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   PLAIN.forEach(p => H(p[1], p[2]));
   const PARAGRAPHS = [
     [/Released in instalments, (para|पैरा) 30\.1 to 30\.3\. First on the Grant Agreement, second on Milestone 1, final on completion\. .*$/, 'किस्तों में जारी, पैरा 30.1 से 30.3। पहली अनुदान समझौते पर, दूसरी पहले लक्ष्य पर, अंतिम पूर्णता पर। दूसरी और अंतिम किस्त मूल्यांकन के अधीन है।'],
-    [/^Each instalment is its share of the sanctioned grant \(40%, 40% and 20%\)\..*$/, 'हर किस्त स्वीकृत अनुदान का उसका हिस्सा है (40%, 40% और 20%)। हर किस्त का 10% इन्क्यूबेटर के लिए और 90% स्टार्ट-अप के लिए (11.3, 30.1)। किसी परियोजना के लिए यह क्रम बदला जा सकता है।'],
+    [/^Each instalment is its share of the sanctioned grant \(30%, 30% and 40%\)\..*$/, 'हर किस्त स्वीकृत अनुदान का उसका हिस्सा है (30%, 30% और 40%)। हर किस्त का 10% इन्क्यूबेटर के लिए और 90% स्टार्ट-अप के लिए (11.3, 30.1)। किसी परियोजना के लिए यह क्रम बदला जा सकता है।'],
     [/^Any change to the approved project \(objectives, technology or product.*?\((para|पैरा) 25\.1\)\..*$/, 'अनुमोदित परियोजना में किसी भी परिवर्तन (उद्देश्य, प्रौद्योगिकी या उत्पाद, लक्ष्य या प्रदेय, बजट, अवधि, कार्यान्वयनकर्ता या स्वीकृति आदेश के दायित्व) के लिए पूर्व अनुमोदन आवश्यक है (पैरा 25.1)।'],
     [/^Any change to the approved project \(objectives, technology or product.*के लिए पूर्व अनुमोदन आवश्यक है.*$/, 'अनुमोदित परियोजना में किसी भी परिवर्तन (उद्देश्य, प्रौद्योगिकी या उत्पाद, लक्ष्य या प्रदेय, बजट, अवधि, कार्यान्वयनकर्ता या स्वीकृति आदेश के दायित्व) के लिए पूर्व अनुमोदन आवश्यक है (पैरा 25.1)।']
   ];
@@ -12426,40 +12342,11 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 
     /* 1. the checks stay with the buttons they belong to (December 2026: the box "What you need to do") */
 
-    /* 2. Collapse .remark-chips buttons into one compact select dropdown delegating to the native hidden button */
+    /* 2. Common reason dropdown removed (ss4) */
     const chips = act.querySelector('.remark-chips');
-    let selWrap = act.querySelector('.v3-cw-reasonwrap');
-    if (chips) {
-      const btns = $$('button', chips);
-      const sig = btns.map(b => b.textContent.trim()).join('|');
-      if (btns.length) {
-        chips.classList.add('v3-cw-chips-hidden');
-        if (!selWrap || selWrap.dataset.v3rsig !== sig) {
-          if (selWrap) selWrap.remove();
-          selWrap = document.createElement('div');
-          selWrap.className = 'v3-cw-reasonwrap';
-          selWrap.dataset.v3rsig = sig;
-          const lbl = document.createElement('label');
-          lbl.setAttribute('for', 'v3CwReasonSel');
-          lbl.textContent = T('Insert common reason (optional)', 'सामान्य कारण चुनें (वैकल्पिक)');
-          const sel = document.createElement('select');
-          sel.id = 'v3CwReasonSel';
-          sel.className = 'v3-cw-reasons';
-          sel.innerHTML = `<option value="">${T('-- Pick a common reason to insert --', '-- डालने के लिए सामान्य कारण चुनें --')}</option>` +
-            btns.map((b, i) => `<option value="${i}">${esc(b.textContent.trim())}</option>`).join('');
-          sel.addEventListener('change', () => {
-            if (sel.value === '') return;
-            const targetBtn = $$('button', chips)[Number(sel.value)];
-            if (targetBtn) targetBtn.click();
-            sel.selectedIndex = 0;
-          });
-          selWrap.append(lbl, sel);
-          chips.after(selWrap);
-        }
-      }
-    } else if (selWrap) {
-      selWrap.remove();
-    }
+    if (chips) chips.classList.add('v3-cw-chips-hidden');
+    const selWrap = act.querySelector('.v3-cw-reasonwrap');
+    if (selWrap) selWrap.remove();
   };
 
   /* ---------- D1: Tabbed PMA Registrations & Verification (A / B / C) ---------- */
@@ -13481,4 +13368,63 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     var origSw = window.v3SwitchDesk;
     window.v3SwitchDesk = function () { var r = origSw.apply(this, arguments); schedule(); return r; };
   }
+})();
+
+(() => {
+  /* 29 December 2026: the Guidelines give no marks, no evaluation matrix and no form for the evaluation, so the portal has none.
+     The Department of Sports uploads its own evaluation sheet or note with its recommendation. The applicant does not see it. */
+  const K = window.KV3; if (!K) return;
+  const { $, esc, T, ready } = K;
+  const apps = () => (window.loadApps ? loadApps() : []);
+  const role = () => (K.sess() || {}).role;
+  const official = () => { const r = role(); return !!r && !/applicant/i.test(r); };
+  const recommending = a => !!a && role() === 'sec_incentives' && a.stage === 'sec_appraisal' && !a.deficiency;
+  const linkOf = f => (f.k && window.v3Files ? window.v3Files.linkFor(f.name, f.size, f.k) : esc(f.name));
+  /* the older screens' one label that names the office, in Hindi */
+  try { if (window.CIPS_HI && !window.CIPS_HI['Department of Sports']) window.CIPS_HI['Department of Sports'] = 'खेल विभाग'; } catch (e) {}
+  const list = a => `<ul class="v3-ul v3-ul--tight">${a.evalDocs.map(f => `<li>${linkOf(f)}</li>`).join('')}</ul>`;
+
+  const box = () => `<div class="field r36-filefield v3-eval"><label for="v3EvalFile">${T('Evaluation documents (PDF)', 'मूल्यांकन दस्तावेज़ (पीडीएफ)')}</label>
+      <input type="file" id="v3EvalFile" accept=".pdf,application/pdf" multiple aria-describedby="v3EvalHelp">
+      <p class="r36-sub" id="v3EvalHelp">${T('Optional. Upload the evaluation sheet or note of the Department. The applicant does not see it.', 'वैकल्पिक। विभाग की मूल्यांकन शीट या नोट अपलोड करें। आवेदक इसे नहीं देखता।')}</p></div>`;
+
+  const dress = id => {
+    const a = apps().find(x => x.id === id), m = document.getElementById('appDetailModal'), act = document.getElementById('appDetailAction');
+    if (!a || !m || !official()) return;
+    const acts = act && $('.actions', act);
+    if (recommending(a) && acts && !$('#v3EvalFile', act)) acts.insertAdjacentHTML('beforebegin', box());
+    if (!(a.evalDocs || []).length) return;
+    const pane = $('.v3-cw-pane[data-cwp="docs"]', m);
+    if (pane && !$('.v3-evaldocs', pane)) pane.insertAdjacentHTML('beforeend', `<section class="v3-evaldocs" data-app="${esc(a.id)}"><h3>${T('Evaluation documents of the Department', 'विभाग के मूल्यांकन दस्तावेज़')}</h3>${list(a)}</section>`);
+    if (a.stage === 'amc_review' && acts && !$('.v3-evalseen', act)) acts.insertAdjacentHTML('beforebegin', `<div class="v3-evalseen"><p><strong>${T('Evaluation documents', 'मूल्यांकन दस्तावेज़')}</strong></p>${list(a)}</div>`);
+  };
+
+  ready(() => setTimeout(() => {
+    const f = window.openAppDetail;
+    if (typeof f === 'function') window.openAppDetail = function (id) {
+      const r = f.apply(this, arguments);
+      $$gone();
+      try { dress(id); setTimeout(() => dress(id), 60); } catch (e) { console.error('v3 evaluation documents', e); }
+      return r;
+    };
+    const g = window.secAct;
+    if (typeof g === 'function') window.secAct = function (id, action) {
+      const inp = action === 'recommend' && document.getElementById('v3EvalFile'), got = [];
+      if (inp && inp.files.length && ((apps().find(x => x.id === id) || {}).evalDocs || []).length + inp.files.length > 10) { K.say(T('At most 10 evaluation documents can be attached to an application.', 'एक आवेदन के साथ अधिकतम 10 मूल्यांकन दस्तावेज़ संलग्न किए जा सकते हैं।')); return false; }
+      for (const file of (inp && inp.files) || []) {
+        const x = window.SGMS ? SGMS.uploadNow(file) : { name: file.name, size: file.size, at: new Date().toISOString() };
+        if (x.no) { if (window.v3Files) window.v3Files.out(file, x.no); return false; }
+        got.push({ name: x.name, size: x.size, at: x.at, k: x.k, by: (K.sess() || {}).name || '' });
+      }
+      const before = (apps().find(x => x.id === id) || {}).stage;
+      const r = g.apply(this, arguments);
+      if (got.length) {
+        const all = apps(), b = all.find(x => x.id === id);
+        if (b && b.stage !== before) { b.evalDocs = [...(b.evalDocs || []), ...got]; saveApps(all); }
+      }
+      return r;
+    };
+  }, 0));
+  /* a block of another application, left from before, goes */
+  function $$gone() { document.querySelectorAll('#appDetailModal .v3-evaldocs, #appDetailModal .v3-evalseen').forEach(x => x.remove()); }
 })();

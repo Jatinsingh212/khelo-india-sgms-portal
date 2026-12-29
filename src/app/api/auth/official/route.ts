@@ -1,7 +1,7 @@
 /* an official signs in with their own account (email and password), when DEMO_MODE is off */
 import { route } from '@/lib/route';
 import { ok, readJson, refuse } from '@/lib/http';
-import { OFFICES, accountByEmail, legacySession, openSession } from '@/lib/auth';
+import { accountByEmail, desksOf, legacySession, officeOf, openSession } from '@/lib/auth';
 import { checkPassword } from '@/lib/password';
 import { M } from '@/lib/messages';
 import { audit } from '@/lib/audit';
@@ -16,8 +16,8 @@ export const POST = route(async (req, who) => {
     await new Promise(r => setTimeout(r, 600));
     return refuse(M.badLogin[0], M.badLogin[1], 401);
   }
-  const desks = a!.desks && a!.desks.length ? a!.desks : OFFICES[a!.office!].desks;
-  await openSession(who, { accountId: a!.id, office: a!.office, desk: desks[0] });
+  const desks = desksOf(a!), office = officeOf(a!.office);
+  await openSession(who, { accountId: a!.id, office, desk: desks[0] });
   await audit(who, 'official sign-in', a!.email, 'done');
-  return ok({ office: a!.office, desk: desks[0], name: a!.name, session: legacySession(who) });
+  return ok({ office, desk: desks[0], name: a!.name, session: legacySession(who) });
 });

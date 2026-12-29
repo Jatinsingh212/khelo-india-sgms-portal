@@ -85,6 +85,9 @@ export async function projectApplication(tx: Tx, rec: any, by: { account: string
     from application_documents d where d.application_id = ${id} and f.application_id is null
     and (f.key = d.file_key or (coalesce(d.file_key, '') = '' and f.name = d.file_name and f.size = d.size))
     and f.uploaded_by_account is not distinct from (select applicant_account from applications where id = ${id})`);
+  /* the Department's evaluation documents: tied to it for the officials to open (boot.ts and the file's address keep them
+     from the applicant) */
+  for (const f of list(rec.evalDocs)) if (f && f.k) await tx.execute(sql`update files set application_id = ${id} where key = ${String(f.k)} and application_id is null`);
   /* a letter is uploaded by an officer: its file is tied to the application too, so that the applicant can open it */
   await tx.execute(sql`update files f set application_id = ${id}
     from application_letters l where l.application_id = ${id} and f.application_id is null and f.key = l.data->'file'->>'k'`);

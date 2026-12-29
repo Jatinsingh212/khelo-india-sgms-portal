@@ -13,7 +13,9 @@ const isObj = (x: any) => !!x && typeof x === 'object' && !Array.isArray(x);
    not named here is the offices' own. */
 const SHOWN = new Set(['id', 'refNo', 'code', 'title', 'group', 'applicantEmail', 'applicantName', 'entityName', 'regId', 'values', 'eligibility', 'form', 'formAnnex', 'formSample',
   'docs', 'otherDocs', 'combinedFile', 'amount', 'amountUnit', 'zoneId', 'zoneName', 'basic', 'demo', 'demoCase', 'submittedAt', 'stage', 'deficiency', 'deficiencyRemarks',
-  'resubmitCount', 'resubLastAt', 'history', 'life']);
+  'resubmitCount', 'resubLastAt', 'history', 'life',
+  /* a rejected application opened again by the Department: the applicant is told, with its remarks */
+  'reopened', 'reopenedAt', 'reopenedRemarks', 'reopenUnread', 'notifications']);
 /* the amount and the terms: a proposal of the PMA until the approval, the applicant's own from then on */
 const TERMS = new Set(['assist', 'assistUnit', 'eligibleCost', 'eligibleCost25', 'cuttingEdge', 'v3Appraisal', 'v3Rsd', 'v3Su']);
 const shown = (rec: any, k: string) => SHOWN.has(k) || (TERMS.has(k) && rec.stage === 'sanctioned');
@@ -36,7 +38,7 @@ const undecided = (rec: any) => {
 
 /* the offices' lines that the applicant's pages show, with their remarks (v2-layer, cipsPublicEntry): a return (also of a signed agreement), a document
    to be sent again, a letter issued, the decision */
-const told = (a: string) => /^(Returned for deficiency|Document marked for resubmission:|Signed agreement returned to the applicant:)/i.test(a) || /^(Approval Letter|Sanction Order|Sanction Letter)\b.*\bissued\b/i.test(a)
+const told = (a: string) => /^Application reopened/i.test(a) || /^(Returned for deficiency|Document marked for resubmission:|Signed agreement returned to the applicant:)/i.test(a) || /^(Approval Letter|Sanction Order|Sanction Letter)\b.*\bissued\b/i.test(a)
   || (/approved/i.test(a) && !/recommended/i.test(a)) || /rejected/i.test(a);
 const line = (h: any) => {
   if (!isObj(h) || h.role === 'applicant') return h;

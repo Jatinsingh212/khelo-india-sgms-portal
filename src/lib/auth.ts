@@ -17,11 +17,15 @@ export type Who = {
   newToken?: string; clear?: boolean;            /* the cookie to set (or clear) on the answer */
 };
 
-/* the two offices of Version 3 and their desks; each desk works as one of the older roles of the screens */
+/* one office, the Department of Sports, with all the desks (the owner, 29 December 2026); each desk works as one of the
+   older roles of the screens. An account or a session of the former PMA office counts as the Department's. */
 export const OFFICES: Record<string, { name: string; email: string; desks: string[] }> = {
-  pma: { name: 'Demo PMA Officer', email: 'demo.pma@cips.test', desks: ['scrutiny', 'appraisal', 'verify'] },
-  department: { name: 'Demo Department Officer', email: 'demo.department@cips.test', desks: ['decision', 'letters'] }
+  department: { name: 'Demo Department Officer', email: 'demo.department@cips.test', desks: ['verify', 'scrutiny', 'appraisal', 'decision', 'letters'] }
 };
+export const officeOf = (office: unknown) => (office === 'pma' ? 'department' : String(office || ''));
+/* the desks an account may use: the demonstration's account all of them; an official's own account the ones it was given */
+export const desksOf = (a: { demo?: boolean | null; office?: string | null; desks?: string[] | null }) =>
+  (!a.demo && a.desks && a.desks.length ? a.desks : OFFICES[officeOf(a.office)]?.desks || []);
 export const DESK_ROLE: Record<string, string> = { scrutiny: 'department', appraisal: 'sec_incentives', verify: 'pma', decision: 'amc', letters: 'department' };
 export const DEMO_APPLICANT = { name: 'Demo Applicant', email: 'applicant.demo@cips.test' };
 
@@ -98,9 +102,9 @@ export async function setDesk(who: Who, office: string, desk: string) {
 /* the desk of the page on which a button was pressed. One sign-in can be open in two windows at two desks: a step counts for the
    desk of its own page, if the account may use that desk */
 export function atDeskOf(who: Who, desk: unknown): Who {
-  const a = who.account, s = who.session, o = OFFICES[s?.office || ''];
-  if (who.kind !== 'official' || !a || !s || !o || a.office !== s.office || typeof desk !== 'string' || desk === s.desk) return who;
-  if (!(a.desks && a.desks.length ? a.desks : o.desks).includes(desk)) return who;
+  const a = who.account, s = who.session, o = OFFICES[officeOf(s?.office)];
+  if (who.kind !== 'official' || !a || !s || !o || officeOf(a.office) !== officeOf(s.office) || typeof desk !== 'string' || desk === s.desk) return who;
+  if (!desksOf(a).includes(desk)) return who;
   return { ...who, session: { ...s, desk } };
 }
 
@@ -128,7 +132,7 @@ export async function demoApplicant() {
 export function legacySession(who: Who) {
   const a = who.account; if (!a) return null;
   if (who.kind === 'official') {
-    const office = who.session?.office || a.office || '', desk = who.session?.desk || (OFFICES[office]?.desks[0] ?? '');
+    const office = officeOf(who.session?.office || a.office), desk = who.session?.desk || (OFFICES[office]?.desks[0] ?? '');
     return { kind: 'official', name: a.name, email: a.email, office, desk, role: DESK_ROLE[desk] || null };
   }
   return { kind: 'applicant', name: a.name, email: a.email, regId: a.registrationId || null, role: null };

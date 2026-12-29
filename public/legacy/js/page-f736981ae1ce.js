@@ -362,7 +362,7 @@
 
   // Exact committee name used in that component's own Operational Guidelines
   const COMMITTEE_LABEL = {
-    '1.2': 'Sub-Evaluation Committee',
+    '1.2': 'Appraisal',
     '1.1': 'Appraisal',
     '1.3': 'Appraisal',
     '1.4': 'Appraisal',

@@ -5,8 +5,8 @@
    those files. The shared engine (life.ts) does the rest.
 
    After approval a 1.2 application has one letter, the Approval Letter (25.1), and for an Expansion Project a second,
-   the Communication of Baseline (12.13). No acceptance is asked and there are no conditions precedent: what those
-   steps asked for goes with each claim (29.2). The one agreement is the contract with each Tier-1 Participating Entity,
+   the Communication of Baseline (12.13). No acceptance is asked. One condition comes before the first release, the bank
+   guarantee; what the other steps asked for goes with each claim (29.2). The one agreement is the contract with each Tier-1 Participating Entity,
    where that investment is counted. Claims are annual (29.1): each goes from the Department to the PMA, the Incentive
    Sub-Evaluation Committee and the AMC, and the Department releases what the AMC admits through PFMS.
 
@@ -111,7 +111,8 @@ const SPLIT: [RegExp, string[]][] = [
 /* Only what the checks read is set here. The rules shown before approval, the matrix, the monitoring list, the wording
    of the claim window and limits, and the Hindi v3 adds to its dictionary are for the screens only. */
 function loaded(sp: any) {
-  sp.conditionsPrecedent = [];                                                 /* 4973: they go with each claim (29.2) */
+  /* the bank guarantee is accepted before the first release (8.7, 29.1 of the new draft); the rest goes with each claim */
+  sp.conditionsPrecedent = [{ text: 'Bank Guarantee of 3% of the total Committed Investment submitted and accepted', evidence: 'Unconditional and irrevocable Bank Guarantee from a Scheduled Commercial Bank, valid for the undertaking and the claim period', para: '8.7; 29.1' }];
   /* 4974-4980 and 5011: the Approval Letter and its contents, as the Department fills them in */
   const al = (sp.letters || []).find((l: any) => /^Approval Letter$/.test(l.kind));
   if (al) {
@@ -136,8 +137,8 @@ function loaded(sp: any) {
   const rec = (trigger: string, para: string, consequence: string) => ({ trigger, consequence, para });
   const excess = was(/^Excess shown/); if (excess) excess.para = '29.9; Ann 10.7 para 8';
   sp.recovery = [
-    rec('False information, suppression of material facts, over-invoicing, double claiming or other misrepresentation', '30.2; Ann 10.6',
-      'Rejection of claims, recovery with interest, suspension of claims, cancellation of participation and other action permissible under law; interest at the 3-year SBI MCLR / base rate or the extant rate on the date of disbursement, compounded annually'),
+    rec('False information, suppression of material facts, over-invoicing, double claiming, misrepresentation, non-compliance or receipt of excess assistance', '30.2; Ann 10.6',
+      'Rejection or suspension of claims, cancellation of participation, recovery of assistance in whole or in part as decided by the AMC, or other action permissible under law; refund within 30 days of demand, failing which interest at the three-year SBI MCLR on the date of disbursement, compounded annually from the date of release until refund'),
     was(/^Failure to achieve/), was(/^Assets or recognised/),
     rec('Unutilised or excess amounts at financial closure', '32.2', 'Adjustment or recovery before financial closure'),
     was(/^Integrity statement/), excess
@@ -759,14 +760,6 @@ register('1.2', {
       const r = base(c);
       boxed(x.remarks, BOX.remarks);
       return r;
-    },
-
-    /* No condition precedent (v3-layer 4973). v3 asks first whether the person may press the button: the upload is the
-       applicant's (3961), the verification and the return the Letters desk's (3962); then nothing is due. */
-    cpStep: c => {
-      const k = changedKey(c.L0.cps, c.L1.cps), x1 = (c.L1.cps || {})[k];
-      if (isObj(x1) && ('verified' in x1 || 'returned' in x1)) lettersDesk(c); else isApplicant(c);
-      return no(M.state);
     }
   }
 });

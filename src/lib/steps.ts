@@ -21,24 +21,10 @@ const no = (m: Pair, status = 403): never => refuse(m[0], m[1], status);
 const EPS = 1e-6;
 
 /* ---------------- Version 3's rule data ---------------- */
-const specOf = (code: string) => (rules().spec || {})[code] || null;
-/* the evaluation matrix the screens use: Version 3 scores 1.1, 1.3 and 1.4 as one total, takes no marks for 1.2
-   (a written assessment) and none for 2.1. 2.2 builds a matrix for each kind of support in its own code: one score
-   out of 100 for a Centre of Excellence (18.1) and for skill development (44.1), at least 60 to go on (18.2, 44.2),
-   and none for research (ANRF's appraisal stands) or a laboratory. */
-const ONE = ['1.1', '1.3', '1.4'];
-const MATRIX22: Record<string, { para: string; minPara: string }> = { coe: { para: '18.1', minPara: '18.2' }, skill: { para: '44.1', minPara: '44.2' } };
-/* 1.1: an additional zone (Clause 12) is verified and decided without marks */
+/* The Guidelines give no marks, no evaluation matrix and no form for the evaluation (the drafts of 29 December 2026), so
+   nothing is scored. The Department uploads its own evaluation sheet or note with its recommendation (evalDocs). */
+/* 1.1: an additional zone (Clause 12) is verified and decided without a recommendation */
 const additionalZone = (a: any) => a.code === '1.1' && /^Additional|without (financial )?assistance/i.test(String((a.values || {}).route || (a.form || {}).zone_type || (a.form || {}).proposal_type || ''));
-const matrixOf = (a: any) => {
-  if (a.code === '2.2') { const p = MATRIX22[strand22(a)]; return p ? { total: 100, min: 60, ...p, rows: [{ id: '1', max: 100 }] } : null; }
-  if (!['1.1', '1.3', '1.4', '2.3'].includes(a.code) || additionalZone(a)) return null;
-  const sp = specOf(a.code), m = sp && sp.matrix;
-  if (!m || !Array.isArray(m.rows) || !m.rows.length) return null;
-  if (a.code === '2.3') return { ...m, para: '22.1, 22.3', minPara: '22.3' };
-  if (!ONE.includes(a.code)) return m;
-  return { ...m, minPara: a.code === '1.4' ? '22.2' : m.minPara, rows: [{ id: 'total', criterion: 'Total score', max: m.total || 100 }] };
-};
 
 /* ---------------- messages (Version 3's words, with its Hindi) ---------------- */
 export const S = {
@@ -51,23 +37,21 @@ export const S = {
      "Add remarks describing the deficiency.") */
   remarksRet: ['Write what the applicant must correct, or mark the documents to resubmit.', 'लिखें कि आवेदक को क्या सुधारना है, या दोबारा जमा किए जाने वाले दस्तावेज़ चिह्नित करें।'],
   /* a rejection at scrutiny: the older screens' words (English only in Version 3; the Hindi is ours) */
+  remarksReopen: ['Write remarks before reopening the application.', 'आवेदन पुनः खोलने से पहले टिप्पणी लिखें।'],
   remarksMand: ['Add remarks naming the mandatory condition that is not met.', 'जो अनिवार्य शर्त पूरी नहीं हुई उसका नाम बताते हुए टिप्पणी जोड़ें।'],
   remarksRec: ['Add remarks: the conditions, the information needed or the reasons.', 'टिप्पणी जोड़ें: शर्तें, आवश्यक जानकारी या कारण।'],
   /* a decision of the Department's Decision desk; Version 3 asks for these remarks before anything else of the step,
      so an approval with conditions and none written gets these words too (never "Add the conditions of approval.") */
   remarksDec: ['Add remarks for this decision.', 'इस निर्णय के लिए टिप्पणी जोड़ें।'],
   /* a send-back to the PMA (v3-layer, the Department's Decision desk) */
-  remarksBack: ['Write why the application goes back to the PMA.', 'लिखें कि आवेदन पीएमए को वापस क्यों भेजा जा रहा है।'],
+  remarksBack: ['Write why the application is sent back.', 'लिखें कि आवेदन वापस क्यों भेजा जा रहा है।'],
   comment: ['Say what you have corrected. Required.', 'बताएं कि आपने क्या सुधार किया है। आवश्यक।'],
   notWaitingApp: ['This application is not waiting for appraisal.', 'यह आवेदन मूल्यांकन की प्रतीक्षा में नहीं है।'],
   notWaitingDec: ["This application is not waiting for the Department's decision.", 'यह आवेदन विभाग के निर्णय की प्रतीक्षा में नहीं है।'],
   bothUsed: ['Both resubmissions are used. Recommend approval or rejection.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं। अनुमोदन या अस्वीकृति की सिफारिश करें।'],
   bothUsedScrutiny: ['Both resubmissions are used. Admit the application, or reject it with reasons.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं। आवेदन आगे बढ़ाएं, या कारण देकर अस्वीकार करें।'],
-  noDefer: ['Decide, or send the application back to the PMA with a comment.', 'निर्णय लें, या टिप्पणी के साथ आवेदन पीएमए को वापस भेजें।'],
-  recRejected: ['Appraisal recommended rejection, so the proposal cannot be approved. Reject it.', 'मूल्यांकन में अस्वीकृति की सिफारिश है, इसलिए प्रस्ताव अनुमोदित नहीं हो सकता। इसे अस्वीकार करें।'],
-  committeeRejected: ['The Committee recommended rejection, so the proposal cannot be approved. Reject it.', 'समिति ने अस्वीकृति की सिफारिश की है, इसलिए प्रस्ताव अनुमोदित नहीं हो सकता। इसे अस्वीकार करें।'],
-  belowMin: ['The proposal has not reached the minimum score, so it cannot be approved. Reject it.', 'प्रस्ताव को न्यूनतम अंक नहीं मिले हैं, इसलिए यह अनुमोदित नहीं हो सकता। इसे अस्वीकार करें।'],
-  marksAll: ['Enter marks for every criterion of the evaluation matrix.', 'मूल्यांकन मैट्रिक्स के हर मानदंड के अंक दर्ज करें।'],
+  noDefer: ['Decide, or send the application back with a comment.', 'निर्णय लें, या टिप्पणी के साथ आवेदन वापस भेजें।'],
+  recRejected: ['The recommendation is to reject, so the proposal cannot be approved. Reject it.', 'अनुशंसा अस्वीकार करने की है, इसलिए प्रस्ताव अनुमोदित नहीं हो सकता। इसे अस्वीकार करें।'],
   noAmount: ['No amount goes with a deferment or a rejection.', 'आस्थगन या अस्वीकृति के साथ कोई राशि नहीं जाती।'],
   callClosed: ['The Call for Proposals of this Sub-component is not open, so an application cannot be made now.', 'इस उप-घटक का प्रस्ताव आमंत्रण खुला नहीं है, इसलिए अभी आवेदन नहीं किया जा सकता।'],
   zone: ['Select the designated zone where the project is located.', 'वह अधिसूचित क्षेत्र चुनें जहां परियोजना स्थित है।'],
@@ -76,7 +60,7 @@ export const S = {
   positive: ['Enter an assistance amount greater than zero.', 'शून्य से अधिक सहायता राशि दर्ज करें।'],
   eciLow: ['The proposed Eligible Capital Investment is below the minimum threshold prescribed in the Operational Guidelines.', 'प्रस्तावित पात्र पूंजी निवेश परिचालन दिशानिर्देशों में निर्धारित न्यूनतम सीमा से कम है।'],
   costNeeded: ['Enter the approved eligible project cost (₹ crore).', 'अनुमोदित पात्र परियोजना लागत (₹ करोड़) दर्ज करें।'],
-  marksDesk: ['Only the PMA marks documents for resubmission.', 'केवल पीएमए दस्तावेज़ों को दोबारा जमा करने के लिए चिह्नित करती है।'],
+  marksDesk: ['Only the Application Scrutiny and Recommendations desks mark documents for resubmission.', 'दस्तावेज़ दोबारा जमा करने के लिए केवल आवेदन जांच और अनुशंसा डेस्क चिह्नित करते हैं।'],
   marksUsed: ['Both resubmissions are used, so a document cannot be asked again.', 'दोनों पुनः-प्रस्तुतियां हो चुकी हैं, इसलिए दस्तावेज़ दोबारा नहीं मांगा जा सकता।'],
   marksWhat: ['Write what is wrong with this document.', 'लिखें कि इस दस्तावेज़ में क्या कमी है।'],
   marksPending: ['Documents are marked for resubmission. Return the application to the applicant, or remove the marks.', 'दस्तावेज़ दोबारा जमा करने के लिए चिह्नित हैं। आवेदन आवेदक को लौटाएं, या चिह्न हटाएं।'],
@@ -136,33 +120,6 @@ export function moneyProblem(a: any): Pair | null {
   }
 }
 
-/* the marks of the evaluation matrix: every criterion marked, each within its maximum, the total right, and the
-   minimum reached unless rejection is recommended (Version 3, item 198) */
-function scoreProblem(a: any): Pair | null {
-  const mx = matrixOf(a), sc = a.score;
-  if (!mx || !sc) return null;
-  const marks = sc.marks || {};
-  let total = 0;
-  for (const r of mx.rows) {
-    const m = marks[r.id];
-    if (m === '' || m == null || !isFinite(+m)) return S.marksAll;
-    /* 2.2: the screens keep each mark as a number */
-    if (a.code === '2.2' && typeof m !== 'number') return S.marksAll;
-    if (+m < 0 || +m > +r.max + EPS) return S.marksAll;
-    total += +m;
-  }
-  if (Object.keys(marks).some(k => !mx.rows.some((r: any) => r.id === k))) return S.marksAll;
-  if (Math.abs(total - (+sc.total)) > 0.01) return S.marksAll;
-  /* the minimum itself is not written on the portal (the owner, 14 December 2026) */
-  if (mx.min != null && total < mx.min && a.recKind !== 'reject')
-    return a.code === '1.4'
-      ? [`${total} marks is below the minimum ordinarily needed. Send it back to the applicant for rectification or modification (Return for Deficiency), or recommend rejection.`, `${total} अंक सामान्यतः आवश्यक न्यूनतम से कम हैं। इसे सुधार या संशोधन के लिए आवेदक को वापस भेजें (कमी हेतु लौटाएं), या अस्वीकृति की सिफारिश करें।`]
-      /* 2.2: Version 3's own words for it (English only there; the Hindi is ours) */
-      : a.code === '2.2'
-        ? [`${total} marks is below the minimum (para ${mx.minPara}). Choose "Rejection" as the recommendation, or return the proposal.`, `${total} अंक न्यूनतम से कम हैं (पैरा ${mx.minPara})। सिफारिश में "अस्वीकृति" चुनें, या प्रस्ताव लौटाएं।`]
-        : [`${total} marks is below the minimum score (para ${mx.minPara || mx.para}). Choose "Rejection" as the recommendation, or return the proposal.`, `${total} अंक न्यूनतम अंक से कम हैं (पैरा ${mx.minPara || mx.para})। सिफारिश में "अस्वीकृति" चुनें, या प्रस्ताव लौटाएं।`];
-  return null;
-}
 
 /* ---------------- 2.2: the appraisal record, and the referral to the Ministry of Textiles ---------------- */
 /* Before it recommends approval, the PMA's Appraisal desk records for 2.2 what the Sanction Order will say (v3Rsd):
@@ -324,9 +281,9 @@ function rsdApprove(k: string, old: any, rec: any) {
 }
 
 /* 2.2 at the PMA's Appraisal desk: the appraisal record and its limits, the amount, then the marks (Centres and skill
-   are marked whatever is recommended). A rejection carries no record and no amount. */
+   carry no marks). A rejection carries no record and no amount. */
 function recommend22(c: Ctx, kind: string | undefined) {
-  const { old, rec } = c, k = strand22(old), mx = matrixOf(old);
+  const { old, rec } = c, k = strand22(old);
   if (rec.recKind !== kind) no(S.notStep);
   if (kind === 'approval' || kind === 'conditions') {
     /* at most two Centres of Excellence (15.2), counted before the appraisal record is read */
@@ -337,27 +294,9 @@ function recommend22(c: Ctx, kind: string | undefined) {
     if (k && rec.coi != null) no(S.notStep);
   } else {
     if (canon(old.v3Rsd) !== canon(rec.v3Rsd)) no(S.notStep);
-    if (!mx && canon(old.coi) !== canon(rec.coi)) no(S.notStep);
+    if (canon(old.coi) !== canon(rec.coi)) no(S.notStep);
   }
-  if (mx) {
-    if (!isObj(rec.score) || canon(rec.score) === canon(old.score)) no(S.marksAll);
-    const p = scoreProblem(rec); if (p) no(p);
-    /* the marks are the acting official's, given now (v2 writes by, email and at with them) */
-    const me = actingOfficial(c), s = rec.score;
-    if (!keysAre(s, ['marks', 'total', 'by', 'email', 'at', 'remarks']) || typeof s.remarks !== 'string' || s.by !== me.name || s.email !== me.email) no(S.notStep);
-    recent(s.at);
-    /* with a rejection the declaration the marks bring stays: the acting official's own, added to (or replacing) theirs
-       alone; the others' stay as they were */
-    if (kind !== 'approval' && kind !== 'conditions') {
-      const o = old.coi == null ? {} : old.coi, n = rec.coi;
-      if (!isObj(o) || !isObj(n)) no(S.notStep);
-      const keys = new Set([...Object.keys(o), me.email]);
-      if (Object.keys(n).length !== keys.size || Object.keys(n).some(x => !keys.has(x))) no(S.notStep);
-      if (Object.keys(o).some(x => x !== me.email && canon(o[x]) !== canon(n[x]))) no(S.notStep);
-      if (!keysAre(n[me.email], ['name', 'at']) || n[me.email].name !== me.name) no(S.notStep);
-      recent(n[me.email].at);
-    }
-  } else if (canon(old.score) !== canon(rec.score)) no(S.notStep);
+  if (canon(old.score) !== canon(rec.score)) no(S.notStep);
 }
 /* the acting official as the screens write them into a record (their session's name and email, as the server keeps
    records: cleaned) */
@@ -375,7 +314,7 @@ function approve22(c: Ctx) {
 
 /* what a 2.2 step may change: 2.2 keeps its own appraisal record (v3Rsd) and none of the other Sub-components' figures */
 const FIELDS22: Record<string, string[]> = {
-  recommend: ['stage', 'recKind', 'score', 'coi', 'assist', 'assistUnit', 'v3Rsd'],
+  recommend: ['stage', 'recKind', 'score', 'coi', 'assist', 'assistUnit', 'v3Rsd', 'evalDocs'],
   approve: ['stage', 'assist', 'assistUnit', 'life', 'coi', 'v3Rsd']
 };
 
@@ -413,7 +352,7 @@ export const centreCounts = (a: any, id: string) => !!a && a.id !== id && strand
 /* ---------------- the steps ---------------- */
 /* fields only a step may change; any other field (the screens' own working notes) may change with any step */
 const CONTROLLED = ['stage', 'deficiency', 'deficiencyRemarks', 'resubmitCount', 'docs', 'otherDocs', 'recKind', 'score', 'coi', 'ruleChecks',
-  'assist', 'assistUnit', 'eligibleCost', 'cuttingEdge', 'v3Rsd', 'life', 'deferredAt', 'values', 'title', 'group', 'applicantName',
+  'assist', 'assistUnit', 'eligibleCost', 'cuttingEdge', 'v3Rsd', 'life', 'deferredAt', 'values', 'title', 'group', 'applicantName', 'evalDocs',
   'entityName', 'eligibility', 'form', 'formAnnex', 'zoneId', 'zoneName', 'combinedFile', 'basic', 'amount', 'amountUnit', 'refNo', 'eligibleCost25',
   /* 1.2's appraisal record (its investment sets the Production Obligation), 2.2's referral to the Ministry of Textiles,
      and v2's ANRF referral, which Version 3 never writes */
@@ -460,12 +399,21 @@ const STEPS: Step[] = [
     check: c => returned(c, S.bothUsedScrutiny) },
   { name: 'reject', by: 'scrutiny', at: ['department_scrutiny'], re: /^Rejected at preliminary scrutiny: a mandatory condition is not met$/, fields: ['stage', 'ruleChecks', 'coi'], follow: ['ruleChecks', 'coi'],
     check: c => { if (c.rec.stage !== 'rejected') no(S.notStep); if (!remarks(c)) no(S.remarksMand); } },
+  /* returned a third time: the application is rejected, both resubmissions being used (the owner, 29 December 2026) */
+  { name: 'auto reject', by: 'scrutiny', at: ['department_scrutiny'], re: /^Rejected at scrutiny: maximum of 2 resubmissions reached$/, fields: ['stage', 'deficiency', 'deficiencyRemarks', 'docs'],
+    check: c => { if (c.old.deficiency || c.rec.deficiency || c.rec.stage !== 'rejected' || (+c.old.resubmitCount || 0) < 2) no(S.notStep); if (!remarks(c)) no(S.remarksMand); docsMarkedOnly(c.old, c.rec); } },
+  /* a rejected application is opened again, with remarks, from any desk: back to scrutiny, the count starting again
+     (the owner, 29 December 2026) */
+  { name: 'reopen', by: 'verify|scrutiny|appraisal|decision|letters', at: ['rejected'], re: /^Application reopened by the Department of Sports$/, fields: ['stage', 'deficiency', 'deficiencyRemarks', 'resubmitCount', 'docs'],
+    check: c => { if (c.rec.stage !== 'department_scrutiny' || c.rec.deficiency || String(c.rec.deficiencyRemarks || '') || +c.rec.resubmitCount !== 0) no(S.notStep); if (!remarks(c)) no(S.remarksReopen);
+      /* a mark still on a document when the application was rejected goes with the reopening; none may be added */
+      docsMarkedOnly({ docs: (Array.isArray(c.old.docs) ? c.old.docs : []).map((d: any) => { if (!isObj(d)) return d; const { pendingFlag, ...x } = d; return x; }) }, c.rec); } },
   { name: 'mark', by: 'scrutiny|appraisal', at: ['department_scrutiny', 'sec_appraisal'], re: /^Document marked for resubmission: /, fields: ['docs'],
     check: c => docsMarkedOnly(c.old, c.rec) },
   /* the PMA's Appraisal */
   { name: 'recommend', by: 'appraisal', at: ['sec_appraisal'], re: /^Appraisal complete · recommended to AMC: (approval|approval with conditions|deferment pending information|rejection)$/,
-    fields: ['stage', 'recKind', 'score', 'coi', 'assist', 'assistUnit', 'eligibleCost', 'cuttingEdge', 'v3Rsd', 'v3Appraisal', 'ruleChecks', 'v3Su'],
-    follow: ['recKind', 'score', 'coi', 'assist', 'assistUnit', 'eligibleCost', 'cuttingEdge', 'v3Rsd', 'v3Appraisal', 'ruleChecks', 'v3Su'],
+    fields: ['stage', 'recKind', 'score', 'coi', 'assist', 'assistUnit', 'eligibleCost', 'cuttingEdge', 'v3Rsd', 'v3Appraisal', 'ruleChecks', 'v3Su', 'evalDocs'],
+    follow: ['recKind', 'coi', 'assist', 'assistUnit', 'eligibleCost', 'cuttingEdge', 'v3Rsd', 'v3Appraisal', 'ruleChecks', 'v3Su', 'evalDocs'],
     check: c => {
       if (c.old.deficiency) no(S.notWaitingApp);
       if (pendingMarks(c.old)) no(S.marksPending);
@@ -490,12 +438,9 @@ const STEPS: Step[] = [
          Version 3 checks them first */
       if (c.old.code === '2.2' && strand22(c.old) === 'coe' && c.centres >= 2) no(S22.centres);
       if (c.old.code === '2.2') approve22(c);
-      if (c.old.recKind === 'reject') no(/^1\.[34]$/.test(c.old.code) ? S.recRejected : S.committeeRejected);
+      if (c.old.recKind === 'reject') no(S.recRejected);
       /* 2.2 reaches the Decision desk only by a recommendation of approval (the forward goes to Appraisal) */
       if (c.old.code === '2.2' && c.old.recKind !== 'approval' && c.old.recKind !== 'conditions') no(S.notStep);
-      const mx = matrixOf(c.old);
-      if (mx && mx.min != null && !(c.old.score && +c.old.score.total >= mx.min))
-        no(c.old.code === '1.4' ? [`The proposal has not reached the minimum score ordinarily needed (para ${mx.minPara}). It cannot be approved. Reject it.`, `प्रस्ताव को सामान्यतः आवश्यक न्यूनतम अंक नहीं मिले हैं (पैरा ${mx.minPara})। यह अनुमोदित नहीं हो सकता। इसे अस्वीकार करें।`] : S.belowMin);
       /* 2.2: the amount sanctioned, even when it is the one recommended */
       if (c.old.code === '2.2') { const p = moneyProblem(withAssist(c.rec)); if (p) no(p); }
       /* the remarks last, as the older screens ask for them after every other check of the step */
@@ -650,7 +595,7 @@ export function checkStep(who: Who, desk: string | null, old: any, rec: any, las
     const st = last && STEPS.find(s => s.name === last.name);
     const fresh = !!last && last.account === acct && Date.now() - Date.parse(last.at) < FOLLOW_MS;
     /* 2.2 takes none (see the top of this file) */
-    if (st && fresh && old.code !== '2.2' && !outside(keys, st.follow || []).length) { contentChecks(old, rec, st.name); return last; }
+    if (st && fresh && old.code !== '2.2' && !outside(keys, st.follow || []).length) { contentChecks(old, rec, st.name); evalChecks(who, old, rec, need); return last; }
     if (sanctioned) { lifeOnly(keys); return last; }
     if (st && !fresh) no(S.late);
     no(S.notStep);
@@ -675,10 +620,11 @@ export function checkStep(who: Who, desk: string | null, old: any, rec: any, las
   if (outside(keys, (old.code === '2.2' && FIELDS22[st.name]) || st.fields).length) no(S.notStep);
   st.check?.({ who, desk, old, rec, line, centres });
   contentChecks(old, rec, st.name);
+  evalChecks(who, old, rec, need);
   return { name: st.name, account: acct, at: new Date().toISOString() };
 }
 
-/* what is recorded with a step: the amount within the Guidelines, the marks of the matrix */
+/* what is recorded with a step: the amount within the Guidelines */
 function contentChecks(old: any, rec: any, step: string) {
   /* the after-approval record starts empty, at approval */
   if (old.stage !== 'sanctioned' && canon(old.life) !== canon(rec.life) && (old.life || !newLifeOk(old, rec))) no(S.notStep);
@@ -691,7 +637,19 @@ function contentChecks(old: any, rec: any, step: string) {
   /* 1.2: the investment the PMA accepts reaches the minimum, as the page asks */
   if (rec.code === '1.2' && rec.v3Appraisal != null && canon(old.v3Appraisal) !== canon(rec.v3Appraisal)
     && !(isObj(rec.v3Appraisal) && typeof rec.v3Appraisal.eci === 'number' && rec.v3Appraisal.eci >= leastEci(rec.values || {}))) no(S.eciLow);
-  if (canon(old.score) !== canon(rec.score) || canon(old.recKind) !== canon(rec.recKind)) { const p = scoreProblem(rec); if (p) no(p); }
+}
+
+/* the Department's evaluation documents: only added to, each a PDF the server kept, sent by this official */
+function evalChecks(who: Who, old: any, rec: any, need: LifeNeed) {
+  if (canon(old.evalDocs) === canon(rec.evalDocs)) return;
+  const was: any[] = Array.isArray(old.evalDocs) ? old.evalDocs : [], now: any[] = Array.isArray(rec.evalDocs) ? rec.evalDocs : [];
+  if (now.length <= was.length || now.length > MAX_FILES || canon(now.slice(0, was.length)) !== canon(was)) no(S.notStep);
+  const me = cleanText(String(who.account?.name ?? ''));
+  for (const f of now.slice(was.length)) {
+    if (!keysAre(f, ['name', 'size', 'at', 'k', 'by']) || typeof f.k !== 'string' || !/^kf[a-z0-9]+$/.test(f.k) || f.by !== me) no(S.notStep);
+    timeOk(f.at);
+    need.files.push(f); (need.pdf || (need.pdf = [])).push(f.k);
+  }
 }
 
 /* ---------------- a new application ---------------- */
@@ -740,7 +698,8 @@ export function lastClaimDay(issued: string) {
 export function checkNewRecord(rec: any) {
   const h = Array.isArray(rec.history) ? rec.history : [];
   if (h.length !== 1 || h[0].action !== 'Application submitted' || h[0].role !== 'applicant') no(S.notStep);
-  for (const k of ['recKind', 'score', 'coi', 'ruleChecks', 'assist', 'eligibleCost', 'cuttingEdge', 'v3Rsd', 'life', 'deferredAt']) if (rec[k] != null) no(S.notStep);
+  for (const k of ['recKind', 'score', 'coi', 'ruleChecks', 'evalDocs', 'assist', 'eligibleCost', 'cuttingEdge', 'v3Rsd', 'life', 'deferredAt',
+    'reopened', 'reopenedAt', 'reopenedBy', 'reopenedRemarks', 'reopenCount', 'reopenUnread', 'rejectedAtStage', 'rejectedAuto', 'notifications']) if (rec[k] != null) no(S.notStep);
   const docs = Array.isArray(rec.docs) ? rec.docs : [];
   if (!docs.length && !(Array.isArray(rec.otherDocs) && rec.otherDocs.length) && !rec.combinedFile) no(S.docsMissing);
   if (docs.some((d: any) => !d || !d.uploaded || !d.fileName)) no(S.docsMissing);

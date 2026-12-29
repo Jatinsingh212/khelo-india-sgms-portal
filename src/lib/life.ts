@@ -80,8 +80,8 @@ export const M = {
 } as const;
 export const DESK_NAME: Record<string, Pair> = {
   letters: ["the Department's Letters and releases desk", 'विभाग के पत्र और राशि जारी करने वाले डेस्क'],
-  verify: ["the PMA's verification desk", 'पीएमए के सत्यापन डेस्क'],
-  committee: ["the PMA's Appraisal desk", 'पीएमए के मूल्यांकन डेस्क'],
+  verify: ['the Verify Registrations desk', 'पंजीकरण सत्यापन डेस्क'],
+  committee: ['the Recommendations desk', 'अनुशंसा डेस्क'],
   amc: ["the Department's Decision desk", 'विभाग के निर्णय डेस्क']
 };
 export const only = (d: string): never => no([`Only ${DESK_NAME[d][0]} can do this.`, `यह केवल ${DESK_NAME[d][1]} कर सकता है।`]);

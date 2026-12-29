@@ -31,7 +31,7 @@
     if (app.code === '2.1') { const rate = /^First-time/i.test(v.cert || '') ? 70 : 50; return { amount: (+v.fee || 0) * rate / 100, unit: 'lakh', basis: `${rate}% of the ₹${v.fee} lakh certification charges paid (${rate === 70 ? 'first-time' : 'renewal'}).` }; }
     if (app.code === '2.2' && window.v3Support22) return window.v3Support22(app);
     if (app.code === '2.2') { const cost = +v.cost || 0; const r = { 'Centre of Excellence': [Math.min(cost, 35), 'Up to ₹35 Cr per Centre of Excellence.'], 'ANRF Research Co-funding': [Math.min(cost / 2, 15), 'Up to 50% of project cost, maximum ₹15 Cr.'], 'VGF for Testing Laboratory': [Math.min(cost / 2, 10), 'Up to 50% of project cost, maximum ₹10 Cr.'] }[v.support]; return r ? { amount: r[0], unit: 'Cr', basis: r[1] } : null; }
-    if (app.code === '2.3') return { amount: Math.min(+v.ask || 0, 20), unit: 'lakh', basis: 'Grant requested, up to the ₹20 lakh maximum per start-up, released in three instalments (40%, 40%, 20%).' };
+    if (app.code === '2.3') return { amount: Math.min(+v.ask || 0, 20), unit: 'lakh', basis: 'Grant requested, up to the ₹20 lakh maximum per start-up, released in three instalments (30%, 30%, 40%).' };
     return null;
   }
   // `max` is the most the Guidelines allow on these figures; for most Sub-components it equals the indicative figure.
@@ -616,7 +616,7 @@
       <h3 id="agendaTitle" style="margin-top:8px">Decision agenda: applications awaiting a decision</h3>
       <p class="app-detail__meta">Prepared ${fmtDate(new Date().toISOString())} · ${items.length} item${items.length === 1 ? '' : 's'}</p>
       ${items.length ? `<table><caption class="sr-only">Applications awaiting a decision</caption><thead><tr><th scope="col">#</th><th scope="col">Application</th><th scope="col">Entity</th><th scope="col">Recommended by</th><th scope="col">Recommended assistance</th></tr></thead><tbody>
-        ${items.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a.id)}<br><span style="font-weight:600;color:var(--text)">${esc(a.title)}</span></td><td>${esc(a.entityName)}</td><td>PMA: Recommendation desk<br><span style="color:var(--muted)">${recAt(a)}</span></td><td>${a.assist != null ? fmtAmt(a.assist, a.assistUnit) : 'Set on the approved proposal'}</td></tr>`).join('')}
+        ${items.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a.id)}<br><span style="font-weight:600;color:var(--text)">${esc(a.title)}</span></td><td>${esc(a.entityName)}</td><td>Department of Sports<br><span style="color:var(--muted)">${recAt(a)}</span></td><td>${a.assist != null ? fmtAmt(a.assist, a.assistUnit) : 'Set on the approved proposal'}</td></tr>`).join('')}
       </tbody></table>` : '<p class="dash__empty">No applications are waiting for the Department.</p>'}
       <div class="actions agenda__actions" style="justify-content:flex-start;flex-wrap:wrap">
         <button class="btn btn--solid" type="button" onclick="printAgenda()">Print agenda</button>

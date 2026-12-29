@@ -35,6 +35,9 @@ export async function bootFor(who: Who) {
     apps = await db.select().from(T.applications).where(eq(T.applications.applicantAccount, acct!.id)).orderBy(asc(T.applications.submittedAt), asc(T.applications.id));
     regs = await db.select().from(T.registrations).where(or(acct!.registrationId ? eq(T.registrations.id, acct!.registrationId) : sql`false`, acct!.mobile ? eq(T.registrations.mobile, acct!.mobile) : sql`false`)).orderBy(asc(T.registrations.submittedAt));
     files = await db.select().from(T.files).where(or(eq(T.files.uploadedByAccount, acct!.id), sid ? and(eq(T.files.uploadedBySession, sid), isNull(T.files.uploadedByAccount)) : sql`false`, acct!.registrationId ? eq(T.files.registrationId, acct!.registrationId) : sql`false`, apps.length ? inArray(T.files.applicationId, apps.map(a => a.id)) : sql`false`));
+    /* the Department's evaluation documents are not sent to an applicant */
+    const inside = new Set(apps.flatMap(a => (((a.record as any)?.evalDocs || []) as any[]).map(f => f?.k)));
+    files = files.filter(f => !inside.has(f.key));
     data.cipsIncubators = (await db.select().from(T.incubatorDecisions)).map(r => r.record);
     data.cipsZones = await designatedZones(db, acct!.id);
   } else if (who.session) {

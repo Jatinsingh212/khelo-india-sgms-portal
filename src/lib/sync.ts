@@ -13,7 +13,7 @@ import { env } from './env';
 import { canon } from './canon';
 import { M, type Msg } from './messages';
 import { Refused, refuse } from './http';
-import { sameEmail, type Who } from './auth';
+import { officeOf, sameEmail, type Who } from './auth';
 import { appColumns, forgetApplication, projectApplication } from './project';
 import { audit } from './audit';
 import { checkNewRecord, checkStep, callOpen, kindProblem, centresToCount, centreCounts, S as STEP_MSG, type LastStep } from './steps';
@@ -100,7 +100,8 @@ const MOVES: Record<string, Record<string, string[]>> = {
 };
 
 /* what only officials record on an application, and what only the applicant gives */
-const OFFICIALS_RECORD = ['score', 'ruleChecks', 'v3Appraisal', 'coi', 'v3Su', 'ruleHow', 'ruleDraft'];
+const OFFICIALS_RECORD = ['score', 'ruleChecks', 'v3Appraisal', 'coi', 'v3Su', 'ruleHow', 'ruleDraft', 'evalDocs',
+  'reopened', 'reopenedAt', 'reopenedBy', 'reopenedRemarks', 'reopenCount', 'rejectedAtStage', 'rejectedAuto', 'notifications'];
 const APPLICANT_GAVE = ['values', 'title', 'group', 'applicantName', 'entityName', 'eligibility'];
 
 const isSample = (rec: any) => !!rec && (rec.demo === true || rec.formSample === true || (!env.demo && /\.demo$|@cips\.test$/i.test(String(rec.applicantEmail || ''))));
@@ -216,8 +217,11 @@ export async function saveApplications(who: Who, body: { upserts?: Up[]; deletes
         } else if (who.kind === 'official') {
           /* a desk moves an application only as far as its own step allows, and never changes what the applicant gave */
           const holds = !!(MOVES[desk || ''] || {})[old.stage];
-          if (rec.stage !== old.stage && !(MOVES[desk || ''] || {})[old.stage]?.includes(rec.stage)) no(M.stage);
-          if ((+rec.resubmitCount || 0) !== (+old.resubmitCount || 0)) no(M.notAllowed);
+          /* reopening a rejected application, from any desk of the Department: back to scrutiny, the count of
+             resubmissions starting again (steps.ts, 'reopen') */
+          const reopening = old.stage === 'rejected' && rec.stage === 'department_scrutiny' && officeOf(acct.office) === 'department';
+          if (rec.stage !== old.stage && !reopening && !(MOVES[desk || ''] || {})[old.stage]?.includes(rec.stage)) no(M.stage);
+          if ((+rec.resubmitCount || 0) !== (+old.resubmitCount || 0) && !(reopening && !+rec.resubmitCount)) no(M.notAllowed);
           if (!old.deficiency && rec.deficiency && !holds) no(M.notAllowed);
           if (APPLICANT_GAVE.some(k => canon(rec[k]) !== canon(old[k]))) no(M.notAllowed);
         } else no(M.notAllowed);
@@ -285,11 +289,11 @@ export async function clearAllApplications(who: Who) {
   return n;
 }
 
-/* ---------------- registrations: the PMA verifies or returns them ---------------- */
+/* ---------------- registrations: the Department verifies or returns them ---------------- */
 
 const REG_FIXED = ['id', 'entity', 'type', 'pan', 'cin', 'state', 'nodal', 'desig', 'email', 'mobile', 'docs', 'submittedAt'];
 export async function saveRegistrations(who: Who, body: { upserts?: Up[]; deletes?: unknown[] }) {
-  if (who.kind !== 'official' || who.account?.office !== 'pma' || who.session?.desk !== 'verify') no(M.notAllowed);
+  if (who.kind !== 'official' || officeOf(who.account?.office) !== 'department' || who.session?.desk !== 'verify') no(M.notAllowed);
   if (Array.isArray(body.deletes) && body.deletes.length) no(M.notAllowed);
   const ups = Array.isArray(body.upserts) ? body.upserts : [];
   const versions: Record<string, number> = {};
@@ -322,7 +326,7 @@ export async function saveRegistrations(who: Who, body: { upserts?: Up[]; delete
 
 /* ---------------- Calls for Proposals, their log, incubators: the Department only ---------------- */
 
-export const department = (who: Who) => { if (who.kind !== 'official' || who.account?.office !== 'department') no(M.notAllowed); };
+export const department = (who: Who) => { if (who.kind !== 'official' || officeOf(who.account?.office) !== 'department') no(M.notAllowed); };
 const isDay = (d: unknown) => d === '' || d == null || /^\d{4}-\d{2}-\d{2}$/.test(String(d));
 
 export async function saveCalls(who: Who, value: unknown) {

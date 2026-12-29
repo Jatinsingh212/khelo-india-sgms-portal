@@ -23,8 +23,9 @@ export const GET = route(async (_req, who, ctx) => {
     const a = who.account!;
     if (f.uploadedByAccount === a.id || (a.registrationId && f.registrationId === a.registrationId)) may = true;
     else if (f.applicationId) {
-      const [app] = await db.select({ owner: schema.applications.applicantAccount }).from(schema.applications).where(eq(schema.applications.id, f.applicationId));
-      may = !!app && app.owner === a.id;
+      const [app] = await db.select({ owner: schema.applications.applicantAccount, record: schema.applications.record }).from(schema.applications).where(eq(schema.applications.id, f.applicationId));
+      /* the Department's evaluation documents are not for the applicant */
+      may = !!app && app.owner === a.id && !(((app.record as any)?.evalDocs || []) as any[]).some(x => x?.k === f.key);
     }
   }
   if (!may && !(await isNoticeFile(f.key))) return none();

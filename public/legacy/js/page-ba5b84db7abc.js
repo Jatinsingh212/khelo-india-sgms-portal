@@ -267,7 +267,7 @@
       brief.innerHTML = `<div class="brief"><h4>Scrutiny</h4><div class="brief__row">
         <div class="brief__fig"><span>Documents uploaded</span><b>${up} of ${app.docs.length}</b></div>
         <div class="brief__fig"><span>Applicant's eligibility self-check</span><b>${app.eligibility && app.eligibility.status === 'pass' ? 'Eligible' : 'Not eligible'}</b></div>
-        <div class="brief__fig"><span>Forwards to</span><b style="font-size:15px">PMA: Recommendation desk</b></div></div>
+        <div class="brief__fig"><span>Forwards to</span><b style="font-size:15px">Department of Sports</b></div></div>
         ${app.resubmitCount ? `<p><b>Resubmitted (${app.resubmitCount} of 2).</b> Check the corrected documents against your earlier remarks in the History.</p>` : ''}</div>`;
       const fwd = [...action.querySelectorAll('button')].find(b => /deptAct\([^)]*'forward'\)/.test(b.getAttribute('onclick') || ''));
       if (fwd) { fwd.id = 'btnForward'; fwd.setAttribute('aria-describedby', 'scrutNote'); }
@@ -298,7 +298,7 @@
       brief.innerHTML = `<div class="brief brief--amc"><h4>Decision brief</h4><div class="brief__row">
         <div class="brief__fig"><span>Recommended assistance</span><b>${app.assist != null ? fmtAmt(app.assist, app.assistUnit) : 'Not stated'}</b></div>
         ${indicativeHtml(ind, app.code)}
-        <div class="brief__fig"><span>Recommended by</span><b style="font-size:15px">PMA: Recommendation desk</b></div></div>
+        <div class="brief__fig"><span>Recommended by</span><b style="font-size:15px">Department of Sports</b></div></div>
         ${rec ? `<p><b>${fmtDate(rec.at)}, ${esc(rec.actor)}:</b> ${esc(rec.remarks || 'No remarks')}</p>` : ''}</div>`;
       const remarks = document.getElementById('actionRemarks');
       if (remarks) remarks.previousElementSibling.insertAdjacentHTML('beforebegin', amountInput('sancAmount', 'Assistance to sanction', app.assist != null ? app.assist : ind ? ind.amount : null, app.assistUnit || (ind && ind.unit), 'Used when you choose Approve. It is shown to the applicant.'));
