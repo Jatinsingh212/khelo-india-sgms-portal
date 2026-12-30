@@ -5621,10 +5621,10 @@ try {
     const reopen = msg => { saveApps(list); if (window.SGMS && SGMS.sendNow && !SGMS.sendNow()) { window.CIPS36.notTaken(b); return; } openAppDetail(id); K.say(msg); if (typeof renderDashboard === 'function' && $('#view-dashboard.active')) renderDashboard(); };
     if (b.dataset.l36 === 'v3alter') {
       if (!(window.v3Owns && window.v3Owns(a)) || !needAlter(a)) return stop('This action is not available.', 'यह कार्रवाई उपलब्ध नहीं है।');
-      const files = window.CIPS36.whole(() => ALTER.map((x, i) => window.CIPS36.fileOf(document.getElementById('v3alter' + i))));
-      if (files === 'away') { window.CIPS36.notReached(b); return; }
-      if (!files) return;            /* the reason stands under its box */
-      if (files.some(f => !f)) return stop('Upload all three revised statements.', 'तीनों संशोधित विवरण अपलोड करें।');
+      const files = window.CIPS36.whole(() => { const l = ALTER.map((x, i) => window.CIPS36.fileOf(document.getElementById('v3alter' + i))); return l.some(f => !f) ? null : l; }, b);
+      if (!files) return stop('Upload all three revised statements.', 'तीनों संशोधित विवरण अपलोड करें।');
+      if (files === 'wait') return;            /* they are on their way */
+      window.CIPS36.used();
       a.life.alter14.files = files.map(f => Object.assign({}, f, { at: new Date().toISOString() }));
       if (typeof addHistory === 'function') addHistory(a, s.name, ALTER_DONE, '', 'applicant');
       reopen(T('Revised statements submitted.', 'संशोधित विवरण जमा हो गए।'));
@@ -10886,9 +10886,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
         }
         if (ok && lead) {
           /* the letter goes to the portal like the signed acceptance, so it can be opened later (8.2) */
-          const f = window.CIPS36.whole(() => window.CIPS36.fileOf($('#v3LeadAcc')));
-          if (f === 'away') { window.CIPS36.notReached($('#appDetailAction [data-l36="accept"]')); return false; }
-          if (!f) return false;
+          const f = window.CIPS36.whole(() => window.CIPS36.fileOf($('#v3LeadAcc')), $('#appDetailAction [data-l36="accept"]'));
+          if (!f || f === 'wait') return false;
           app.life.leadAcceptance = f;
           if (typeof addHistory === 'function') addHistory(app, (sess() || {}).name, 'Project Lead\'s letter of acceptance of the terms uploaded', f.name, 'applicant');
         }
@@ -13400,9 +13399,11 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (typeof g === 'function') window.secAct = function (id, action) {
       const inp = action === 'recommend' && document.getElementById('v3EvalFile'), got = [];
       if (inp && inp.files.length && ((apps().find(x => x.id === id) || {}).evalDocs || []).length + inp.files.length > 10) { K.say(T('At most 10 evaluation documents can be attached to an application.', 'एक आवेदन के साथ अधिकतम 10 मूल्यांकन दस्तावेज़ संलग्न किए जा सकते हैं।')); return false; }
-      for (const file of (inp && inp.files) || []) {
-        const x = window.SGMS ? SGMS.uploadNow(file) : { name: file.name, size: file.size, at: new Date().toISOString() };
-        if (x.no) { if (window.v3Files) window.v3Files.out(file, x.no); return false; }
+      const C = window.CIPS36, list = [...((inp && inp.files) || [])], left = window.SGMS ? list.filter(f => !C.isSent(f)) : [];
+      const b = left.length && [...document.querySelectorAll('#appDetailAction button[onclick*="secAct("]')].find(x => /recommend/.test(x.getAttribute('onclick')) && x.getClientRects().length);
+      if (left.length) { if (b) C.send(left, b, () => window.secAct(id, action)); return false; }      /* the page goes on working meanwhile; then the step is taken */
+      for (const file of list) {
+        const x = C.isSent(file) || { name: file.name, size: file.size, at: new Date().toISOString() };
         got.push({ name: x.name, size: x.size, at: x.at, k: x.k, by: (K.sess() || {}).name || '' });
       }
       const before = (apps().find(x => x.id === id) || {}).stage;

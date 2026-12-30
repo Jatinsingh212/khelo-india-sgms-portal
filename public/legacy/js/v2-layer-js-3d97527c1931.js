@@ -3991,28 +3991,59 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   };
   /* a file chosen in an <input type=file>: only its name and size are kept (the file goes into the bundle) */
   /* the file of a box; when the box holds more than one, the others are in its `more` (the owner, 24 December 2026) */
-  let lost = false, taking = false, away = false;
-  const tell = m => { if (!away) say(m); };      /* what is missing is not said when only the connection is missing */
+  /* The files of a step are sent while the page goes on working (repaired 30 December 2026: they were sent one after the other at
+     the press of the button, and the page stood still until the last one had arrived). The step is read first; when nothing is
+     missing, its files are sent, the line above the button counts them, and then the step is taken by itself */
+  let asked = [], sent = new WeakMap(), sending = null;
   const fileOf = el => {
-    const got = [];
-    for (const f of (el && el.files) || []) {
-      if (away) return null;
-      const x = window.SGMS ? SGMS.uploadNow(f) : { name: f.name, size: f.size, at: now() };
-      if (x.no) { lost = true; if (taking && x.away) away = true; else window.v3Files.out(f, x.no); return null; }
-      got.push(x);
-    }
+    const got = [...((el && el.files) || [])].map(f => {
+      if (sent.has(f)) return { ...sent.get(f) };
+      if (window.SGMS) asked.push(f);
+      return { name: f.name, size: f.size, at: now() };
+    });
     if (!got.length) return null;
     if (got.length > 1) got[0].more = got.slice(1);
     return got[0];
   };
-  /* a step is not taken when a file chosen for it did not reach the portal: the reason stands under its box. When the portal
-     cannot be reached at all, no other file is tried and all of them stay in their boxes: the answer is 'away' */
-  const whole = step => {
-    lost = false; away = false; taking = true;
-    try { const r = step(); return away ? 'away' : lost ? false : r; } finally { taking = false; away = false; }
+  /* 'wait': the files are on their way, and the button b is pressed again when they have arrived */
+  const whole = (step, b) => {
+    asked = []; const r = step(), files = asked; asked = [];
+    if (r === false || r === null || !files.length) return r;
+    send(files, b, () => b.click()); return 'wait';
   };
+  /* what stays unsent goes again with the next press; a file that has arrived is not sent twice */
+  const send = async (files, b, then) => {
+    if (sending) return;
+    const modal = document.getElementById('appDetailModal'), id = modal && modal.dataset.app, row = b.closest('.actions') || b, refused = [];
+    const here = () => b.isConnected && modal && modal.dataset.app === id && modal.getClientRects().length > 0;
+    let next = 0, done = 0, away = false;
+    document.querySelectorAll('#appDetailAction .r36-nottaken').forEach(x => x.remove());
+    row.insertAdjacentHTML('beforebegin', '<p class="r36-sending" role="status"></p>'); const line = row.previousElementSibling;
+    const show = () => { line.textContent = inHindi() ? `दस्तावेज़ अपलोड हो रहे हैं: ${files.length} में से ${done}। कृपया यह पृष्ठ खुला रखें।` : `Uploading documents: ${done} of ${files.length}. Please keep this page open.`; };
+    sending = b; b.setAttribute('aria-disabled', 'true'); show();
+    const one = async () => {
+      while (next < files.length && !away && here()) {
+        const f = files[next++], x = await SGMS.upload(f);
+        if (!x.no) { sent.set(f, { name: x.n, size: x.s, at: x.at, k: x.k }); done++; show(); } else if (x.away) away = true; else refused.push([f, x.no]);
+      }
+    };
+    try { await Promise.all([one(), one(), one()]); } finally { sending = null; line.remove(); b.removeAttribute('aria-disabled'); }
+    if (!here()) { say(inHindi() ? 'जमा नहीं हुआ: दस्तावेज़ अपलोड होते समय यह पृष्ठ छोड़ दिया गया। आवेदन खोलें और फिर से जमा करें।' : 'Not submitted: the page was left while the documents were being uploaded. Open the application and submit again.'); return; }
+    refused.forEach(([f, no]) => window.v3Files.out(f, no));      /* the reason stands under its box */
+    if (refused.length) return;
+    if (away) { window.CIPS36.notReached(b); return; }
+    then();
+  };
+  const inHindi = () => document.documentElement.lang === 'hi';
+  const isSent = f => sent.has(f) ? { ...sent.get(f) } : null, used = () => { sent = new WeakMap(); };
+  /* one step at a time: no other button of the case is taken while files are on their way */
+  window.addEventListener('click', e => {
+    const x = sending && e.target.closest && e.target.closest('#appDetailAction [data-l36], #appDetailAction button[onclick]'); if (!x) return;
+    e.preventDefault(); e.stopImmediatePropagation(); say(inHindi() ? 'दस्तावेज़ अपलोड हो रहे हैं। कृपया थोड़ा रुकें।' : 'The documents are being uploaded. Please wait.');
+  }, true);
+  window.addEventListener('beforeunload', e => { if (sending) { e.preventDefault(); e.returnValue = ''; } });
 
-  window.CIPS36 = { $, $$, esc, SPEC, COMMON, specFor, strandOf, official, role, who, say: tell, now, day, addDays, iso, toCr, rs, fyOf, ROLE_LABEL, roleOf, PATTERNS, fieldHtml, renderFields, readFields, errorSummary, showValue, byHand, sample, fileOf, whole };
+  window.CIPS36 = { $, $$, esc, SPEC, COMMON, specFor, strandOf, official, role, who, say, now, day, addDays, iso, toCr, rs, fyOf, ROLE_LABEL, roleOf, PATTERNS, fieldHtml, renderFields, readFields, errorSummary, showValue, byHand, sample, fileOf, whole, send, isSent, used };
 })();
 
 (() => {
@@ -4834,9 +4865,8 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     const k = b.dataset.k == null ? null : (/^\d+$/.test(b.dataset.k) ? +b.dataset.k : b.dataset.k);
     if (!window.v3Policy || !window.v3Policy.life(b.dataset.l36, app, k)) return;
     const open = $$('#appDetailAction details[open]').map(d => d.dataset.sec);
-    const msg = whole(() => fn(app, k)); if (msg === false || msg === null) return;
-    if (msg === 'away') { notReached(b); return; }
-    saveApps(apps);
+    const msg = whole(() => fn(app, k), b); if (msg === false || msg === null || msg === 'wait') return;
+    window.CIPS36.used(); saveApps(apps);
     if (window.v3OwnLines) window.v3OwnLines(id);
     if (window.SGMS && SGMS.sendNow && !SGMS.sendNow()) { notTaken(b); return; }
     if (typeof openAppDetail === 'function') openAppDetail(id);

@@ -1802,6 +1802,7 @@ html body .meripehchan-sso + div, html body .meripehchan-sso + div span { font-s
 .r36-muted, .r36-sub { color: var(--muted); font-size: 13px; }
 .r36-ok { color: var(--green); font-weight: 700; }
 .r36-bad { color: var(--red); font-weight: 700; }
+.r36-sending { margin: 0 0 .75rem; font-weight: 700; }
 .r36-file { display: block; font-size: 13px; margin-top: 4px; }
 
 /* the Application Form in Apply */

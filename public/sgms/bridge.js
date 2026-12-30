@@ -335,22 +335,6 @@
       return (current ? go() : (turn = turn.then(go)))
         .then(function (x) { SGMS.uploading--; return x; });
     },
-    /* the after-approval screens take a file as they act (a condition's evidence, a report, an inspection report):
-       it is sent at once, and what is kept on the record names it on the server */
-    uploadNow: function (file) {
-      var x = new XMLHttpRequest(), r;
-      try {
-        x.open('POST', '/api/files', false);
-        x.setRequestHeader('X-SGMS', '1');
-        x.setRequestHeader('Content-Type', 'application/octet-stream');
-        x.setRequestHeader('X-File-Name', encodeURIComponent(file.name || 'file'));
-        x.setRequestHeader('X-Last-Modified', String(file.lastModified || ''));
-        x.send(file);
-        r = parse(x.responseText, null) || {}; r.status = x.status;
-      } catch (e) { r = AWAY; }
-      if (!r.ok || !r.file) return notTaken(r);
-      return { name: r.file.n, size: r.file.s, at: r.file.at, k: r.file.k };
-    },
     /* the notices of the Department; adding one, and taking one off the page. The answer says whether the server took it */
     notices: function () { return parse(cache.cipsNotices, {}); },
     changeNotice: function (method, url, body) {
