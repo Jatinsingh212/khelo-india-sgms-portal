@@ -1139,7 +1139,8 @@ try {
     if (!file.size) return no('is empty. Choose another file.', 'खाली है। दूसरी फ़ाइल चुनें।');
     let u; try { u = new Uint8Array(await file.slice(0, 8).arrayBuffer()); } catch (e) { return no('could not be read. Choose it again.', 'पढ़ी नहीं जा सकी। इसे फिर से चुनें।'); }
     const is = (...b) => b.every((x, i) => u[i] === x);
-    if (is(0x25, 0x50, 0x44, 0x46, 0x2D) || (pics && (is(0x89, 0x50, 0x4E, 0x47) || is(0xFF, 0xD8, 0xFF)))) return null;
+    if ((pics !== 'shot' && is(0x25, 0x50, 0x44, 0x46, 0x2D)) || (pics && (is(0x89, 0x50, 0x4E, 0x47) || is(0xFF, 0xD8, 0xFF)))) return null;
+    if (pics === 'shot') return no('is not a real JPG or PNG file. Choose another file.', 'असली जेपीजी या पीएनजी फ़ाइल नहीं है। दूसरी फ़ाइल चुनें।');
     return pics ? no('is not a real PDF, JPG or PNG file. Choose another file.', 'असली पीडीएफ, जेपीजी या पीएनजी फ़ाइल नहीं है। दूसरी फ़ाइल चुनें।')
       : no('is not a real PDF file. Save the document as a PDF and choose it again.', 'असली पीडीएफ फ़ाइल नहीं है। दस्तावेज़ को पीडीएफ के रूप में सहेजें और फिर से चुनें।');
   };
@@ -1311,12 +1312,13 @@ try {
   const maxMb = i => +i.dataset.mb || 10;
   const same = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
   const pics = i => /jpe?g|png/i.test(i.accept || '');
+  const shot = i => !!i.dataset.shot;                              /* a screenshot of a mail: a picture only (the owner, 30 December 2026) */
   const UP = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
   const ADD = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
   const btnText = (i, n) => (n ? (single(i) ? UP + T('Change file', 'फ़ाइल बदलें') : ADD + T('Add file', 'फ़ाइल जोड़ें')) : UP + T('Choose file', 'फ़ाइल चुनें'));
   const tipText = i => {
-    const kind = pics(i) ? T('PDF, JPG or PNG', 'पीडीएफ, जेपीजी या पीएनजी') : T('PDF', 'पीडीएफ'), m = maxMb(i);
+    const kind = shot(i) ? T('JPG or PNG', 'जेपीजी या पीएनजी') : pics(i) ? T('PDF, JPG or PNG', 'पीडीएफ, जेपीजी या पीएनजी') : T('PDF', 'पीडीएफ'), m = maxMb(i);
     return single(i) ? T(`${kind}, up to ${m} MB`, `${kind}, ${m} एमबी तक`) : T(`${kind}, up to ${m} MB each. You can add more than one file.`, `${kind}, प्रत्येक ${m} एमबी तक। एक से अधिक फ़ाइलें जोड़ी जा सकती हैं।`);
   };
   const rows = list => list.map((f, n) => `<li><span class="v3-up__n">${n + 1}.</span><span class="v3-up__name v3-files__n" data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1">${esc(f.name)}</span><span class="v3-up__size">${kb(f.size)}</span><button type="button" class="v3-up__rm" data-i="${n}">${T('Remove', 'हटाएं')}<span class="v3-sr" data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1"> ${esc(f.name)}</span></button></li>`).join('');
@@ -1331,6 +1333,7 @@ try {
     b.classList.toggle('has-files', n > 0);
     b.querySelector('.v3-up__btn').innerHTML = btnText(i, n);
     b.querySelector('.v3-up__tip').textContent = tipText(i);
+    b.querySelector('.v3-up__tip').classList.toggle('v3-sr', shot(i));      /* said once, in the heading of the step (desk-js) */
     const ol = b.querySelector('.v3-up__list'), more = waits(i);
     ol.hidden = !n && !more; ol.setAttribute('aria-label', T('Files attached', 'संलग्न फ़ाइलें')); ol.innerHTML = rows(list) + more;
     showFault(i);
@@ -1400,8 +1403,9 @@ try {
   const twice = f => Object.assign(no(f, 'is already added.', 'पहले से जोड़ी गई है।'), { have: true });
   const test = async (i, f) => {
     const pdf = /pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name), pic = pics(i) && /\.(jpe?g|png)$/i.test(f.name), m = maxMb(i);
+    if (shot(i) && !pic) return no(f, 'is not a JPG or PNG file.', 'जेपीजी या पीएनजी फ़ाइल नहीं है।');
     return !pdf && !pic ? (pics(i) ? no(f, 'is not a PDF, JPG or PNG file.', 'पीडीएफ, जेपीजी या पीएनजी फ़ाइल नहीं है।') : no(f, 'is not a PDF file.', 'पीडीएफ फ़ाइल नहीं है।'))
-      : f.size > m * 1048576 ? no(f, `is larger than ${m} MB.`, `${m} एमबी से बड़ी है।`) : window.v3Files.look(f, pics(i));
+      : f.size > m * 1048576 ? no(f, `is larger than ${m} MB.`, `${m} एमबी से बड़ी है।`) : window.v3Files.look(f, shot(i) ? 'shot' : pics(i));
   };
   /* A choice is dealt with at once, but a file kept in a cloud folder has to arrive first. A button pressed meanwhile waits
      for it, so that nothing is sent without a file already chosen. When a file was refused, the button is not pressed, and
@@ -6729,7 +6733,7 @@ try {
     const acc = $('[data-l36="accept"]', act);
     if (acc && !$('#v3LeadAcc', act)) {
       const box = acc.closest('.r36-act'), tick = $('label.check', box);
-      (tick || acc.closest('.actions')).insertAdjacentHTML('beforebegin', `<div class="field field--full"><label for="v3LeadAcc">${T('Project Lead\'s letter of acceptance of the terms and conditions of the Sanction Order (8.2)', 'स्वीकृति आदेश के निबंधन और शर्तों का प्रोजेक्ट लीड का स्वीकृति पत्र (8.2)')} <span class="r36-req">${T('(required)', '(आवश्यक)')}</span></label><input type="file" id="v3LeadAcc" accept="application/pdf,.pdf" aria-required="true" aria-describedby="v3LeadAcc-h"><span class="r36-hint" id="v3LeadAcc-h">${T('Signed by the Project Lead.', 'प्रोजेक्ट लीड के हस्ताक्षर सहित।')}</span></div>`);
+      (tick || acc.closest('.actions')).insertAdjacentHTML('beforebegin', `<div class="field field--full"><label for="v3LeadAcc">${T('Upload Screenshot of Project Lead\'s letter of acceptance of the terms and conditions of the Sanction Order (8.2)', 'स्वीकृति आदेश के निबंधन और शर्तों के प्रोजेक्ट लीड के स्वीकृति पत्र का स्क्रीनशॉट अपलोड करें (8.2)')} <span class="r36-req">${T('(required)', '(आवश्यक)')}</span></label><input type="file" id="v3LeadAcc" accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-shot="1" aria-required="true" aria-describedby="v3LeadAcc-h"><span class="r36-hint" id="v3LeadAcc-h">${T('Signed by the Project Lead.', 'प्रोजेक्ट लीड के हस्ताक्षर सहित।')}</span></div>`);
     }
     const lead = (a.life || {}).leadAcceptance, secL = $('details[data-sec="letters"] .r36-life__body', m);
     if (lead && secL && !$('.v3-lead', secL)) secL.insertAdjacentHTML('beforeend', `<p class="r36-sub v3-lead">${esc(T('Project Lead\'s letter of acceptance', 'प्रोजेक्ट लीड का स्वीकृति पत्र'))}: ${[lead, ...(lead.more || [])].map(x => (x.k ? `<a class="v3-fileopen" data-v3file="${esc(x.k)}" href="${window.SGMS ? esc(SGMS.fileUrl(x.k)) : '#'}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name))).join(', ')}</p>`);
@@ -10725,7 +10729,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     [/^submitted (\d.+)$/, '$1 को जमा'],
     [/^Reviewed by (.+?) \((?:Department|विभाग)\), (.+?\d{4})/, '$1 (विभाग) ने $2 को समीक्षा की'],
     [/Acceptance of the Sanction Order$/, 'स्वीकृति आदेश को स्वीकार करना'],
-    [/^Acceptance within (\d+) days, by (.+)$/, '$1 दिनों के भीतर स्वीकार करें, $2 तक'],
+    [/^Acceptance within (\d+) days$/, '$1 दिनों के भीतर स्वीकार करें'],
     [/^Department, Incubator; before any release; (para|पैरा) 24\.1$/, 'विभाग, इन्क्यूबेटर; किसी भी राशि के जारी होने से पहले; पैरा 24.1'],
     [/^Incubator, Supported Start-up; before the first instalment; a copy goes to the Department; (para|पैरा) 24\.2$/, 'इन्क्यूबेटर, सहायता प्राप्त स्टार्ट-अप; पहली किस्त से पहले; एक प्रति विभाग को; पैरा 24.2'],
     [/^Quarterly progress and milestone verification report: quarterly, (para|पैरा) 18\.4$/, 'तिमाही प्रगति और लक्ष्य सत्यापन रिपोर्ट: तिमाही, पैरा 18.4'],
@@ -10868,7 +10872,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
           const f = $('#v3LeadAcc');
           if (f) {
             lead = f.files && f.files[0];
-            if (!lead) { f.focus(); return refuse('Upload the Project Lead\'s letter of acceptance (8.2).', 'प्रोजेक्ट लीड का स्वीकृति पत्र अपलोड करें (8.2)।'); }
+            if (!lead) { f.focus(); return refuse('Upload the screenshot of the Project Lead\'s letter of acceptance (8.2).', 'प्रोजेक्ट लीड के स्वीकृति पत्र का स्क्रीनशॉट अपलोड करें (8.2)।'); }
           }
         }
         const boxes = /^(claim|cver|crel|recover)$/.test(name) ? $$(MONEY, $('#appDetailAction')).filter(i => i.dataset.lakh && i.value !== '').map(i => ({ i, v: i.value })) : [];

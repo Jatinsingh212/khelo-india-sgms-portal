@@ -1077,7 +1077,7 @@
       const wait = st.later ? after1(a, k) : '', opens = wait ? T(`Opens after ${wait}.`, `${wait} के बाद खुलेगा।`) : '';
       const paid = k === 'claims' && V.released(a) > 0 ? $$('.r36-ledger dd', body).slice(0, 2).map(x => x.textContent.trim()) : null;
       if (paid && paid.length === 2) st.n = /\d/.test(paid[0]) ? T(`${paid[1]} of ${paid[0]} released`, `${paid[0]} में से ${paid[1]} जारी`) : T(`${paid[1]} released`, `${paid[1]} जारी`);
-      bit(sum, 'span', 'ks-say', esc(about(a, o, k)) + (opens ? ` <span>${esc(opens)}</span>` : ''), add);
+      bit(sum, 'span', 'ks-say', esc(about(a, o, k)) + (k === 'letters' && !o && $('[data-l36="accept"]', body) ? `<span class="ks-fline">${T('JPG or PNG, up to 10 MB each. You can add more than one file.', 'जेपीजी या पीएनजी, प्रत्येक 10 एमबी तक। एक से अधिक फ़ाइलें जोड़ी जा सकती हैं।')}</span>` : '') + (opens ? ` <span>${esc(opens)}</span>` : ''), add);
       bit(sum, 'span', 'ks-st', `${st.n ? `<span class="ks-cnt">${esc(st.n)}</span>` : ''}<span class="ks-tag ks-tag--${st.tag}">${esc(st.w)}</span>`, add);
       const dot = bit(sum, 'i', `ks-nod${st.done ? ' is-done' : st.now ? ' is-now' : ''}`, step ? (st.done ? DOT.done : String(i + 1)) : null, add); if (dot) dot.setAttribute('aria-hidden', 'true');
       const label = (name ? name.textContent.trim() : k), sub = st.n || st.w;

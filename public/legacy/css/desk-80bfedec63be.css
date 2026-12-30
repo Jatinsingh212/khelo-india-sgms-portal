@@ -698,6 +698,7 @@
   #appDetailModal details.r36-life__sec > summary::before, #appDetailModal details.r36-life__sec > summary > .r36-sub { display: none !important; content: none !important; }
   #appDetailModal details.r36-life__sec > summary > span:first-child { grid-area: name !important; min-width: 0 !important; margin: 0 !important; font-size: 15px !important; line-height: 20px !important; font-weight: 600 !important; color: #162f6a !important; }
   #appDetailModal details.r36-life__sec > summary:hover > span:first-child { text-decoration: underline !important; }
+  #appDetailModal .ks-fline { display: block !important; }
   #appDetailModal .ks-say { grid-area: say !important; min-width: 0 !important; font-size: 13px !important; line-height: 18px !important; font-weight: 400 !important; color: #4d5661 !important; }
   #appDetailModal .ks-st { grid-area: st !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 4px 12px !important; }
   #appDetailModal .ks-cnt { font-size: 13px !important; line-height: 18px !important; font-weight: 400 !important; white-space: nowrap !important; color: #4d5661 !important; }

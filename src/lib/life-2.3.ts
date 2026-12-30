@@ -29,11 +29,11 @@ import { Refused } from './http';
 import {
   register, firstFile, M, no, h, S, COMMON, clone, keysAre, sameText, txt, fresh, file, expect, isApplicant, atDesk, only, lettersDesk, signsAgreement, returnsAgreement,
   changedKey, changedIndex, latestToday, passedEverywhere, extendedTo, dayOverEverywhere, isDay, approvedRequest, MORE_TIME, rsBoth, type Ctx, type Action, type Result, type Pair,
-  type ActionName, type CodeRules
+  type ActionName, type CodeRules, screenshot
 } from './life';
 
 /* ---------------- Version 3's messages for 2.3 ---------------- */
-const LEAD: Pair = ["Upload the Project Lead's letter of acceptance.", 'प्रोजेक्ट लीड का स्वीकृति पत्र अपलोड करें।'];   /* v3-layer 9722 */
+const LEAD: Pair = ["Upload the screenshot of the Project Lead's letter of acceptance.", 'प्रोजेक्ट लीड के स्वीकृति पत्र का स्क्रीनशॉट अपलोड करें।'];   /* v3-layer 9722 */
 const NO_SUCH: Pair = ['These Guidelines provide no such request.', 'इन दिशानिर्देशों में ऐसा कोई अनुरोध नहीं है।'];      /* v3-layer 9715 */
 /* the history line the Project Lead's letter adds (v3-layer 9732) */
 const LEAD_LINE = "Project Lead's letter of acceptance of the terms uploaded";
@@ -303,11 +303,11 @@ register('2.3', {
       if (ext ? dayOverEverywhere(ext) : d && passedEverywhere(d) && !approvedRequest(L0, MORE_TIME)) no(M.overAccept);
       const x = L1.accepted;
       if (!keysAre(x, ['at', 'by', 'file'])) no(M.notStep);
-      fresh(x.at); if (x.file) file(c, x.file);
+      fresh(x.at); if (x.file) screenshot(c, x.file);
       /* the letter is sent to the portal like the signed acceptance, so it can be opened later (8.2): the file as the
          server kept it */
       if (!keysAre(firstFile(la), ['name', 'size', 'at', 'k']) || !txt(la.name)) no(M.notStep);
-      fresh(la.at); file(c, la);
+      fresh(la.at); screenshot(c, la);
       expect(c, { ...clone(L0), accepted: x, leadAcceptance: la });
       const [l1, l2] = c.lines;
       if (c.lines.length !== 2 || !sameText(old, LEAD_LINE, l1.action, 'action') || !sameText(old, la.name, String(l1.remarks || ''))

@@ -91,7 +91,7 @@ export const balanceOf = (code: string) => (code === '1.2' ? ['approved assistan
 /* what a step needs from the rest of the database (sync.ts): files, the PFMS and refund references and the zone's name
    it adds (checked once more inside the save); and, looked up before the step is checked, the references the save adds
    that are already recorded elsewhere, so the step refuses them where Version 3 does (v3-layer 4002, 4048) */
-export type LifeNeed = { files: any[]; pdf?: string[]; pfms?: string; utr?: string; zone?: string; takenPfms?: string[]; takenUtr?: string[] };
+export type LifeNeed = { files: any[]; pdf?: string[]; shot?: string[]; pfms?: string; utr?: string; zone?: string; takenPfms?: string[]; takenUtr?: string[] };
 export type Ctx = {
   who: Who; desk: string | null; old: any; rec: any;
   line: any; lines: any[];             /* the history lines the save adds (one, for almost every step) */
@@ -490,6 +490,11 @@ export function file(c: Ctx, f: any) {
   });
   if (new Set([f, ...f.more].map((x: any) => x.k)).size !== f.more.length + 1) no(M.notStep);
 }
+/* the acceptance is a screenshot of the mail: a picture, not a PDF (the owner, 30 December 2026); sync.ts looks at the type */
+export function screenshot(c: Ctx, f: any) {
+  file(c, f);
+  (c.need.shot || (c.need.shot = [])).push(...[f, ...(f.more || [])].map((x: any) => x.k));
+}
 export const MAX_FILES = 10;                                      /* in one box */
 /* the entry of a box's first file, without the others: its own keys are checked by each Sub-component */
 export const firstFile = (f: any) => { if (!f || typeof f !== 'object' || Array.isArray(f)) return f; const { more, ...x } = f; return x; };
@@ -550,7 +555,7 @@ function accept(c: Ctx): Result {
   if (ext ? dayOverEverywhere(ext) : d && passedEverywhere(d) && !approvedRequest(L0, MORE_TIME)) no(M.overAccept);
   const x = L1.accepted;
   if (!keysAre(x, ['at', 'by', 'file'])) no(M.notStep);
-  fresh(x.at); if (x.file) file(c, x.file);
+  fresh(x.at); if (x.file) screenshot(c, x.file);
   expect(c, { ...clone(L0), accepted: x });
   lineIs(c, [`${H.letters(old)[0].kind} accepted by the applicant`]);
   return { name: 'accept', top: [] };

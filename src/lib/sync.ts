@@ -27,6 +27,7 @@ import { normalRecord, type LifeNeed } from './life-all';
 const LIFE_MSG = {
   file: ['A file has not reached the portal. Choose it again and repeat the step.', 'कोई फ़ाइल पोर्टल तक नहीं पहुंची। उसे फिर से चुनें और चरण दोहराएं।'],
   pdf: ['Choose a PDF file.', 'पीडीएफ फ़ाइल चुनें।'],
+  shot: ['Choose a screenshot (JPG or PNG).', 'स्क्रीनशॉट (जेपीजी या पीएनजी) चुनें।'],
   pfms: ['This PFMS reference is already recorded against another release.', 'यह पीएफएमएस संदर्भ पहले से किसी अन्य भुगतान पर दर्ज है।'],
   utr: ['This transaction reference is already recorded against another refund.', 'यह लेनदेन संदर्भ पहले से किसी अन्य वापसी पर दर्ज है।'],
   zone: ['Another zone on the register already has this name.', 'रजिस्टर के एक अन्य क्षेत्र का यही नाम है।']
@@ -59,6 +60,7 @@ async function lifeNeeds(tx: Tx, who: Who, id: string, need: LifeNeed) {
     const [row] = await tx.select({ by: T.files.uploadedByAccount, size: T.files.size, name: T.files.name, type: T.files.type }).from(T.files).where(eq(T.files.key, String(f.k)));
     if (!row || row.by !== who.account!.id || f.size !== row.size || f.name !== cleanText(row.name)) no(LIFE_MSG.file);
     if (need.pdf && need.pdf.includes(f.k) && row.type !== 'application/pdf') no(LIFE_MSG.pdf);
+    if (need.shot && need.shot.includes(f.k) && !/^image\/(png|jpeg)$/.test(row.type)) no(LIFE_MSG.shot);
   }
   if (need.pfms && await pfmsUsed(tx, need.pfms)) no(LIFE_MSG.pfms);
   if (need.utr && await utrUsed(tx, need.utr)) no(LIFE_MSG.utr);
