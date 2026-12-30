@@ -16,7 +16,7 @@ import { Refused, refuse } from './http';
 import { officeOf, sameEmail, type Who } from './auth';
 import { appColumns, forgetApplication, projectApplication } from './project';
 import { audit } from './audit';
-import { checkNewRecord, checkStep, callOpen, kindProblem, centresToCount, centreCounts, S as STEP_MSG, type LastStep } from './steps';
+import { checkNewRecord, checkStep, callOpen, callSet, kindProblem, centresToCount, centreCounts, S as STEP_MSG, type LastStep } from './steps';
 import { cleanText } from './clean';
 import { designatedZones } from './zones';
 import { applicantCopy, letterAwaited, withOffices } from './applicant-view';
@@ -171,7 +171,7 @@ export async function saveApplications(who: Who, body: { upserts?: Up[]; deletes
         /* the Guidelines' conditions the portal can check at application: the call is open, the registered kind of
            entity may apply, and the step and its documents are complete */
         const [call] = await tx.select().from(T.calls).where(eq(T.calls.code, rec.code));
-        if (!callOpen(rec.code, call?.record, env.demo)) no(STEP_MSG.callClosed);
+        if (!callOpen(callSet(call), env.demo)) no(STEP_MSG.callClosed);
         if (rec.regId) {
           const [reg] = await tx.select().from(T.registrations).where(eq(T.registrations.id, String(rec.regId)));
           const kp = kindProblem(rec.code, String((reg?.record as any)?.type || '')); if (kp) no(kp);
@@ -337,7 +337,7 @@ export async function saveCalls(who: Who, value: unknown) {
       if (!/^[12]\.[1-4]$/.test(code) || !call || typeof call !== 'object') no(M.notAllowed, 400);
       if (!isDay(call.opens) || !isDay(call.closes) || (call.opens && call.closes && call.closes < call.opens)) no(M.notAllowed, 400);
       const [row] = await tx.select().from(T.calls).where(eq(T.calls.code, code));
-      if (row && canon(row.record) === canon(call)) continue;
+      if (callSet(row) && canon(row.record) === canon(call)) continue;
       const v = { opens: call.opens || null, closes: call.closes || null, ref: call.ref || null, record: call, updatedAt: new Date(), updatedBy: who.account!.id };
       if (row) await tx.update(T.calls).set(v).where(eq(T.calls.code, code)); else await tx.insert(T.calls).values({ code, ...v });
     }

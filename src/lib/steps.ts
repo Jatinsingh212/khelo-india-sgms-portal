@@ -653,22 +653,16 @@ function evalChecks(who: Who, old: any, rec: any, need: LifeNeed) {
 }
 
 /* ---------------- a new application ---------------- */
-/* the application windows (the owner, 7 December 2026), as the screens hold them (v2-layer: Calls for Proposals): they hold
-   for a call the Department has not set itself */
-const WINDOWS: Record<string, { opens: string; closes: string }> = {
-  '1.1': { opens: '2026-12-31', closes: '2027-01-31' }, '1.2': { opens: '2027-01-31', closes: '2027-03-15' },
-  '1.3': { opens: '2026-12-20', closes: '2027-02-28' }, '1.4': { opens: '2026-12-20', closes: '2027-01-31' },
-  '2.1': { opens: '2026-12-20', closes: '2027-01-31' }, '2.2': { opens: '2026-12-20', closes: '' },
-  '2.3': { opens: '2026-12-20', closes: '2027-01-31' }
-};
+/* the dates of a call, once the Department has set them. Those saved before 30 December 2026 were provisional: they count as
+   not set, and the call stands blank until the Department gives its dates (the owner, 30 December 2026) */
+const DATES_FROM = Date.parse('2026-12-30T00:00:00+05:30');
+export const callSet = (row?: { updatedAt: Date | string; record: unknown } | null): any => (row && +new Date(row.updatedAt) >= DATES_FROM ? row.record : null);
 /* the call of the Sub-component must be open. In the demonstration every call is open, whatever its dates, as the screens
    say ("Open for testing"; the owner: "keep calls open for testing") */
-export function callOpen(code: string, set: any, demo: boolean) {
+export function callOpen(call: any, demo: boolean) {
   if (demo) return true;
-  const call = set || WINDOWS[code];
-  if (!call) return false;
   /* open on some computer's "today" (see latestToday): a day from the earliest to the latest today lies in the call */
-  if (!call.opens) return false;
+  if (!call || !call.opens) return false;
   const from = call.opens > earliestToday() ? call.opens : earliestToday();
   const to = call.closes && call.closes < latestToday() ? call.closes : latestToday();
   return from <= to;

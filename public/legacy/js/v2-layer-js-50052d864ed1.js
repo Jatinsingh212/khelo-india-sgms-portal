@@ -3269,16 +3269,15 @@ window.CIPS_GUIDE = {
   /* ---------- 185. Calls for Proposals ---------- */
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const today = () => iso(new Date());
-  const shift = days => { const d = new Date(); d.setDate(d.getDate() + days); return iso(d); };
   const fyEnd = () => { const d = new Date(); return `${d.getMonth() >= 3 ? d.getFullYear() + 1 : d.getFullYear()}-03-31`; };
   const fyLabel = () => { const d = new Date(), y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-${String(y + 1).slice(2)}`; };
   const inShort = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   const long = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  /* demonstration calls: most open for this financial year, one closed and one still to open */
+  /* the opening and closing dates stand blank until the Department sets them (the owner, 30 December 2026) */
+  const dated = call => !!(call && (call.opens || call.closes));
   const defaults = () => {
     const out = {};
-    const W = { '1.1': ['2026-12-31', '2027-01-31'], '1.2': ['2027-01-31', '2027-03-15'], '1.3': ['2026-12-20', '2027-02-28'], '1.4': ['2026-12-20', '2027-01-31'], '2.1': ['2026-12-20', '2027-01-31'], '2.2': ['2026-12-20', ''], '2.3': ['2026-12-20', '2027-01-31'], '2.4': ['2026-12-20', ''] };
-    Object.keys(comps()).forEach(c => { out[c] = { opens: (W[c] || [])[0] || shift(-45), closes: W[c] ? W[c][1] : fyEnd(), ref: '' }; });   /* a reference shows only when the Department enters the real one */
+    Object.keys(comps()).forEach(c => { out[c] = { opens: '', closes: '', ref: '' }; });   /* a reference shows only when the Department enters the real one */
     return out;
   };
   const stored = () => { try { const v = JSON.parse(localStorage.getItem('cipsCalls') || 'null'); if (v && typeof v === 'object') return v; } catch (e) {} return {}; };      /* the calls the Department has set */
@@ -3383,10 +3382,10 @@ window.CIPS_GUIDE = {
           <div class="field"><label for="v2caOpen">Opens on</label><input type="date" id="v2caOpen" value="${esc(call.opens || '')}"></div>
           <div class="field"><label for="v2caClose">Closes on <span class="v2-ca__hint">(leave blank for no closing date)</span></label><input type="date" id="v2caClose" value="${esc(call.closes || '')}"></div>
           <div class="field"><label for="v2caRef">Call reference</label><input type="text" id="v2caRef" maxlength="60" value="${esc(call.ref || '')}"></div>
-          <div class="v2-ca__btns"><button type="button" class="btn btn--solid btn--sm" data-ca="save">Save</button><button type="button" class="btn btn--outline btn--sm" data-ca="open">Open today</button><button type="button" class="btn btn--outline btn--sm" data-ca="close">Close today</button><button type="button" class="btn-link" data-ca="cancel">Cancel</button></div>
+          <div class="v2-ca__btns"><button type="button" class="btn btn--solid btn--sm" data-ca="save">Save</button><button type="button" class="btn btn--outline btn--sm" data-ca="open">Open today</button>${call.opens ? '<button type="button" class="btn btn--outline btn--sm" data-ca="close">Close today</button>' : ''}<button type="button" class="btn-link" data-ca="cancel">Cancel</button></div>
           <p class="v2-ca__err" id="v2caErr" role="alert"></p>
         </div></td></tr>`;
-      return `<tr><th scope="row">${esc(comps()[c].title)}</th><td>${badge(c, true)}</td><td>${esc(inShort(call.opens) || '-')}</td><td>${esc(call.closes ? inShort(call.closes) : 'No closing date')}</td><td><button type="button" class="btn btn--outline btn--sm" data-ca-edit="${esc(c)}" aria-label="Change the call for ${esc(comps()[c].title)}">Change</button></td></tr>`;
+      return `<tr><th scope="row">${esc(comps()[c].title)}</th><td>${dated(call) ? badge(c, true) : '-'}</td><td>${esc(inShort(call.opens) || '-')}</td><td>${esc(call.closes ? inShort(call.closes) : call.opens ? 'No closing date' : '-')}</td><td><button type="button" class="btn btn--outline btn--sm" data-ca-edit="${esc(c)}" aria-label="Change the call for ${esc(comps()[c].title)}">Change</button></td></tr>`;
     };
     const html = `<h2 class="dash__queue-title" id="v2CallsAdminTitle">Calls for Proposals</h2>
       <div class="table-wrap"><table class="desk-table v2-ca__table"><caption class="sr-only">Calls for Proposals</caption><thead><tr><th scope="col">Sub-component</th><th scope="col">Status</th><th scope="col">Opens</th><th scope="col">Closes</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>

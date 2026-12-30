@@ -742,8 +742,9 @@ try {
     e.preventDefault(); go(a.getAttribute('data-v3go'));
   });
 
-  /* on phones a table is shown as one card per row: each cell is given its column's name to show above it */
-  const cardTables = root => $$('table.v3-table', root).forEach(t => {
+  /* on phones a table is shown as one card per row: each cell is given its column's name to show above it. Calls for
+     Proposals stays a table of rows at every width (the owner, 30 December 2026) */
+  const cardTables = root => $$('table.v3-table:not(.v3-table--calls)', root).forEach(t => {
     const heads = $$('thead th', t).map(th => th.textContent.trim());
     $$('tbody tr, tfoot tr', t).forEach(tr => {
       if (tr.classList.contains('v3-table__grp') || tr.classList.contains('v3-retrow')) return;
@@ -1601,8 +1602,8 @@ try {
         ['Additional zone without financial assistance: a land parcel of at least 300 acres in an existing industrial estate, park or ecosystem (it need not be under the BHAVYA Scheme or the National Industrial Corridor Development Programme), a land-use plan reserving at least 60% of the area for eligible sports goods manufacturing, details of the existing infrastructure and utilities, clear and valid rights over the land free from material encumbrances, disputes or litigation, and no subsisting order of debarment or blacklisting, nor any debarment or blacklisting in the preceding three years (12.1, 8.3).',
           'वित्तीय सहायता के बिना अतिरिक्त क्षेत्र: किसी मौजूदा औद्योगिक एस्टेट, पार्क या तंत्र में कम से कम 300 एकड़ का भूखंड (इसका भव्य स्कीम या राष्ट्रीय औद्योगिक गलियारा विकास कार्यक्रम के अंतर्गत होना आवश्यक नहीं), पात्र खेल सामग्री विनिर्माण के लिए कम से कम 60% क्षेत्र आरक्षित करने वाली भूमि-उपयोग योजना, मौजूदा अवसंरचना और उपयोगिताओं का विवरण, भूमि पर स्पष्ट और वैध अधिकार जो किसी महत्वपूर्ण भार, विवाद या मुकदमे से मुक्त हों, और विवर्जन या काली सूची में डालने का कोई प्रभावी आदेश न होना तथा पिछले तीन वर्षों में भी विवर्जित या काली सूची में न डाला गया होना (12.1, 8.3)।']
       ],
-      support: ['Capital support towards the Eligible Project Cost of sports-specific common facilities, released in instalments as set in the Sanction Order and Operational Guidelines.',
-        'खेल-विशिष्ट साझा सुविधाओं की पात्र परियोजना लागत के लिए पूंजी सहायता, जो स्वीकृति आदेश और परिचालन दिशानिर्देशों के अनुसार किस्तों में जारी की जाती है।'],
+      support: ['Financial assistance for developing dedicated manufacturing zones with sports-specific common infrastructure.',
+        'खेल-विशिष्ट साझा अवसंरचना वाले समर्पित विनिर्माण क्षेत्रों के विकास के लिए वित्तीय सहायता।'],
       outlaySupport: ['Capital support as per Operational Guidelines', 'परिचालन दिशानिर्देशों के अनुसार पूंजी सहायता'],
       facts: [
         ['Up to 4 zones may be developed in phases. In the first phase, up to 2 zones may be taken up for financial support. Up to 2 more zones may be notified without financial assistance (2.1, 2.2).',
@@ -1670,8 +1671,8 @@ try {
         ['The Scheme runs from financial year 2026-27 to 2033-34, and no assistance is given beyond financial year 2033-34 or beyond the approved outlay. A claim is filed once a year, within six months of the close of the financial year (14.1, 29.1).',
           'योजना वित्तीय वर्ष 2026-27 से 2033-34 तक चलती है, और वित्तीय वर्ष 2033-34 के बाद या अनुमोदित परिव्यय से अधिक कोई सहायता नहीं दी जाती। दावा वर्ष में एक बार, वित्तीय वर्ष समाप्त होने के छह महीने के भीतर दाखिल किया जाता है (14.1, 29.1)।']
       ],
-      support: ['Investment-linked financial assistance on Eligible Capital Investment (with enhanced support for an approved Cutting-edge Product), as prescribed in the Operational Guidelines. It is released each year in proportion to verified production against the Production Obligation.',
-        'पात्र पूंजी निवेश पर निवेश-आधारित वित्तीय सहायता (अनुमोदित अत्याधुनिक उत्पाद के लिए उच्चतर सहायता सहित), जैसा परिचालन दिशानिर्देशों में निर्धारित है। यह हर वर्ष उत्पादन दायित्व की तुलना में सत्यापित उत्पादन के अनुपात में जारी की जाती है।'],
+      support: ['Capital investment incentive for setting up and expanding sports goods manufacturing facilities.',
+        'खेल सामान विनिर्माण सुविधाओं की स्थापना और विस्तार के लिए पूंजी निवेश प्रोत्साहन।'],
       outlaySupport: ['Investment-linked support as per Operational Guidelines',
         'परिचालन दिशानिर्देशों के अनुसार निवेश-आधारित सहायता'],
       /* the Annexures filed with the application (21.1, 12.13); the others are for claims and monitoring */
@@ -1737,8 +1738,8 @@ try {
         ['Applications are made in notified application windows during the first 3 years. No incentive is payable beyond Financial Year 2033-34. A unit below the minimum investment threshold may be permitted to locate in a Sports Goods Manufacturing Zone, but without incentive.',
           'आवेदन पहले 3 वर्षों के दौरान अधिसूचित आवेदन अवधियों में किए जाते हैं। वित्तीय वर्ष 2033-34 के बाद कोई प्रोत्साहन देय नहीं है। न्यूनतम निवेश सीमा से कम वाली इकाई को खेल सामग्री विनिर्माण क्षेत्र में स्थापित होने की अनुमति दी जा सकती है, पर बिना प्रोत्साहन के।']
       ],
-      support: ['Performance-linked incentive on Incremental Turnover of approved Eligible Products over 5 consecutive Performance Years, subject to annual and cumulative ceilings prescribed in the Operational Guidelines.',
-        'लगातार 5 प्रदर्शन वर्षों में अनुमोदित पात्र उत्पादों के वृद्धिशील टर्नओवर पर प्रदर्शन-आधारित प्रोत्साहन, परिचालन दिशानिर्देशों में निर्धारित वार्षिक और संचयी सीमाओं के अधीन।'],
+      support: ['Financial incentives linked to incremental turnover from eligible sports goods manufacturing.',
+        'पात्र खेल सामान के विनिर्माण से होने वाले वृद्धिशील टर्नओवर से जुड़े वित्तीय प्रोत्साहन।'],
       outlaySupport: ['Turnover-linked incentive as per Operational Guidelines',
         'परिचालन दिशानिर्देशों के अनुसार टर्नओवर-आधारित प्रोत्साहन'],
       /* filed with the application (20.1, 12.9; Annexure 1, 7); Annexure 9 is the product list, for reference */
@@ -1791,8 +1792,8 @@ try {
         ['No new project is approved after Financial Year 2029-30, and no liability arises after Financial Year 2030-31 (14.1).',
           'वित्तीय वर्ष 2029-30 के बाद कोई नई परियोजना अनुमोदित नहीं होती, और वित्तीय वर्ष 2030-31 के बाद कोई देयता नहीं बनती (14.1)।']
       ],
-      support: ['One-time capital support towards the approved Project Cost on a Centre-State cost-sharing basis, released in instalments set in the Sanction Order and Operational Guidelines.',
-        'केंद्र-राज्य लागत-साझाकरण आधार पर अनुमोदित परियोजना लागत के लिए एकमुश्त पूंजी सहायता, जो स्वीकृति आदेश और परिचालन दिशानिर्देशों के अनुसार किस्तों में जारी की जाती है।'],
+      support: ['Financial assistance for infrastructure augmentation and establishment of common facility centres in existing manufacturing clusters.',
+        'मौजूदा विनिर्माण क्लस्टरों में अवसंरचना के संवर्धन और साझा सुविधा केंद्रों की स्थापना के लिए वित्तीय सहायता।'],
       outlaySupport: ['Cost-shared capital support as per Operational Guidelines', 'परिचालन दिशानिर्देशों के अनुसार लागत-साझा पूंजी सहायता'],
       facts: [
         ['Modernisation of existing common infrastructure: replacing or upgrading plant, machinery, utilities, digital systems, safety and environmental infrastructure, and buildings of existing common facilities (9.2).', 'मौजूदा साझा अवसंरचना का आधुनिकीकरण: मौजूदा साझा सुविधाओं के संयंत्र, मशीनरी, उपयोगिताओं, डिजिटल प्रणालियों, सुरक्षा और पर्यावरण अवसंरचना, और भवनों को बदलना या उन्नत करना (9.2)।'],
@@ -1829,8 +1830,8 @@ try {
     },
     /* 2.4: the Department organises the Expo, so there is no application; these are the people who can take part */
     '2.4': {
-      support: ['No grant is paid to applicants. The Department organises the Expo and its outreach (5.1, 12.1).',
-        'आवेदकों को कोई अनुदान नहीं दिया जाता। विभाग एक्सपो और उसकी आउटरीच गतिविधियां आयोजित करता है (5.1, 12.1)।'],
+      support: ['Support for domestic and international exhibitions, investment promotion, market linkages and global positioning of Indian sports goods.',
+        'घरेलू और अंतरराष्ट्रीय प्रदर्शनियों, निवेश संवर्धन, बाज़ार संपर्क और भारतीय खेल सामान की वैश्विक पहचान के लिए सहायता।'],
       outlaySupport: ['The Global Sports Goods Expo, outreach and Brand India', 'वैश्विक खेल सामान एक्सपो, आउटरीच और ब्रांड इंडिया'],
       who: [
         ['Exhibitors', 'प्रदर्शक'],
@@ -1904,8 +1905,8 @@ try {
         ['Renewal is supported for the same product on not more than three occasions during the Scheme period (9.5).', 'एक ही उत्पाद के नवीनीकरण पर योजना अवधि में अधिकतम तीन बार सहायता मिलती है (9.5)।'],
         ['Where the application to the Federation was made before the Guidelines were notified and the certificate is issued on or after that date, the charges paid before it also count (10.3).', 'जहां महासंघ को आवेदन दिशानिर्देश अधिसूचित होने से पहले किया गया और प्रमाणपत्र उस तिथि को या उसके बाद जारी हुआ, वहां पहले चुकाया गया शुल्क भी गिना जाता है (10.3)।']
       ],
-      support: ['Eligible testing and certification charges (excluding taxes, duties and cess) are partly reimbursed for both first-time certification and renewal, as set out in the Operational Guidelines.',
-        'पहली बार प्रमाणन और नवीनीकरण दोनों के लिए पात्र परीक्षण और प्रमाणन शुल्क (कर, शुल्क और उपकर रहित) की आंशिक प्रतिपूर्ति परिचालन दिशानिर्देशों के अनुसार की जाती है।'],
+      support: ['Financial assistance for obtaining and renewing recognised sports goods testing and product certifications.',
+        'मान्यता प्राप्त खेल सामान परीक्षण और उत्पाद प्रमाणन प्राप्त करने तथा उनके नवीनीकरण के लिए वित्तीय सहायता।'],
       facts: [
         ['Testing Charges: fees of the accredited tests prescribed for certification of the product, including sample testing and laboratory charges (4.8, 9.2).', 'परीक्षण शुल्क: उत्पाद के प्रमाणन के लिए निर्धारित मान्यता प्राप्त परीक्षणों की फीस, नमूना परीक्षण और प्रयोगशाला शुल्क सहित (4.8, 9.2)।'],
         ['Certification Charges: fees of the Federation or its accredited body to issue or renew the certificate, including registration, licence, inspection or audit fees that certification requires (4.7, 9.2).', 'प्रमाणन शुल्क: प्रमाणपत्र जारी या नवीनीकृत करने के लिए महासंघ या उसके मान्यता प्राप्त निकाय की फीस, प्रमाणन के लिए आवश्यक पंजीकरण, लाइसेंस, निरीक्षण या ऑडिट फीस सहित (4.7, 9.2)।'],
@@ -1940,8 +1941,8 @@ try {
         ['Proposals are chosen by comparative merit in a Call for Proposals and supported subject to availability of funds. Approval gives no automatic right to a grant (5.4, 22.1, 22.3).', 'प्रस्ताव आह्वान में तुलनात्मक योग्यता के आधार पर चुने जाते हैं और निधि की उपलब्धता के अधीन सहायता पाते हैं। अनुमोदन से अनुदान का कोई स्वतः अधिकार नहीं बनता (5.4, 22.1, 22.3)।'],
         ['No new project is approved after Financial Year 2029-30, and no liability arises after Financial Year 2030-31 (14.1).', 'वित्तीय वर्ष 2029-30 के बाद कोई नई परियोजना अनुमोदित नहीं होती, और वित्तीय वर्ष 2030-31 के बाद कोई देयता नहीं होती (14.1)।']
       ],
-      support: ['Non-equity, non-dilutive grant support routed through a recognised Incubator for eligible start-up projects, as prescribed in the Operational Guidelines.',
-        'पात्र स्टार्ट-अप परियोजनाओं के लिए मान्यता प्राप्त इन्क्यूबेटर के माध्यम से गैर-इक्विटी अनुदान सहायता, जैसा परिचालन दिशानिर्देशों में निर्धारित है।'],
+      support: ['Financial assistance for product innovation, prototype development and technology validation in sports goods manufacturing.',
+        'खेल सामान विनिर्माण में उत्पाद नवाचार, प्रोटोटाइप विकास और प्रौद्योगिकी सत्यापन के लिए वित्तीय सहायता।'],
       facts: [
         ['Funded: consumables and materials; product development and prototyping; testing, validation and certification (12.1).', 'वित्तपोषित: उपभोज्य और अन्य सामग्री; उत्पाद विकास और प्रोटोटाइप; परीक्षण, सत्यापन और प्रमाणन (12.1)।'],
         ['Funded: protection of intellectual property, outsourced services, and contingency of at most 5% of the grant, which may include setting up the start-up entity during the project period, stationery and incidental expenses. Office consumables only under contingency (12.1).', 'वित्तपोषित: बौद्धिक संपदा संरक्षण, बाहरी सेवाएं, और अनुदान का अधिकतम 5% आकस्मिक व्यय, जिसमें परियोजना अवधि में स्टार्ट-अप संस्था की स्थापना, लेखन सामग्री और आनुषंगिक खर्च हो सकते हैं। कार्यालय उपभोज्य केवल आकस्मिक व्यय में (12.1)।'],
@@ -2023,8 +2024,8 @@ try {
           ['Chosen on merit (44.1, 44.2).', 'योग्यता के आधार पर चयन (44.1, 44.2)।']
         ]]
       ],
-      support: ['Financial support for Centres of Excellence, research co-funding with the Anusandhan National Research Foundation, viability gap funding for testing laboratories, and skill development initiatives, as set out in the Operational Guidelines.',
-        'परिचालन दिशानिर्देशों के अनुसार उत्कृष्टता केंद्रों, अनुसंधान नेशनल रिसर्च फाउंडेशन के साथ अनुसंधान सह-वित्तपोषण, परीक्षण प्रयोगशालाओं के व्यवहार्यता अंतर वित्तपोषण और कौशल विकास पहलों के लिए वित्तीय सहायता।'],
+      support: ['Financial assistance for research, technology development, Centres of Excellence, testing laboratories and workforce skilling.',
+        'अनुसंधान, प्रौद्योगिकी विकास, उत्कृष्टता केंद्रों, परीक्षण प्रयोगशालाओं और कार्यबल कौशल विकास के लिए वित्तीय सहायता।'],
       outlaySupport: ['Support for CoEs, research, labs and skilling as per Operational Guidelines',
         'परिचालन दिशानिर्देशों के अनुसार उत्कृष्टता केंद्र, अनुसंधान, प्रयोगशाला एवं कौशल सहायता'],
       facts: [
@@ -2761,9 +2762,10 @@ try {
       const ST = { open: ['Open', 'खुला'], upcoming: ['Opening soon', 'जल्द खुलेगा'], closed: ['Closed', 'बंद'] };
       const d = x => (x ? K.fmtDay(x) : '-');
       const calls = C && C.all ? C.all() : {};
-      const callRows = CODES.map(c => { if (c === '2.4') return `<tr><th scope="row">${name(c)}</th><td class="v3-date">-</td><td class="v3-date">-</td><td>-</td></tr>`; const k = calls[c] || {}, st = C ? (C.publicState || C.state)(c) : ''; const s = ST[st] || ['', '']; return `<tr><th scope="row">${name(c)}</th><td class="v3-date">${d(k.opens)}</td><td class="v3-date">${d(k.closes)}</td><td><span class="v3-state v3-state--${st}">${T(s[0], s[1])}</span></td></tr>`; }).join('');
+      /* a call without dates stands like Branding and Outreach Support, until the Department sets them (the owner, 30 December 2026) */
+      const callRows = CODES.map(c => { if (c === '2.4' || !(calls[c] || {}).opens && !(calls[c] || {}).closes) return `<tr><th scope="row">${name(c)}</th><td class="v3-date">-</td><td class="v3-date">-</td><td>-</td></tr>`; const k = calls[c] || {}, st = C ? (C.publicState || C.state)(c) : ''; const s = ST[st] || ['', '']; return `<tr><th scope="row">${name(c)}</th><td class="v3-date">${d(k.opens)}</td><td class="v3-date">${d(k.closes)}</td><td><span class="v3-state v3-state--${st}">${T(s[0], s[1])}</span></td></tr>`; }).join('');
       return band('v3t1', 'Opening and closing dates', 'खुलने और बंद होने की तिथियां',
-        `<div class="table-wrap"><table class="v3-table"><caption class="v3-sr">${T('Calls for Proposals by Sub-component', 'उप-घटक के अनुसार प्रस्ताव आमंत्रण')}</caption><thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('Opens', 'खुलता है')}</th><th scope="col">${T('Closes', 'बंद होता है')}</th><th scope="col">${T('Status', 'स्थिति')}</th></tr></thead><tbody>${callRows}</tbody></table></div>`);
+        `<div class="table-wrap"><table class="v3-table v3-table--calls"><caption class="v3-sr">${T('Calls for Proposals by Sub-component', 'उप-घटक के अनुसार प्रस्ताव आमंत्रण')}</caption><thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('Opens', 'खुलता है')}</th><th scope="col">${T('Closes', 'बंद होता है')}</th><th scope="col">${T('Status', 'स्थिति')}</th></tr></thead><tbody>${callRows}</tbody></table></div>`);
     },
 
     notices: () => band('v3n1', 'Notices and announcements', 'सूचनाएं और घोषणाएं',
@@ -2786,7 +2788,7 @@ try {
     const X = TX(c);
     /* At a glance: no Component row and no Outlay row (the owner, 15 December 2026) */
     const glance = [
-      FX(c) && FX(c).support ? [T('Nature of support', 'सहायता का स्वरूप'), line(FX(c).support)] : null,
+      FX(c) && FX(c).support ? [T('Nature of Support', 'सहायता का स्वरूप'), line(FX(c).support)] : null,
       [T('Operational Guidelines', 'परिचालन दिशानिर्देश'), og ? pdf(og, T('Read the Guidelines', 'दिशानिर्देश पढ़ें')) : '-']
     ].filter(Boolean);
     /* the features and benefits, word for word as in the Department's presentation of the Scheme: no later layer rewrites them */
@@ -3915,7 +3917,7 @@ try {
   const noSlot = x => !x[5] && !(st.slots[x[0]] || []).length;
   const kindMsg = c => { const r = regOf(); return r && FMS() ? FMS().allowed(c, r.type) : ''; };
   const MAXFILES = 20, MAXSLOT = 10;
-  const st = { step: 1, code: '', forms: [], other: [], slots: {}, why: {}, lost: new Set(), run: {}, num: null, entity: '', decl: false, errors: {}, done: null, an: null };
+  const st = { step: 1, code: '', read: false, forms: [], other: [], slots: {}, why: {}, lost: new Set(), run: {}, num: null, entity: '', decl: false, errors: {}, done: null, an: null };
   const closedText = () => T('The Call for Proposals of this Sub-component is not open, so an application cannot be made now.', 'इस उप-घटक का प्रस्ताव आमंत्रण खुला नहीं है, इसलिए अभी आवेदन नहीं किया जा सकता।');
   let pendingSignIn = false;
 
@@ -3944,7 +3946,7 @@ try {
   const errLine = id => (st.errors[id] ? `<p class="v3-err" id="${id}-e">${errHtml(id)}</p>` : '');
 
   /* ---------- the parts of the page ---------- */
-  const STEPS = [['Sub-component', 'उप-घटक'], ['Documents', 'दस्तावेज़'], ['Declaration and submit', 'घोषणा और जमा करें']];
+  const STEPS = [['Sub-component', 'उप-घटक'], ['Documents', 'दस्तावेज़'], ['Declaration and Submit', 'घोषणा और जमा करें']];
   const stepper = () => `<ol class="v3-steps" aria-label="${T('Steps of the application', 'आवेदन के चरण')}">${STEPS.map((s, i) => {
     const n = i + 1, cls = st.done || n < st.step ? 'is-done' : n === st.step ? 'is-on' : '';
     return `<li class="${cls}"${n === st.step && !st.done ? ' aria-current="step"' : ''}><b aria-hidden="true">${st.done || n < st.step ? '&#10003;' : n}</b><span>${T(s[0], s[1])}</span>${st.done || n < st.step ? `<span class="v3-sr"> ${T('(done)', '(पूरा)')}</span>` : ''}</li>`;
@@ -3963,13 +3965,16 @@ try {
       <p class="v3-row"><a class="btn btn--solid" href="#/signin" data-v3ap="signin">${T('Sign In', 'साइन इन')}</a><button type="button" class="btn btn--outline" data-v3ap="register">${T('Register your entity', 'अपनी संस्था पंजीकृत करें')}</button></p></div>`;
   };
 
+  /* Branding and Outreach Support takes no application: Continue stays on step 1 and says so below it (the owner, 30 December 2026) */
+  const readLine = () => `<p class="v3-err" id="v3ApRead" role="alert" tabindex="-1">${T('Kindly go through the Operational Guidelines of the selected Sub-component.', 'कृपया चुने गए उप-घटक के परिचालन दिशानिर्देश ध्यान से पढ़ें।')}</p>`;
+
   const step1 = () => `<form class="v3-apbox" id="v3ApS1" novalidate>
       <h2 id="v3ApH" tabindex="-1">${T('Step 1 of 3: Choose the Sub-component', 'चरण 3 में से 1: उप-घटक चुनें')}</h2>
       ${errSummary()}
       <fieldset class="v3-pick" id="v3ApCode"${st.errors.v3ApCode ? ' aria-describedby="v3ApCode-e"' : ''}><legend>${T('Sub-component', 'उप-घटक')} <span class="v3-req" aria-hidden="true">*</span></legend>
         ${CODES.map(c => {
           const id = 'v3ApC' + c.replace('.', '');      /* all of them alike (the owner, 28 December 2026) */
-          return `<div class="v3-pick__c${st.code === c ? ' is-on' : ''}"><input type="radio" name="v3code" required id="${id}" value="${c}"${st.code === c ? ' checked' : ''}><label for="${id}"><span class="v3-pick__t">${esc(title(c))} ${ABBR[c] ? `<small>(${ABBR[c]})</small>` : ""}</span></label></div>`;
+          return `<div class="v3-pick__c${st.code === c ? ' is-on' : ''}"><input type="radio" name="v3code" required id="${id}" value="${c}"${st.code === c ? ' checked' : ''}><label for="${id}"><span class="v3-pick__t">${esc(title(c))} ${ABBR[c] ? `<small>(${ABBR[c]})</small>` : ""}</span></label>${EXPO(c) && st.code === c && st.read ? readLine() : ''}</div>`;
         }).join('')}
         ${errLine('v3ApCode')}
       </fieldset>
@@ -3992,10 +3997,6 @@ try {
     const head = `<h2 id="v3ApH" tabindex="-1">${T('Step 2 of 3: Project details &amp; documents', 'चरण 3 में से 2: परियोजना विवरण और दस्तावेज़')}</h2>
       <p class="v3-apsub" data-code="${c}">${esc(title(c))} <button type="button" class="v3-linkbtn" data-v3ap="goto" data-step="1">${T('Change', 'बदलें')}<span class="v3-sr"> ${T('the Sub-component', 'उप-घटक')}</span></button></p>`;
     const back = `<button type="button" class="btn btn--outline" data-v3ap="goto" data-step="1">${T('Back', 'पीछे')}</button>`;
-    /* Branding and Outreach Support: taking part is on the Expo Portal, so there are no forms to upload here */
-    if (EXPO(c)) return `<form class="v3-apbox" id="v3ApS2" novalidate>${head.replace(/(<h2[^>]*>)[^]*?<\/h2>/, (m, h) => `${h}${T('Step 2 of 3: How to take part', 'चरण 3 में से 2: भाग कैसे लें')}</h2>`)}
-      <section class="v3-apsec" aria-labelledby="v3ApExpo"><h3 id="v3ApExpo">${T('Global Sports Goods Expo', 'वैश्विक खेल सामान एक्सपो')}</h3><p>${T('This support is given through the Global Sports Goods Expo.', 'यह सहायता वैश्विक खेल सामान एक्सपो के माध्यम से दी जाती है।')}</p></section>
-      <p class="v3-row">${back}</p></form>`;
     const paused = isAnchor(c) ? AN().noZone() : '';
     if (paused) return `<form class="v3-apbox" id="v3ApS2" novalidate>${head}${paused}<p class="v3-row">${back}</p></form>`;
     const ap = (window.KV3_FACTS || {})[c], keep = keepOf(c); window.v3AnnexKeep = keep; window.v3AnnexKeepCode = c;
@@ -4107,7 +4108,7 @@ try {
     named();
   };
   const named = () => { document.title = `${T('Apply', 'आवेदन करें')} | ${T('Khelo India Sports Goods Manufacturing Scheme', 'खेलो इंडिया खेल सामग्री विनिर्माण स्कीम')}`; };
-  const reset = () => { st.step = 1; st.code = ''; st.forms = []; st.other = []; st.slots = {}; st.why = {}; st.lost = new Set(); st.run = {}; st.num = null; st.entity = ''; st.decl = false; st.errors = {}; st.done = null; st.fm = {}; st.an = AN() ? AN().blank() : null; };
+  const reset = () => { st.step = 1; st.code = ''; st.read = false; st.forms = []; st.other = []; st.slots = {}; st.why = {}; st.lost = new Set(); st.run = {}; st.num = null; st.entity = ''; st.decl = false; st.errors = {}; st.done = null; st.fm = {}; st.an = AN() ? AN().blank() : null; };
 
   /* ---------- actions ---------- */
   const readStep2 = () => { const e = $('#v3ApEntity'); if (e) st.entity = e.value.trim(); if (isAnchor(st.code) && st.an) AN().read(st.an); if (hasFm(st.code)) FMS().read(st, st.code); };
@@ -4115,7 +4116,7 @@ try {
   const setCode = c => { if (st.code !== c) { st.slots = {}; st.forms = []; st.other = []; st.why = {}; st.lost = new Set(); st.decl = false; } st.code = c; };
   function onChange(e) {
     const t = e.target;
-    if (t.name === 'v3code') { setCode(t.value); $$('.v3-pick__c').forEach(c => c.classList.toggle('is-on', !!$('input:checked', c))); return; }
+    if (t.name === 'v3code') { setCode(t.value); st.read = false; const m = $('#v3ApRead'); if (m) m.remove(); $$('.v3-pick__c').forEach(c => c.classList.toggle('is-on', !!$('input:checked', c))); return; }
     if (t.id === 'v3ApDecl') { st.decl = t.checked; return; }
     if (t.id === 'v3ApEntity') { st.entity = t.value.trim(); return; }
     if (hasFm(st.code) && /^v3F/.test(t.id)) { readStep2(); delete st.errors[t.id]; if (/(support|route|nature|loc|21cert)$/.test(t.id)) render('#' + t.id); return; }
@@ -4221,7 +4222,7 @@ try {
     const f = e.target; st.errors = {};
     if (f.id === 'v3ApS1') {
       if (!st.code) { st.errors.v3ApCode = T('Choose a Sub-component.', 'एक उप-घटक चुनें।'); return render(); }
-      if (EXPO(st.code)) { st.step = 2; return render(); }      /* its step 2 says where to take part */
+      if (EXPO(st.code)) { st.read = true; return render('#v3ApRead'); }
       if (!canApply(st.code)) { st.errors.v3ApCode = closedText(); return render(); }
       if (kindMsg(st.code)) { st.errors.v3ApCode = kindMsg(st.code); return render(); }
       st.step = 2; return render();
@@ -4341,7 +4342,7 @@ try {
     const s = sess();
     if (code && CODES.includes(String(code))) {
       setCode(String(code));
-      st.step = s && !s.role && (EXPO(st.code) || canApply(st.code)) ? 2 : 1;
+      st.step = s && !s.role && canApply(st.code) ? 2 : 1; st.read = EXPO(st.code);
       st.errors = {};
       if (s && !s.role && canApply(st.code) && kindMsg(st.code)) { st.step = 1; st.errors.v3ApCode = kindMsg(st.code); }
       if (!EXPO(st.code) && !canApply(st.code)) { st.step = 1; st.errors.v3ApCode = closedText(); }

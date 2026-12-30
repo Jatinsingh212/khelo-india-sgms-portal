@@ -12,6 +12,7 @@ import { legacySession, type Who } from './auth';
 import { designatedZones } from './zones';
 import { applicantCopy } from './applicant-view';
 import { asNotices, NOTICES } from './notices';
+import { callSet } from './steps';
 
 const T = schema;
 
@@ -19,7 +20,7 @@ export async function bootFor(who: Who) {
   const data: Record<string, unknown> = { cipsApplications: [], cipsV3Regs: [], cipsCalls: null, cipsNotices: null, cipsCallsLog: [], cipsIncubators: [], cipsOfficials: [], kv3FileIndex: [] };
   const versions = { apps: {} as Record<string, number>, regs: {} as Record<string, number> };
 
-  const kept = await db.select().from(T.calls), calls = kept.filter(c => c.code !== NOTICES);
+  const kept = await db.select().from(T.calls), calls = kept.filter(c => c.code !== NOTICES && callSet(c));
   data.cipsNotices = asNotices(kept.find(c => c.code === NOTICES)?.record);
   if (calls.length) data.cipsCalls = Object.fromEntries(calls.map(c => [c.code, c.record]));
 
