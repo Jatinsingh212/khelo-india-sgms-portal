@@ -442,8 +442,6 @@
   #appDetailModal .field > :is(input, select, textarea) { width: 100% !important; }
   #appDetailModal .r36-req { font-weight: 400 !important; color: #b3261e !important; }
   #appDetailModal .r36-sub { font-size: 13px !important; line-height: 18px !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; color: #4d5661 !important; }
-  #appDetailModal .r36-openrow { margin: 8px 0 4px !important; }
-  .r36-openrow { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
   #appDetailModal .r36-files { font-size: 14px !important; line-height: 20px !important; }
   #appDetailModal :is(.r36-files a, .r36-view) { font-size: 14px !important; line-height: 20px !important; font-weight: 400 !important; text-decoration: none !important; color: #214aab !important; }
   #appDetailModal :is(.r36-files a, .r36-view):hover { text-decoration: underline !important; color: #1d3f8f !important; }
@@ -1129,11 +1127,11 @@
   .ks-tick-lbl--reopened { color: #162f6a !important; }
   .ks-tick-lbl--rejected { color: #b3261e !important; }
   .ks-tick-lbl--na { color: #64748b !important; font-weight: 400 !important; }
-  .ks-tick-lbl--upload { color: #005eb8 !important; white-space: normal !important; line-height: 13px !important; }
+  .ks-tick-lbl--send { color: #005eb8 !important; white-space: normal !important; line-height: 13px !important; }
 
-  /* Option A: clean PDF-only upload card for Approval Letter / Sanction Order */
-  .r36-act[data-act-for="issue"] .r36-filefield { padding: 14px 16px !important; border: 1.5px dashed #7f97c4 !important; border-radius: 6px !important; background: #f4f7fc !important; }
-  .r36-act[data-act-for="issue"] .r36-filefield input[type="file"] { margin-top: 6px !important; }
+  /* the tick that the Approval Letter or the Sanction Order has been sent */
+  #appDetailModal .r36-act[data-act-for="issue"] .check { margin: 0 !important; padding: 12px 14px !important; border: 1px solid #b9c7e2 !important; border-radius: 6px !important; background: #f4f7fc !important; cursor: pointer !important; }
+  #appDetailModal .r36-act[data-act-for="issue"] .check > span { font-weight: 600 !important; }
 
   /* Fix Indian flag in govbar with official 3:2 tricolour and 24-spoke Ashoka Chakra */
   .govbar__flag { display: inline-block !important; width: 21px !important; height: 14px !important; border: 1px solid rgba(15, 23, 42, .22) !important; box-shadow: none !important; border-radius: 1px !important; background: #fff url("/assets/india-flag.svg") center / cover no-repeat !important; overflow: hidden !important; flex-shrink: 0 !important; }

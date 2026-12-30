@@ -2,15 +2,14 @@
    - everybody: the Calls for Proposals and the notices of the Department;
    - not signed in: also their own registration, once their OTP is checked;
    - an applicant: their own applications, without what the offices keep for themselves (applicant-view.ts), and their
-     registration, the calls, the files they uploaded and the letters given to them, and the designated zones, by name, to
-     choose from (zones.ts);
+     registration, the calls, the files they uploaded, and the designated zones, by name, to choose from (zones.ts);
    - an official: every application and registration, the calls and their log, and the files of those records. */
 import { asc, eq, inArray, isNotNull, or, sql, and, isNull } from 'drizzle-orm';
 import { db, schema } from './db';
 import { env } from './env';
 import { legacySession, type Who } from './auth';
 import { designatedZones } from './zones';
-import { applicantCopy } from './applicant-view';
+import { applicantCopy, officeFiles } from './applicant-view';
 import { asNotices, NOTICES } from './notices';
 import { callSet } from './steps';
 
@@ -36,8 +35,8 @@ export async function bootFor(who: Who) {
     apps = await db.select().from(T.applications).where(eq(T.applications.applicantAccount, acct!.id)).orderBy(asc(T.applications.submittedAt), asc(T.applications.id));
     regs = await db.select().from(T.registrations).where(or(acct!.registrationId ? eq(T.registrations.id, acct!.registrationId) : sql`false`, acct!.mobile ? eq(T.registrations.mobile, acct!.mobile) : sql`false`)).orderBy(asc(T.registrations.submittedAt));
     files = await db.select().from(T.files).where(or(eq(T.files.uploadedByAccount, acct!.id), sid ? and(eq(T.files.uploadedBySession, sid), isNull(T.files.uploadedByAccount)) : sql`false`, acct!.registrationId ? eq(T.files.registrationId, acct!.registrationId) : sql`false`, apps.length ? inArray(T.files.applicationId, apps.map(a => a.id)) : sql`false`));
-    /* the Department's evaluation documents are not sent to an applicant */
-    const inside = new Set(apps.flatMap(a => (((a.record as any)?.evalDocs || []) as any[]).map(f => f?.k)));
+    /* the Department's evaluation documents are not sent to an applicant, nor is the file of a letter */
+    const inside = new Set(apps.flatMap(a => officeFiles(a.record)));
     files = files.filter(f => !inside.has(f.key));
     data.cipsIncubators = (await db.select().from(T.incubatorDecisions)).map(r => r.record);
     data.cipsZones = await designatedZones(db, acct!.id);

@@ -272,12 +272,12 @@ const closureDocs = (app: any) => {
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const alRefs = (al: any) => {
   const pre = al && al.no ? `${al.no}, ` : '';
-  const t = Date.parse(String((al && al.file && al.file.at) || (al || {}).at || '')), out = new Set<string>();
-  /* an uploaded letter: the date written on it (or the upload date under Option A PDF-only) */
+  const out = new Set<string>();
+  /* a letter uploaded before 30 December 2026 with a date of its own */
   const on = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((al || {}).date || ''));
   if (on) { for (const mon of +on[2] === 9 ? ['Sep', 'Sept'] : [MON[+on[2] - 1]]) out.add(`${pre}${+on[3]} ${mon} ${on[1]}`); return out; }
-  if (!isFinite(t)) return out;
-  for (let off = -12; off <= 14; off++) {
+  /* the day of the entry; for an older letter also the day its file was added, which the applicant's page no longer has */
+  for (const t of [(al || {}).at, al && al.file && al.file.at].map(x => Date.parse(String(x || ''))).filter(isFinite)) for (let off = -12; off <= 14; off++) {
     const d = new Date(t + off * 3600_000), m = d.getUTCMonth();
     for (const mon of m === 8 ? ['Sep', 'Sept'] : [MON[m]]) out.add(`${pre}${d.getUTCDate()} ${mon} ${d.getUTCFullYear()}`);
   }
@@ -411,9 +411,8 @@ const epKept = (c: Ctx, i: number, c0: any): Ctx => {
   return { ...c, L1: { ...c.L1, claims } };
 };
 
-/* The net sales of the Base Year (12.13): the PMA works them out and the Department communicates them, so the desk that
-   uploads the letter records them with it. For a letter uploaded before that was asked, or to correct the figure, they are
-   recorded by themselves, with a line in the history that names the figure (and the one before). A claim already approved
+/* The net sales of the Base Year (12.13): the PMA works them out and the Department communicates them, so once
+   that letter is ticked as sent the desk records them. They are recorded, or corrected, by themselves, with a line in the history that names the figure (and the one before). A claim already approved
    keeps its amount (admissible, above). A figure corrected because it was wrong counts for
    every year. One raised because a product was added counts from the financial year after the approval of that product
    (8.13): the figure before stays with it, for the claims of the years before. */

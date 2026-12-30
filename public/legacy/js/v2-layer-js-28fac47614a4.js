@@ -1210,7 +1210,8 @@
     if (!n.classList || !n.classList.contains('toast')) return;
     const t = (n.firstChild && n.firstChild.textContent || n.textContent || '').toLowerCase();
     if (/not |cannot|can't|unable|error|failed|invalid|please|required|missing|no hindi|no english|not available/.test(t)) n.classList.add('v2-t-warn');
-    else if (/signed in|saved|submitted|copied|removed|discarded|uploaded|sent|done|carried|reloaded|updated|recorded|^approved|^(?:शर्तों के साथ )?अनुमोदित|दर्ज की गई/.test(t)) n.classList.add('v2-t-ok');
+    else if (/^tick the /.test(t)) return;      /* a reminder: nothing is saved yet */
+    else if (/signed in|saved|submitted|copied|removed|discarded|uploaded|sent|done|carried|reloaded|updated|recorded|^approved|^(?:शर्तों के साथ )?अनुमोदित|दर्ज की गई|^सहेजा गया: /.test(t)) n.classList.add('v2-t-ok');
   }))).observe(box, { childList: true });
 })();
 
@@ -4346,7 +4347,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     for (let i = 0; i < ls.length; i++) {
       if (!L.letters[i]) {
         if (i > 0 && needsCps(ls[i]) && !cpsDone(app)) return { key: 'cps', label: 'Conditions precedent', letter: i };
-        return { key: 'issue', label: `${ls[i].kind} to be uploaded`, letter: i };
+        return { key: 'issue', label: `${ls[i].kind} to be ${official() ? 'sent' : 'issued'}`, letter: i };
       }
       if (i === 0 && acceptance(app) && !L.accepted) return { key: 'accept', label: `Acceptance of the ${ls[0].kind}` };
     }
@@ -4377,7 +4378,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     const L = app.life, out = []; if (!L) return out;
     const ph = phase(app); if (!ph || ph.key === 'closed' || ph.key === 'lapsed') return out;
     const ls = letters(app);
-    if (ph.key === 'issue') out.push({ role: 'department', sec: 'letters', text: `Upload the ${ls[ph.letter].kind}` });
+    if (ph.key === 'issue') out.push({ role: 'department', sec: 'letters', text: `Send the ${ls[ph.letter].kind}` });
     if (baseWaits(app)) out.push({ role: 'department', sec: 'letters', text: 'Record the Base Year sales' });
     if (ph.key === 'accept') { out.push({ role: 'applicant', sec: 'letters', text: `Accept the ${ls[0].kind}` + (dueShown(app) ? ` by ${day(dueShown(app))}` : '') }); if (dueShown(app) && new Date(dueShown(app)) < new Date()) out.push({ role: 'department', sec: 'letters', text: 'Acceptance period over: record the lapse' }); }
     if (L.letters.length && ph.key !== 'accept') {
@@ -4452,25 +4453,10 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   const files = list => (list || []).filter(Boolean).length ? `<ul class="r36-files">${list.flatMap(allOf).map(f => `<li>${esc(f.label ? nameOf(f.label) + ': ' : '')}${f.k && window.SGMS ? `<a href="${esc(SGMS.fileUrl(f.k))}" target="_blank" rel="noopener">${esc(f.name)}</a>` : esc(f.name)}</li>`).join('')}</ul>` : '';
   const sec = (key, title, badge, body, open) => `<details class="r36-block r36-life__sec" data-sec="${key}"${open ? ' open' : ''}><summary><span>${esc(title)}</span>${badge ? `<span class="r36-sub">${badge}</span>` : ''}</summary><div class="r36-life__body">${body}</div></details>`;
 
-  /* The letters (the owner, 23 December 2026): the portal writes none. The AMC or the Department of Sports uploads the
-     signed letter, and the applicant opens that file. An entry made before that day has no file: it can be added here. */
+  /* The letters (the owner, 30 December 2026): the portal keeps none. The Department sends the Approval Letter or the Sanction
+     Order itself and ticks here that it has been sent; the steps after it open, and the applicant reads that it is issued. */
   const shortName = kind => String(kind || '').replace(/ \([^)]*\)$/, '');
-  const hasFile = l => !!(l && l.file && l.file.k && window.SGMS);
   const inHindi = () => document.documentElement.lang === 'hi';
-  const openLink = (l, cls) => {
-    const t = `Open ${shortName(l.kind)}`, h = inHindi() && window.cipsR36Tr;   /* Track and the Proposal tab are not reached by the later translation */
-    return `<a class="btn ${cls || 'btn--outline'} btn--sm r36-open" href="${esc(SGMS.fileUrl(l.file.k))}" target="_blank" rel="noopener"><span>${esc(h ? window.cipsR36Tr(t) : t)}</span><span class="v3-sr"> ${h ? '(नए टैब में खुलता है)' : '(opens in a new tab)'}</span></a>`;
-  };
-  const dayHi = s => new Date(s + 'T00:00:00').toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-  /* the day the application was submitted. A letter may carry any date up to today; under an earlier one than this a line
-     asks to check the year, and the upload goes on (the owner, 24 December 2026) */
-  const dayIn = app => { const d = new Date(app.submittedAt); return isNaN(d) ? '' : iso(d); };
-  ['input', 'change'].forEach(ev => document.addEventListener(ev, e => {
-    const d = e.target, n = d.dataset && d.dataset.r36sent && document.getElementById(d.id + 'n');
-    if (n) n.hidden = !(d.value && d.value < d.dataset.r36sent);
-  }));
-  /* every letter that has its file, the Approval Letter or Sanction Order first, as buttons beside the figures of an application and on Track */
-  window.cipsLetterLink = app => { const l = ((app && app.life || {}).letters || []).filter(hasFile); return l.length ? `<div class="r36-openrow">${l.map((q, i) => openLink(q, i ? '' : 'btn--solid')).join('')}</div>` : ''; };
   /* the net sales of the Base Year: a box of the letter that communicates them, or a small form when the letter is already there */
   const th = (en, h) => (inHindi() ? h : en);
   const inCrore = v => `₹${(Math.round(v * 1e4) / 1e4).toLocaleString('en-IN', { maximumFractionDigits: 4 })} crore`;       /* as the history keeps it, on a Hindi page too */
@@ -4494,23 +4480,17 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     const next = baseYears(app).find(y => !baseEarlier(app).some(e => e.until === y)), added = next ? `<p class="r36-sub">${th(`A product was added to the project. If it was already made in the Base Year, its sales then are part of the figure from FY ${next}: correct the figure.`, `परियोजना में एक उत्पाद जोड़ा गया है। यदि वह आधार वर्ष में भी बनता था, तो उसकी तब की बिक्री वित्त वर्ष ${next} से आंकड़े में जुड़ती है: आंकड़ा सुधारें।`)}</p>` : '';
     return `<p class="r36-base">${th(`Net sales of the Base Year: ${list()}. They are taken off each year's sales when a claim is worked out.`, `आधार वर्ष की शुद्ध बिक्री: ${list(true)}। दावे की गणना में यह हर वर्ष की बिक्री से घटाई जाती है।`)}</p>${uploads && !over ? added + `<details class="r36-mini"><summary>${th('Correct the figure', 'आंकड़ा सुधारें')}</summary>${part}${baseForm(v, paid, baseYears(app), app)}</details>` : ''}`;
   };
-  const letterForm = (app, l, i) => {
-    const name = shortName(l.kind), w = /Order/.test(name) ? 'order' : 'letter';
-    return `<div class="r36-act" data-act-for="issue" data-w="${w}">${fileRow('r36lf' + i, th(`Signed ${name} (PDF)`, `हस्ताक्षरित ${name} (पीडीएफ)`), true)}<div class="actions">${btn('issue', `Upload ${name}`, i, true)}</div></div>`;
+  const letterForm = (l, i) => {
+    const name = shortName(l.kind);
+    return `<div class="r36-act" data-act-for="issue"><label class="check"><input type="checkbox" id="r36sent${i}" aria-describedby="r36sent${i}-h"> <span>${esc(name)} has been sent</span></label><p class="r36-hint" id="r36sent${i}-h">The next steps open once this is saved. It cannot be undone.</p><div class="actions">${btn('issue', 'Save', i, true)}</div></div>`;
   };
   const lettersSec = (app, r) => {
-    const L = app.life, ls = letters(app), ph = phase(app), uploads = r === 'department' || r === 'amc';
+    const L = app.life, ls = letters(app), ph = phase(app), sends = r === 'department' || r === 'amc', mine = r === 'applicant';
     const rows = ls.map((l, i) => {
-      const done = L.letters[i], file = hasFile(done), turn = !done && ph.key === 'issue' && ph.letter === i;
-      const act = uploads && (turn || (done && !file)) ? letterForm(app, l, i) : '';
-      const no = done && done.no ? `<span data-v3-typed="1">${esc(done.no)}</span>` : '';
-      const meta = [no, done && done.date ? `<span>${inHindi() ? `दिनांक ${esc(dayHi(done.date))}` : `dated ${esc(day(done.date))}`}</span>` : ''].filter(Boolean).join(', ');
-      const upOn = done && done.file && done.file.at ? done.file.at : (done && done.at);
-      const line = !done ? (turn ? 'To be uploaded' : `Issued ${esc(l.when || 'after the Department approves')}`)
-        : file ? (meta || `<span>${inHindi() ? `${esc(day(upOn))} को अपलोड किया गया` : `Uploaded on ${esc(day(upOn))}`}</span>`)
-        : `<span>Issued on ${esc(day(done.at))}.</span> <span>The signed ${/Order/.test(l.kind) ? 'order' : 'letter'} has not been uploaded yet.</span>`;
+      const done = L.letters[i], turn = !done && ph.key === 'issue' && ph.letter === i;
+      const line = done ? `${mine ? 'Issued' : 'Sent'} on ${day(done.at)}` : turn ? (mine ? 'Not issued yet' : 'To be sent') : `Issued ${l.when || 'after the Department approves'}`;
       return `<li class="${done ? 'is-done' : ''}"><strong>${esc(l.kind)}</strong><br>
-        <span class="r36-sub">${line}</span>${file ? `<div class="r36-openrow">${openLink(done)}</div>` : ''}${act}${done && !act && i === baseLetter(app) ? baseLine(app, uploads) : ''}</li>`;
+        <span class="r36-sub">${esc(line)}</span>${sends && turn ? letterForm(l, i) : ''}${done && i === baseLetter(app) ? baseLine(app, sends) : ''}</li>`;
     }).join('');
     let acc = '';
     const a = acceptance(app);
@@ -4520,8 +4500,8 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
         <label class="check"><input type="checkbox" id="r36acc"> <span>We accept the ${esc(ls[0].kind)} and its terms and conditions.</span></label><div class="actions">${btn('accept', 'Accept', null, true)}</div></div>`;
       else acc = `<p>Acceptance by the applicant${a.days ? ` due by ${esc(day(dueShown(app)))}` : ': pending'}.</p>` + (r === 'department' && dueShown(app) && new Date(dueShown(app)) < new Date() ? `<div class="r36-act">${remarksBox('r36lapse', 'Remarks', true)}<div class="actions">${btn('lapse', 'Record the lapse of the ' + ls[0].kind)}</div></div>` : '');
     }
-    const ready = L.letters.filter(hasFile).length;
-    return sec('letters', 'Letters', !ready ? 'To be uploaded' : ls.length === 1 ? 'Uploaded' : `${ready} of ${ls.length} uploaded`, `<ol class="r36-list">${rows}</ol>${acc}`, ph.key === 'issue' || ph.key === 'accept' || (r === 'applicant' && ready > 0) || (uploads && L.letters.some(l => !hasFile(l))));
+    const n = L.letters.filter(Boolean).length, word = mine ? 'issued' : 'sent';
+    return sec('letters', 'Letters', !n ? (mine ? 'Not issued yet' : 'To be sent') : ls.length === 1 ? (mine ? 'Issued' : 'Sent') : `${n} of ${ls.length} ${word}`, `<ol class="r36-list">${rows}</ol>${acc}`, ph.key === 'issue' || ph.key === 'accept' || (mine && n > 0));
   };
   const agrSec = (app, r) => {
     const L = app.life, list = agreements(app); if (!list.length) return '';
@@ -4697,7 +4677,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   const forYou = list => { const by = {}; list.forEach(t => { (by[t.sec] = by[t.sec] || []).push(t); }); return Object.entries(by).map(([sec, l]) => `<li><a href="#" data-l36go="${esc(sec)}">${esc(l.length === 1 ? l[0].text : (SECN[sec] ? SECN[sec](l.length) : l.length + ' tasks'))}</a></li>`).join(''); };
   const panel = app => {
     const r = me(app); ensure(app);
-    const ph = phase(app), mine = tasks(app).filter(t => t.role === r || (r === 'amc' && /^(?:Upload the |Record the Base Year)/.test(t.text)));   /* a letter may be uploaded by either desk */
+    const ph = phase(app), mine = tasks(app).filter(t => t.role === r || (r === 'amc' && /^(?:Send the |Record the Base Year)/.test(t.text)));   /* that a letter has been sent may be ticked at either desk */
     return `<section class="r36-life" aria-labelledby="r36LifeH" data-app="${esc(app.id)}"><h4 id="r36LifeH">After approval: ${esc(ph.label)}</h4>${stepsBar(app)}
       ${app.life.lapsed ? `<p class="r36-bad">Lapsed on ${esc(day(app.life.lapsed.at))}: ${byHand(app.life.lapsed.remarks)}</p>` : ''}
       ${mine.length ? `<div class="r36-todo" role="status"><strong>For you:</strong><ul>${forYou(mine)}</ul></div>` : ''}
@@ -4752,20 +4732,15 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
       return was == null ? th('Base Year sales recorded.', 'आधार वर्ष की बिक्री दर्ज की गई।') : th('Base Year sales corrected.', 'आधार वर्ष की बिक्री सुधारी गई।');
     },
     issue(app, k) {
-      const l = letters(app)[k], w = /Order/.test(l.kind) ? 'order' : 'letter', el = document.getElementById('r36lf' + k), was = app.life.letters[k];
-      const chosen = el && el.files && el.files[0];
-      if (!chosen || !(/pdf$/i.test(chosen.type || '') || /\.pdf$/i.test(chosen.name))) { say(`Choose the signed ${w} as a PDF file.`); if (el) el.focus(); return false; }
-      const f = fileOf(el); if (!f) return false;   /* the reason is already on the screen */
-      const no = was && was.no ? was.no : '';
-      const date = was && was.date ? was.date : '';
-      app.life.letters[k] = { kind: l.kind, no, date, at: was ? was.at : now(), by: who(), file: f, note: '' };
-      if (was) { hist(app, `${l.kind} issued by the Department, for and on behalf of the President of India`, no); return `${shortName(l.kind)} uploaded.`; }
+      const l = letters(app)[k], box = document.getElementById('r36sent' + k);
+      if (!box || !box.checked) { say(`Tick the box once the ${shortName(l.kind)} has been sent.`); if (box) box.focus(); return false; }
+      app.life.letters[k] = { kind: l.kind, at: now(), by: who(), note: '' };
       if (k === 0) app.life.started = now();
-      hist(app, `${l.kind} issued by the Department, for and on behalf of the President of India`, no);
+      hist(app, `${l.kind} issued by the Department, for and on behalf of the President of India`);
       /* 2.1: the application is the claim; the sanctioned reimbursement is released once, through PFMS */
       const c = claimsSpec(app);
       if (k === 0 && c && c.kind === 'reimbursement' && !app.life.claims.length && sanctioned(app) != null) app.life.claims.push({ id: 'CL-01', n: 0, label: 'Reimbursement', amount: sanctioned(app), approved: sanctioned(app), docs: [], on: now(), chain: verifiers(app), at: 0, status: 'approved', trail: [tr(`Sanctioned in the ${l.kind}`)] });
-      return `${shortName(l.kind)} uploaded.`;
+      return `Saved: ${shortName(l.kind)} sent.`;
     },
     accept(app) { if (!document.getElementById('r36acc').checked) { say('Tick the box to accept.'); return false; } app.life.accepted = { at: now(), by: who(), file: fileOf(document.getElementById('r36accf')) }; hist(app, `${letters(app)[0].kind} accepted by the applicant`); return 'Accepted.'; },
     lapse(app) { if (need('r36lapse', 'Add remarks.')) return false; app.life.lapsed = { at: now(), by: who(), remarks: val('r36lapse') }; hist(app, `${letters(app)[0].kind} lapsed: not accepted within the period`, val('r36lapse')); return 'Lapse recorded.'; },
@@ -4838,12 +4813,6 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     closure(app) { const inputs = $$('#appDetailAction [id^="r36cl"][type="file"]'); const docs = inputs.map(i => { const f = fileOf(i); return f ? Object.assign(f, { label: nameOf(i.closest('.field').querySelector('label').textContent) }) : null; }); if (docs.some((d, i) => !d && (app.code !== '1.2' || inputs[i].getAttribute('aria-required') === 'true'))) { say('Upload every completion document.'); return false; } app.life.closure = { docs: docs.filter(Boolean), at: now(), by: who() }; hist(app, 'Completion documents submitted'); return 'Submitted.'; },
     close(app) { if (need('r36clr', 'Add the verification remarks.')) return false; Object.assign(app.life.closure, { closedAt: now(), by: who(), remarks: val('r36clr') }); hist(app, 'Completion verified; project closed', val('r36clr')); return 'Project closed.'; }
   };
-  /* the signed letter: only a PDF stays in the box; anything else is not sent to the portal */
-  document.addEventListener('change', e => {
-    const el = e.target, f = /^r36lf\d+$/.test(el.id || '') && el.files && el.files[0]; if (!f) return;
-    const no = () => { if (!el.files || el.files[0] !== f) return; el.value = ''; say(`Choose the signed ${(el.closest('[data-w]') || { dataset: {} }).dataset.w || 'letter'} as a PDF file.`); el.focus(); };
-    if (!/\.pdf$/i.test(f.name)) no(); else f.slice(0, 5).text().then(t => { if (t !== '%PDF-') no(); }, () => {});
-  });
   /* a step the server did not take: the form stays as it is, with its figures and files, and the reason stands above the button */
   const notTaken = window.CIPS36.notTaken = b => {
     $$('#appDetailAction .r36-nottaken').forEach(x => x.remove());
@@ -4894,7 +4863,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
   if (window.stageBadgeHtml) {
     const _sb = window.stageBadgeHtml;
     window.stageBadgeHtml = function (app) {
-      if (app && app.stage === 'sanctioned' && app.life && !app.deficiency) { const ph = phase(app); const cls = ph.key === 'closed' ? 'sanctioned' : ph.key === 'lapsed' ? 'rejected' : 'sanctioned'; return `<span class="stage-badge stage-badge--${cls}">${esc(ph.key === 'impl' ? 'Sanctioned · ' + ph.label : ph.key === 'closed' ? 'Closed' : ph.key === 'lapsed' ? 'Lapsed' : 'Approved · ' + ({ issue: `${ph.letter ? shortName((letters(app)[ph.letter] || {}).kind) || 'letter' : 'letter'} to be uploaded`, accept: 'acceptance pending', cps: 'conditions precedent' }[ph.key] || ph.label))}</span>`; }
+      if (app && app.stage === 'sanctioned' && app.life && !app.deficiency) { const ph = phase(app); const cls = ph.key === 'closed' ? 'sanctioned' : ph.key === 'lapsed' ? 'rejected' : 'sanctioned'; return `<span class="stage-badge stage-badge--${cls}">${esc(ph.key === 'impl' ? 'Sanctioned · ' + ph.label : ph.key === 'closed' ? 'Closed' : ph.key === 'lapsed' ? 'Lapsed' : 'Approved · ' + ({ issue: `${ph.letter ? shortName((letters(app)[ph.letter] || {}).kind) || 'letter' : 'letter'} to be ${official() ? 'sent' : 'issued'}`, accept: 'acceptance pending', cps: 'conditions precedent' }[ph.key] || ph.label))}</span>`; }
       return _sb.apply(this, arguments);
     };
   }
@@ -4904,7 +4873,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     if (!official()) return;
     const rows = []; loadApps().forEach(a => { if (a.stage === 'sanctioned') { if (!a.life) ensure(a); (window.cipsTasks || tasks)(a).filter(t => t.role === session.role).forEach(t => rows.push([a, t])); } });
     const host = document.getElementById('dashQueueTable'); const card = host && host.closest('.dash__card'); if (!card) return;
-    card.insertAdjacentHTML('afterend', `<section class="dash__card" id="r36Tasks" aria-labelledby="r36TasksH"><h2 class="dash__queue-title" id="r36TasksH">After approval: tasks for you (${rows.length})</h2><p>Letters to upload, conditions, claims, releases, reports and requests waiting for the ${esc(RLS(session.role))}.</p>
+    card.insertAdjacentHTML('afterend', `<section class="dash__card" id="r36Tasks" aria-labelledby="r36TasksH"><h2 class="dash__queue-title" id="r36TasksH">After approval: tasks for you (${rows.length})</h2><p>Letters to send, conditions, claims, releases, reports and requests waiting for the ${esc(RLS(session.role))}.</p>
       ${rows.length ? `<div class="table-wrap"><table class="dash__table"><caption class="sr-only">Post-approval tasks</caption><thead><tr><th scope="col">ID</th><th scope="col">Sub-component</th><th scope="col">Entity</th><th scope="col">Task</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead><tbody>${rows.map(([a, t]) => `<tr><td>${esc(a.id)}</td><td>${esc(a.title)}</td><td>${esc(a.entityName)}</td><td>${esc(t.text)}</td><td><button class="btn btn--outline" onclick="openAppDetail('${esc(a.id)}')">Open</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="dash__empty">Nothing waiting for you after approval.</p>'}</section>`);
   };
   if (window.renderDashboard) { const _rd = window.renderDashboard; window.renderDashboard = function () { const r = _rd.apply(this, arguments); try { taskCard(); } catch (e) { console.error(e); } return r; }; }
@@ -5122,14 +5091,10 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     'Monitoring and inspections': 'निगरानी और निरीक्षण', 'Recovery and refund': 'वसूली और वापसी', 'Completion and closure': 'समापन और बंदी',
     'Letter issued': 'पत्र जारी', 'Accepted': 'स्वीकृत', 'Implementation': 'कार्यान्वयन', 'Closed': 'बंद', 'Designated': 'नामित', 'Lapsed': 'व्यपगत',
     'Closed.': 'बंद।', 'Designated.': 'नामित।', 'Lapsed.': 'व्यपगत।', 'Acceptance of the Approval Letter.': 'अनुमोदन पत्र की स्वीकृति।', 'Acceptance of the Sanction Order.': 'स्वीकृति आदेश की स्वीकृति।',
-    'For you:': 'आपके लिए:', 'Uploaded': 'अपलोड किया गया', 'Communication of Baseline': 'आधार रेखा की सूचना', '(opens in a new tab)': '(नए टैब में खुलता है)',
-    'Letter number': 'पत्र संख्या', 'Order number': 'आदेश संख्या', 'Date on the letter': 'पत्र पर लिखी तिथि', 'Date on the order': 'आदेश पर लिखी तिथि',
-    'Signed letter (PDF)': 'हस्ताक्षरित पत्र (पीडीएफ)', 'Signed order (PDF)': 'हस्ताक्षरित आदेश (पीडीएफ)',
-    'The signed letter has not been uploaded yet.': 'हस्ताक्षरित पत्र अभी अपलोड नहीं हुआ है।', 'The signed order has not been uploaded yet.': 'हस्ताक्षरित आदेश अभी अपलोड नहीं हुआ है।',
-    'Enter the letter number.': 'पत्र संख्या दर्ज करें।', 'Enter the order number.': 'आदेश संख्या दर्ज करें।',
-    'Enter the date on the letter. It cannot be in the future.': 'पत्र पर लिखी तिथि दर्ज करें। यह भविष्य की नहीं हो सकती।', 'Enter the date on the order. It cannot be in the future.': 'आदेश पर लिखी तिथि दर्ज करें। यह भविष्य की नहीं हो सकती।',
-    'The date on the letter is before the day the application was submitted. Check the year.': 'पत्र की तिथि आवेदन जमा होने के दिन से पहले की है। वर्ष जांचें।', 'The date on the order is before the day the application was submitted. Check the year.': 'आदेश की तिथि आवेदन जमा होने के दिन से पहले की है। वर्ष जांचें।',
-    'Choose the signed letter as a PDF file.': 'हस्ताक्षरित पत्र पीडीएफ फ़ाइल के रूप में चुनें।', 'Choose the signed order as a PDF file.': 'हस्ताक्षरित आदेश पीडीएफ फ़ाइल के रूप में चुनें।', 'Accept': 'स्वीकार करें', 'Verified': 'सत्यापित',
+    'For you:': 'आपके लिए:', 'Communication of Baseline': 'आधार रेखा की सूचना', '(opens in a new tab)': '(नए टैब में खुलता है)',
+    'To be sent': 'भेजा जाना है', 'Sent': 'भेजा गया', 'Issued': 'जारी', 'Not issued yet': 'अभी जारी नहीं हुआ', 'Save': 'सहेजें',
+    'The next steps open once this is saved. It cannot be undone.': 'इसे सहेजने पर अगले चरण खुल जाते हैं। इसे वापस नहीं लिया जा सकता।',
+    'Accept': 'स्वीकार करें', 'Verified': 'सत्यापित',
     'Return to the applicant': 'आवेदक को लौटाएं', 'Return to the claimant': 'दावेदार को लौटाएं', 'Reject': 'अस्वीकार करें', 'Approve': 'अनुमोदित करें',
     'Decline': 'अस्वीकार करें', 'Submit': 'जमा करें', 'Record': 'दर्ज करें', 'Record execution': 'निष्पादन दर्ज करें',
     'Upload signed agreement': 'हस्ताक्षरित समझौता अपलोड करें', 'Upload evidence': 'साक्ष्य अपलोड करें', 'Record the release': 'रिलीज दर्ज करें',
@@ -5191,16 +5156,19 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     [/^Evaluation matrix, para ([^ ]+) \((\d+) marks(?:; at least (\d+) to be recommended(?:, para ([^)]+))?)?\)$/, m => `मूल्यांकन मैट्रिक्स, अनुच्छेद ${m[1]} (${m[2]} अंक${m[3] ? `; सिफारिश के लिए कम से कम ${m[3]}${m[4] ? `, अनुच्छेद ${m[4]}` : ''}` : ''})`],
     [/^(Annual claims|Released in instalments|One reimbursement claim)( on .*|\. .*|)$/s, m => ({ 'Annual claims': 'वार्षिक दावे', 'Released in instalments': 'किस्तों में जारी', 'One reimbursement claim': 'एक प्रतिपूर्ति दावा' }[m[1]]) + m[2]],
     [/^After approval: (?!tasks for you)(.+)$/, m => 'अनुमोदन के बाद: ' + tr(m[1])],
-    [/^(\d+) of (\d+) uploaded$/, m => `${m[2]} में से ${m[1]} अपलोड`], [/^(\d+) of (\d+) executed$/, m => `${m[2]} में से ${m[1]} निष्पादित`],
-    [/^(\d+) of (\d+) verified$/, m => `${m[2]} में से ${m[1]} सत्यापित`], [/^To be uploaded$/, () => 'अपलोड होना है'],
+    [/^(\d+) of (\d+) executed$/, m => `${m[2]} में से ${m[1]} निष्पादित`],
+    [/^(\d+) of (\d+) verified$/, m => `${m[2]} में से ${m[1]} सत्यापित`],
     [/^(\d+) filed(, (.+) released)?$/, m => `${m[1]} दाखिल${m[2] ? ', ' + m[3] + ' जारी' : ''}`], [/^(\d+) submitted$/, m => `${m[1]} जमा`], [/^(\d+) due$/, m => `${m[1]} देय`],
     [/^(\d+) recorded$/, m => `${m[1]} दर्ज`], [/^(\d+) made$/, m => `${m[1]} किए गए`], [/^(\d+) raised$/, m => `${m[1]} शुरू`],
-    [/^Upload the signed (.+)\. The applicant can open it here as soon as it is uploaded\.$/, m => `हस्ताक्षरित ${tr(m[1])} अपलोड करें। अपलोड होते ही आवेदक इसे यहां खोल सकेगा।`],
-    [/^Approved(?: ·|;) letter to be uploaded$/, () => 'अनुमोदित; पत्र अपलोड होना है'], [/^Approved(?: ·|;) (.+) to be uploaded$/, m => { const n = tr(m[1]); return `अनुमोदित; ${n} अपलोड ${/सूचना$/.test(n) ? 'होनी' : 'होना'} है`; }],
-    [/^(.+) to be uploaded$/, m => `${tr(m[1])} अपलोड होना है`], [/^(.+) uploaded\.$/, m => `${tr(m[1])} अपलोड किया गया।`],
-    [/^Upload the (.*[^.])$/, m => `${tr(m[1])} अपलोड करें`], [/^(Upload|Open) (Approval Letter|Sanction Order|Communication of Baseline)$/, m => `${tr(m[2])} ${m[1] === 'Open' ? 'खोलें' : 'अपलोड करें'}`],
+    [/^Send the (.*[^.])$/, m => `${tr(m[1])} भेजें`],
+    [/^(.+) has been sent$/, m => { const n = tr(m[1]); return `${n} ${/सूचना$/.test(n) ? 'भेज दी गई है' : 'भेज दिया गया है'}`; }],
+    [/^Tick the box once the (.+) has been sent\.$/, m => { const n = tr(m[1]); return `${n} ${/सूचना$/.test(n) ? 'भेज दी जाने' : 'भेज दिए जाने'} पर बॉक्स पर निशान लगाएं।`; }],
+    [/^Saved: (.+) sent\.$/, m => { const n = tr(m[1]); return `सहेजा गया: ${n} ${/सूचना$/.test(n) ? 'भेजी गई' : 'भेजा गया'}।`; }],
+    [/^Approved(?: ·|;) (.+) to be (sent|issued)$/, m => `अनुमोदित; ${tr(`${m[1]} to be ${m[2]}`)}`], [/^letter to be (sent|issued)$/, m => `पत्र ${m[1] === 'sent' ? 'भेजा' : 'जारी किया'} जाना है`],
+    [/^(.+) to be (sent|issued)$/, m => { const n = tr(m[1]), f = /सूचना$/.test(n); return `${n} ${m[2] === 'sent' ? (f ? 'भेजी जानी' : 'भेजा जाना') : (f ? 'जारी की जानी' : 'जारी किया जाना')} है`; }],
+    [/^(Sent|Issued) on (\d.+)$/, m => `${on(m[2])} को ${m[1] === 'Sent' ? 'भेजा गया' : 'जारी'}`], [/^(\d+) of (\d+) (sent|issued)$/, m => `${m[2]} में से ${m[1]} ${m[3] === 'sent' ? 'भेजे गए' : 'जारी'}`],
     [/^Acceptance by the applicant: pending\.$/, () => 'आवेदक की स्वीकृति लंबित है।'], [/^Signed acceptance:$/, () => 'हस्ताक्षरित स्वीकृति पत्र:'], [/^Returned:$/, () => 'लौटाया गया:'], [/^Lapsed on (.+):$/, m => `${on(m[1])} को व्यपगत:`],
-    [/^dated (.+)$/, m => `दिनांक ${on(m[1])}`], [/^Issued on (\d.+)\.$/, m => `${on(m[1])} को जारी।`], [/^Accept the (.+?)( by .+)?$/, m => `${tr(m[1])} स्वीकार करें${m[2] ? ' (' + on(m[2].replace(/^ by /, '')) + ' तक)' : ''}`],
+    [/^Accept the (.+?)( by .+)?$/, m => `${tr(m[1])} स्वीकार करें${m[2] ? ' (' + on(m[2].replace(/^ by /, '')) + ' तक)' : ''}`],
     [/^Released (₹.+) on (.+)$/, m => `${m[1]} ${on(m[2])} को जारी`], [/^Approved for (₹.+), release pending$/, m => `${m[1]} के लिए अनुमोदित, रिलीज लंबित`],
     [/^Verify evidence: (.+)$/, m => `साक्ष्य सत्यापित करें: ${tr(on(m[1]))}`], [/^Verify (.+)$/, m => `सत्यापित करें: ${tr(m[1])}`], [/^Record PFMS release: (.+)$/, m => `PFMS रिलीज दर्ज करें: ${tr(m[1])}`],
     [/^Request the (.+)$/, m => `${tr(m[1])} का अनुरोध करें`], [/^Sanctioned(?: ·|;) (.+)$/, m => `स्वीकृत; ${tr(m[1])}`],
@@ -5219,7 +5187,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     [/^Add at least (\d+) rows?\.$/, m => `कम से कम ${m[1]} पंक्ति जोड़ें।`], [/^Enter (\d+) or more\.$/, m => `${m[1]} या अधिक दर्ज करें।`], [/^Enter (\d+) or less\.$/, m => `${m[1]} या कम दर्ज करें।`],
     [/^(.+): (This is required|Choose an option|Choose Yes or No|Enter a number)\.$/, m => `${m[1]}: ${tr(m[2] + '.')}`],
     [/^Fill in the Application Form as prescribed in the Operational Guidelines/, () => 'परिचालन दिशानिर्देशों में निर्धारित आवेदन प्रपत्र भरें। आवश्यक चिह्नित फ़ील्ड आगे बढ़ने से पहले भरें। विस्तृत भाग (DPR आदि) अगले चरण में अपलोड किए जाते हैं।'],
-    [/^Letters to upload, conditions, claims, releases, reports and requests waiting for the (.+)\.$/, () => 'अपलोड करने योग्य पत्र, शर्तें, दावे, रिलीज, रिपोर्ट और अनुरोध जो आपकी प्रतीक्षा में हैं।'],
+    [/^Letters to send, conditions, claims, releases, reports and requests waiting for the (.+)\.$/, () => 'भेजे जाने वाले पत्र, शर्तें, दावे, रिलीज, रिपोर्ट और अनुरोध जो आपकी प्रतीक्षा में हैं।'],
     [/^Proposals scored by the Sub-Evaluation Committee/, () => 'उप-मूल्यांकन समिति द्वारा अपने अध्याय के मूल्यांकन मैट्रिक्स के अनुसार अंकित प्रस्ताव, उच्चतम पहले, उप-घटक के अनुसार।'],
     [/^I declare that I have no direct or indirect interest in this applicant or proposal/, () => 'मैं घोषणा करता/करती हूं कि इस आवेदक या प्रस्ताव में मेरा कोई प्रत्यक्ष या अप्रत्यक्ष हित नहीं है, मैं इसकी सामग्री गोपनीय रखूंगा/रखूंगी, और ऐसा हित उत्पन्न होने पर स्वयं को अलग कर लूंगा/लूंगी (अनुच्छेद 9.1.9)'],
     [/^We certify that the claim and the documents are true and complete/, () => 'हम प्रमाणित करते हैं कि दावा और दस्तावेज़ सत्य और पूर्ण हैं, और अस्वीकार्य पाई गई कोई भी राशि ब्याज सहित लौटाने का वचन देते हैं।'],
@@ -5927,7 +5895,7 @@ window.CIPS_REV = {"1.2":{"who":["Companies incorporated under the Companies Act
 
   /* ---------- post-approval tasks, by kind ---------- */
   const KINDS = [
-    { k: 'issue', en: 'Letters to upload', hi: 'अपलोड करने योग्य पत्र', re: /^Upload the|Acceptance period over/ },
+    { k: 'issue', en: 'Letters to send', hi: 'भेजे जाने वाले पत्र', re: /^Send the|Acceptance period over/ },
     { k: 'cond', en: 'Agreements and conditions', hi: 'समझौते और शर्तें', re: /^Record execution|^Record the copy|^Verify evidence|^Sign and upload|^Evidence for/ },
     { k: 'close', en: 'Completion to verify', hi: 'समापन सत्यापन', re: /completion|close/i },
     { k: 'money', en: 'Refunds and recovery', hi: 'वापसी और वसूली', re: /refund/i },

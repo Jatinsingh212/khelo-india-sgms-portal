@@ -186,9 +186,10 @@ and Hindi; where a box is left empty, the step's own words ("Add the reasons.", 
 The steps below are those of 1.1; the other Sub-components follow the same pattern with their own letters,
 agreements, conditions, claim documents, chains and limits.
 
-- Letters: the portal writes none. The Letters desk (Department of Sports) or the Decision desk (AMC) enters the number and
-  the date and uploads the signed PDF, in order, each only when due; the applicant opens that same file. A letter without
-  a file or with a date in the future is refused, and a saved letter is not replaced. The Approval Letter may name the
+- Letters: the portal keeps none. The Department sends the Approval Letter or the Sanction Order itself. The Letters desk or
+  the Decision desk ticks that it has been sent, in order, each only when due; the day of the tick is its day, the next steps
+  open, and the tick is not taken back. The applicant sees the approval from the day of the decision, and that the letter is
+  issued. A file with a letter is refused, and one uploaded before 30 December 2026 is not given to the applicant. The Approval Letter may name the
   zone; no other zone on the register may have that name. The Sanction Order only after Clause 25 assistance is
   sanctioned, and, where the decision altered the scope or cost, only after the revised statements (14.1).
 - Clause 25 assistance (a request): not for an additional zone (12.3); one at a time and once only; the Detailed

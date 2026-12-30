@@ -608,7 +608,7 @@
         : `<div class="banner banner--action"><strong>Waiting on the applicant.</strong> The reviewing authority has asked for changes. The applicant can respond after logging in.</div>`;
     } else if (app.stage === 'sanctioned') {
       cls = 'is-ok';
-      banner = `<div class="banner banner--ok" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><strong>Approved.</strong> Assistance sanctioned: <strong>${app.assist != null ? window.cipsFmtAmt(app.assist, app.assistUnit || 'Cr') : 'As per Guidelines'}</strong>.</div>${full && window.cipsLetterLink ? window.cipsLetterLink(app) : ''}</div>`;
+      banner = `<div class="banner banner--ok" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><strong>Approved.</strong> Assistance sanctioned: <strong>${app.assist != null ? window.cipsFmtAmt(app.assist, app.assistUnit || 'Cr') : 'As per Guidelines'}</strong>.</div></div>`;
     } else if (app.stage === 'rejected') {
       cls = 'is-action';
       banner = `<div class="banner banner--action"><strong>Not approved.</strong> This application was not approved.</div>`;

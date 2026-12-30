@@ -73,9 +73,7 @@ export const M = {
   details: ['Add the details.', 'विवरण जोड़ें।'],
   closeRemarks: ['Add the verification remarks.', 'सत्यापन टिप्पणी जोड़ें।'],
   fileMissing: ['A file has not reached the portal. Choose it again and repeat the step.', 'कोई फ़ाइल पोर्टल तक नहीं पहुंची। उसे फिर से चुनें और चरण दोहराएं।'],
-  letterFile: ['Upload the signed letter.', 'हस्ताक्षरित पत्र अपलोड करें।'],
-  letterNo: ['Enter the number of the letter.', 'पत्र की संख्या दर्ज करें।'],
-  letterDesk: ["Only the Department's Decision desk or Letters and releases desk can upload a letter.", 'पत्र केवल विभाग का निर्णय डेस्क या पत्र और राशि जारी करने वाला डेस्क अपलोड कर सकता है।'],
+  letterDesk: ["Only the Department's Decision desk or Letters and releases desk can record that a letter has been sent.", 'पत्र भेजे जाने की जानकारी केवल विभाग का निर्णय डेस्क या पत्र और राशि जारी करने वाला डेस्क दर्ज कर सकता है।'],
   clock: ['The time of this step is not right. Reload the page and try again.', 'इस चरण का समय सही नहीं है। पृष्ठ फिर से लोड करें और फिर से प्रयास करें।']
 } as const;
 export const DESK_NAME: Record<string, Pair> = {
@@ -397,7 +395,6 @@ export function checkLife(who: Who, desk: string | null, old: any, rec: any, lin
   return r;
 }
 export function pickStep(c: Ctx, changed: string[]): Result {
-  if (changed.length === 1 && changed[0] === 'letters' && Array.isArray(c.L0.letters) && Array.isArray(c.L1.letters) && c.L0.letters.length === c.L1.letters.length) return letterFile(c);
   const own = R(c.old).route;
   if (own) { const r = own(c, changed); if (r) return r; }
   const has = (k: string) => changed.includes(k);
@@ -499,7 +496,7 @@ export const firstFile = (f: any) => { if (!f || typeof f !== 'object' || Array.
 export const isApplicant = (c: Ctx) => c.who.kind === 'applicant' || no(M.applicant);
 export const atDesk = (c: Ctx, d: string) => (c.who.kind === 'official' && c.desk === d);
 export const lettersDesk = (c: Ctx) => atDesk(c, 'letters') || only('letters');
-/* a letter is uploaded by the AMC (the Decision desk) or by the Department's Letters and releases desk (the owner, 23 December 2026) */
+/* that a letter has been sent is ticked at the Decision desk or at the Department's Letters and releases desk */
 export const letterDesk = (c: Ctx) => atDesk(c, 'letters') || atDesk(c, 'decision') || no(M.letterDesk);
 export const SERVER_DESK: Record<string, string> = { letters: 'letters', verify: 'verify', committee: 'appraisal', amc: 'decision' };
 export const deskOf = (role: string) => (role === 'department' ? 'letters' : role === 'pma' ? 'verify' : /^sec_/.test(role || '') ? 'committee' : role === 'amc' ? 'amc' : null);
@@ -516,33 +513,10 @@ export const changedIndex = (a: any[], b: any[]) => {
 export const changedKey = (a: any, b: any) => { const ks = [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].filter(k => canon((a || {})[k]) !== canon((b || {})[k])); if (ks.length !== 1) no(M.notStep); return ks[0]; };
 
 /* ---------------- letters ----------------
-   The portal writes no letters. The signed letter is uploaded as a file, with its number and its date as they stand on it. */
+   The portal keeps no letter. The Department sends the Approval Letter or the Sanction Order itself and ticks here that it has
+   been sent: the day of the tick is its day on the portal, and the steps after it open (the owner, 30 December 2026). A letter
+   uploaded before that day counts as sent. */
 const ISSUED = (kind: string) => `${kind} issued by the Department, for and on behalf of the President of India`;
-function signed(c: Ctx, x: any, kind: string) {
-  if (!x || typeof x !== 'object' || !x.file) no(M.letterFile);
-  if (!keysAre(x, ['kind', 'no', 'date', 'at', 'by', 'file', 'note']) || !sameText(c.old, x.kind, kind) || x.note !== '' || x.by !== myName(c)) no(M.notStep);
-  /* Option A: the signed government PDF alone is uploaded; number and date are optional (kept for older records) */
-  if (typeof x.no !== 'string') no(M.notStep);
-  if (x.no) boxed(x.no, BOX.ref);
-  if (typeof x.date !== 'string') no(M.notStep);
-  if (x.date && (!isDay(x.date) || x.date > latestToday())) no(M.date);
-  if (!keysAre(x.file, ['name', 'size', 'at', 'k']) || typeof x.file.name !== 'string' || typeof x.file.size !== 'number') no(M.fileMissing);
-  fresh(x.file.at); file(c, x.file);
-  (c.need.pdf = c.need.pdf || []).push(x.file.k);                /* its content is a PDF, whatever its name says (sync.ts) */
-}
-/* an entry of before 23 December 2026 has no file: the signed letter is added to it once, and its time of issue stays */
-function letterFile(c: Ctx): Result {
-  const { old, L0, L1 } = c;
-  letterDesk(c);
-  const k = changedIndex(L0.letters, L1.letters), was = L0.letters[k], x = L1.letters[k], l = h(old).letters(old)[k];
-  if (!l || !was || was.file) no(M.state);
-  signed(c, x, l.kind);
-  if (x.at !== was.at) no(M.notStep);
-  const E = clone(L0); E.letters[k] = x;
-  expect(c, E);
-  lineIs(c, [ISSUED(l.kind)], x.no);
-  return { name: 'letter file', top: [] };
-}
 function issue(c: Ctx): Result {
   const { old, L0, L1 } = c, H = h(old);
   letterDesk(c);
@@ -551,12 +525,12 @@ function issue(c: Ctx): Result {
   if ((/Sanction/i.test(l.kind) || (old.code === '1.2' && /Approval Letter/i.test(l.kind)))) sumPositive(c);
   if (old.code === '1.1' && needAlter(old) && /Sanction Order/i.test(l.kind)) no(M.alterFirst);
   const x = L1.letters[k];
-  signed(c, x, l.kind);
+  if (!keysAre(x, ['kind', 'at', 'by', 'note']) || !sameText(old, x.kind, l.kind) || x.note !== '' || x.by !== myName(c)) no(M.notStep);
   fresh(x.at);
   const E = clone(L0); E.letters[k] = x;
   if (k === 0) { fresh(L1.started); E.started = L1.started; }
   expect(c, E);
-  lineIs(c, [ISSUED(l.kind)], x.no);
+  lineIs(c, [ISSUED(l.kind)], '');
   /* 1.1: the name of the designated zone, optional, and unique on the register (13.1) */
   const top: string[] = [];
   if (old.code === '1.1' && k === 0 && canon(old.zoneName) !== canon(c.rec.zoneName)) {

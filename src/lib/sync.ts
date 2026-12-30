@@ -19,14 +19,14 @@ import { audit } from './audit';
 import { checkNewRecord, checkStep, callOpen, callSet, kindProblem, centresToCount, centreCounts, S as STEP_MSG, type LastStep } from './steps';
 import { cleanText } from './clean';
 import { designatedZones } from './zones';
-import { applicantCopy, letterAwaited, withOffices } from './applicant-view';
+import { withOffices } from './applicant-view';
 import { normalRecord, type LifeNeed } from './life-all';
 
 /* what an after-approval step needs from the rest of the database (life.ts says which): its files were sent to the
    server by the person taking the step, and the PFMS and refund references and the zone's name are not used elsewhere */
 const LIFE_MSG = {
   file: ['A file has not reached the portal. Choose it again and repeat the step.', 'कोई फ़ाइल पोर्टल तक नहीं पहुंची। उसे फिर से चुनें और चरण दोहराएं।'],
-  pdf: ['Choose the signed letter as a PDF file.', 'हस्ताक्षरित पत्र पीडीएफ फ़ाइल के रूप में चुनें।'],
+  pdf: ['Choose a PDF file.', 'पीडीएफ फ़ाइल चुनें।'],
   pfms: ['This PFMS reference is already recorded against another release.', 'यह पीएफएमएस संदर्भ पहले से किसी अन्य भुगतान पर दर्ज है।'],
   utr: ['This transaction reference is already recorded against another refund.', 'यह लेनदेन संदर्भ पहले से किसी अन्य वापसी पर दर्ज है।'],
   zone: ['Another zone on the register already has this name.', 'रजिस्टर के एक अन्य क्षेत्र का यही नाम है।']
@@ -193,8 +193,6 @@ export async function saveApplications(who: Who, body: { upserts?: Up[]; deletes
         /* an applicant's page holds the application without the offices' own part: it is taken from the kept record */
         if (who.kind === 'applicant') {
           if (row.applicantAccount !== acct.id) no(M.notAllowed);
-          /* approved, its letter not uploaded yet: under process for the applicant, who has nothing to change on it */
-          if (letterAwaited(old)) { if (canon(normalRecord(rec)) !== canon(applicantCopy(old))) no(M.notAllowed); versions[id] = row.version; continue; }
           rec = withOffices(old, rec);
         }
         if (rec.code !== old.code || !sameEmail(rec.applicantEmail, old.applicantEmail) || (rec.regId || null) !== (old.regId || null) || String(rec.submittedAt || '') !== String(old.submittedAt || '')) no(M.notAllowed);

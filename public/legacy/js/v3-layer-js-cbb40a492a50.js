@@ -1166,7 +1166,7 @@ try {
      has accepted them. The box also carries the key and size of its file, for screens that record only the name (a
      replaced document). */
   document.addEventListener('change', e => {
-    const t = e.target; if (!(t && t.type === 'file' && t.files && t.files.length) || /^(r36lf\d+|ksNFile)$/.test(t.id) || t.closest('#v3ApBody')) return;   /* a signed letter is sent when its button is pressed */
+    const t = e.target; if (!(t && t.type === 'file' && t.files && t.files.length) || t.id === 'ksNFile' || t.closest('#v3ApBody')) return;   /* the file of a notice is sent when its button is pressed */
     const f = t.files[0]; t.dataset.v3size = f.size; delete t.dataset.v3key;
     send(t.files).then(keys => { if (t.files && t.files[0] === f) t.dataset.v3key = keys[0] || ''; });
   }, true);
@@ -1306,7 +1306,7 @@ try {
   const held = new WeakMap(), boxes = new WeakMap(), faults = new WeakMap(), at = new WeakMap();
   const value = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
   const kb = n => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
-  const single = i => /^(r36lf\d+|ksNFile)$/.test(i.id);
+  const single = i => i.id === 'ksNFile';
   const own = i => !!i.closest('#v3ApBody');                       /* the Apply screens check their files themselves */
   const maxMb = i => +i.dataset.mb || 10;
   const same = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
@@ -3518,7 +3518,7 @@ try {
     const relCr = sanc.reduce((sum, a) => sum + ((a.life && a.life.claims) || []).filter(c => c.status === 'released').reduce((s, c) => s + relAmt(c), 0), 0);
     const fmtRel = relCr ? `₹${relCr.toLocaleString('en-IN', { maximumFractionDigits: 2 })} ${T('crore', 'करोड़')}` : '₹0';
     return `<div class="v3-vkpis v3-lkpis" id="v3LettersKpis" role="region" aria-label="${T('Letters and releases summary', 'पत्र और राशि वितरण सारांश')}">
-      <div class="v3-vkpi"><b>${nLet}</b><span>${T('Letters to upload', 'अपलोड करने हेतु पत्र')}</span></div>
+      <div class="v3-vkpi"><b>${nLet}</b><span>${T('Letters to send', 'भेजे जाने वाले पत्र')}</span></div>
       <div class="v3-vkpi is-amber"><b>${nCp}</b><span>${T('Conditions pending', 'लंबित शर्तें')}</span></div>
       <div class="v3-vkpi is-amber"><b>${nCl}</b><span>${T('Claims to verify', 'सत्यापन हेतु दावे')}</span></div>
       <div class="v3-vkpi is-slate"><b>${nPfms}</b><span>${T('PFMS releases pending', 'लंबित PFMS जारी')}</span></div>
@@ -4762,16 +4762,15 @@ try {
     const owes = () => refuse('An amount released too much is still to be recovered by the Department. The project can be closed after that.', 'अधिक जारी हुई राशि की वसूली विभाग द्वारा अभी बाकी है। परियोजना उसके बाद बंद की जा सकती है।');
     switch (name) {
       case 'issue': {
-        /* the signed letter is uploaded by the AMC (the Decision desk) or by the Letters and releases desk (the owner, 23 December 2026) */
-        if (!dept && !IS.amc(a)) return refuse("Only the Department's Decision desk or Letters and releases desk can upload a letter.", 'पत्र केवल विभाग का निर्णय डेस्क या पत्र और राशि जारी करने वाला डेस्क अपलोड कर सकता है।');
+        /* that a letter has been sent is ticked at the Decision desk or at the Letters and releases desk (the owner, 30 December 2026) */
+        if (!dept && !IS.amc(a)) return refuse("Only the Department's Decision desk or Letters and releases desk can record that a letter has been sent.", 'पत्र भेजे जाने की जानकारी केवल विभाग का निर्णय डेस्क या पत्र और राशि जारी करने वाला डेस्क दर्ज कर सकता है।');
         const ph = H.phase(app), l = H.letters(app)[k];
-        if (l && L.letters[k]) return !(L.letters[k].file && L.letters[k].file.k) || no('state');   /* an entry of before that day: its file, once */
         if (!l || !ph || ph.key !== 'issue' || ph.letter !== k || L.letters[k]) return no('state');
         if ((/Sanction/i.test(l.kind) || (app.code === '1.2' && /Approval Letter/i.test(l.kind))) && !sanctioned()) return false;
         return true;
       }
       case 'base': {
-        /* the net sales of the Base Year (1.2, an Expansion Project), by the desks that upload the letter which communicates them */
+        /* the net sales of the Base Year (1.2, an Expansion Project), by the desks that record the letter which communicates them */
         if (!dept && !IS.amc(a)) return refuse("Only the Department's Decision desk or Letters and releases desk can record this figure.", 'यह आंकड़ा केवल विभाग का निर्णय डेस्क या पत्र और राशि जारी करने वाला डेस्क दर्ज कर सकता है।');
         const i = app.code === '1.2' ? H.letters(app).findIndex(l => /Baseline/i.test(l.kind)) : -1;
         return (i >= 0 && !!L.letters[i]) || no('state');
@@ -5274,8 +5273,8 @@ try {
     /* the applicant, once the zone is approved */
     if (!s.role && a.stage === 'sanctioned' && !moneyAsked(a) && a.assist == null) {
       const h = $$('.brief h4', m).find(x => /^(Sanctioned assistance|Approved assistance)$|स्वीकृत सहायता|अनुमोदित सहायता/i.test(x.textContent.trim()));
-      const up = window.cipsLetterLink ? window.cipsLetterLink(a) : '';
-      if (h) h.closest('.brief').innerHTML = `<h4>${T('Zone approved', 'क्षेत्र अनुमोदित')}</h4><p>${up ? T('The designation of the zone is approved.', 'क्षेत्र की अधिसूचना अनुमोदित हो गई है।') : T('The designation of the zone is approved. The Department issues the Approval Letter (13.1).', 'क्षेत्र की अधिसूचना अनुमोदित हो गई है। विभाग अनुमोदन पत्र जारी करता है (13.1)।')}</p>${up}${add ? '' : `<p>${T('Financial assistance for common facilities is asked for separately, from this application, once the Approval Letter is issued (13.3).', 'सामान्य सुविधाओं के लिए वित्तीय सहायता अनुमोदन पत्र जारी होने के बाद इसी आवेदन से अलग से मांगी जाती है (13.3)।')}</p>`}`;
+      const up = !!((a.life || {}).letters || [])[0];
+      if (h) h.closest('.brief').innerHTML = `<h4>${T('Zone approved', 'क्षेत्र अनुमोदित')}</h4><p>${up ? T('The designation of the zone is approved. The Approval Letter is issued.', 'क्षेत्र की अधिसूचना अनुमोदित हो गई है। अनुमोदन पत्र जारी हो गया है।') : T('The designation of the zone is approved. The Department issues the Approval Letter (13.1).', 'क्षेत्र की अधिसूचना अनुमोदित हो गई है। विभाग अनुमोदन पत्र जारी करता है (13.1)।')}</p>${add ? '' : `<p>${T('Financial assistance for common facilities is asked for separately, from this application, once the Approval Letter is issued (13.3).', 'सामान्य सुविधाओं के लिए वित्तीय सहायता अनुमोदन पत्र जारी होने के बाद इसी आवेदन से अलग से मांगी जाती है (13.3)।')}</p>`}`;
     }
 
     /* the steps at the top */
@@ -6269,7 +6268,7 @@ try {
       }
     }
 
-    /* On-portal Approval Letter recommendation form (24.2) removed: Approval Letter is uploaded as a signed government PDF. */
+    /* On-portal Approval Letter recommendation form (24.2) removed: the Department sends the Approval Letter itself. */
 
     /* paid with a Base Year figure that was too low: the Department reads how much is to be recovered, beside the figure and in the form for it */
     const much = a.life && /^(department|amc)$/.test(s.role || '') && expands(a) ? tooMuch(a) : 0;
@@ -6689,7 +6688,7 @@ try {
       }
     }
 
-    /* On-portal Sanction Order form (23.2) removed: Sanction Order is uploaded as a signed government PDF. */
+    /* On-portal Sanction Order form (23.2) removed: the Department sends the Sanction Order itself. */
 
     /* the claim: the amount is filled in and the two shares shown; the rest is in the uploaded documents */
     const claim = $('.r36-claimform', act);
@@ -7445,7 +7444,7 @@ try {
     /* skill: once the heads are recorded, the figure is the most allowed on the recorded cost, not on the cost entered */
     if (k === 'skill' && a.v3Rsd) $$('.brief__fig span', m).filter(x => /^(Indicative support|सांकेतिक सहायता)$/.test(x.textContent.trim())).forEach(x => { x.textContent = T('The most allowed on the recorded Eligible Project Cost (41.3)', 'दर्ज पात्र परियोजना लागत पर अधिकतम अनुमत (41.3)'); });
 
-    /* On-portal Sanction Order recommendation record (50.1, 51.2) removed: Sanction Order is uploaded as a signed government PDF. */
+    /* On-portal Sanction Order recommendation record (50.1, 51.2) removed: the Department sends the Sanction Order itself. */
     /* an older score on file has no row of its own: show its total there */
     if (a.score) $$('.r36-score table.r36-matrix tbody tr', m).forEach((tr, i, all) => { const c = tr.lastElementChild; if (all.length === 1 && c && !c.textContent.trim()) c.textContent = a.score.total; });
 
@@ -8244,11 +8243,11 @@ try {
         `It comes back to you with a note on what to correct. Choose <strong>Respond</strong> in ${e('mine')}, replace only what was asked for and submit it again. You can do this up to two times.`,
         `वह इस टिप्पणी के साथ आपके पास लौट आता है कि क्या सुधारना है। ${h('mine')} में <strong>उत्तर दें</strong> चुनें, केवल वही बदलें जो मांगा गया हो, और दोबारा जमा करें। ऐसा अधिकतम दो बार किया जा सकता है।`],
       ['How will I know the decision?', 'मुझे निर्णय कैसे पता चलेगा?',
-        `It is shown in My Applications. An application is shown as approved once its Approval Letter or Sanction Order has been uploaded; open it in My Applications to read the letter as a PDF. If it is not approved, the reason is shown there.`,
-        `निर्णय मेरे आवेदन में दिखता है। अनुमोदन पत्र या स्वीकृति आदेश अपलोड होने पर ही आवेदन अनुमोदित दिखता है; मेरे आवेदन में उसे खोलकर पत्र पीडीएफ में पढ़ें। अनुमोदित न होने पर उसका कारण वहां दिखता है।`],
+        `It is shown in My Applications as soon as the decision is made. If your application is approved, My Applications also shows whether the Approval Letter or the Sanction Order has been issued. If it is not approved, the reason is shown there.`,
+        `निर्णय होते ही वह मेरे आवेदन में दिखता है। आवेदन अनुमोदित होने पर वहां यह भी दिखता है कि अनुमोदन पत्र या स्वीकृति आदेश जारी हुआ है या नहीं। अनुमोदित न होने पर उसका कारण वहां दिखता है।`],
       ['What are the Approval Letter and the Sanction Order?', 'अनुमोदन पत्र और स्वीकृति आदेश क्या हैं?',
-        `The Approval Letter tells you that your proposal has been approved, and on what conditions. The Sanction Order sanctions the financial assistance and sets its conditions. Which of them you receive depends on the Sub-component.`,
-        `अनुमोदन पत्र बताता है कि आपका प्रस्ताव अनुमोदित हो गया है और किन शर्तों पर। स्वीकृति आदेश वित्तीय सहायता स्वीकृत करता है और उसकी शर्तें तय करता है। इनमें से कौन-सा मिलेगा, यह उप-घटक पर निर्भर करता है।`]
+        `The Approval Letter tells you that your proposal has been approved, and on what conditions. The Sanction Order sanctions the financial assistance and sets its conditions. Which of them you receive depends on the Sub-component. The Department sends it to you; it is not kept on this portal. The next steps open on the portal once it has been sent.`,
+        `अनुमोदन पत्र बताता है कि आपका प्रस्ताव अनुमोदित हो गया है और किन शर्तों पर। स्वीकृति आदेश वित्तीय सहायता स्वीकृत करता है और उसकी शर्तें तय करता है। इनमें से कौन-सा मिलेगा, यह उप-घटक पर निर्भर करता है। विभाग इसे आपको भेजता है; यह इस पोर्टल पर नहीं रखा जाता। इसके भेजे जाने के बाद पोर्टल पर अगले चरण खुलते हैं।`]
     ] },
     { h: ['Support and claims', 'सहायता और दावे'], q: [
       ['How is the support paid?', 'सहायता कैसे दी जाती है?',
@@ -8651,7 +8650,7 @@ try {
   const inRs = s => s.replace(/\bcrore\b/g, 'करोड़').replace(/\blakh\b/g, 'लाख');
   const STEP = [
     [/^respond to the deficiency$/, () => 'कमी का उत्तर दें'], [/^Registration to verify$/, () => 'सत्यापन हेतु पंजीकरण'],
-    [/^Upload the (.+)$/, m => `${inHi(m[1])} अपलोड करें`], [/^Accept the (.+?)(?: by (\d+ \w+ \d+))?$/, m => (m[2] ? `${K.fmtDay(new Date(m[2] + ' 12:00'))} तक ` : '') + `${inHi(m[1])} स्वीकार करें`],
+    [/^Send the (.+)$/, m => `${inHi(m[1])} भेजें`], [/^Accept the (.+?)(?: by (\d+ \w+ \d+))?$/, m => (m[2] ? `${K.fmtDay(new Date(m[2] + ' 12:00'))} तक ` : '') + `${inHi(m[1])} स्वीकार करें`],
     [/^Acceptance period over/, () => 'स्वीकृति की अवधि समाप्त: व्यपगमन दर्ज करें'], [/^Sign and upload: (.+)$/, m => `हस्ताक्षर करके अपलोड करें: ${inHi(m[1])}`],
     [/^Record execution: (.+)$/, m => `निष्पादन दर्ज करें: ${inHi(m[1])}`], [/^Evidence for: (.+)$/, m => `साक्ष्य दें: ${inHi(m[1])}`], [/^Verify evidence: (.+)$/, m => `साक्ष्य सत्यापित करें: ${inHi(m[1])}`],
     [/^Respond on (.+)$/, m => `उत्तर दें: ${inHi(m[1])}`], [/^Verify completion and close/, () => 'समापन सत्यापित करें और परियोजना बंद करें'], [/^Verify (.+)$/, m => `सत्यापित करें: ${inHi(m[1])}`],
@@ -8939,7 +8938,6 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     ['Enter the date on the order. It cannot be in the future.', 'आदेश की तिथि दर्ज करें। यह आज के बाद की नहीं हो सकती।'],
     ['The date on the letter is before the day the application was submitted. Check the year.', 'पत्र की तिथि आवेदन जमा होने के दिन से पहले की है। वर्ष जांचें।'],
     ['The date on the order is before the day the application was submitted. Check the year.', 'आदेश की तिथि आवेदन जमा होने के दिन से पहले की है। वर्ष जांचें।'],
-    ['Choose the signed letter as a PDF file.', 'हस्ताक्षरित पत्र की PDF फ़ाइल चुनें।'],
     ['Choose the signed order as a PDF file.', 'हस्ताक्षरित आदेश की PDF फ़ाइल चुनें।'],
     ['Choose the signed agreement.', 'हस्ताक्षरित समझौता चुनें।'], ['Add remarks saying what is wrong with the agreement.', 'टिप्पणी में बताएं कि समझौते में क्या ठीक नहीं है।'],
     ['Remarks are sent only with a return. Clear them, or return the agreement to the applicant.', 'टिप्पणी केवल लौटाने के साथ भेजी जाती है। इसे हटाएं, या समझौता आवेदक को लौटाएं।'],
@@ -9196,8 +9194,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     if (b.stage !== 'sanctioned') return;
     const [en, h] = action === 'approve_cond' ? ['Approved with conditions.', 'शर्तों के साथ अनुमोदित।'] : ['Approved.', 'अनुमोदित।'];
     let steps = []; try { steps = (window.cipsTasks && window.cipsTasks(b)) || []; } catch (e) { console.error('v3 decided', e); }
-    const up = steps.map(t => (t.role === 'department' ? /^Upload the (.+?)(?: \(.*\))?$/.exec(t.text || '') : null)).find(Boolean);
-    say(up ? T(`${en} Now upload the signed ${up[1]}: the applicant sees the approval only after that. The application is under “Pending with this office”.`, `${h} अब हस्ताक्षरित ${window.cipsHiTr ? window.cipsHiTr(up[1]) : up[1]} अपलोड करें: आवेदक को अनुमोदन उसके बाद ही दिखेगा। आवेदन “इस कार्यालय में लंबित” सूची में है।`)
+    const next = steps.map(t => (t.role === 'department' ? /^Send the (.+?)(?: \(.*\))?$/.exec(t.text || '') : null)).find(Boolean);
+    say(next ? T(`${en} The applicant can now see the approval. Send the ${next[1]}, then tick it as sent under “Letters to be Sent”.`, `${h} आवेदक को अब अनुमोदन दिखता है। ${window.cipsHiTr ? window.cipsHiTr(next[1]) : next[1]} भेजें, फिर “भेजे जाने वाले पत्र” में उसे भेजा गया दर्ज करें।`)
       : steps.length && steps[0].role === 'applicant' ? T(`${en} The next step is with the applicant.`, `${h} अगला चरण आवेदक के पास है।`) : T(en, h));
     /* the steps after the approval are opened when the list has been drawn already: it is drawn again, so that the message and the list agree */
     setTimeout(() => { if ($('#view-dashboard.active') && typeof renderDashboard === 'function') renderDashboard(); }, 0);
@@ -10441,7 +10439,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     [/Recommended assistance:/, 'अनुशंसित सहायता:'], [/Sanctioned assistance:/, 'स्वीकृत सहायता:'],
     [/Sign and upload: Tripartite Agreement/g, 'हस्ताक्षर कर अपलोड करें: त्रिपक्षीय समझौता'],
     [/Evidence for: Land and building[^;]*/g, 'साक्ष्य दें: भूमि और भवन की शर्त'], [/Evidence for: Full-time head[^;]*/g, 'साक्ष्य दें: पूर्णकालिक संचालन प्रमुख की शर्त'],
-    [/^Sanction Order to be uploaded[.।]?$/, 'स्वीकृति आदेश अपलोड होना है।'],
+    [/^Sanction Order to be sent[.।]?$/, 'स्वीकृति आदेश भेजा जाना है।'],
     [/(?:Full-time head of operations appointed by the Operating Entity|Land and building for the approved facilities available or substantially completed, meeting 8\.3)$/, x => tr(x)],
     [/^Marks for (.+), out of (\d+)$/, (x, n, m) => `${tr(n)} के अंक, ${m} में से`],
     [/, and on the approval of the Approval and Monitoring Committee,\s*the Department of Sports conveys the following to/, ', तथा अनुमोदन और निगरानी समिति के अनुमोदन पर, खेल विभाग निम्नलिखित सूचना देता है। प्राप्तकर्ता:'],
@@ -10658,7 +10656,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       last.classList.remove('done'); last.classList.add('current');
       const dot = $('.progress__dot', last), when = $('.progress__date', last);
       if (dot) dot.textContent = '';
-      if (when) when.textContent = T('To be uploaded', 'अपलोड होना है');
+      if (when) when.textContent = T('Sanction Order to be sent', 'स्वीकृति आदेश भेजा जाना है');
     }
     const word = T('Approved by the AMC', 'एएमसी द्वारा अनुमोदित');
     texts($('#appDetailMeta', m), t => t.replace(/· (Sanctioned|स्वीकृत) ·/, `· ${word} ·`));
@@ -12427,7 +12425,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     const items = [];
     allA.forEach(a => window.cipsTasks(a).filter(t => t.role === 'department').forEach(t => items.push([a, t])));
     const groups = [
-      { id: 'issue', en: 'Upload Approval Letter / Sanction Order', hi: 'अनुमोदन पत्र / स्वीकृति आदेश अपलोड करें', btn: ['Upload letter', 'पत्र अपलोड करें'], match: t => t.sec === 'letters' },
+      { id: 'issue', en: 'Send the Approval Letter / Sanction Order', hi: 'अनुमोदन पत्र / स्वीकृति आदेश भेजें', btn: ['Mark as sent', 'भेजा गया दर्ज करें'], match: t => t.sec === 'letters' },
       { id: 'cp', en: 'Verify Conditions Precedent', hi: 'पूर्व शर्तों का सत्यापन करें', btn: ['Verify Proof', 'साक्ष्य जांचें'], match: t => t.sec === 'cps' },
       { id: 'verify', en: 'Verify Claims & Agreements', hi: 'दावों और समझौतों का सत्यापन करें', btn: ['Verify Claim', 'दावा जांचें'], match: t => (t.sec === 'claims' && /^Verify/.test(t.text)) || t.sec === 'agreements' },
       { id: 'pfms', en: 'Record PFMS Fund Release', hi: 'PFMS निधि वितरण दर्ज करें', btn: ['Record PFMS', 'PFMS दर्ज करें'], match: t => t.sec === 'claims' && /^Record PFMS/.test(t.text) },
@@ -12444,7 +12442,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 
     if (!items.length) {
       card.innerHTML = `<h2 class="dash__queue-title" id="r36TasksH">${T('Letters & Releases Action Board', 'पत्र और वितरण कार्य बोर्ड')}</h2>
-        <p class="dash__empty">${T('Cases approved on the Decision desk will appear here grouped by next action: Upload letter, Verify Conditions, Verify Claims, and Record PFMS.', 'निर्णय डेस्क पर अनुमोदित मामले यहां अगली कार्रवाई के अनुसार समूहबद्ध होकर दिखेंगे।')}</p>`;
+        <p class="dash__empty">${T('Cases approved on the Decision desk will appear here grouped by next action: Letters to send, Verify Conditions, Verify Claims, and Record PFMS.', 'निर्णय डेस्क पर अनुमोदित मामले यहां अगली कार्रवाई के अनुसार समूहबद्ध होकर दिखेंगे।')}</p>`;
       return;
     }
     card.innerHTML = `<div class="v3-lboard-h"><h2 class="dash__queue-title" id="r36TasksH">${T('Letters & Releases Action Board', 'पत्र और वितरण कार्य बोर्ड')} <span class="r40-count">${items.length}</span></h2>
@@ -12452,7 +12450,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
       <div class="v3-lboard">${filled.map(g => `<div class="v3-lgrp"><div class="v3-lgrp__h"><span>${T(g.en, g.hi)}</span><span>${g.hit.length} ${T('pending', 'लंबित')}</span></div>
         ${g.hit.map(([a, t]) => `<div class="v3-lrow">
           <div><span class="v3-lrow__id">${esc(a.id)}</span><strong>${esc(a.entityName)}</strong><small>${esc(K.title(a.code) || a.title)}${fmtAmt(a) ? ' · ' + esc(fmtAmt(a)) : ''} · ${esc(t.text)}</small></div>
-          <button type="button" class="btn btn--solid btn--sm" onclick="openAppDetail('${esc(a.id)}')">${g.id === 'issue' && /Sanction Order/i.test(t.text) ? T('Upload order', 'आदेश अपलोड करें') : T(g.btn[0], g.btn[1])}</button>
+          <button type="button" class="btn btn--solid btn--sm" onclick="openAppDetail('${esc(a.id)}')">${T(g.btn[0], g.btn[1])}</button>
         </div>`).join('')}</div>`).join('')}</div>`;
   };
 

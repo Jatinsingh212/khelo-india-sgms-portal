@@ -9,6 +9,7 @@ import { db, schema } from '@/lib/db';
 import { getFile } from '@/lib/storage';
 import { M } from '@/lib/messages';
 import { isNoticeFile } from '@/lib/notices';
+import { officeFiles } from '@/lib/applicant-view';
 
 export const dynamic = 'force-dynamic';
 export const GET = route(async (_req, who, ctx) => {
@@ -24,8 +25,8 @@ export const GET = route(async (_req, who, ctx) => {
     if (f.uploadedByAccount === a.id || (a.registrationId && f.registrationId === a.registrationId)) may = true;
     else if (f.applicationId) {
       const [app] = await db.select({ owner: schema.applications.applicantAccount, record: schema.applications.record }).from(schema.applications).where(eq(schema.applications.id, f.applicationId));
-      /* the Department's evaluation documents are not for the applicant */
-      may = !!app && app.owner === a.id && !(((app.record as any)?.evalDocs || []) as any[]).some(x => x?.k === f.key);
+      /* the Department's evaluation documents and the letters are not for the applicant */
+      may = !!app && app.owner === a.id && !officeFiles(app.record).includes(f.key);
     }
   }
   if (!may && !(await isNoticeFile(f.key))) return none();

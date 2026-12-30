@@ -20,22 +20,6 @@ const SHOWN = new Set(['id', 'refNo', 'code', 'title', 'group', 'applicantEmail'
 const TERMS = new Set(['assist', 'assistUnit', 'eligibleCost', 'eligibleCost25', 'cuttingEdge', 'v3Appraisal', 'v3Rsd', 'v3Su']);
 const shown = (rec: any, k: string) => SHOWN.has(k) || (TERMS.has(k) && rec.stage === 'sanctioned');
 
-/* Approved, and the signed letter is not uploaded yet: to the applicant the application is still under process (the owner,
-   28 December 2026: "approved" only when the Department has uploaded the approval letter). A letter of before 23 December
-   2026 has no file: it counts as given once the applicant or a release has followed it. */
-const decision = (h: any) => isObj(h) && h.role === 'amc' && /^(AMC )?(approved|sanctioned)/i.test(String(h.action ?? ''));
-export function letterAwaited(rec: any): boolean {
-  if (!isObj(rec) || rec.stage !== 'sanctioned') return false;
-  const L: any = isObj(rec.life) ? rec.life : {}, H: any[] = Array.isArray(rec.history) ? rec.history : [];
-  if ((Array.isArray(L.letters) ? L.letters : []).some((l: any) => isObj(l) && isObj(l.file) && l.file.k) || L.accepted || L.lapsed || L.closure) return false;
-  return !H.slice(H.findIndex(decision) + 1 || H.length).some(h => isObj(h) && (h.role === 'applicant' || /\breleased\b/i.test(String(h.action ?? ''))));
-}
-/* the same application as it stood before the decision */
-const undecided = (rec: any) => {
-  const { life, ...x } = rec, i = Array.isArray(rec.history) ? rec.history.findIndex(decision) : -1;
-  return { ...x, stage: 'amc_review', history: i < 0 ? rec.history : rec.history.slice(0, i) };
-};
-
 /* the offices' lines that the applicant's pages show, with their remarks (v2-layer, cipsPublicEntry): a return (also of a signed agreement), a document
    to be sent again, a letter issued, the decision */
 const told = (a: string) => /^Application reopened/i.test(a) || /^(Returned for deficiency|Document marked for resubmission:|Signed agreement returned to the applicant:)/i.test(a) || /^(Approval Letter|Sanction Order|Sanction Letter)\b.*\bissued\b/i.test(a)
@@ -60,17 +44,25 @@ const condition = (c: any) => {
   return { ...c, verified: { ...v, remarks: '' } };
 };
 const conditions = (l: any) => (Array.isArray(l) ? l.map(condition) : isObj(l) ? Object.fromEntries(Object.entries(l).map(([k, c]) => [k, condition(c)])) : l);
+/* a letter: the applicant is told that it is issued, and when. The file of one uploaded before 30 December 2026 is not shown */
+const letter = (x: any) => { if (!isObj(x) || x.file === undefined) return x; const { file, ...y } = x; return y; };
 const visit = (x: any) => { if (!isObj(x) || x.file === undefined) return x; const { file, ...y } = x; return y; };
+
+/* the files on an application that are not for the applicant: the Department's evaluation documents, and a letter uploaded
+   before 30 December 2026 */
+export const officeFiles = (rec: any): string[] => [...(Array.isArray(rec?.evalDocs) ? rec.evalDocs : []), ...(Array.isArray(rec?.life?.letters) ? rec.life.letters : []).map((l: any) => l?.file)]
+  .map((f: any) => f?.k).filter(Boolean);
 
 /* the applicant's copy, in the words the page itself would give the record (normalRecord), so that it has nothing to save */
 export function applicantCopy(record: any): any {
   if (!isObj(record)) return record;
-  const all = normalRecord(record), rec = letterAwaited(all) ? undecided(all) : all, out: any = {};
+  const rec = normalRecord(record), out: any = {};
   for (const k of Object.keys(rec)) if (shown(rec, k)) out[k] = rec[k];
   if (Array.isArray(out.history)) out.history = out.history.map(line);
   if (Array.isArray(out.docs)) out.docs = out.docs.map(unmarked);
   if (isObj(out.life)) {
     const L: any = out.life = { ...out.life, claims: Array.isArray(out.life.claims) ? trails(out.life.claims).map(claim) : out.life.claims, requests: trails(out.life.requests) };
+    if (Array.isArray(L.letters)) L.letters = L.letters.map(letter);
     if (L.cps) L.cps = conditions(L.cps);
     if (Array.isArray(L.inspections)) L.inspections = L.inspections.map(visit);
   }
@@ -79,7 +71,7 @@ export function applicantCopy(record: any): any {
 
 /* an applicant's save, with the offices' part of it as it is kept: their fields, their lines of the history and of a claim
    or request, their words beside a document (a mark not sent yet, the reason of a mark, what was asked for a file that is
-   now replaced), their remark on a condition and the report of an inspection */
+   now replaced), the letters, their remark on a condition and the report of an inspection */
 export function withOffices(kept: any, sent: any): any {
   const out: any = {};
   for (const k of new Set([...Object.keys(kept), ...Object.keys(sent)])) {
@@ -98,6 +90,7 @@ export function withOffices(kept: any, sent: any): any {
   });
   if (isObj(kept.life) && isObj(out.life)) {
     const L = { ...out.life };
+    if (Array.isArray(kept.life.letters)) L.letters = kept.life.letters;
     for (const k of ['claims', 'requests']) if (k in L) L[k] = on(kept.life[k], L[k]);
     for (const [k, c] of Object.entries<any>(kept.life.cps || {})) {
       const now = (L.cps || {})[k]; if (!isObj(c) || !isObj(c.verified) || !isObj(now) || !isObj(now.verified)) continue;
