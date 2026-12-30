@@ -24,9 +24,12 @@
   /* records that hold text typed by applicants or officers */
   const KEYS = /^(cipsApplications|cipsV3Regs|cipsIncubators|cipsCalls|cipsCallsLog|cipsDraft|cipsRecent|cipsOfficials|cipsZones|cipsV2Signin)$/;
   /* also used by the portal's in-memory storage, where the browser has none */
+  const last = new Map();
   const stored = (key, raw) => {
     if (raw == null || !KEYS.test(String(key))) return raw;
-    try { return JSON.stringify(clean(JSON.parse(raw))); } catch (e) { return text(raw); }
+    const l = last.get(key); if (l && l.raw === raw) return l.out;      /* the screens ask for the same records many times over */
+    let out; try { out = JSON.stringify(clean(JSON.parse(raw))); } catch (e) { out = text(raw); }
+    last.set(key, { raw, out }); return out;
   };
   window.v3CleanStored = stored;
   try {

@@ -1126,6 +1126,21 @@ try {
     if (!going.has(id)) going.set(id, keepOne(file).finally(() => going.delete(id)));
     return going.get(id).then(r => { if (r.k) keys.set(file, r.k); else why.set(file, r.no || LOST); return r.k || ''; });
   };
+  /* a file chosen for a step of the open application is sent once, when it is chosen; the step then uses that same copy (it was
+     sent again at the press of the button until 30 December 2026). Only a file sent from this page, by the same person, for the
+     same application */
+  const mine = new Map(), have = new Map();
+  const mineId = file => { const s = window.SGMS && SGMS.session, m = document.getElementById('appDetailModal'); return [s ? s.email : '', (m && m.dataset.app) || '', file.name, file.size, file.lastModified].join('|'); };
+  const entry = file => {
+    const id = mineId(file);
+    if (!mine.has(id)) mine.set(id, SGMS.upload(file).then(up => {
+      if (!up.k) { mine.delete(id); return up; }
+      have.set(id, up); const list = loadIndex(); if (!list.some(x => x.k === up.k)) { list.push(up); saveIndex(list); } schedule();
+      return up;
+    }));
+    return mine.get(id).then(up => { if (up.k) keys.set(file, up.k); else why.set(file, up.no || LOST); return up; });
+  };
+  const ready1 = file => (window.SGMS && have.get(mineId(file))) || null, anew = () => { mine.clear(); have.clear(); };
   const keyOf = file => keys.get(file) || '';
   /* the portal says that it does not have these files: they are sent again with the next try */
   const forget = files => { const k = files.map(keyOf); files.forEach(f => keys.delete(f)); saveIndex(loadIndex().filter(x => !k.includes(x.k))); };
@@ -1169,7 +1184,7 @@ try {
   document.addEventListener('change', e => {
     const t = e.target; if (!(t && t.type === 'file' && t.files && t.files.length) || t.id === 'ksNFile' || t.closest('#v3ApBody')) return;   /* the file of a notice is sent when its button is pressed */
     const f = t.files[0]; t.dataset.v3size = f.size; delete t.dataset.v3key;
-    send(t.files).then(keys => { if (t.files && t.files[0] === f) t.dataset.v3key = keys[0] || ''; });
+    (window.SGMS && t.closest('#appDetailAction') ? Promise.all([...t.files].map(f => entry(f).then(up => { if (!up.k) out(f); return up.k || ''; }))) : send(t.files)).then(keys => { if (t.files && t.files[0] === f) t.dataset.v3key = keys[0] || ''; });
   }, true);
 
   /* ---------- open a kept file */
@@ -1292,7 +1307,7 @@ try {
   };
   /* the names of a record's files as they were sent: each is a link to its own file, and no pass over the page changes a word of them */
   const asSent = list => list.map(x => { const n = x.fileName || x.name; return find(n, +x.size, x.key) ? linkFor(n, x.size, x.key) : `<span data-v3-typed="1" data-v3keep="1" data-v3-verbatim="1">${K.esc(n)}</span>`; });
-  window.v3Files = { keep, send, out, forget, keyOf, whyOf, words, look, open, index: loadIndex, urlOf, find, filesOf, linkFor, asSent };
+  window.v3Files = { entry, arrived: ready1, anew, keep, send, out, forget, keyOf, whyOf, words, look, open, index: loadIndex, urlOf, find, filesOf, linkFor, asSent };
 })();
 
 (() => {

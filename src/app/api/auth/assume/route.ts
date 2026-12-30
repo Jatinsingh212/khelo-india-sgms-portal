@@ -6,6 +6,7 @@ import { DEMO_APPLICANT, demoApplicant, legacySession, openSession, sameEmail } 
 import { env } from '@/lib/env';
 import { M } from '@/lib/messages';
 import { audit } from '@/lib/audit';
+import { bootFor } from '@/lib/boot';
 
 export const dynamic = 'force-dynamic';
 export const POST = route(async (req, who) => {
@@ -16,7 +17,8 @@ export const POST = route(async (req, who) => {
     const a = await demoApplicant();
     await openSession(who, { accountId: a.id });
     await audit(who, 'signed in (demonstration)', 'applicant', 'done');
-    return ok({ changed: true, session: legacySession(who) });
+    /* boot: what this person may see, in the same answer, so that the page need not ask again */
+    return ok({ changed: true, session: legacySession(who), boot: { ok: true, ...(await bootFor(who)) } });
   }
   return refuse(M.signInFirst[0], M.signInFirst[1], 401);
 });

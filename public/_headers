@@ -1,0 +1,5 @@
+# Cloudflare: these files are named by their content, so the browser keeps them and does not ask again at every reload
+/legacy/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/legacy/css/*
+  Cache-Control: public, max-age=31536000, immutable

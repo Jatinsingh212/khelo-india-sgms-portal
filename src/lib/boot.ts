@@ -19,6 +19,7 @@ export async function bootFor(who: Who) {
   const data: Record<string, unknown> = { cipsApplications: [], cipsV3Regs: [], cipsCalls: null, cipsNotices: null, cipsCallsLog: [], cipsIncubators: [], cipsOfficials: [], kv3FileIndex: [] };
   const versions = { apps: {} as Record<string, number>, regs: {} as Record<string, number> };
 
+  /* the lists that do not wait for each other are asked for together */
   const kept = await db.select().from(T.calls), calls = kept.filter(c => c.code !== NOTICES && callSet(c));
   data.cipsNotices = asNotices(kept.find(c => c.code === NOTICES)?.record);
   if (calls.length) data.cipsCalls = Object.fromEntries(calls.map(c => [c.code, c.record]));
@@ -26,9 +27,10 @@ export async function bootFor(who: Who) {
   let apps: (typeof T.applications.$inferSelect)[] = [], regs: (typeof T.registrations.$inferSelect)[] = [], files: (typeof T.files.$inferSelect)[] = [];
   const acct = who.account, sid = who.session?.id ?? null;
   if (who.kind === 'official') {
-    apps = await db.select().from(T.applications).orderBy(asc(T.applications.submittedAt), asc(T.applications.id));
-    regs = await db.select().from(T.registrations).orderBy(asc(T.registrations.submittedAt));
-    files = await db.select().from(T.files).where(or(isNotNull(T.files.applicationId), isNotNull(T.files.registrationId), eq(T.files.uploadedByAccount, acct!.id)));
+    [apps, regs, files] = await Promise.all([
+      db.select().from(T.applications).orderBy(asc(T.applications.submittedAt), asc(T.applications.id)),
+      db.select().from(T.registrations).orderBy(asc(T.registrations.submittedAt)),
+      db.select().from(T.files).where(or(isNotNull(T.files.applicationId), isNotNull(T.files.registrationId), eq(T.files.uploadedByAccount, acct!.id)))]);
     data.cipsCallsLog = (await db.select().from(T.callLog).orderBy(asc(T.callLog.id))).slice(-50).map(r => r.entry);
     data.cipsIncubators = (await db.select().from(T.incubatorDecisions)).map(r => r.record);
   } else if (who.kind === 'applicant') {

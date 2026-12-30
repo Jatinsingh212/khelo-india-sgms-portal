@@ -87,8 +87,9 @@
   }
   /* what the person now signed in may see. own: a step of this page waits for the answer; when the sign-in has ended, the page
      keeps its records, so that the step can be sent after signing in again ('out') */
-  function refresh(own) {
-    var r = call('GET', '/api/boot');
+  /* got: the same, when the answer of the server brought it along: then nothing more is asked */
+  function refresh(own, got) {
+    var r = got || call('GET', '/api/boot');
     if (!r || !r.ok) return false;
     if (own && current && !r.session) return 'out';
     seed(r, own);
@@ -260,7 +261,7 @@
       if (matches(email, role)) return true;
       var r = call('POST', '/api/auth/assume', { name: name, email: email, role: role || null });
       if (!r.ok) { refused(r); return false; }
-      if (r.changed || !matches(email, role)) refresh();
+      if (r.changed || !matches(email, role)) refresh(false, r.boot);
       return true;
     },
     /* the step just written goes to the server at once; false when it was refused: the reason is on the screen, and the
@@ -286,13 +287,13 @@
     loggedOut: function () {
       flush();
       if (outTimer) clearTimeout(outTimer);
-      outTimer = setTimeout(function () { outTimer = 0; call('POST', '/api/auth/signout', {}); refresh(); }, 0);
+      outTimer = setTimeout(function () { outTimer = 0; refresh(false, call('POST', '/api/auth/signout', {}).boot); }, 0);
     },
     desk: function (office, desk) {
       flush();
       var r = call('POST', '/api/auth/desk', { office: office, desk: desk });
       if (!r.ok) { refused(r); return null; }
-      refresh();
+      refresh(false, r.boot);
       return { name: r.name, email: r.email };
     },
     officialSignIn: function (email, password) {

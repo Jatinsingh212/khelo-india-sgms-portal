@@ -3995,9 +3995,11 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
      the press of the button, and the page stood still until the last one had arrived). The step is read first; when nothing is
      missing, its files are sent, the line above the button counts them, and then the step is taken by itself */
   let asked = [], sent = new WeakMap(), sending = null;
+  const asKept = x => ({ name: x.n, size: x.s, at: x.at, k: x.k });
+  const isSent = f => { const x = !sent.has(f) && window.v3Files && v3Files.arrived && v3Files.arrived(f); return sent.has(f) ? { ...sent.get(f) } : x ? asKept(x) : null; };
   const fileOf = el => {
     const got = [...((el && el.files) || [])].map(f => {
-      if (sent.has(f)) return { ...sent.get(f) };
+      const x = isSent(f); if (x) return x;
       if (window.SGMS) asked.push(f);
       return { name: f.name, size: f.size, at: now() };
     });
@@ -4023,8 +4025,8 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     sending = b; b.setAttribute('aria-disabled', 'true'); show();
     const one = async () => {
       while (next < files.length && !away && here()) {
-        const f = files[next++], x = await SGMS.upload(f);
-        if (!x.no) { sent.set(f, { name: x.n, size: x.s, at: x.at, k: x.k }); done++; show(); } else if (x.away) away = true; else refused.push([f, x.no]);
+        const f = files[next++], x = await (window.v3Files && v3Files.entry ? v3Files.entry(f) : SGMS.upload(f));      /* already on its way since it was chosen: that one is waited for */
+        if (!x.no) { sent.set(f, asKept(x)); done++; show(); } else if (x.away) away = true; else refused.push([f, x.no]);
       }
     };
     try { await Promise.all([one(), one(), one()]); } finally { sending = null; line.remove(); b.removeAttribute('aria-disabled'); }
@@ -4035,7 +4037,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     then();
   };
   const inHindi = () => document.documentElement.lang === 'hi';
-  const isSent = f => sent.has(f) ? { ...sent.get(f) } : null, used = () => { sent = new WeakMap(); };
+  const used = () => { sent = new WeakMap(); };
   /* one step at a time: no other button of the case is taken while files are on their way */
   window.addEventListener('click', e => {
     const x = sending && e.target.closest && e.target.closest('#appDetailAction [data-l36], #appDetailAction button[onclick]'); if (!x) return;
@@ -4868,7 +4870,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     const msg = whole(() => fn(app, k), b); if (msg === false || msg === null || msg === 'wait') return;
     window.CIPS36.used(); saveApps(apps);
     if (window.v3OwnLines) window.v3OwnLines(id);
-    if (window.SGMS && SGMS.sendNow && !SGMS.sendNow()) { notTaken(b); return; }
+    if (window.SGMS && SGMS.sendNow && !SGMS.sendNow()) { if (window.v3Files && v3Files.anew) v3Files.anew(); notTaken(b); return; }      /* refused: the next press sends the files anew */
     if (typeof openAppDetail === 'function') openAppDetail(id);
     open.forEach(s => { const d = document.querySelector(`#appDetailAction details[data-sec="${s}"]`); if (d) d.open = true; });
     const h = document.getElementById('r36LifeH'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
