@@ -4496,7 +4496,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     const a = acceptance(app);
     if (a && L.letters[0]) {
       if (L.accepted) acc = `<p class="r36-ok">Accepted by ${esc(L.accepted.by)} on ${esc(day(L.accepted.at))}.</p>${(L.accepted.file || {}).k ? files([Object.assign({}, L.accepted.file, { label: 'Signed acceptance' })]) : ''}`;
-      else if (r === 'applicant') acc = `<div class="r36-act"><p><strong>Acceptance${a.days ? ` within ${esc(a.days)} days` : ''}</strong>. ${esc(a.lapse || '')}</p>${fileRow('r36accf', 'Upload Screenshot of the Signed acceptance', false, 'Optional: the acceptance signed by the authorised signatory.').replace('accept=".pdf,application/pdf"', 'accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-shot="1"')}
+      else if (r === 'applicant') acc = `<div class="r36-act"><p><strong>Acceptance${a.days ? ` within ${esc(a.days)} days` : ''}</strong>. ${esc(a.lapse || '')}</p>${fileRow('r36accf', 'Upload Screenshot of the Signed acceptance shared with Department', false, 'Optional: the acceptance signed by the authorised signatory.').replace('accept=".pdf,application/pdf"', 'accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-shot="1"')}
         <label class="check"><input type="checkbox" id="r36acc"> <span>We accept the ${esc(ls[0].kind)} and its terms and conditions.</span></label><div class="actions">${btn('accept', 'Accept', null, true)}</div></div>`;
       else acc = `<p>Acceptance by the applicant${a.days ? ` due by ${esc(day(dueShown(app)))}` : ': pending'}.</p>` + (r === 'department' && dueShown(app) && new Date(dueShown(app)) < new Date() ? `<div class="r36-act">${remarksBox('r36lapse', 'Remarks', true)}<div class="actions">${btn('lapse', 'Record the lapse of the ' + ls[0].kind)}</div></div>` : '');
     }
@@ -5107,7 +5107,7 @@ window.CIPS_SPEC = {"1.2":{"code":"1.2","form":{"annex":"1","title":"Application
     'File the annual claim': 'वार्षिक दावा दाखिल करें', 'File the reimbursement claim': 'प्रतिपूर्ति दावा दाखिल करें', 'Submit a report': 'रिपोर्ट जमा करें',
     'Record an inspection or verification': 'निरीक्षण या सत्यापन दर्ज करें', 'Make a request': 'अनुरोध करें', 'Raise a recovery': 'वसूली शुरू करें',
     'Report': 'रिपोर्ट', 'Request': 'अनुरोध', 'Ground': 'आधार', 'Date': 'तिथि', 'Findings': 'निष्कर्ष', 'Remarks': 'टिप्पणी',
-    'Your response': 'आपका उत्तर', 'Summary of progress': 'प्रगति का सारांश', 'Signed acceptance': 'हस्ताक्षरित स्वीकृति', 'Upload Screenshot of the Signed acceptance': 'हस्ताक्षरित स्वीकृति का स्क्रीनशॉट अपलोड करें', 'Signed agreement': 'हस्ताक्षरित समझौता',
+    'Your response': 'आपका उत्तर', 'Summary of progress': 'प्रगति का सारांश', 'Signed acceptance': 'हस्ताक्षरित स्वीकृति', 'Upload Screenshot of the Signed acceptance shared with Department': 'विभाग के साथ साझा की गई हस्ताक्षरित स्वीकृति का स्क्रीनशॉट अपलोड करें', 'Signed agreement': 'हस्ताक्षरित समझौता',
     'Inspection report': 'निरीक्षण रिपोर्ट', 'Supporting document': 'सहायक दस्तावेज़', 'Corrected or additional document': 'सुधारा या अतिरिक्त दस्तावेज़',
     'Under verification': 'सत्यापन के अधीन', 'Returned to the claimant': 'दावेदार को लौटाया गया', 'Sent back to the AMC': 'एएमसी को वापस भेजा गया', 'Rejected': 'अस्वीकृत', 'Awaiting review': 'समीक्षा की प्रतीक्षा',
     'Not yet confirmed': 'अभी पुष्टि नहीं हुई', 'Checked': 'जांचा गया', 'Not given': 'नहीं दिया गया', 'Demonstration values': 'प्रदर्शन मान',
