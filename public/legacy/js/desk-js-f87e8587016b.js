@@ -289,17 +289,17 @@
     }
     const t = tasks(a).filter(x => x.role === 'applicant').sort((x, y) => !!y.back - !!x.back), rep = openings(a, '').find(x => x.must);      /* a report whose period is over */
     if (!t.length) return rep ? { need: true, text: `${rep.btn}: ${rep.sub}`, btn: rep.btn } : { need: false };
-    const s = stepOf(t[0]), l = ((a.life || {}).letters || [])[0] || {}, on = l.at ? fmtDay(l.at) : '';
-    return { need: true, text: t[0].back ? s.sub : say(t[0].text), more: t.length - (rep ? 0 : 1), unit: 'step', btn: s.btn, small: s.k !== 'acc' || !on ? '' : T(`Issued on ${on}`, `${on} को जारी`) };
+    const s = stepOf(t[0]);
+    return { need: true, text: t[0].back ? s.sub : say(t[0].text), more: t.length - (rep ? 0 : 1), unit: 'step', btn: s.btn };
   };
   /* the newest letter, as long as nothing has happened since it was issued */
   const newLetter = a => { const l = ((a.life || {}).letters || []).filter(Boolean).pop(); return l && /issued by the Department/.test(lastIs(a).action || '') ? { n: bare(l.kind) } : null; };
   const inWords = (n, m, f) => `${inHi(n)} ${/सूचना$/.test(inHi(n)) ? f : m}`;      /* "सूचना" is feminine */
   const moreText = (n, unit) => (!(n > 0) ? '' : unit === 'doc' ? T(`and ${n} more ${n === 1 ? 'document' : 'documents'}`, `और ${n} दस्तावेज़`) : T(`and ${n} more ${n === 1 ? 'step' : 'steps'}`, `और ${n} चरण`));
-  /* whether the letter of an approved application is issued: the one still to come, or the last one and its day */
+  /* whether the letter of an approved application is issued: the one still to come, or the last one. The applicant is not told the day it was issued (the owner, 30 December 2026) */
   const letterLine = a => {
     const p = phase(a), l = ((a.life || {}).letters || []).filter(Boolean).pop();
-    if (l && (p || {}).key !== 'issue') { const n = bare(l.kind), on = fmtDay(l.at); return T(`${n} issued on ${on}`, inWords(n, `${on} को जारी किया गया`, `${on} को जारी की गई`)); }
+    if (l && (p || {}).key !== 'issue') { const n = bare(l.kind); return T(`${n} issued`, inWords(n, 'जारी किया गया', 'जारी की गई')); }
     const n = p ? bare((window.v3Life.letters(a)[p.letter || 0] || {}).kind || letterOf(a)) : letterOf(a);
     return T(`${n} not issued yet`, inWords(n, 'अभी जारी नहीं हुआ', 'अभी जारी नहीं हुई'));
   };
@@ -335,7 +335,7 @@
     if (!my.rows) my.rows = new Set(need.slice(0, 1).map(x => x.a.id));
     const flat = need.concat(rest); my.p = inRange(flat.length, my.p);
     const show = cut(flat, my.p), up = show.filter(x => x.w.need), down = show.filter(x => !x.w.need);
-    const upRow = ({ a, w }, i) => { const used = a.resubmitCount || 0, small = [w.small, moreText(w.more, w.unit)].filter(Boolean).join(', ');
+    const upRow = ({ a, w }, i) => { const used = a.resubmitCount || 0, small = moreText(w.more, w.unit);
       return `<tr>${appCell(a)}<td><span class="ks-clamp"${w.typed ? ' data-v3-typed="1"' : ''}>${esc(w.text)}</span>${small ? `<span class="ks-sm">${esc(small)}</span>` : ''}</td>
         <td>${tag(a)}${a.deficiency ? `<span class="ks-sm">${T(`Resubmissions used: ${used} of 2`, `पुनः-प्रस्तुतियां: 2 में से ${used}`)}</span>` : ''}</td>
         <td>${openBtn(a, w.btn, i === 0 && my.p === 0)}</td><td>${stagesBtn(a)}</td></tr>${stagesRow(a)}`; };
@@ -917,13 +917,13 @@
       const org = o || h.role === 'applicant' ? officeOf(h) : T('Department of Sports', 'खेल विभाग');
       const shortOrg = h.role === 'applicant' ? T('Applicant', 'आवेदक') : T('DoS', 'खेल विभाग');
       const actor = !o || h.role === 'applicant' ? '' : `<span class="ks-h__b">${typed(h.actor)}</span>`;
-      const meta = [actor, `<span class="ks-h__dt">${esc(dateTime(h.at))}</span>`].filter(Boolean).join('');
+      const meta = [actor, h.at ? `<span class="ks-h__dt">${esc(dateTime(h.at))}</span>` : ''].filter(Boolean).join('');
       return `<div class="ks-h ks-h--${tone}">`
         + `<span class="ks-h__rail" aria-hidden="true"><i class="ks-h__dot"></i></span>`
         + `<div class="ks-h__card">`
         + `<div class="ks-h__top"><p class="ks-h__t">${esc(o ? did(h) : told(h))}</p><span class="ks-h__org ks-h__org--${tone}" title="${esc(org)}">${esc(shortOrg)}</span></div>`
         + (h.remarks ? `<p class="ks-h__r">${remark(h.remarks)}</p>` : '')
-        + `<p class="ks-h__meta">${meta}</p>`
+        + (meta ? `<p class="ks-h__meta">${meta}</p>` : '')
         + `</div></div>`;
     }).join('');
   };

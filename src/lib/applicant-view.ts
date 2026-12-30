@@ -44,7 +44,7 @@ const condition = (c: any) => {
   return { ...c, verified: { ...v, remarks: '' } };
 };
 const conditions = (l: any) => (Array.isArray(l) ? l.map(condition) : isObj(l) ? Object.fromEntries(Object.entries(l).map(([k, c]) => [k, condition(c)])) : l);
-/* a letter: the applicant is told that it is issued, and when. The file of one uploaded before 30 December 2026 is not shown */
+/* a letter: the applicant is told that it is issued, and by when to accept it; the pages do not show its day. The file of one uploaded before 30 December 2026 is not shown */
 const letter = (x: any) => { if (!isObj(x) || x.file === undefined) return x; const { file, ...y } = x; return y; };
 const visit = (x: any) => { if (!isObj(x) || x.file === undefined) return x; const { file, ...y } = x; return y; };
 

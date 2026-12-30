@@ -5775,7 +5775,7 @@ try {
     'Post Disbursement Certificate, where applicable': 'संवितरण-पश्चात प्रमाणपत्र, जहां लागू हो'
   };
   const FIELD_HI = {
-    'Approval Letter No. and date (filled by the portal)': 'अनुमोदन पत्र संख्या और तिथि (पोर्टल द्वारा भरी गई)',
+    'Approval Letter (filled by the portal)': 'अनुमोदन पत्र (पोर्टल द्वारा भरा गया)',
     'Application category (filled by the portal)': 'आवेदन की श्रेणी (पोर्टल द्वारा भरी गई)',
     'Claim period from': 'दावा अवधि कब से',
     'Claim period to': 'दावा अवधि कब तक',
@@ -6080,7 +6080,7 @@ try {
       else if (off.readOnly) { off.value = ''; off.readOnly = false; }
     }
     const ep = typedEP(), x = admissible(a, ep || 0), L = a.life, al = (L.letters || [])[0];
-    put('al_ref', al ? (al.no ? `${al.no}, ` : '') + `${new Date(al.date ? al.date + 'T12:00' : (al.file && al.file.at) || al.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : '');
+    put('al_ref', al ? al.no || 'Issued' : '');      /* its number if it has one, never its day (the owner, 30 December 2026) */
     put('app_category', (a.values || {}).category || (a.form || {}).category || '');
     if (!x) return null;
     put('po', x.po);
@@ -8150,123 +8150,120 @@ try {
   /* Version 3: the FAQs and the Help page, in English and Hindi. */
   const K = window.KV3; if (!K) return;
   const { T, after, ready } = K;
-  /* The FAQs, rewritten and added to at the owner's request (22 December 2026) and brought up to the changed portal on 28 December 2026: short questions and answers in plain words,
-     in six groups, each as [English question, Hindi question, English answer, Hindi answer]. No numbers of the
-     Sub-components, no amounts, and no word on who checks an application inside the office. */
+  /* The FAQs of the owner's document (30 December 2026), corrected where the portal now works differently: thirty questions
+     in six groups, each as [English question, Hindi question, English answer, Hindi answer]. */
   const on = (fn, label) => `<a href="#" onclick="${fn}; return false;">${label}</a>`;
   const PG = {
     subs: ["openInfo('guidelines')", 'Scheme Guidelines', 'स्कीम दिशानिर्देश'],
     calls: ["openInfo('timeline')", K.INFO.find(x => x.slug === 'timeline').en, K.INFO.find(x => x.slug === 'timeline').hi],
-    process: ["openInfo('process')", 'Registration and Application Process', 'पंजीकरण और आवेदन प्रक्रिया'],
     notices: ["openInfo('notices')", K.INFO.find(x => x.slug === 'notices').en, K.INFO.find(x => x.slug === 'notices').hi],
-    track: ["navigateTo('myapps')", 'My Applications', 'मेरे आवेदन'],
     mine: ["navigateTo('myapps')", 'My Applications', 'मेरे आवेदन'],
     contact: ["navigateTo('contact')", 'Contact Us', 'संपर्क करें']
   };
   const e = k => on(PG[k][0], PG[k][1]), h = k => on(PG[k][0], PG[k][2]);
+  const ul = l => `<ul class="v3-ul">${l.map(x => `<li>${x}</li>`).join('')}</ul>`, MAIL = '<a href="mailto:sgm@sports.gov.in">sgm@sports.gov.in</a>';
   const FAQ = [
     { h: ['About the Scheme', 'स्कीम के बारे में'], q: [
       ['What is the Khelo India Sports Goods Manufacturing Scheme?', 'खेलो इंडिया खेल सामग्री विनिर्माण स्कीम क्या है?',
-        'It is a Scheme of the Department of Sports that helps India make more sports goods, of better quality, and sell them in India and abroad. It supports factories, manufacturing zones, testing, research, training, start-ups and branding.',
-        'यह खेल विभाग की एक स्कीम है, जो भारत को बेहतर गुणवत्ता की अधिक खेल सामग्री बनाने और उसे देश-विदेश में बेचने में सहायता देती है। यह कारखानों, विनिर्माण क्षेत्रों, परीक्षण, अनुसंधान, प्रशिक्षण, स्टार्ट-अप और ब्रांडिंग को सहायता देती है।'],
-      ['Who runs the Scheme?', 'स्कीम कौन चलाता है?',
-        'The Department of Sports, Ministry of Youth Affairs and Sports, Government of India.',
-        'भारत सरकार के युवा कार्यक्रम एवं खेल मंत्रालय का खेल विभाग।'],
-      ['How long will the Scheme run?', 'स्कीम कब तक चलेगी?',
-        'From FY 2026-27 to FY 2033-34.',
-        'वित्त वर्ष 2026-27 से वित्त वर्ष 2033-34 तक।'],
-      ['What kinds of support are there?', 'सहायता किस-किस प्रकार की है?',
-        `There are two kinds. <strong>Incentives</strong> help to build and grow manufacturing. <strong>Interventions</strong> help with testing, research and skills, start-ups and branding. Each has four Sub-components: see ${e('subs')}.`,
-        `सहायता दो प्रकार की है। <strong>प्रोत्साहन</strong> विनिर्माण खड़ा करने और बढ़ाने में मदद करते हैं। <strong>हस्तक्षेप</strong> परीक्षण, अनुसंधान और कौशल, स्टार्ट-अप और ब्रांडिंग में मदद करते हैं। प्रत्येक में चार उप-घटक हैं: ${h('subs')} देखें।`],
-      ['Which sports goods are covered?', 'कौन-सी खेल सामग्री शामिल है?',
-        'Sports equipment under HS Code 9506 is covered. In a Sports Goods Manufacturing Zone, other sports goods, such as sports footwear and wearables, can be covered too. The Guidelines of each Sub-component say exactly what qualifies.',
-        'एचएस कोड 9506 के खेल उपकरण शामिल हैं। खेल सामग्री विनिर्माण क्षेत्र में अन्य खेल सामग्री, जैसे खेल के जूते और पहनने योग्य उपकरण, भी शामिल हो सकती है। प्रत्येक उप-घटक के दिशानिर्देश बताते हैं कि ठीक-ठीक क्या पात्र है।'],
-      ['Where do I find the Operational Guidelines?', 'परिचालन दिशानिर्देश कहां मिलेंगे?',
-        `Under ${e('subs')}. The table there gives the nature of support and the Operational Guidelines of every Sub-component. Choose <strong>Details</strong> to open the page of a Sub-component, with its features and benefits, who can apply and its forms.`,
-        `${h('subs')} में। वहां की तालिका में हर उप-घटक की सहायता का स्वरूप और उसके परिचालन दिशानिर्देश दिए हैं। किसी उप-घटक का पृष्ठ खोलने के लिए <strong>विवरण</strong> चुनें। उसमें विशेषताएं और लाभ, कौन आवेदन कर सकता है, और प्रपत्र दिए हैं।`],
-      ['Where are the notices of the Scheme?', 'स्कीम की सूचनाएं कहां मिलेंगी?',
-        `Under ${e('notices')}, the last entry of Scheme Information in the menu.`,
-        `मेनू में स्कीम की जानकारी के अंत में, ${h('notices')} में।`]
+        'The Khelo India Sports Goods Manufacturing Scheme is a Central Sector Scheme of the Department of Sports, Ministry of Youth Affairs and Sports, Government of India. It aims to make India a globally competitive and self-reliant sports goods manufacturing hub by supporting manufacturing investments, infrastructure development, technology adoption, research, innovation, skill development and access to global markets.',
+        'खेलो इंडिया खेल सामग्री विनिर्माण स्कीम भारत सरकार के युवा कार्यक्रम एवं खेल मंत्रालय के खेल विभाग की केंद्रीय क्षेत्र की स्कीम है। इसका उद्देश्य विनिर्माण निवेश, अवसंरचना विकास, प्रौद्योगिकी अपनाने, अनुसंधान, नवाचार, कौशल विकास और वैश्विक बाज़ारों तक पहुंच में सहायता देकर भारत को खेल सामग्री विनिर्माण का विश्व स्तर पर प्रतिस्पर्धी और आत्मनिर्भर केंद्र बनाना है।'],
+      ['Who implements the Scheme?', 'स्कीम को कौन लागू करता है?',
+        'The Department of Sports, Ministry of Youth Affairs and Sports, Government of India, implements the Scheme.',
+        'स्कीम को भारत सरकार के युवा कार्यक्रम एवं खेल मंत्रालय का खेल विभाग लागू करता है।'],
+      ['How long will the Scheme remain in operation?', 'स्कीम कब तक चलेगी?',
+        'The Scheme runs from FY 2026-27 to FY 2033-34. Financial support is proposed for five years, from FY 2026-27 to FY 2030-31. Disbursements linked to performance and outcomes may continue thereafter, within the overall Scheme tenure.',
+        'स्कीम वित्त वर्ष 2026-27 से वित्त वर्ष 2033-34 तक चलेगी। वित्तीय सहायता पांच वर्षों के लिए, वित्त वर्ष 2026-27 से वित्त वर्ष 2030-31 तक, प्रस्तावित है। प्रदर्शन और परिणामों से जुड़े संवितरण उसके बाद भी, स्कीम की कुल अवधि के भीतर, जारी रह सकते हैं।'],
+      ['What types of support are available under the Scheme?', 'स्कीम में किस-किस प्रकार की सहायता उपलब्ध है?',
+        `The Scheme offers eight sub-components organised under two broad components:${ul(['Incentives: Anchor Investment Support, Support for Setting up Sports Goods Manufacturing Zones, Turnover Linked Support and Support for Existing Clusters.', 'Interventions: Certification and Testing Support, Research and Skill Development Support, Start-up Support, and Branding and Outreach Support.'])}Explore the ${e('subs')} section for details of each sub-component.`,
+        `स्कीम में दो मुख्य घटकों के अंतर्गत आठ उप-घटक हैं:${ul(['प्रोत्साहन: एंकर निवेश सहायता, खेल सामग्री विनिर्माण क्षेत्रों की स्थापना हेतु सहायता, टर्नओवर से जुड़ी सहायता और मौजूदा क्लस्टरों के लिए सहायता।', 'हस्तक्षेप: प्रमाणन और परीक्षण सहायता, अनुसंधान और कौशल विकास सहायता, स्टार्ट-अप सहायता, तथा ब्रांडिंग और आउटरीच सहायता।'])}हर उप-घटक का विवरण ${h('subs')} में देखें।`],
+      ['Which products are covered under the Scheme?', 'स्कीम में कौन-से उत्पाद शामिल हैं?',
+        'The Scheme covers sports goods classified under HS Code 9506 and other products primarily intended for sports, para-sports and physical fitness, including racing bicycles, sports nutrition products, sportswear, sports footwear, headgear, accessories and sports flooring. Coverage also extends to prototypes, calibration and measuring instruments, digital and display equipment, specialised software, and machinery, components and inputs used to manufacture eligible sports goods. Product eligibility may vary by sub-component; please refer to the relevant Operational Guidelines before applying.',
+        'स्कीम में एचएस कोड 9506 के अंतर्गत वर्गीकृत खेल सामग्री और मुख्य रूप से खेल, पैरा-खेल तथा शारीरिक फिटनेस के लिए बने अन्य उत्पाद शामिल हैं, जैसे रेसिंग साइकिल, खेल पोषण उत्पाद, खेल परिधान, खेल के जूते, हेडगियर, सहायक सामग्री और खेल फ़्लोरिंग। इसमें प्रोटोटाइप, अंशांकन और मापन उपकरण, डिजिटल और डिस्प्ले उपकरण, विशेष सॉफ़्टवेयर, तथा पात्र खेल सामग्री बनाने में लगने वाली मशीनरी, पुर्जे और कच्चा माल भी शामिल हैं। उत्पादों की पात्रता हर उप-घटक में अलग हो सकती है; आवेदन करने से पहले संबंधित परिचालन दिशानिर्देश देखें।'],
+      ['Where can I access the Operational Guidelines?', 'परिचालन दिशानिर्देश कहां मिलेंगे?',
+        `Visit the ${e('subs')} section of the portal. Each sub-component has a dedicated page with details of the support available and the prescribed application forms.`,
+        `पोर्टल का ${h('subs')} भाग देखें। हर उप-घटक का अपना पृष्ठ है, जिसमें उपलब्ध सहायता का विवरण और निर्धारित आवेदन प्रपत्र दिए गए हैं।`],
+      ['How can I stay updated on Scheme announcements?', 'स्कीम की घोषणाओं की जानकारी कैसे मिलती रहेगी?',
+        `Visit the ${e('notices')} section of the portal for the latest notifications, announcements and updates.`,
+        `नवीनतम अधिसूचनाओं, घोषणाओं और जानकारी के लिए पोर्टल का ${h('notices')} भाग देखें।`]
     ] },
-    { h: ['Who can apply', 'कौन आवेदन कर सकता है'], q: [
-      ['Who can apply?', 'कौन आवेदन कर सकता है?',
-        `It depends on the Sub-component. Companies, Limited Liability Partnerships, small enterprises, start-ups, industrial park developers, State Government agencies, Incubators, research organisations, industry associations and educational institutions can each apply under one or more of them. The page of each Sub-component lists its eligible applicants under <strong>Who can apply</strong>.`,
-        `यह उप-घटक पर निर्भर करता है। कंपनियां, सीमित देयता भागीदारी, छोटे उद्यम, स्टार्ट-अप, औद्योगिक पार्क डेवलपर, राज्य सरकार की एजेंसियां, इन्क्यूबेटर, अनुसंधान संगठन, उद्योग संघ और शैक्षणिक संस्थान, प्रत्येक एक या अधिक उप-घटकों में आवेदन कर सकते हैं। हर उप-घटक के पृष्ठ पर उसके पात्र आवेदक दिए हैं।`],
-      ['Which Sub-component is right for me?', 'मेरे लिए कौन-सा उप-घटक सही है?',
-        '<ul class="v3-ul"><li>To develop a manufacturing zone: Support for Setting up Sports Goods Manufacturing Zones.</li><li>To set up or expand a large factory in a zone: Anchor Investment Support.</li><li>To grow the sales of a manufacturing unit: Turnover Linked Support.</li><li>To improve an existing cluster: Support for Existing Clusters.</li><li>To get products certified: Certification and Testing Support.</li><li>For research, a testing laboratory or training: Research and Skill Development Support.</li><li>To develop a new product as a start-up: Start-up Support.</li><li>To show products to the world: Branding and Outreach Support.</li></ul>',
-        '<ul class="v3-ul"><li>विनिर्माण क्षेत्र विकसित करने के लिए: खेल सामान विनिर्माण क्षेत्र स्थापित करने हेतु सहायता।</li><li>किसी क्षेत्र में बड़ा कारखाना लगाने या बढ़ाने के लिए: एंकर निवेश सहायता।</li><li>विनिर्माण इकाई की बिक्री बढ़ाने के लिए: टर्नओवर से जुड़ी सहायता।</li><li>किसी मौजूदा क्लस्टर को बेहतर बनाने के लिए: मौजूदा क्लस्टरों के लिए सहायता।</li><li>उत्पादों का प्रमाणन कराने के लिए: प्रमाणन और परीक्षण सहायता।</li><li>अनुसंधान, परीक्षण प्रयोगशाला या प्रशिक्षण के लिए: अनुसंधान और कौशल विकास सहायता।</li><li>स्टार्ट-अप के रूप में नया उत्पाद विकसित करने के लिए: स्टार्ट-अप सहायता।</li><li>अपने उत्पाद दुनिया को दिखाने के लिए: ब्रांडिंग और आउटरीच सहायता।</li></ul>'],
-      ['Can I apply under more than one Sub-component?', 'क्या मैं एक से अधिक उप-घटकों में आवेदन कर सकता/सकती हूं?',
-        'Yes, if you meet the conditions of each one. You cannot take support twice for the same project or the same expense. For example, Anchor Investment Support and Turnover Linked Support cannot both be taken against the same expenditure, investment, production or turnover.',
-        'हां, यदि आप प्रत्येक की शर्तें पूरी करते हैं। एक ही परियोजना या एक ही खर्च के लिए दो बार सहायता नहीं ली जा सकती। उदाहरण के लिए, एक ही व्यय, निवेश, उत्पादन या टर्नओवर पर एंकर निवेश सहायता और टर्नओवर से जुड़ी सहायता, दोनों नहीं ली जा सकतीं।'],
-      ['Can a start-up apply?', 'क्या स्टार्ट-अप आवेदन कर सकता है?',
-        `Yes. For Start-up Support, the start-up must be recognised by DPIIT, and an Incubator sends the proposal for it. A start-up can also apply on its own under Turnover Linked Support, Certification and Testing Support, and for research co-funding under Research and Skill Development Support, if it meets their conditions.`,
-        `हां। स्टार्ट-अप सहायता के लिए स्टार्ट-अप को डीपीआईआईटी से मान्यता प्राप्त होना चाहिए, और उसका प्रस्ताव एक इन्क्यूबेटर भेजता है। शर्तें पूरी होने पर स्टार्ट-अप टर्नओवर से जुड़ी सहायता, प्रमाणन और परीक्षण सहायता, तथा अनुसंधान और कौशल विकास सहायता के अनुसंधान सह-वित्तपोषण के लिए स्वयं भी आवेदन कर सकता है।`],
-      ['Can a private company apply for an existing cluster?', 'क्या कोई निजी कंपनी मौजूदा क्लस्टर के लिए आवेदन कर सकती है?',
-        'Not directly. A State Government corporation, agency or authority sends the proposal. Private companies and industry associations take part through it.',
-        'सीधे नहीं। प्रस्ताव राज्य सरकार का निगम, एजेंसी या प्राधिकरण भेजता है। निजी कंपनियां और उद्योग संघ उसके माध्यम से भाग लेते हैं।']
+    { h: ['Eligibility and Selection of Sub-components', 'पात्रता और उप-घटक का चयन'], q: [
+      ['Who can apply for support under the Scheme?', 'स्कीम में सहायता के लिए कौन आवेदन कर सकता है?',
+        'Depending on the sub-component, eligible applicants may include investors, manufacturing companies, firms, entities involved in industrial infrastructure development, State Government agencies, educational institutions, research organisations and DPIIT-recognised start-ups. Check the eligibility criteria in the Operational Guidelines for the sub-component relevant to your proposed activity.',
+        'उप-घटक के अनुसार पात्र आवेदकों में निवेशक, विनिर्माण कंपनियां, फर्में, औद्योगिक अवसंरचना विकास से जुड़ी संस्थाएं, राज्य सरकार की एजेंसियां, शैक्षणिक संस्थान, अनुसंधान संगठन और डीपीआईआईटी से मान्यता प्राप्त स्टार्ट-अप शामिल हो सकते हैं। अपनी प्रस्तावित गतिविधि से जुड़े उप-घटक के परिचालन दिशानिर्देशों में पात्रता की शर्तें देखें।'],
+      ['Which sub-component is most relevant to my proposed investment or activity?', 'मेरे प्रस्तावित निवेश या गतिविधि के लिए कौन-सा उप-घटक सबसे उपयुक्त है?',
+        `Choose the sub-component that best matches your proposed activity:${ul(['Developing a manufacturing zone: Support for Setting up Sports Goods Manufacturing Zones.', 'Establishing or expanding a large manufacturing unit within a Sports Goods Manufacturing Zone (SGMZ): Anchor Investment Support.', 'Expanding manufacturing operations and increasing turnover: Turnover Linked Support.', 'Upgrading infrastructure in an existing sports goods manufacturing cluster: Support for Existing Clusters.', 'Obtaining or renewing International Sports Federation certifications: Certification and Testing Support.', 'Establishing research facilities, testing laboratories or Centres of Excellence, or undertaking skill development initiatives: Research and Skill Development Support.', 'Developing innovative products and prototypes as a start-up: Start-up Support.', 'Promoting Indian sports goods through international exhibitions, investment outreach and global marketing: Branding and Outreach Support.'])}Refer to the relevant Operational Guidelines to confirm your eligibility.`,
+        `वह उप-घटक चुनें जो आपकी प्रस्तावित गतिविधि से सबसे अधिक मेल खाता हो:${ul(['विनिर्माण क्षेत्र विकसित करना: खेल सामग्री विनिर्माण क्षेत्रों की स्थापना हेतु सहायता।', 'खेल सामग्री विनिर्माण क्षेत्र (एसजीएमज़ेड) में बड़ी विनिर्माण इकाई स्थापित करना या उसका विस्तार करना: एंकर निवेश सहायता।', 'विनिर्माण कार्य का विस्तार करना और टर्नओवर बढ़ाना: टर्नओवर से जुड़ी सहायता।', 'मौजूदा खेल सामग्री विनिर्माण क्लस्टर की अवसंरचना सुधारना: मौजूदा क्लस्टरों के लिए सहायता।', 'अंतर्राष्ट्रीय खेल महासंघ का प्रमाणन लेना या उसका नवीनीकरण कराना: प्रमाणन और परीक्षण सहायता।', 'अनुसंधान सुविधाएं, परीक्षण प्रयोगशालाएं या उत्कृष्टता केंद्र स्थापित करना, या कौशल विकास की पहल करना: अनुसंधान और कौशल विकास सहायता।', 'स्टार्ट-अप के रूप में नवाचारी उत्पाद और प्रोटोटाइप विकसित करना: स्टार्ट-अप सहायता।', 'अंतर्राष्ट्रीय प्रदर्शनियों, निवेश आउटरीच और वैश्विक विपणन से भारतीय खेल सामग्री को बढ़ावा देना: ब्रांडिंग और आउटरीच सहायता।'])}अपनी पात्रता की पुष्टि के लिए संबंधित परिचालन दिशानिर्देश देखें।`],
+      ['Can I apply for support under more than one sub-component?', 'क्या मैं एक से अधिक उप-घटकों में सहायता के लिए आवेदन कर सकता/सकती हूं?',
+        'You may explore multiple sub-components if you meet the respective eligibility criteria. Any overlapping benefits or support for the same project or expenditure will be subject to the applicable Operational Guidelines.',
+        'यदि आप हर उप-घटक की पात्रता शर्तें पूरी करते हैं, तो आप एक से अधिक उप-घटकों पर विचार कर सकते हैं। एक ही परियोजना या व्यय के लिए परस्पर व्यापी लाभ या सहायता पर लागू परिचालन दिशानिर्देश लागू होंगे।'],
+      ['Can my start-up benefit from the Scheme?', 'क्या मेरे स्टार्ट-अप को स्कीम का लाभ मिल सकता है?',
+        'Yes. DPIIT-recognised start-ups working on sports goods manufacturing-related innovation, product design, prototyping, advanced materials, testing and validation, or manufacturing technologies may access support through an eligible Incubator, in convergence with the DPIIT Startup India initiative. The Incubator submits the application on the portal on behalf of the start-up.',
+        'हां। डीपीआईआईटी से मान्यता प्राप्त वे स्टार्ट-अप, जो खेल सामग्री विनिर्माण से जुड़े नवाचार, उत्पाद डिज़ाइन, प्रोटोटाइप, उन्नत सामग्री, परीक्षण और सत्यापन या विनिर्माण प्रौद्योगिकियों पर काम कर रहे हैं, डीपीआईआईटी की स्टार्टअप इंडिया पहल के समन्वय से, पात्र इनक्यूबेटर के माध्यम से सहायता ले सकते हैं। स्टार्ट-अप की ओर से पोर्टल पर आवेदन इनक्यूबेटर जमा करता है।'],
+      ['Can my company apply directly for Support for Existing Clusters?', 'क्या मेरी कंपनी मौजूदा क्लस्टरों के लिए सहायता हेतु सीधे आवेदन कर सकती है?',
+        'Proposals under this sub-component must be submitted by the respective State Government. Private companies and industry associations interested in upgrading existing clusters may participate through the concerned State Government in the development and implementation of the proposed infrastructure.',
+        'इस उप-घटक में प्रस्ताव संबंधित राज्य सरकार को ही जमा करना होता है। मौजूदा क्लस्टरों के उन्नयन में रुचि रखने वाली निजी कंपनियां और उद्योग संघ प्रस्तावित अवसंरचना के विकास और कार्यान्वयन में संबंधित राज्य सरकार के माध्यम से भाग ले सकते हैं।']
     ] },
-    { h: ['Registration', 'पंजीकरण'], q: [
-      ['How do I register?', 'पंजीकरण कैसे करें?',
-        `On the Sign In page, choose <strong>Register your entity</strong>. Fill in the details of your organisation and its Authorised Signatory, upload one document and submit. You register only once. After that, you sign in with the mobile number of the Authorised Signatory and a one-time password (OTP).`,
-        `साइन इन पृष्ठ पर <strong>अपनी संस्था पंजीकृत करें</strong> चुनें। अपनी संस्था और उसके अधिकृत हस्ताक्षरकर्ता का विवरण भरें, एक दस्तावेज़ अपलोड करें और जमा करें। पंजीकरण केवल एक बार करना होता है। उसके बाद अधिकृत हस्ताक्षरकर्ता के मोबाइल नंबर और वन-टाइम पासवर्ड (ओटीपी) से साइन इन करें।`],
-      ['Which document is needed to register?', 'पंजीकरण के लिए कौन-सा दस्तावेज़ चाहिए?',
-        'Only one: the Board Resolution or Authorisation Letter, as a PDF of up to 5 MB.',
-        'केवल एक: बोर्ड संकल्प या प्राधिकार पत्र, 5 एमबी तक की पीडीएफ में।'],
-      ['Who is the Authorised Signatory?', 'अधिकृत हस्ताक्षरकर्ता कौन है?',
-        'The person your organisation has chosen to act for it on this portal. The Board Resolution or Authorisation Letter must name this person. The portal is used with this person\'s mobile number.',
-        'वह व्यक्ति जिसे आपकी संस्था ने इस पोर्टल पर अपनी ओर से काम करने के लिए चुना है। बोर्ड संकल्प या प्राधिकार पत्र में इस व्यक्ति का नाम होना चाहिए। पोर्टल इसी व्यक्ति के मोबाइल नंबर से चलता है।'],
-      ['When can I apply after registering?', 'पंजीकरण के बाद मैं कब आवेदन कर सकता/सकती हूं?',
-        'As soon as your registration is verified. Sign in with the same mobile number to see where it stands. If something has to be corrected, you will see what it is and can submit it again.',
-        'पंजीकरण सत्यापित होते ही। इसकी स्थिति देखने के लिए उसी मोबाइल नंबर से साइन इन करें। कुछ सुधारना हो तो वह आपको दिखेगा और आप उसे दोबारा जमा कर सकते हैं।']
+    { h: ['Registration and Application Process', 'पंजीकरण और आवेदन प्रक्रिया'], q: [
+      ['How do I register my organisation on the Scheme portal?', 'स्कीम पोर्टल पर अपने संगठन का पंजीकरण कैसे करें?',
+        'Go to Sign In and select Register Your Entity. Enter your organisation\'s details and those of its Authorised Signatory, upload the required authorisation document and submit the registration form. Registration is a one-time process. Once registered, you can sign in using your registered mobile number and one-time password (OTP).',
+        'साइन इन पर जाएं और अपनी संस्था पंजीकृत करें चुनें। अपने संगठन और उसके अधिकृत हस्ताक्षरकर्ता का विवरण भरें, आवश्यक प्राधिकार दस्तावेज़ अपलोड करें और पंजीकरण प्रपत्र जमा करें। पंजीकरण एक ही बार करना होता है। पंजीकरण के बाद आप अपने पंजीकृत मोबाइल नंबर और वन-टाइम पासवर्ड (ओटीपी) से साइन इन कर सकते हैं।'],
+      ['What document do I need to register my organisation?', 'संगठन के पंजीकरण के लिए कौन-सा दस्तावेज़ चाहिए?',
+        'Upload a Board Resolution or Authorisation Letter appointing the designated person as your organisation\'s Authorised Signatory. The document must be in PDF format and must not exceed 5 MB.',
+        'वह बोर्ड संकल्प या प्राधिकार पत्र अपलोड करें जिसमें नामित व्यक्ति को आपके संगठन का अधिकृत हस्ताक्षरकर्ता नियुक्त किया गया हो। दस्तावेज़ पीडीएफ में हो और 5 एमबी से बड़ा न हो।'],
+      ['Who can act as my organisation\'s Authorised Signatory?', 'मेरे संगठन का अधिकृत हस्ताक्षरकर्ता कौन हो सकता है?',
+        'An Authorised Signatory is the person formally authorised by your organisation to represent it on the Scheme portal. This person must be identified in the Board Resolution or Authorisation Letter. Their registered mobile number will be used to access the portal and authenticate sign-ins.',
+        'अधिकृत हस्ताक्षरकर्ता वह व्यक्ति है जिसे आपके संगठन ने स्कीम पोर्टल पर अपना प्रतिनिधित्व करने के लिए औपचारिक रूप से अधिकृत किया है। बोर्ड संकल्प या प्राधिकार पत्र में इस व्यक्ति का नाम होना चाहिए। पोर्टल खोलने और साइन इन के सत्यापन के लिए उनके पंजीकृत मोबाइल नंबर का उपयोग होगा।'],
+      ['When can I start applying after registration?', 'पंजीकरण के बाद मैं कब आवेदन कर सकता/सकती हूं?',
+        'You can apply once your organisation\'s registration has been verified. Sign in using your registered mobile number to check the verification status and address any requested corrections.',
+        'आपके संगठन का पंजीकरण सत्यापित होने पर आप आवेदन कर सकते हैं। सत्यापन की स्थिति देखने और मांगे गए सुधार करने के लिए अपने पंजीकृत मोबाइल नंबर से साइन इन करें।'],
+      ['When are applications open?', 'आवेदन कब खुलते हैं?',
+        `You can submit an application during the notified application window for your chosen sub-component. Visit the ${e('calls')} section for opening and closing dates.`,
+        `आप अपने चुने हुए उप-घटक की अधिसूचित आवेदन अवधि में आवेदन जमा कर सकते हैं। खुलने और बंद होने की तिथियां ${h('calls')} भाग में देखें।`],
+      ['How do I submit an application?', 'आवेदन कैसे जमा करें?',
+        'Select the relevant sub-component, download and complete the prescribed forms, and upload the required documents through the Apply section of the portal. Complete the declaration and submit your application. Upon successful submission, you will receive a unique application reference number.',
+        'संबंधित उप-घटक चुनें, निर्धारित प्रपत्र डाउनलोड करके भरें और आवश्यक दस्तावेज़ पोर्टल के आवेदन करें भाग में अपलोड करें। घोषणा पूरी करें और आवेदन जमा करें। आवेदन जमा होने पर आपको एक विशिष्ट आवेदन संदर्भ संख्या मिलेगी।'],
+      ['Where can I download the application forms?', 'आवेदन प्रपत्र कहां से डाउनलोड करें?',
+        `Visit the relevant sub-component page in the ${e('subs')} section. The prescribed forms are listed there under Forms: Application and Forms: Claim. Select View to open the Operational Guidelines at the page of that form, where you can save or print it. You can also access the forms during the online application process.`,
+        `${h('subs')} में संबंधित उप-घटक का पृष्ठ देखें। निर्धारित प्रपत्र वहां प्रपत्र: आवेदन और प्रपत्र: दावा में दिए गए हैं। देखें चुनने पर परिचालन दिशानिर्देश उसी प्रपत्र के पृष्ठ पर खुलते हैं, जहां से आप उसे सहेज या प्रिंट कर सकते हैं। ऑनलाइन आवेदन करते समय भी ये प्रपत्र मिलते हैं।`],
+      ['What documents should I prepare before applying?', 'आवेदन से पहले कौन-से दस्तावेज़ तैयार रखें?',
+        'Requirements vary by sub-component. Review the relevant Operational Guidelines and the list of forms and documents shown during the online application process to identify the documents you need to submit. Each one in the list has its own upload box. You may also add other documents to support your application; these are optional.',
+        'आवश्यक दस्तावेज़ हर उप-घटक में अलग होते हैं। कौन-से दस्तावेज़ जमा करने हैं, यह जानने के लिए संबंधित परिचालन दिशानिर्देश और ऑनलाइन आवेदन के समय दिखने वाली प्रपत्रों और दस्तावेज़ों की सूची देखें। सूची में हर एक के लिए अलग अपलोड बॉक्स है। आप अपने आवेदन के समर्थन में अन्य दस्तावेज़ भी जोड़ सकते हैं; ये वैकल्पिक हैं।']
     ] },
-    { h: ['Applying', 'आवेदन करना'], q: [
-      ['When can I apply?', 'मैं कब आवेदन कर सकता/सकती हूं?',
-        `While the Call for Proposals of your Sub-component is open. The opening and closing dates of each Sub-component are under ${e('calls')}.`,
-        `जब आपके उप-घटक का प्रस्ताव आमंत्रण खुला हो। हर उप-घटक की खुलने और बंद होने की तिथियां ${h('calls')} में दी हैं।`],
-      ['How do I apply?', 'आवेदन कैसे करें?',
-        `Download the forms of your Sub-component, fill them in and sign them. Then choose <strong>Apply</strong> and follow the three steps: choose the Sub-component, upload the filled forms and your documents, and accept the declaration and submit. You get a reference number. All steps from registration to claim are under ${e('process')}.`,
-        `अपने उप-घटक के प्रपत्र डाउनलोड करें, उन्हें भरें और उन पर हस्ताक्षर करें। फिर <strong>आवेदन करें</strong> चुनें और तीन चरण पूरे करें: उप-घटक चुनें, भरे हुए प्रपत्र और अपने दस्तावेज़ अपलोड करें, और घोषणा स्वीकार करके जमा करें। आपको एक संदर्भ संख्या मिलती है। पंजीकरण से दावे तक के सभी चरण ${h('process')} में दिए हैं।`],
-      ['Where do I find the forms?', 'प्रपत्र कहां मिलेंगे?',
-        `On the page of each Sub-component, under Forms: Application and Forms: Claim. View opens the Operational Guidelines at the page of that form, where you can save or print it. The second step of Apply lists the forms to file with the application.`,
-        `हर उप-घटक के पृष्ठ पर, प्रपत्र: आवेदन और प्रपत्र: दावा के अंतर्गत। देखें चुनने पर परिचालन दिशानिर्देश उस प्रपत्र के पृष्ठ पर खुलते हैं, जहां से आप उसे सहेज या प्रिंट कर सकते हैं। आवेदन के दूसरे चरण में आवेदन के साथ जमा होने वाले प्रपत्र दिए हैं।`],
-      ['Which documents do I need to apply?', 'आवेदन के लिए कौन-से दस्तावेज़ चाहिए?',
-        `The forms listed for your Sub-component, filled in and signed. You see the list in the second step of Apply, with an upload box for each form. Any other paper that supports your application goes into Other documents to support your application, which is optional. Each file is a PDF of up to 10 MB.`,
-        `आपके उप-घटक के लिए सूचीबद्ध प्रपत्र, भरे हुए और हस्ताक्षरित। सूची आवेदन के दूसरे चरण में दिखती है, और हर प्रपत्र का अपना अपलोड बॉक्स है। आपके आवेदन का समर्थन करने वाला कोई भी अन्य दस्तावेज़ आपके आवेदन के समर्थन में अन्य दस्तावेज़ में जोड़ें, जो वैकल्पिक है। हर फ़ाइल 10 एमबी तक की पीडीएफ होती है।`],
-      ['Do I choose a zone with or without financial support?', 'वित्तीय सहायता सहित क्षेत्र चुनूं या वित्तीय सहायता के बिना?',
-        `This choice is asked only for Support for Setting up Sports Goods Manufacturing Zones. Choose <strong>Zone with financial support</strong> if you want support for the common facilities of the zone. Choose <strong>Zone without financial support</strong> if you only want your area to be notified as a Sports Goods Manufacturing Zone. The list of documents changes with your choice.`,
-        `यह विकल्प केवल खेल सामान विनिर्माण क्षेत्र स्थापित करने हेतु सहायता में पूछा जाता है। यदि आपको क्षेत्र की साझा सुविधाओं के लिए सहायता चाहिए, तो <strong>वित्तीय सहायता सहित क्षेत्र</strong> चुनें। यदि आप केवल अपने क्षेत्र को खेल सामान विनिर्माण क्षेत्र के रूप में अधिसूचित कराना चाहते हैं, तो <strong>वित्तीय सहायता के बिना क्षेत्र</strong> चुनें। आपके विकल्प के अनुसार दस्तावेज़ों की सूची बदल जाती है।`],
-      ['Do I apply for Branding and Outreach Support here?', 'क्या ब्रांडिंग और आउटरीच सहायता के लिए यहां आवेदन करना होता है?',
-        `No. This support is given through the Global Sports Goods Expo, which the Department organises. No grant is paid to applicants, so there is no application for it on this portal.`,
-        `नहीं। यह सहायता वैश्विक खेल सामान एक्सपो के माध्यम से दी जाती है, जिसका आयोजन विभाग करता है। आवेदकों को कोई अनुदान नहीं दिया जाता, इसलिए इस पोर्टल पर इसके लिए कोई आवेदन नहीं है।`]
+    { h: ['Sports Goods Manufacturing Zones and Other Support', 'खेल सामग्री विनिर्माण क्षेत्र और अन्य सहायता'], q: [
+      ['Can I seek notification of a Sports Goods Manufacturing Zone without seeking financial assistance?', 'क्या वित्तीय सहायता मांगे बिना खेल सामग्री विनिर्माण क्षेत्र अधिसूचित कराया जा सकता है?',
+        `Yes. The Support for Setting up Sports Goods Manufacturing Zones sub-component provides two options:${ul(['With financial support: Seek financial assistance for eligible sports-specific infrastructure and facilities within a selected SGMZ, subject to the Department\'s approval of the Detailed Project Report (DPR).', 'Without financial support: Seek notification of an additional SGMZ without financial assistance under this sub-component.'])}`,
+        `हां। खेल सामग्री विनिर्माण क्षेत्रों की स्थापना हेतु सहायता उप-घटक में दो विकल्प हैं:${ul(['वित्तीय सहायता सहित: चयनित एसजीएमज़ेड में पात्र खेल-विशिष्ट अवसंरचना और सुविधाओं के लिए वित्तीय सहायता मांगें; यह विस्तृत परियोजना रिपोर्ट (डीपीआर) पर विभाग के अनुमोदन के अधीन है।', 'वित्तीय सहायता के बिना: इस उप-घटक में वित्तीय सहायता लिए बिना अतिरिक्त एसजीएमज़ेड की अधिसूचना मांगें।'])}`],
+      ['How can my business participate in Branding and Outreach activities?', 'मेरा व्यवसाय ब्रांडिंग और आउटरीच गतिविधियों में कैसे भाग ले सकता है?',
+        'Branding and Outreach Support is planned as a Department-led initiative to promote Indian sports goods in domestic and international markets. Activities include international sports goods exhibitions in India, investor outreach, international roadshows, trade engagements and the Brand India campaign. There is no application for this sub-component on the portal. The Department will communicate participation opportunities and related details separately.',
+        'ब्रांडिंग और आउटरीच सहायता घरेलू और अंतर्राष्ट्रीय बाज़ारों में भारतीय खेल सामग्री को बढ़ावा देने के लिए विभाग के नेतृत्व वाली पहल के रूप में नियोजित है। इसकी गतिविधियों में भारत में अंतर्राष्ट्रीय खेल सामग्री प्रदर्शनियां, निवेशक आउटरीच, अंतर्राष्ट्रीय रोड शो, व्यापार संपर्क और ब्रांड इंडिया अभियान शामिल हैं। इस उप-घटक के लिए पोर्टल पर कोई आवेदन नहीं है। विभाग भागीदारी के अवसरों और संबंधित विवरण की सूचना अलग से देगा।']
     ] },
-    { h: ['After you apply', 'आवेदन के बाद'], q: [
-      ['How do I know where my application stands?', 'मुझे कैसे पता चलेगा कि मेरा आवेदन कहां है?',
-        `Sign in and open ${e('mine')}. It shows three steps with their dates: Application Submitted, Application Under Process, and Application Approved or Rejected, and tells you if you have to do something.`,
-        `साइन इन करके ${h('mine')} खोलें। वहां तिथियों के साथ तीन चरण दिखते हैं: आवेदन जमा किया गया, आवेदन प्रक्रिया में, और आवेदन अनुमोदित या अस्वीकृत, और यह भी कि आपको कुछ करना है या नहीं।`],
-      ['What if something is missing in my application?', 'यदि मेरे आवेदन में कुछ कमी हो तो?',
-        `It comes back to you with a note on what to correct. Choose <strong>Respond</strong> in ${e('mine')}, replace only what was asked for and submit it again. You can do this up to two times.`,
-        `वह इस टिप्पणी के साथ आपके पास लौट आता है कि क्या सुधारना है। ${h('mine')} में <strong>उत्तर दें</strong> चुनें, केवल वही बदलें जो मांगा गया हो, और दोबारा जमा करें। ऐसा अधिकतम दो बार किया जा सकता है।`],
-      ['How will I know the decision?', 'मुझे निर्णय कैसे पता चलेगा?',
-        `It is shown in My Applications as soon as the decision is made. If your application is approved, My Applications also shows whether the Approval Letter or the Sanction Order has been issued. If it is not approved, the reason is shown there.`,
-        `निर्णय होते ही वह मेरे आवेदन में दिखता है। आवेदन अनुमोदित होने पर वहां यह भी दिखता है कि अनुमोदन पत्र या स्वीकृति आदेश जारी हुआ है या नहीं। अनुमोदित न होने पर उसका कारण वहां दिखता है।`],
-      ['What are the Approval Letter and the Sanction Order?', 'अनुमोदन पत्र और स्वीकृति आदेश क्या हैं?',
-        `The Approval Letter tells you that your proposal has been approved, and on what conditions. The Sanction Order sanctions the financial assistance and sets its conditions. Which of them you receive depends on the Sub-component. The Department sends it to you; it is not kept on this portal. The next steps open on the portal once it has been sent.`,
-        `अनुमोदन पत्र बताता है कि आपका प्रस्ताव अनुमोदित हो गया है और किन शर्तों पर। स्वीकृति आदेश वित्तीय सहायता स्वीकृत करता है और उसकी शर्तें तय करता है। इनमें से कौन-सा मिलेगा, यह उप-घटक पर निर्भर करता है। विभाग इसे आपको भेजता है; यह इस पोर्टल पर नहीं रखा जाता। इसके भेजे जाने के बाद पोर्टल पर अगले चरण खुलते हैं।`]
+    { h: ['Application Tracking, Approval and Disbursement', 'आवेदन की स्थिति, अनुमोदन और संवितरण'], q: [
+      ['How can I track my application?', 'मैं अपने आवेदन की स्थिति कैसे देखूं?',
+        `Sign in to the Scheme portal and visit ${e('mine')} to check whether your application has been submitted, is under processing, or has been approved or rejected.`,
+        `स्कीम पोर्टल पर साइन इन करें और ${h('mine')} में देखें कि आपका आवेदन जमा हो गया है, प्रक्रिया में है, या अनुमोदित अथवा अस्वीकृत हुआ है।`],
+      ['What should I do if additional information or documents are requested?', 'यदि अतिरिक्त जानकारी या दस्तावेज़ मांगे जाएं तो क्या करूं?',
+        `If clarification or additional documents are required, your application will be returned with details of what needs to be addressed. Go to ${e('mine')}, select Respond and submit the requested information.`,
+        `यदि स्पष्टीकरण या अतिरिक्त दस्तावेज़ चाहिए, तो आपका आवेदन इस विवरण के साथ लौटाया जाएगा कि क्या पूरा करना है। ${h('mine')} में जाएं, उत्तर दें चुनें और मांगी गई जानकारी जमा करें।`],
+      ['How will I receive the decision on my application?', 'मुझे अपने आवेदन पर निर्णय कैसे मिलेगा?',
+        `You can view the decision under ${e('mine')} on the portal. If your application is approved, My Applications will also show whether the Approval Letter or Sanction Order has been issued. The Department will send the letter to you separately; it is not available for download on the portal.`,
+        `आप निर्णय पोर्टल पर ${h('mine')} में देख सकते हैं। यदि आपका आवेदन अनुमोदित होता है, तो मेरे आवेदन में यह भी दिखेगा कि अनुमोदन पत्र या स्वीकृति आदेश जारी हुआ है या नहीं। विभाग पत्र आपको अलग से भेजेगा; वह पोर्टल पर डाउनलोड के लिए उपलब्ध नहीं है।`],
+      ['What is the difference between an Approval Letter and a Sanction Order?', 'अनुमोदन पत्र और स्वीकृति आदेश में क्या अंतर है?',
+        'An Approval Letter confirms that your proposal has been approved and specifies the applicable conditions. A Sanction Order formally sanctions financial assistance and sets out the conditions for its release and utilisation. The communication you receive will depend on the relevant sub-component and its approval process.',
+        'अनुमोदन पत्र पुष्टि करता है कि आपका प्रस्ताव अनुमोदित हो गया है और लागू शर्तें बताता है। स्वीकृति आदेश वित्तीय सहायता को औपचारिक रूप से स्वीकृत करता है और उसे जारी करने तथा उपयोग करने की शर्तें तय करता है। आपको कौन-सा पत्र मिलेगा, यह संबंधित उप-घटक और उसकी अनुमोदन प्रक्रिया पर निर्भर है।'],
+      ['When and how will I receive financial assistance?', 'मुझे वित्तीय सहायता कब और कैसे मिलेगी?',
+        'Financial assistance will be released in accordance with the relevant sub-component\'s Operational Guidelines and applicable sanction conditions. Refer to these documents for the disbursement requirements and process.',
+        'वित्तीय सहायता संबंधित उप-घटक के परिचालन दिशानिर्देशों और लागू स्वीकृति शर्तों के अनुसार जारी होगी। संवितरण की आवश्यकताओं और प्रक्रिया के लिए ये दस्तावेज़ देखें।'],
+      ['How do I submit a claim for financial assistance?', 'वित्तीय सहायता के लिए दावा कैसे जमा करें?',
+        `If your proposal has been approved and the Approval Letter or Sanction Order has been issued, go to ${e('mine')} to submit your claim along with the prescribed supporting documents. Where the letter has to be accepted, accept it there first and upload the screenshot of the acceptance shared with the Department. Claims must comply with the applicable Operational Guidelines, and disbursement is subject to verification and approval.`,
+        `यदि आपका प्रस्ताव अनुमोदित हो गया है और अनुमोदन पत्र या स्वीकृति आदेश जारी हो गया है, तो ${h('mine')} में जाकर निर्धारित सहायक दस्तावेज़ों के साथ अपना दावा जमा करें। जहां पत्र स्वीकार करना हो, वहां पहले उसे स्वीकार करें और विभाग के साथ साझा की गई स्वीकृति का स्क्रीनशॉट अपलोड करें। दावे लागू परिचालन दिशानिर्देशों के अनुसार होने चाहिए, और संवितरण सत्यापन तथा अनुमोदन के अधीन है।`],
+      ['When should I submit a claim for Certification and Testing Support?', 'प्रमाणन और परीक्षण सहायता के लिए दावा कब जमा करूं?',
+        'Submit your claim along with your application on the portal, within the timeline specified in the relevant Operational Guidelines, together with the certification documents and other prescribed supporting information. The claim form is uploaded under Claim when you apply.',
+        'अपना दावा पोर्टल पर आवेदन के साथ ही, संबंधित परिचालन दिशानिर्देशों में दी गई समय-सीमा के भीतर, प्रमाणन दस्तावेज़ों और अन्य निर्धारित सहायक जानकारी सहित जमा करें। दावा प्रपत्र आवेदन करते समय दावा भाग में अपलोड किया जाता है।']
     ] },
-    { h: ['Support and claims', 'सहायता और दावे'], q: [
-      ['How is the support paid?', 'सहायता कैसे दी जाती है?',
-        'To the bank account of the approved applicant, in the way set out in the Guidelines of the Sub-component: for example in instalments, once a year, or after an expense has been made.',
-        'अनुमोदित आवेदक के बैंक खाते में, उप-घटक के दिशानिर्देशों में बताए तरीके से: जैसे किस्तों में, वर्ष में एक बार, या खर्च हो जाने के बाद।'],
-      ['How do I make a claim?', 'दावा कैसे करें?',
-        `Open your approved application in ${e('mine')}. The part <strong>After approval</strong> lists the steps in order and shows what you can send now: evidence, a request for an instalment or a claim. The support is released after it is checked.`,
-        `${h('mine')} में अपना अनुमोदित आवेदन खोलें। वहां <strong>अनुमोदन के बाद</strong> भाग में चरण क्रम से दिए हैं और दिखता है कि आप अभी क्या भेज सकते हैं: प्रमाण, किस्त का अनुरोध या दावा। जांच के बाद सहायता जारी की जाती है।`],
-      ['By when must I claim for a certificate?', 'प्रमाणपत्र के लिए दावा कब तक करना होता है?',
-        `Within three months of the date of the certificate. Under Certification and Testing Support, the claim goes with the application: fill in and sign the claim form and upload it under <strong>Claim</strong> when you apply.`,
-        `प्रमाणपत्र की तिथि से तीन महीने के भीतर। प्रमाणन और परीक्षण सहायता में दावा आवेदन के साथ ही किया जाता है: दावा प्रपत्र भरें, उस पर हस्ताक्षर करें और आवेदन करते समय उसे <strong>दावा</strong> भाग में अपलोड करें।`],
-      /* the thirtieth question (the owner, 28 December 2026) */
-      ['Whom can I contact for help?', 'सहायता के लिए किससे संपर्क करें?',
-        `For a question or a grievance, write to <a href="mailto:sgm@sports.gov.in">sgm@sports.gov.in</a>. If it is about an application, quote your reference number. The office address is under ${e('contact')}.`,
-        `किसी प्रश्न या शिकायत के लिए <a href="mailto:sgm@sports.gov.in">sgm@sports.gov.in</a> पर लिखें। बात किसी आवेदन की हो तो अपनी संदर्भ संख्या लिखें। कार्यालय का पता ${h('contact')} में दिया है।`]
+    { h: ['Contact and Grievance Redressal', 'संपर्क और शिकायत निवारण'], q: [
+      ['Who can I contact for help with the Scheme or my application?', 'स्कीम या अपने आवेदन में सहायता के लिए किससे संपर्क करूं?',
+        `For queries, clarifications or grievances, write to ${MAIL}. If your query relates to an application already submitted, include your application reference number. Visit the ${e('contact')} section of the portal for further contact details.`,
+        `प्रश्न, स्पष्टीकरण या शिकायत के लिए ${MAIL} पर लिखें। यदि आपका प्रश्न पहले से जमा आवेदन के बारे में है, तो अपनी आवेदन संदर्भ संख्या लिखें। संपर्क के अन्य विवरण के लिए पोर्टल का ${h('contact')} भाग देखें।`]
     ] }
   ];
   const faqs = () => {
@@ -8284,7 +8281,7 @@ try {
     });
   };
   /* the question a link of the news leads to */
-  const FAQ_AT = { period: 'How long will the Scheme run?' };
+  const FAQ_AT = { period: 'How long will the Scheme remain in operation?' };
   window.v3FaqAt = key => { faqs(); const i = FAQ.reduce((n, g) => n.concat(g.q), []).findIndex(f => f[0] === FAQ_AT[key]); return i < 0 ? null : document.querySelectorAll('#view-faqs .faq-list .faq-item')[i]; };
   const soon = () => { faqs(); setTimeout(faqs, 60); setTimeout(faqs, 400); };
 
@@ -12906,7 +12903,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     s = s.replace(INLINE_RE, '');
     s = s.replace(ANNEX_EN_RE, '');
     s = s.replace(ANNEX_HI_RE, '');
-    s = s.replace(/\s*,\s*(?:para|paras|paragraph|clause|sub-?clause|annexure|annex)\b(?!\s*[a-z])/gi, '');
+    s = s.replace(/\s*,\s*(?:para|paras|paragraph|clause|sub-?clause|annexure|annex)\b(?![\s-]*[a-z])/gi, '');      /* not the word para-sports */
     s = s.replace(/\bdetailed eligibility criteria and Annexures\b/gi, 'detailed eligibility criteria and documents');
     s = s.replace(/\b(d)ownload the Annexures\b/gi, '$1ownload the required forms');
     s = s.replace(/\bwith their Annexures\b/gi, 'with their supporting formats');

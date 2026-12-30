@@ -618,7 +618,7 @@
     const inside = !!(session && session.role);
     const updates = app.history.slice().reverse().map(h => inside || !window.cipsPublicEntry ? h : window.cipsPublicEntry(h, app)).filter(Boolean).map(h => {
       const showRemark = full && h.remarks && /deficiency|resubmission/i.test(h.orig || h.action);
-      return `<div class="update"><small>${fmtDate(h.at)} · by ${inside ? roleName(h.role) : h.role === 'applicant' ? 'the applicant' : 'the Department of Sports'}</small>${esc(h.action)}${showRemark ? `<em>${esc(h.remarks)}</em>` : ''}</div>`;
+      return `<div class="update"><small>${h.at ? fmtDate(h.at) + ' · ' : ''}by ${inside ? roleName(h.role) : h.role === 'applicant' ? 'the applicant' : 'the Department of Sports'}</small>${esc(h.action)}${showRemark ? `<em>${esc(h.remarks)}</em>` : ''}</div>`;
     }).join('');
     out.innerHTML = `
       <div class="track-card ${cls}">

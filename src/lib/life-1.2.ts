@@ -266,13 +266,14 @@ const closureDocs = (app: any) => {
   const d = (cs.documents || []).filter((x: any) => !/verification record by the Department/i.test(x.name));
   return d.length ? d : [{ name: 'Project Completion Report' }, { name: 'Final Utilisation Certificate' }];
 };
-/* the box "Approval Letter No. and date": its number, and the day it was issued as the officer's browser writes it
+/* the box "Approval Letter": its number, or "Issued" for a letter that is only ticked. A page opened before 30 December 2026
+   still sends the number and the day it was issued, as the browser writes it
    (v3-layer 5166; toLocaleDateString('en-GB'), which names September "Sep" or "Sept" by the browser's version), in
    any time zone */
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const alRefs = (al: any) => {
   const pre = al && al.no ? `${al.no}, ` : '';
-  const out = new Set<string>();
+  const out = new Set<string>([String((al && al.no) || 'Issued')]);
   /* a letter uploaded before 30 December 2026 with a date of its own */
   const on = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((al || {}).date || ''));
   if (on) { for (const mon of +on[2] === 9 ? ['Sep', 'Sept'] : [MON[+on[2] - 1]]) out.add(`${pre}${+on[3]} ${mon} ${on[1]}`); return out; }
