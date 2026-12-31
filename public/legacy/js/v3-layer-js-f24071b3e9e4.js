@@ -4104,8 +4104,7 @@ try {
     sec.innerHTML = `<div class="page-head v3-head"><div class="container">
         <nav class="crumbs v2-crumbs" data-v2="1" aria-label="Breadcrumb"><a href="#/" data-v3go="home">${B('Home', 'मुख्य पृष्ठ')}</a><i aria-hidden="true">/</i><span aria-current="page">${B('Apply', 'आवेदन करें')}</span></nav>
         <span class="eyebrow">${B('Apply', 'आवेदन करें')}</span>
-        <h1 id="v3ApTitle" tabindex="-1">${B('Apply for support', 'सहायता के लिए आवेदन करें')}</h1>
-        <p>${B('Three short steps: choose the Sub-component, upload the filled forms, and submit.', 'तीन छोटे चरण: उप-घटक चुनें, भरे हुए प्रपत्र अपलोड करें, और जमा करें।')}</p></div></div>
+        <h1 id="v3ApTitle" tabindex="-1">${B('Apply for support', 'सहायता के लिए आवेदन करें')}</h1></div></div>
       <div class="page-body"><div class="container v3-apwrap" id="v3ApBody"></div></div>`;
     main.appendChild(sec);
     sec.addEventListener('submit', onSubmit);

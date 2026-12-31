@@ -4123,7 +4123,7 @@ html body .ksh .ksh__b li:last-child { padding-bottom: 0; }
 /* ---- About: Vision, Objectives, the Sub-components ---- */
 html body .ksa__v { padding: 56px var(--L) 60px; } html body .ksa .ksa__v p { margin-top: 18px; font-size: 1.25rem; line-height: 1.7; color: #0C233C; max-width: none; }
 html body .ksa__o { background: #E6F1FB; padding: 56px var(--L) 64px; } html body .ksa__o ul { margin-top: 24px; }
-html body .ksa .ksa__o li { display: grid; grid-template-columns: 24rem minmax(0, 1fr); gap: 8px 0; margin: 0; padding: 24px 0; border-top: 1px solid #00338D40; } html body .ksa__o li:last-child { padding-bottom: 0; }
+html body .ksa .ksa__o li { display: grid; grid-template-columns: 25.5rem minmax(0, 1fr); gap: 8px 0; margin: 0; padding: 24px 0; border-top: 1px solid #00338D40; } html body .ksa__o li:last-child { padding-bottom: 0; }
 html body .ksa .ksa__o h3 { font: 600 1.375rem/1.35 "Noto Sans", "Noto Sans Devanagari", sans-serif !important; color: #00338D !important; } html body .ksa .ksa__o p { font-size: 1rem; line-height: 1.7; color: #0C233C; }
 html body .ksa .ksa__s > h2 { padding: 56px var(--L) 28px !important; }
 html body .ksa .ksa__s { padding-bottom: 72px; }
