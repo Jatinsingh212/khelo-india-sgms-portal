@@ -2551,20 +2551,20 @@ try {
 
   const html = () => {
     const list = grp => CODES.filter(c => c[0] === grp).map(c => `<li>${esc(title(c))}${ABBR[c] ? ' (' + ABBR[c] + ')' : ''}</li>`).join('');
-    return `<div class="container">
-      <div class="v3-intro">
-        <h2 class="v3-intro__h" id="v3IntroH">${T('Introduction', 'परिचय')}</h2>
-        <div class="v3-intro__body">
+    return `<div class="ksh">
+      <div class="ksh__in">
+        <h2 id="v3IntroH">${T('Introduction', 'परिचय')}</h2>
+        <div class="ksh__p">
           <p data-v3-verbatim="1">${T('Khelo India Sports Goods Manufacturing Scheme comprises <strong class="v3-hl">eight sub-components</strong> organised under the two pillars of <strong class="v3-hl">Incentives</strong> and <strong class="v3-hl">Interventions</strong>. The sub-components are designed to address specific constraints across the sports goods manufacturing value chain through targeted support for investment, production, infrastructure, technology, skills, innovation and market development. Its design therefore combines firm-level support with ecosystem-level measures to deepen domestic value addition and improve the sector’s integration with national and global value chains.',
             'खेलो इंडिया खेल सामग्री विनिर्माण स्कीम में <strong class="v3-hl">आठ उप-घटक</strong> हैं, जो <strong class="v3-hl">प्रोत्साहन</strong> और <strong class="v3-hl">हस्तक्षेप</strong> के दो स्तंभों के अंतर्गत व्यवस्थित हैं। ये उप-घटक निवेश, उत्पादन, अवसंरचना, प्रौद्योगिकी, कौशल, नवाचार और बाज़ार विकास के लिए लक्षित सहायता के माध्यम से खेल सामग्री विनिर्माण मूल्य श्रृंखला की विशिष्ट बाधाओं को दूर करने के लिए बनाए गए हैं। इसलिए इसकी रचना में उद्यम-स्तर की सहायता के साथ तंत्र-स्तर के उपाय भी शामिल हैं, ताकि घरेलू मूल्य संवर्धन गहरा हो और इस क्षेत्र का राष्ट्रीय तथा वैश्विक मूल्य श्रृंखलाओं से एकीकरण बेहतर हो।')}</p>
           <p>${T('The Scheme also provides for strengthening the technology, quality, innovation and human-capital architecture required for movement into higher-value product segments.',
             'स्कीम उच्च मूल्य वाले उत्पाद खंडों की ओर बढ़ने के लिए आवश्यक प्रौद्योगिकी, गुणवत्ता, नवाचार और मानव पूंजी के ढांचे को मज़बूत करने का भी प्रावधान करती है।')}</p>
         </div>
       </div>
-      <div class="v3-pillars">
-        <section aria-labelledby="v3Inc"><h2 class="v3-pillars__h" id="v3Inc">${T('Incentives', 'प्रोत्साहन')}</h2><ul>${list('1')}</ul></section>
-        <section aria-labelledby="v3Int"><h2 class="v3-pillars__h" id="v3Int">${T('Interventions', 'हस्तक्षेप')}</h2><ul>${list('2')}</ul></section>
-      </div>
+      <div class="ksh__band"><div class="ksh__two">
+        <section class="ksh__b ksh__b1" aria-labelledby="v3Inc"><h2 id="v3Inc">${T('Incentives', 'प्रोत्साहन')}</h2><ul>${list('1')}</ul></section>
+        <section class="ksh__b ksh__b2" aria-labelledby="v3Int"><h2 id="v3Int">${T('Interventions', 'हस्तक्षेप')}</h2><ul>${list('2')}</ul></section>
+      </div></div>
     </div>`;
   };
 
@@ -4534,21 +4534,20 @@ try {
   const subTable = () => {
     const { CODES, title, ABBR, esc } = K, X = window.KV3_TEXT || {};
     const rows = g => CODES.filter(c => c[0] === g).map(c => { const a = (X[c] || {}).about || ['', '']; return `<tr><th scope="row">${esc(title(c))}${ABBR[c] ? ' (' + ABBR[c] + ')' : ''}</th><td>${esc(T(a[0], a[1]))}</td></tr>`; }).join('');
-    return `<div class="table-wrap"><table class="v3-table v3-about__tbl"><caption class="v3-sr">${T('The eight Sub-components and what each is for', 'आठ उप-घटक और प्रत्येक का परिचय')}</caption>
+    return `<table class="ksa__t"><caption class="v3-sr">${T('The eight Sub-components and what each is for', 'आठ उप-घटक और प्रत्येक का परिचय')}</caption>
       <thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('Overview', 'परिचय')}</th></tr></thead>
-      <tbody><tr class="v3-table__grp"><th scope="rowgroup" colspan="2">${T('Incentives', 'प्रोत्साहन')}</th></tr>${rows('1')}<tr class="v3-table__grp"><th scope="rowgroup" colspan="2">${T('Interventions', 'हस्तक्षेप')}</th></tr>${rows('2')}</tbody></table></div>`;
+      <tbody class="ksa__inc"><tr class="ksa__grp"><th scope="rowgroup" colspan="2">${T('Incentives', 'प्रोत्साहन')}</th></tr>${rows('1')}</tbody>
+      <tbody class="ksa__int"><tr class="ksa__grp"><th scope="rowgroup" colspan="2">${T('Interventions', 'हस्तक्षेप')}</th></tr>${rows('2')}</tbody></table>`;
   };
-  /* the three parts stand on one sheet; names on the left and their text on the right, on the same two lines down the page
-     (the owner, 24 December 2026) */
-  const part = (id, en, h, body) => `<section class="v3-about__part" aria-labelledby="${id}"><h2 class="v3-about__h" id="${id}">${T(en, h)}</h2>${body}</section>`;
+  /* Vision across the page, the objectives as rows, the Sub-components as one table: Incentives on dark, Interventions on
+     light blue, one below the other (the owner, 31 December 2026) */
+  const part = (id, cls, en, h, body) => `<section class="${cls}" aria-labelledby="${id}"><h2 id="${id}">${T(en, h)}</h2>${body}</section>`;
   const html = () => {
-    return `<div class="container"><div class="v3-about__sheet">
-      ${part('v3AbVision', 'Vision', 'दृष्टिकोण', `<p class="v3-about__lead">${T('The scheme envisions the development of an integrated sports goods manufacturing ecosystem through cluster-based growth, anchored by leading industry players and supported by a dynamic MSME network. This approach is intended to foster economies of scale, enhance sectoral competitiveness, and position India as a globally competitive hub for sports goods manufacturing.', 'स्कीम का लक्ष्य अग्रणी उद्योगों द्वारा संचालित और एक गतिशील एमएसएमई नेटवर्क द्वारा समर्थित क्लस्टर-आधारित विकास के माध्यम से एकीकृत खेल सामग्री विनिर्माण तंत्र का विकास है। इस दृष्टिकोण का उद्देश्य बड़े पैमाने की किफ़ायत को बढ़ावा देना, क्षेत्र की प्रतिस्पर्धात्मकता बढ़ाना और भारत को खेल सामग्री विनिर्माण के विश्व स्तर पर प्रतिस्पर्धी केंद्र के रूप में स्थापित करना है।')}</p>`)}
-      ${part('v3AbObj', 'Objectives of the Scheme', 'स्कीम के उद्देश्य', `<div class="table-wrap"><table class="v3-table v3-about__tbl"><caption class="v3-sr">${T('Objectives of the Scheme', 'स्कीम के उद्देश्य')}</caption>
-        <thead><tr><th scope="col">${T('Objective', 'उद्देश्य')}</th><th scope="col">${T('Overview', 'परिचय')}</th></tr></thead>
-        <tbody>${OBJ.map(o => `<tr><th scope="row">${T(o[0], o[1])}</th><td>${T(o[2], o[3])}</td></tr>`).join('')}</tbody></table></div>`)}
-      ${part('v3AbSubs', 'The Eight Sub-components', 'आठ उप-घटक', subTable())}
-    </div></div>`;
+    return `<div class="ksa">
+      ${part('v3AbVision', 'ksa__v', 'Vision', 'दृष्टिकोण', `<p>${T('The scheme envisions the development of an integrated sports goods manufacturing ecosystem through cluster-based growth, anchored by leading industry players and supported by a dynamic MSME network. This approach is intended to foster economies of scale, enhance sectoral competitiveness, and position India as a globally competitive hub for sports goods manufacturing.', 'स्कीम का लक्ष्य अग्रणी उद्योगों द्वारा संचालित और एक गतिशील एमएसएमई नेटवर्क द्वारा समर्थित क्लस्टर-आधारित विकास के माध्यम से एकीकृत खेल सामग्री विनिर्माण तंत्र का विकास है। इस दृष्टिकोण का उद्देश्य बड़े पैमाने की किफ़ायत को बढ़ावा देना, क्षेत्र की प्रतिस्पर्धात्मकता बढ़ाना और भारत को खेल सामग्री विनिर्माण के विश्व स्तर पर प्रतिस्पर्धी केंद्र के रूप में स्थापित करना है।')}</p>`)}
+      ${part('v3AbObj', 'ksa__o', 'Objectives of the Scheme', 'स्कीम के उद्देश्य', `<ul>${OBJ.map(o => `<li><h3>${T(o[0], o[1])}</h3><p>${T(o[2], o[3])}</p></li>`).join('')}</ul>`)}
+      ${part('v3AbSubs', 'ksa__s', 'The Eight Sub-components', 'आठ उप-घटक', subTable())}
+    </div>`;
   };
 
   const render = () => {
