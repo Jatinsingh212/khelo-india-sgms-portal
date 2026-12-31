@@ -8293,6 +8293,36 @@ try {
       d.querySelector('summary').textContent = T(f[0], f[1]);
       d.querySelector('.faq-item__body').innerHTML = T(f[2], f[3]);
     });
+    topics(list);
+  };
+  /* the topics in a column beside the questions (the owner, 31 December 2026): a click goes to the topic, and the topic
+     being read is marked. A search is cleared first, so that the whole topic is there. */
+  const heads = () => [...document.querySelectorAll('#view-faqs .v3-faq__h')];
+  const topics = list => {
+    const box = list.parentElement; let nav = box.querySelector('.v3-faq__nav');
+    if (!nav) {
+      nav = document.createElement('nav'); nav.className = 'v3-faq__nav';
+      nav.innerHTML = `<ul>${FAQ.map((g, i) => `<li><a href="#/faqs" data-g="${i}"></a></li>`).join('')}</ul>`;
+      box.prepend(nav);
+      nav.addEventListener('click', e => {
+        const a = e.target.closest('a[data-g]'); if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        const q = box.querySelector('.pr-search input'); if (q && q.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
+        const h = heads()[+a.dataset.g]; if (!h) return;
+        h.tabIndex = -1; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start' }); mark(+a.dataset.g);
+      });
+      let due = 0; addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(() => { due = 0; if (box.offsetParent) mark(); }); }, { passive: true });
+    }
+    nav.setAttribute('aria-label', T('Topics', 'विषय'));
+    nav.querySelectorAll('a').forEach((a, i) => { a.textContent = T(FAQ[i].h[0], FAQ[i].h[1]); });
+    if (!nav.querySelector('[aria-current]')) mark(0);
+  };
+  const mark = at => {
+    if (at === undefined) {
+      const seen = heads().filter(h => !h.hidden); if (!seen.length) return;
+      at = +(seen.filter(h => h.getBoundingClientRect().top < innerHeight * .35).pop() || seen[0]).dataset.g;
+    }
+    document.querySelectorAll('#view-faqs .v3-faq__nav a').forEach((a, i) => { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   };
   /* the question a link of the news leads to */
   const FAQ_AT = { period: 'How long will the Scheme remain in operation?' };

@@ -4162,3 +4162,42 @@ html body .ksa .ksa__int { background: #CFE4F7; color: #0C233C; } html body .ksa
   .ksh ul { margin: 4px 0 12px; } .ksa__o ul { margin: 0; padding: 0; list-style: none; } .ksa__t { width: 100%; border-collapse: collapse; } .ksa__t :is(th, td) { padding: 6px 8px; border: 1px solid #cfd8e6; text-align: left; vertical-align: top; } .ksa__t th[scope="row"] { width: 34%; } .ksa__grp { break-after: avoid; }
   #view-about .page-body > .container { display: none; }
 }
+
+/* FAQs: the blue title bar on top, the topics in a dark column, search, Expand all and the questions beside it (the owner, 31 December 2026) */
+@media screen {
+html body #view-faqs .page-body { container-type: inline-size; padding: 0 !important; background: #fff !important; }
+html body #view-faqs .page-body > .container { --L: max(24px, calc((100cqw - 1192px) / 2)); display: grid; grid-template-columns: calc(var(--L) + 22rem) minmax(0, 1fr); grid-template-rows: auto 1fr; max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
+@media (min-width: 1200px) { html body #view-faqs .page-body > .container { grid-template-columns: calc(var(--L) + 26rem) minmax(0, 1fr); } }
+html body .v3-faq__nav { grid-row: 1 / -1; padding: 48px 40px 56px var(--L); background: #0C233C; }
+html body .v3-faq__nav ul { position: sticky; top: 24px; margin: 0 0 0 -16px; padding: 0; list-style: none; }
+html body .v3-faq__nav li { margin: 0; padding: 0; }
+html body .v3-faq__nav a { display: flex; align-items: center; min-height: 52px; padding: 10px 16px; border-left: 4px solid transparent; color: #fff !important; font-size: 1rem; font-weight: 500; line-height: 1.35; text-decoration: none; }
+html body .v3-faq__nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+html body .v3-faq__nav a[aria-current] { background: #ffffff1f; border-left-color: #76D2FF; font-weight: 700; }
+html body .v3-faq__nav a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+html body #view-faqs .pr-faqbar { max-width: none; gap: 12px; margin: 0 !important; padding: 48px var(--L) 0 64px; }
+html body #view-faqs .pr-search { min-height: 52px; padding: 0 16px; border: 2px solid #00338D !important; border-radius: 0 !important; box-shadow: none; color: #00338D; }
+html body #view-faqs .pr-search input { border: 0 !important; background: none !important; box-shadow: none !important; }
+html body #view-faqs .pr-search:focus-within { box-shadow: 0 0 0 3px #76D2FF; }
+html body #view-faqs .pr-pill { min-height: 52px; padding: 8px 24px; border: 2px solid #00338D !important; border-radius: 0 !important; background: #fff !important; color: #00338D !important; font-weight: 700; }
+html body #view-faqs .pr-pill[aria-pressed="true"], html body #view-faqs .pr-pill:hover { background: #00338D !important; color: #fff !important; }
+html body #view-faqs .pr-count { flex-basis: 100%; } html body #view-faqs .pr-count:empty { display: none; }
+html body #view-faqs .faq-list { display: block; max-width: none; margin: 0 !important; padding: 40px var(--L) 72px 64px; }
+html body #view-faqs .v3-faq__h { margin: 48px 0 0 !important; padding: 0 0 14px !important; border: 0 !important; border-bottom: 1px solid #00338D40 !important; font-size: 1.5rem; line-height: 1.35; color: #00338D; outline: 0; scroll-margin-top: 24px; }
+html body #view-faqs .v3-faq__h::before, html body #view-faqs .v3-faq__h::after { content: none !important; } html body #view-faqs .v3-faq__h:first-child { margin-top: 0 !important; }
+html body #view-faqs .faq-item, html body #view-faqs .faq-item[open], html body #view-faqs .faq-item:hover { margin: 0 !important; border: 0 !important; border-bottom: 1px solid #00338D40 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; }
+html body #view-faqs .faq-item summary { padding: 16px 48px 16px 4px !important; font-size: 1.0625rem; line-height: 1.5; font-weight: 600; color: #0C233C !important; background: none !important; }
+html body #view-faqs .faq-item[open] summary, html body #view-faqs .faq-item summary:hover { color: #00338D !important; }
+html body #view-faqs .faq-item summary::before { content: none !important; }
+html body #view-faqs .faq-item summary::after { content: "" !important; right: 10px; width: 16px; height: 16px; border: 0 !important; border-radius: 0; background: linear-gradient(#00338D, #00338D) 50% 50% / 100% 2px no-repeat, linear-gradient(#00338D, #00338D) 50% 50% / 2px 100% no-repeat !important; box-shadow: none; }
+html body #view-faqs .faq-item[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+html body #view-faqs .faq-item summary:focus-visible { outline: 3px solid #00338D !important; outline-offset: -3px; }
+html body #view-faqs .faq-item__body { max-width: 46rem; padding: 0 4px 24px; font-size: 1rem; line-height: 1.7; color: #0C233C; }
+@media (max-width: 900px) {
+  html body #view-faqs .page-body > .container { --L: 16px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  html body .v3-faq__nav { grid-row: auto; padding: 16px 16px 20px; } html body .v3-faq__nav ul { position: static; margin: 0; } html body .v3-faq__nav a { min-height: 48px; padding: 8px 12px; }
+  html body #view-faqs .pr-faqbar { padding: 28px 16px 0; } html body #view-faqs .pr-search { flex-basis: 100%; } html body #view-faqs .faq-list { padding: 32px 16px 48px; }
+  html body #view-faqs .v3-faq__h { font-size: 1.375rem; } html body #view-faqs .faq-item__body { max-width: none; }
+}
+}
+@media print { .v3-faq__nav { display: none !important; } }
