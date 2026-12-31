@@ -4115,10 +4115,10 @@ html body #v3Home.v3-home { padding: 0 !important; margin: 0 !important; backgro
 html body .ksh__in { padding: 56px var(--L) 64px; }
 html body .ksh__p { display: grid; grid-template-columns: 3fr 2fr; gap: 24px 56px; margin-top: 20px; } html body .ksh .ksh__p p { font-size: 1rem; line-height: 1.75; color: #0C233C; max-width: none; } html body .ksh .ksh__p strong { font-weight: 700; color: inherit; background: none; padding: 0; }
 html body .ksh__band { background: #D3E6F7; padding: 64px var(--L) 96px; }
-html body .ksh__two { display: grid; grid-template-columns: 54fr 46fr; align-items: stretch; }   /* wide enough for the longest name in one line */
+html body .ksh__two { display: grid; grid-template-columns: calc(50% - 8px) calc(50% + 8px); align-items: stretch; }   /* the first sheet runs 16px under the second: both are the same size */
 html body .ksh__b { position: relative; padding: 40px 48px 48px; background: #fff; box-shadow: 0 4px 14px #0C233C24; } html body .ksh__b1 { margin-right: -16px; padding-right: 64px; } html body .ksh__b2 { background: #00338D; color: #fff; transform: translateY(32px); z-index: 1; }
 html body .ksh .ksh__b h2 { font-size: 1.75rem !important; padding-bottom: 18px !important; } html body .ksh .ksh__b2 h2 { color: #fff !important; }
-html body .ksh .ksh__b li { margin: 0; padding: 17px 0; border: 0; border-top: 1px solid #00338D4d; font: 500 1.125rem/1.45 "Noto Sans", "Noto Sans Devanagari", sans-serif; color: #0C233C; background: none; } html body .ksh .ksh__b2 li { border-top-color: #ffffff66; color: #fff; }
+html body .ksh .ksh__b li { margin: 0; padding: 17px 0; border: 0; border-top: 1px solid #00338D4d; font: 500 1.0625rem/1.45 "Noto Sans", "Noto Sans Devanagari", sans-serif; color: #0C233C; background: none; } html body .ksh .ksh__b2 li { border-top-color: #ffffff66; color: #fff; }
 html body .ksh .ksh__b li:last-child { padding-bottom: 0; }
 /* ---- About: Vision, Objectives, the Sub-components ---- */
 html body .ksa__v { padding: 56px var(--L) 60px; } html body .ksa .ksa__v p { margin-top: 18px; font-size: 1.25rem; line-height: 1.7; color: #0C233C; max-width: none; }
@@ -4132,10 +4132,9 @@ html body .ksa .ksa__t :is(th, td) { padding: 18px 28px; border: 0; text-align: 
 html body .ksa .ksa__c { width: 34%; }
 html body .ksa .ksa__t tbody th { font-weight: 600; font-size: 1.0625rem; } html body .ksa .ksa__t .ksa__grp th { padding-block: 14px; background: #0E2859; color: #fff; font-size: 1.375rem; line-height: 1.35; font-weight: 700; }
 html body .ksa .ksa__t tbody { background: #CFE4F7; color: #0C233C; } html body .ksa .ksa__t tr:not(.ksa__grp) + tr { border-top: 1px solid #00338D40; }
-@media (min-width: 901px) and (max-width: 1199.98px) {
-  html body .ksh__two { grid-template-columns: 56fr 44fr; } html body .ksh__b { padding: 32px 28px 40px; } html body .ksh__b1 { padding-right: 44px; } html body .ksh .ksh__b li { font-size: 1rem; }
-}
-@media (min-width: 901px) and (max-width: 959.98px) { html body .ksh .ksh__b li { font-size: .9375rem; } }
+@media (min-width: 1024px) and (max-width: 1259.98px) { html body .ksh__b { padding: 32px 24px 40px; } html body .ksh__b1 { padding-right: 40px; } html body .ksh .ksh__b li { font-size: 1rem; } }
+@media (min-width: 1024px) and (max-width: 1099.98px) { html body .ksh .ksh__b li { font-size: .9375rem; } }
+@media (min-width: 901px) and (max-width: 1023.98px) { html body .ksh__two { grid-template-columns: 1fr; } html body .ksh__b1 { margin-right: 16px; padding-right: 48px; } html body .ksh__b2 { transform: none; margin: -12px 0 0 16px; } }
 @media (max-width: 900px) {
   html body .ksh, html body .ksa { --L: 16px; } html body .ksh h2, html body .ksa h2 { font-size: 1.75rem !important; }
   html body .ksh__in { padding-block: 40px 44px; } html body .ksh__p { grid-template-columns: 1fr; gap: 16px; margin-top: 14px; }
