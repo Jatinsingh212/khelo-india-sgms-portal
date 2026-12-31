@@ -4535,7 +4535,7 @@ try {
     const { CODES, title, ABBR, esc } = K, X = window.KV3_TEXT || {};
     const rows = g => CODES.filter(c => c[0] === g).map(c => { const a = (X[c] || {}).about || ['', '']; return `<tr><th scope="row">${esc(title(c))}${ABBR[c] ? ' (' + ABBR[c] + ')' : ''}</th><td>${esc(T(a[0], a[1]))}</td></tr>`; }).join('');
     return `<table class="ksa__t"><caption class="v3-sr">${T('The eight Sub-components and what each is for', 'आठ उप-घटक और प्रत्येक का परिचय')}</caption>
-      <thead><tr><th scope="col">${T('Sub-component', 'उप-घटक')}</th><th scope="col">${T('Overview', 'परिचय')}</th></tr></thead>
+      <colgroup><col class="ksa__c"><col></colgroup>
       <tbody class="ksa__inc"><tr class="ksa__grp"><th scope="rowgroup" colspan="2">${T('Incentives', 'प्रोत्साहन')}</th></tr>${rows('1')}</tbody>
       <tbody class="ksa__int"><tr class="ksa__grp"><th scope="rowgroup" colspan="2">${T('Interventions', 'हस्तक्षेप')}</th></tr>${rows('2')}</tbody></table>`;
   };
