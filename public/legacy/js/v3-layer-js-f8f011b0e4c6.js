@@ -8298,6 +8298,7 @@ try {
   /* the topics in a column beside the questions (the owner, 31 December 2026): a click goes to the topic, and the topic
      being read is marked. A search is cleared first, so that the whole topic is there. */
   const heads = () => [...document.querySelectorAll('#view-faqs .v3-faq__h')];
+  let held = false;   /* a topic that was clicked stays marked until the reader moves the page */
   const topics = list => {
     const box = list.parentElement; let nav = box.querySelector('.v3-faq__nav');
     if (!nav) {
@@ -8309,9 +8310,10 @@ try {
         e.preventDefault(); e.stopPropagation();
         const q = box.querySelector('.pr-search input'); if (q && q.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
         const h = heads()[+a.dataset.g]; if (!h) return;
-        h.tabIndex = -1; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start' }); mark(+a.dataset.g);
+        h.tabIndex = -1; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start' }); mark(+a.dataset.g); held = true;
       });
-      let due = 0; addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(() => { due = 0; if (box.offsetParent) mark(); }); }, { passive: true });
+      let due = 0; addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(() => { due = 0; if (box.offsetParent && !held) mark(); }); }, { passive: true });
+      ['wheel', 'touchmove', 'keydown', 'pointerdown', 'input'].forEach(k => addEventListener(k, () => { held = false; }, { passive: true, capture: true }));
     }
     nav.setAttribute('aria-label', T('Topics', 'विषय'));
     nav.querySelectorAll('a').forEach((a, i) => { a.textContent = T(FAQ[i].h[0], FAQ[i].h[1]); });
@@ -8320,7 +8322,7 @@ try {
   const mark = at => {
     if (at === undefined) {
       const seen = heads().filter(h => !h.hidden); if (!seen.length) return;
-      at = +(seen.filter(h => h.getBoundingClientRect().top < innerHeight * .35).pop() || seen[0]).dataset.g;
+      at = +(seen.filter(h => h.getBoundingClientRect().top < 160).pop() || seen[0]).dataset.g;
     }
     document.querySelectorAll('#view-faqs .v3-faq__nav a').forEach((a, i) => { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   };
